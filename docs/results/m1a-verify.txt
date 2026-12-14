@@ -1,0 +1,914 @@
+# M1a verification log (raw command output; nothing here is hand-edited except these headers)
+# Date: 2026-12-14T11:40Z  Node v26.15.0  pnpm 12.29.0  Docker Docker version 29.10.1
+
+## 1. RED RUN: tests written, drizzle/meta/_journal.json has zero entries (no migrations exist)
+## command: pnpm --filter @driftguard/db test:integration   (exit status 1)
+
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+ ❯ test/integration/rls-behaviour.test.ts (29 tests | 29 skipped) 186ms
+ ❯ test/integration/constraints.test.ts (21 tests | 21 skipped) 175ms
+ ❯ test/integration/00-roles-and-privileges.test.ts (24 tests | 10 failed | 10 skipped) 184ms
+   ❯ privilege matrix equals the committed snapshot (derived from spec §6) (10)
+     × orgs: table-level and column-level privileges 5ms
+     × projects: table-level and column-level privileges 6ms
+     × datasets: table-level and column-level privileges 8ms
+     × cases: table-level and column-level privileges 6ms
+     × agents: table-level and column-level privileges 9ms
+     × agent_versions: table-level and column-level privileges 7ms
+     × runs: table-level and column-level privileges 6ms
+     × run_attempts: table-level and column-level privileges 6ms
+     × results: table-level and column-level privileges 5ms
+     × the snapshot lists exactly the tables that exist in public 8ms
+ ❯ test/integration/cross-tenant-structural.test.ts (3 tests | 3 skipped) 104ms
+ ❯ test/integration/pooled-connection-leak.test.ts (6 tests | 6 skipped) 114ms
+ ❯ test/integration/tenant-meta.test.ts (6 tests | 6 failed) 101ms
+   ❯ tenant structure, from pg_catalog (6)
+     × public contains exactly the nine known tables (register a new table in harness/tables.ts) 19ms
+     × every table except orgs has org_id uuid NOT NULL and a primary key that starts with org_id 6ms
+     × orgs has a uuid primary key id and no org_id column 1ms
+     × every FK is ON DELETE RESTRICT; every FK except to orgs is composite with org_id first on both sides 13ms
+     × every table has RLS enabled AND forced, and one tenant_isolation policy with USING and WITH CHECK 4ms
+     × app_current_org() is a STABLE SQL function returning uuid 2ms
+ ❯ test/integration/migrations.test.ts (4 tests | 1 failed) 114ms
+   ❯ migrations (4)
+     × apply from empty: the nine tables exist and every committed migration is recorded 5ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed
+Error: Failed query: INSERT INTO orgs (id, slug, name) VALUES ($1, $2, $3)
+params: 01a2745a-62df-7136-bc09-3cab00640713,org-a,Org a
+ ❯ NodePgPreparedQuery.queryWithCache ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/pg-core/session.ts:73:11
+ ❯ test/harness/seed.ts:42:5
+     40|   };
+     41|   await withTenant(pool, orgId, async (tx) => {
+     42|     await tx.execute(
+       |     ^
+     43|       sql`INSERT INTO orgs (id, slug, name) VALUES (${orgId}, ${`org-$…
+     44|     );
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ seedOrg test/harness/seed.ts:41:3
+ ❯ test/integration/00-roles-and-privileges.test.ts:143:9
+
+Caused by: error: relation "orgs" does not exist
+ ❯ ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:694:17
+ ❯ ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:113:20
+ ❯ NodePgPreparedQuery.queryWithCache ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/pg-core/session.js:39:16
+ ❯ test/harness/seed.ts:42:5
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:186:22
+ ❯ seedOrg test/harness/seed.ts:41:3
+ ❯ test/integration/00-roles-and-privileges.test.ts:143:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 103, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: '13', internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'parse_relation.c', routine: 'parserOpenTable' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/22]⎯
+
+ FAIL  test/integration/constraints.test.ts [ test/integration/constraints.test.ts ]
+Error: Failed query: INSERT INTO orgs (id, slug, name) VALUES ($1, $2, $3)
+params: 01a2745a-627f-752b-9075-9ba2e887a6a0,org-a,Org a
+ ❯ NodePgPreparedQuery.queryWithCache ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/pg-core/session.ts:73:11
+ ❯ test/harness/seed.ts:42:5
+     40|   };
+     41|   await withTenant(pool, orgId, async (tx) => {
+     42|     await tx.execute(
+       |     ^
+     43|       sql`INSERT INTO orgs (id, slug, name) VALUES (${orgId}, ${`org-$…
+     44|     );
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ seedOrg test/harness/seed.ts:41:3
+ ❯ test/integration/constraints.test.ts:23:7
+
+Caused by: error: relation "orgs" does not exist
+ ❯ ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:694:17
+ ❯ ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:113:20
+ ❯ NodePgPreparedQuery.queryWithCache ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/pg-core/session.js:39:16
+ ❯ test/harness/seed.ts:42:5
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:186:22
+ ❯ seedOrg test/harness/seed.ts:41:3
+ ❯ test/integration/constraints.test.ts:23:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 103, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: '13', internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'parse_relation.c', routine: 'parserOpenTable' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/22]⎯
+
+ FAIL  test/integration/cross-tenant-structural.test.ts [ test/integration/cross-tenant-structural.test.ts ]
+Error: Failed query: INSERT INTO orgs (id, slug, name) VALUES ($1, $2, $3)
+params: 01a2745a-63ae-7060-8b88-58b8658f228d,org-a,Org a
+ ❯ NodePgPreparedQuery.queryWithCache ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/pg-core/session.ts:73:11
+ ❯ test/harness/seed.ts:42:5
+     40|   };
+     41|   await withTenant(pool, orgId, async (tx) => {
+     42|     await tx.execute(
+       |     ^
+     43|       sql`INSERT INTO orgs (id, slug, name) VALUES (${orgId}, ${`org-$…
+     44|     );
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ seedOrg test/harness/seed.ts:41:3
+ ❯ test/integration/cross-tenant-structural.test.ts:29:7
+
+Caused by: error: relation "orgs" does not exist
+ ❯ ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:694:17
+ ❯ ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:113:20
+ ❯ NodePgPreparedQuery.queryWithCache ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/pg-core/session.js:39:16
+ ❯ test/harness/seed.ts:42:5
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:186:22
+ ❯ seedOrg test/harness/seed.ts:41:3
+ ❯ test/integration/cross-tenant-structural.test.ts:29:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 103, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: '13', internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'parse_relation.c', routine: 'parserOpenTable' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/22]⎯
+
+ FAIL  test/integration/pooled-connection-leak.test.ts [ test/integration/pooled-connection-leak.test.ts ]
+Error: Failed query: INSERT INTO orgs (id, slug, name) VALUES ($1, $2, $3)
+params: 01a2745a-63b2-76ba-a5dc-1f847ad06b2b,org-a,Org a
+ ❯ NodePgPreparedQuery.queryWithCache ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/pg-core/session.ts:73:11
+ ❯ test/harness/seed.ts:42:5
+     40|   };
+     41|   await withTenant(pool, orgId, async (tx) => {
+     42|     await tx.execute(
+       |     ^
+     43|       sql`INSERT INTO orgs (id, slug, name) VALUES (${orgId}, ${`org-$…
+     44|     );
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ seedOrg test/harness/seed.ts:41:3
+ ❯ test/integration/pooled-connection-leak.test.ts:28:7
+
+Caused by: error: relation "orgs" does not exist
+ ❯ ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:694:17
+ ❯ ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:113:20
+ ❯ NodePgPreparedQuery.queryWithCache ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/pg-core/session.js:39:16
+ ❯ test/harness/seed.ts:42:5
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:186:22
+ ❯ seedOrg test/harness/seed.ts:41:3
+ ❯ test/integration/pooled-connection-leak.test.ts:28:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 103, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: '13', internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'parse_relation.c', routine: 'parserOpenTable' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/22]⎯
+
+ FAIL  test/integration/rls-behaviour.test.ts [ test/integration/rls-behaviour.test.ts ]
+Error: Failed query: INSERT INTO orgs (id, slug, name) VALUES ($1, $2, $3)
+params: 01a2745a-6280-7179-8e8c-cc8aaae17536,org-a,Org a
+ ❯ NodePgPreparedQuery.queryWithCache ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/pg-core/session.ts:73:11
+ ❯ test/harness/seed.ts:42:5
+     40|   };
+     41|   await withTenant(pool, orgId, async (tx) => {
+     42|     await tx.execute(
+       |     ^
+     43|       sql`INSERT INTO orgs (id, slug, name) VALUES (${orgId}, ${`org-$…
+     44|     );
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ seedOrg test/harness/seed.ts:41:3
+ ❯ test/integration/rls-behaviour.test.ts:18:7
+
+Caused by: error: relation "orgs" does not exist
+ ❯ ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:694:17
+ ❯ ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:113:20
+ ❯ NodePgPreparedQuery.queryWithCache ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/pg-core/session.js:39:16
+ ❯ test/harness/seed.ts:42:5
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:186:22
+ ❯ seedOrg test/harness/seed.ts:41:3
+ ❯ test/integration/rls-behaviour.test.ts:18:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 103, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: '13', internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'parse_relation.c', routine: 'parserOpenTable' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/22]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > orgs: table-level and column-level privileges
+error: relation "public.orgs" does not exist
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ test/integration/00-roles-and-privileges.test.ts:94:24
+     92|     const expected = snapshot[table];
+     93|
+     94|     const tableLevel = await pool.query<{ priv: string; can: boolean }…
+       |                        ^
+     95|       `SELECT p AS priv, has_table_privilege(current_user, $1::regclas…
+     96|        FROM unnest($2::text[]) AS p`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/22]⎯
+
+ FAIL  test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > projects: table-level and column-level privileges
+error: relation "public.projects" does not exist
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ test/integration/00-roles-and-privileges.test.ts:94:24
+     92|     const expected = snapshot[table];
+     93|
+     94|     const tableLevel = await pool.query<{ priv: string; can: boolean }…
+       |                        ^
+     95|       `SELECT p AS priv, has_table_privilege(current_user, $1::regclas…
+     96|        FROM unnest($2::text[]) AS p`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/22]⎯
+
+ FAIL  test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > datasets: table-level and column-level privileges
+error: relation "public.datasets" does not exist
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ test/integration/00-roles-and-privileges.test.ts:94:24
+     92|     const expected = snapshot[table];
+     93|
+     94|     const tableLevel = await pool.query<{ priv: string; can: boolean }…
+       |                        ^
+     95|       `SELECT p AS priv, has_table_privilege(current_user, $1::regclas…
+     96|        FROM unnest($2::text[]) AS p`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/22]⎯
+
+ FAIL  test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > cases: table-level and column-level privileges
+error: relation "public.cases" does not exist
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ test/integration/00-roles-and-privileges.test.ts:94:24
+     92|     const expected = snapshot[table];
+     93|
+     94|     const tableLevel = await pool.query<{ priv: string; can: boolean }…
+       |                        ^
+     95|       `SELECT p AS priv, has_table_privilege(current_user, $1::regclas…
+     96|        FROM unnest($2::text[]) AS p`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/22]⎯
+
+ FAIL  test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > agents: table-level and column-level privileges
+error: relation "public.agents" does not exist
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ test/integration/00-roles-and-privileges.test.ts:94:24
+     92|     const expected = snapshot[table];
+     93|
+     94|     const tableLevel = await pool.query<{ priv: string; can: boolean }…
+       |                        ^
+     95|       `SELECT p AS priv, has_table_privilege(current_user, $1::regclas…
+     96|        FROM unnest($2::text[]) AS p`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/22]⎯
+
+ FAIL  test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > agent_versions: table-level and column-level privileges
+error: relation "public.agent_versions" does not exist
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ test/integration/00-roles-and-privileges.test.ts:94:24
+     92|     const expected = snapshot[table];
+     93|
+     94|     const tableLevel = await pool.query<{ priv: string; can: boolean }…
+       |                        ^
+     95|       `SELECT p AS priv, has_table_privilege(current_user, $1::regclas…
+     96|        FROM unnest($2::text[]) AS p`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/22]⎯
+
+ FAIL  test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > runs: table-level and column-level privileges
+error: relation "public.runs" does not exist
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ test/integration/00-roles-and-privileges.test.ts:94:24
+     92|     const expected = snapshot[table];
+     93|
+     94|     const tableLevel = await pool.query<{ priv: string; can: boolean }…
+       |                        ^
+     95|       `SELECT p AS priv, has_table_privilege(current_user, $1::regclas…
+     96|        FROM unnest($2::text[]) AS p`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/22]⎯
+
+ FAIL  test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > run_attempts: table-level and column-level privileges
+error: relation "public.run_attempts" does not exist
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ test/integration/00-roles-and-privileges.test.ts:94:24
+     92|     const expected = snapshot[table];
+     93|
+     94|     const tableLevel = await pool.query<{ priv: string; can: boolean }…
+       |                        ^
+     95|       `SELECT p AS priv, has_table_privilege(current_user, $1::regclas…
+     96|        FROM unnest($2::text[]) AS p`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/22]⎯
+
+ FAIL  test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > results: table-level and column-level privileges
+error: relation "public.results" does not exist
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ test/integration/00-roles-and-privileges.test.ts:94:24
+     92|     const expected = snapshot[table];
+     93|
+     94|     const tableLevel = await pool.query<{ priv: string; can: boolean }…
+       |                        ^
+     95|       `SELECT p AS priv, has_table_privilege(current_user, $1::regclas…
+     96|        FROM unnest($2::text[]) AS p`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/22]⎯
+
+ FAIL  test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > the snapshot lists exactly the tables that exist in public
+AssertionError: expected [] to deeply equal [ 'agent_versions', 'agents', …(7) ]
+
+- Expected
++ Received
+
+- [
+-   "agent_versions",
+-   "agents",
+-   "cases",
+-   "datasets",
+-   "orgs",
+-   "projects",
+-   "results",
+-   "run_attempts",
+-   "runs",
+- ]
++ []
+
+ ❯ test/integration/00-roles-and-privileges.test.ts:132:47
+    130|       `SELECT relname FROM pg_class WHERE relnamespace = 'public'::reg…
+    131|     );
+    132|     expect(rows.map((r) => r.relname).sort()).toEqual([...TABLES].sort…
+       |                                               ^
+    133|     expect(
+    134|       Object.keys(snapshot)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/22]⎯
+
+ FAIL  test/integration/migrations.test.ts > migrations > apply from empty: the nine tables exist and every committed migration is recorded
+AssertionError: expected [] to deeply equal [ 'agent_versions', 'agents', …(7) ]
+
+- Expected
++ Received
+
+- [
+-   "agent_versions",
+-   "agents",
+-   "cases",
+-   "datasets",
+-   "orgs",
+-   "projects",
+-   "results",
+-   "run_attempts",
+-   "runs",
+- ]
++ []
+
+ ❯ test/integration/migrations.test.ts:40:54
+     38|       `SELECT relname FROM pg_class WHERE relnamespace = 'public'::reg…
+     39|     );
+     40|     expect(tables.rows.map((r) => r.relname).sort()).toEqual([...TABLE…
+       |                                                      ^
+     41|
+     42|     const journal = JSON.parse(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/22]⎯
+
+ FAIL  test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > public contains exactly the nine known tables (register a new table in harness/tables.ts)
+AssertionError: expected [] to deeply equal [ 'agent_versions', 'agents', …(7) ]
+
+- Expected
++ Received
+
+- [
+-   "agent_versions",
+-   "agents",
+-   "cases",
+-   "datasets",
+-   "orgs",
+-   "projects",
+-   "results",
+-   "run_attempts",
+-   "runs",
+- ]
++ []
+
+ ❯ test/integration/tenant-meta.test.ts:25:47
+     23|       `SELECT relname FROM pg_class WHERE relnamespace = 'public'::reg…
+     24|     );
+     25|     expect(rows.map((r) => r.relname).sort()).toEqual([...TABLES].sort…
+       |                                               ^
+     26|   });
+     27|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/22]⎯
+
+ FAIL  test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every table except orgs has org_id uuid NOT NULL and a primary key that starts with org_id
+AssertionError: expected [] to have a length of 8 but got +0
+
+- Expected
++ Received
+
+- 8
++ 0
+
+ ❯ test/integration/tenant-meta.test.ts:45:18
+     43|        WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = '…
+     44|     );
+     45|     expect(rows).toHaveLength(TABLES.length - 1);
+       |                  ^
+     46|     for (const r of rows) {
+     47|       expect(r, r.relname).toMatchObject({ typ: 'uuid', notnull: true,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/22]⎯
+
+ FAIL  test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > orgs has a uuid primary key id and no org_id column
+error: relation "public.orgs" does not exist
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ test/integration/tenant-meta.test.ts:52:22
+     50|
+     51|   it('orgs has a uuid primary key id and no org_id column', async () =…
+     52|     const { rows } = await pool.query<{ attname: string; typ: string }…
+       |                      ^
+     53|       `SELECT a.attname, format_type(a.atttypid, a.atttypmod) AS typ
+     54|        FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/22]⎯
+
+ FAIL  test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every FK is ON DELETE RESTRICT; every FK except to orgs is composite with org_id first on both sides
+AssertionError: expected 0 to be greater than 0
+ ❯ test/integration/tenant-meta.test.ts:82:25
+     80|        WHERE con.contype = 'f' AND c.relnamespace = 'public'::regnames…
+     81|     );
+     82|     expect(rows.length).toBeGreaterThan(0);
+       |                         ^
+     83|     for (const fk of rows) {
+     84|       expect(fk.deltype, `${fk.conname} ON DELETE`).toBe('r');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/22]⎯
+
+ FAIL  test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every table has RLS enabled AND forced, and one tenant_isolation policy with USING and WITH CHECK
+AssertionError: expected [] to deeply equal [ 'agent_versions', 'agents', …(7) ]
+
+- Expected
++ Received
+
+- [
+-   "agent_versions",
+-   "agents",
+-   "cases",
+-   "datasets",
+-   "orgs",
+-   "projects",
+-   "results",
+-   "run_attempts",
+-   "runs",
+- ]
++ []
+
+ ❯ test/integration/tenant-meta.test.ts:117:58
+    115|       `SELECT tablename, policyname, cmd, qual, with_check FROM pg_pol…
+    116|     );
+    117|     expect(policies.rows.map((p) => p.tablename).sort()).toEqual([...T…
+       |                                                          ^
+    118|     for (const p of policies.rows) {
+    119|       expect(p.policyname, p.tablename).toBe('tenant_isolation');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/22]⎯
+
+ FAIL  test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > app_current_org() is a STABLE SQL function returning uuid
+AssertionError: expected [] to deeply equal [ { provolatile: 's', …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "lang": "sql",
+-     "provolatile": "s",
+-     "ret": "uuid",
+-   },
+- ]
++ []
+
+ ❯ test/integration/tenant-meta.test.ts:134:18
+    132|        WHERE proname = 'app_current_org' AND pronamespace = 'public'::…
+    133|     );
+    134|     expect(rows).toEqual([{ provolatile: 's', lang: 'sql', ret: 'uuid'…
+       |                  ^
+    135|   });
+    136| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/22]⎯
+
+
+ Test Files  7 failed (7)
+      Tests  17 failed | 7 passed | 69 skipped (93)
+   Start at  11:40:07
+   Duration  3.33s (tests 60%, import 31%, transform 7%, worker 1%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/db
+
+
+real	0m3.861s
+user	0m1.890s
+sys	0m0.431s
+
+## command: pnpm --filter @driftguard/db test:unit   (Docker-free; exit status 0)
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  11:40:20
+   Duration  100ms (import 36%, tests 27%, transform 20%, worker 16%, environment 1%)
+
+
+## Tests that PASS in the red state (second run, verbose reporter, same code)
+ ✓ test/integration/00-roles-and-privileges.test.ts > the test connection is the restricted app role > is driftguard_app: not superuser, not BYPASSRLS, no CREATEDB/CREATEROLE/REPLICATION 54ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > the test connection is the restricted app role > is a member of no role (no inherited pg_write_all_data and the like) 5ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > the test connection is the restricted app role > owns nothing: no relation, function, schema, type or database 5ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > the test connection is the restricted app role > has no CREATE on any schema or on the database 3ms
+ ✓ test/integration/migrations.test.ts > migrations > the owner role is not a superuser 11ms
+ ✓ test/integration/migrations.test.ts > migrations > re-applying is a no-op 15ms
+ ✓ test/integration/migrations.test.ts > migrations > db:bootstrap is idempotent: running it again changes no role attribute 37ms
+
+################################################################################
+## 2. GREEN: migrations 0000-0002 written (first attempt: 88 passed, 5 failed: all five were bugs in my tests, fixed; see section 3)
+################################################################################
+
+## first green attempt, raw summary lines
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/integration/constraints.test.ts > CHECK constraints accept valid rows and reject invalid ones (23514) > run_attempts: valid variants are accepted
+AssertionError: run_attempts {"repeat_index":0}: expected { code: '23505', …(2) } to be null
+ FAIL  test/integration/constraints.test.ts > CHECK constraints accept valid rows and reject invalid ones (23514) > the size limit is exactly 1 MiB of jsonb text: at the limit passes, one byte over fails
+AssertionError: expected { code: '23514', …(2) } to be null
+ FAIL  test/integration/cross-tenant-structural.test.ts > cross-tenant references are rejected by the composite foreign keys > the schema has exactly the ten expected non-org FK edges (spec §3.A)
+AssertionError: agent_versions_org_id_agent_id_agents_org_id_id_fk: expected '{agent_id}' to have a length of 1 but got 10
+ FAIL  test/integration/cross-tenant-structural.test.ts > cross-tenant references are rejected by the composite foreign keys > every edge: org B child -> org A parent fails with 23503 on that very constraint
+AssertionError: agent_versions_org_id_agent_id_agents_org_id_id_fk: expected '{agent_id}' to have a length of 1 but got 10
+ FAIL  test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every FK is ON DELETE RESTRICT; every FK except to orgs is composite with org_id first on both sides
+AssertionError: agent_versions_org_id_agent_id_agents_org_id_id_fk child side: expected '{' to be 'org_id' // Object.is equality
+ Test Files  3 failed | 4 passed (7)
+      Tests  5 failed | 88 passed (93)
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+## causes: (a) pg returns name[] as a string, cast to text[] (3 failures); (b) jsonb text framing of {"pad": ""} is 11 bytes not 10; (c) seeded attempt used repeat_index 0, colliding with the boundary case. No migration changed.
+
+################################################################################
+## 3. FINAL VERIFICATION
+################################################################################
+
+## command: pnpm install --frozen-lockfile
+
+✓ Lockfile passes supply-chain policies
+· Lockfile is up to date, resolution step is skipped
+
+Done in 31ms using pnpm v12.29.0
+## exit status: 0
+
+## command: pnpm format:check
+$ prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+## exit status: 0
+
+## command: pnpm lint
+$ turbo run lint
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/tsconfig
+   • Running lint in 4 packages
+   • Remote caching disabled
+
+@driftguard/db:lint: cache hit, replaying logs ea9615e850956779
+@driftguard/db:lint: $ eslint . --max-warnings 0
+@driftguard/core:lint: cache hit, replaying logs 44921f6de75628dc
+@driftguard/core:lint: $ eslint . --max-warnings 0
+
+ Tasks:    2 successful, 2 total
+Cached:    2 cached, 2 total
+  Time:    12ms >>> FULL TURBO
+
+## exit status: 0
+
+## command: pnpm typecheck
+$ turbo run typecheck
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/tsconfig
+   • Running typecheck in 4 packages
+   • Remote caching disabled
+
+@driftguard/db:typecheck: cache hit, replaying logs 29d5e026fd0cf625
+@driftguard/db:typecheck: $ tsc --noEmit
+@driftguard/core:typecheck: cache hit, replaying logs 1b86df328b511685
+@driftguard/core:typecheck: $ tsc --noEmit
+
+ Tasks:    2 successful, 2 total
+Cached:    2 cached, 2 total
+  Time:    7ms >>> FULL TURBO
+
+## exit status: 0
+
+## command: pnpm build
+$ turbo run build
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/tsconfig
+   • Running build in 4 packages
+   • Remote caching disabled
+
+@driftguard/core:build: cache miss, executing 8bae9bf68ebd5abe
+@driftguard/db:build: cache miss, executing 700ec73683e61449
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/db:build: $ tsc -p tsconfig.build.json
+
+ Tasks:    2 successful, 2 total
+Cached:    0 cached, 2 total
+  Time:    1.686s 
+
+## exit status: 0
+
+## command: pnpm --filter @driftguard/db db:check
+$ tsx scripts/check-migrations.ts
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '<repo>/packages/db/drizzle.config.ts'
+Everything's fine 🐶🔥
+db:check ok: history consistent, generate produces no diff
+## exit status: 0
+
+## command: docker compose --env-file .env.example config --quiet
+## exit status: 0
+
+## command: pnpm test
+$ turbo run test:unit test:integration
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/tsconfig
+   • Running test:unit, test:integration in 4 packages
+   • Remote caching disabled
+
+@driftguard/db:test:integration: cache bypass, force executing 138b9dfd203a271f
+@driftguard/db:test:unit: cache miss, executing 05ba8b1fd190f165
+@driftguard/core:test:unit: cache miss, executing c3fc9bed9947758f
+@driftguard/db:test:integration: $ vitest run --config vitest.integration.config.ts
+@driftguard/db:test:unit: $ vitest run --config vitest.unit.config.ts
+@driftguard/core:test:unit: $ vitest run
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit:  RUN  v5.1.2 <repo>/packages/db
+@driftguard/db:test:unit: 
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit:  RUN  v5.1.2 <repo>/packages/core
+@driftguard/core:test:unit: 
+@driftguard/db:test:integration: 
+@driftguard/db:test:integration:  RUN  v5.1.2 <repo>/packages/db
+@driftguard/db:test:integration: 
+@driftguard/core:test:unit:  ✓ src/never.test.ts (3 tests) 5ms
+@driftguard/core:test:unit:  ✓ src/result.test.ts (4 tests) 7ms
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit:  Test Files  2 passed (2)
+@driftguard/core:test:unit:       Tests  7 passed (7)
+@driftguard/core:test:unit:    Start at  11:48:25
+@driftguard/db:test:unit:  ✓ test/unit/privilege-snapshot-vs-spec.test.ts (3 tests) 9ms
+@driftguard/core:test:unit:    Duration  228ms (transform 61%, import 23%, tests 10%, worker 7%)
+@driftguard/core:test:unit: 
+@driftguard/db:test:unit:  ✓ test/unit/source-guard.test.ts (4 tests) 18ms
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit:  Test Files  2 passed (2)
+@driftguard/db:test:unit:       Tests  7 passed (7)
+@driftguard/db:test:unit:    Start at  11:48:25
+@driftguard/db:test:unit:    Duration  242ms (transform 59%, import 19%, tests 17%, worker 5%)
+@driftguard/db:test:unit: 
+@driftguard/db:test:integration:  ✓ test/integration/rls-behaviour.test.ts (29 tests) 339ms
+@driftguard/db:test:integration:  ✓ test/integration/constraints.test.ts (21 tests) 337ms
+@driftguard/db:test:integration:  ✓ test/integration/00-roles-and-privileges.test.ts (24 tests) 236ms
+@driftguard/db:test:integration:  ✓ test/integration/migrations.test.ts (4 tests) 250ms
+@driftguard/db:test:integration:  ✓ test/integration/tenant-meta.test.ts (6 tests) 134ms
+@driftguard/db:test:integration:  ✓ test/integration/cross-tenant-structural.test.ts (3 tests) 188ms
+@driftguard/db:test:integration:  ✓ test/integration/pooled-connection-leak.test.ts (6 tests) 1111ms
+@driftguard/db:test:integration:    ✓ P4: interleaving under concurrency (1)
+@driftguard/db:test:integration:      ✓ a few hundred overlapping calls for orgs A and B only ever see their own tenant and rows 866ms
+@driftguard/db:test:integration: 
+@driftguard/db:test:integration:  Test Files  7 passed (7)
+@driftguard/db:test:integration:       Tests  93 passed (93)
+@driftguard/db:test:integration:    Start at  11:48:25
+@driftguard/db:test:integration:    Duration  3.68s (tests 79%, import 15%, transform 5%, worker 1%)
+@driftguard/db:test:integration: 
+
+ Tasks:    3 successful, 3 total
+Cached:    0 cached, 3 total
+  Time:    4.273s 
+
+ WARNING  no output files found for task @driftguard/core#test:unit. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @driftguard/db#test:unit. Please check your `outputs` key in `turbo.json`
+## exit status: 0
+
+## (second identical run: test:unit must be a cache hit, test:integration must NOT be)
+
+## command: pnpm test
+$ turbo run test:unit test:integration
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/tsconfig
+   • Running test:unit, test:integration in 4 packages
+   • Remote caching disabled
+
+@driftguard/core:test:unit: cache hit, replaying logs c3fc9bed9947758f
+@driftguard/core:test:unit: $ vitest run
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit:  RUN  v5.1.2 <repo>/packages/core
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit:  ✓ src/never.test.ts (3 tests) 5ms
+@driftguard/core:test:unit:  ✓ src/result.test.ts (4 tests) 7ms
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit:  Test Files  2 passed (2)
+@driftguard/core:test:unit:       Tests  7 passed (7)
+@driftguard/core:test:unit:    Start at  11:48:25
+@driftguard/core:test:unit:    Duration  228ms (transform 61%, import 23%, tests 10%, worker 7%)
+@driftguard/core:test:unit: 
+@driftguard/db:test:unit: cache hit, replaying logs 05ba8b1fd190f165
+@driftguard/db:test:unit: $ vitest run --config vitest.unit.config.ts
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit:  RUN  v5.1.2 <repo>/packages/db
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit:  ✓ test/unit/privilege-snapshot-vs-spec.test.ts (3 tests) 9ms
+@driftguard/db:test:unit:  ✓ test/unit/source-guard.test.ts (4 tests) 18ms
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit:  Test Files  2 passed (2)
+@driftguard/db:test:unit:       Tests  7 passed (7)
+@driftguard/db:test:unit:    Start at  11:48:25
+@driftguard/db:test:unit:    Duration  242ms (transform 59%, import 19%, tests 17%, worker 5%)
+@driftguard/db:test:unit: 
+@driftguard/db:test:integration: cache bypass, force executing 138b9dfd203a271f
+@driftguard/db:test:integration: $ vitest run --config vitest.integration.config.ts
+@driftguard/db:test:integration: 
+@driftguard/db:test:integration:  RUN  v5.1.2 <repo>/packages/db
+@driftguard/db:test:integration: 
+@driftguard/db:test:integration:  ✓ test/integration/rls-behaviour.test.ts (29 tests) 355ms
+@driftguard/db:test:integration:  ✓ test/integration/constraints.test.ts (21 tests) 363ms
+@driftguard/db:test:integration:  ✓ test/integration/00-roles-and-privileges.test.ts (24 tests) 261ms
+@driftguard/db:test:integration:  ✓ test/integration/migrations.test.ts (4 tests) 268ms
+@driftguard/db:test:integration:  ✓ test/integration/tenant-meta.test.ts (6 tests) 127ms
+@driftguard/db:test:integration:  ✓ test/integration/cross-tenant-structural.test.ts (3 tests) 159ms
+@driftguard/db:test:integration:  ✓ test/integration/pooled-connection-leak.test.ts (6 tests) 1151ms
+@driftguard/db:test:integration:    ✓ P4: interleaving under concurrency (1)
+@driftguard/db:test:integration:      ✓ a few hundred overlapping calls for orgs A and B only ever see their own tenant and rows 934ms
+@driftguard/db:test:integration: 
+@driftguard/db:test:integration:  Test Files  7 passed (7)
+@driftguard/db:test:integration:       Tests  93 passed (93)
+@driftguard/db:test:integration:    Start at  11:48:30
+@driftguard/db:test:integration:    Duration  3.14s (tests 83%, import 15%, worker 1%, transform 1%)
+@driftguard/db:test:integration: 
+
+ Tasks:    3 successful, 3 total
+Cached:    2 cached, 3 total
+  Time:    3.629s 
+
+## exit status: 0
+
+## Docker-free proof: test:unit with DOCKER_HOST pointing at a socket that does not exist (the daemon itself was not stopped: it is not a process this session started)
+
+## command: env DOCKER_HOST=unix:///nonexistent/docker.sock pnpm --filter @driftguard/db exec vitest run --config vitest.unit.config.ts --reporter=verbose
+
+ RUN  v5.1.2 <repo>/packages/db
+
+ ✓ test/unit/source-guard.test.ts > P6a source guard > detects the patterns it guards against (self-test) 2ms
+ ✓ test/unit/source-guard.test.ts > P6a source guard > ignores comments that merely mention the patterns (self-test) 0ms
+ ✓ test/unit/source-guard.test.ts > P6a source guard > accepts the allowed forms (self-test) 0ms
+ ✓ test/unit/source-guard.test.ts > P6a source guard > finds no session-level SET or set_config(..., false) in src/ 1ms
+ ✓ test/unit/privilege-snapshot-vs-spec.test.ts > privilege snapshot vs. spec §6 > the spec matrix covers exactly the nine tables 1ms
+ ✓ test/unit/privilege-snapshot-vs-spec.test.ts > privilege snapshot vs. spec §6 > the committed snapshot equals the spec matrix, table by table 0ms
+ ✓ test/unit/privilege-snapshot-vs-spec.test.ts > privilege snapshot vs. spec §6 > no table-level UPDATE appears anywhere (r4: column-level only) 1ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  11:48:33
+   Duration  92ms (import 37%, transform 28%, tests 20%, worker 14%)
+
+## exit status: 0
+
+## 4. EXACT COUNTS
+FINAL COUNTS (vitest --reporter=json: numPassedTests / numFailedTests / numPendingTests / numTodoTests)
+  core            files=2  {'passed': 7, 'failed': 0, 'skipped': 0, 'todo': 0, 'total': 7}
+  db-unit         files=2  {'passed': 7, 'failed': 0, 'skipped': 0, 'todo': 0, 'total': 7}
+  db-integration  files=7  {'passed': 93, 'failed': 0, 'skipped': 0, 'todo': 0, 'total': 93}
+  TOTAL           {'passed': 107, 'failed': 0, 'skipped': 0, 'todo': 0, 'total': 107}
+
+################################################################################
+## 5. SABOTAGE CHECKS (gates must bite). Each case: copy of the repo OUTSIDE it (scratchpad), one edit, both test projects run, copy deleted afterwards.
+## Lines starting with an x are failing tests. (The 'x installing dependencies' / 'pnpm recursive exec failed' lines are pnpm noise from running inside the copy; the vitest summary lines are the evidence.)
+################################################################################
+====================================================================================================
+SABOTAGE S1 drop FORCE ROW LEVEL SECURITY
+-- unit: exit=0  Test Files  2 passed (2) | Tests  7 passed (7)
+    × installing dependencies
+-- integration: exit=1  Test Files  1 failed | 6 passed (7) | Tests  1 failed | 92 passed (93)
+    × "pnpm recursive exec" failed in /tmp/claude-1000/s/461731076302/scratchpad/sab/packages/db
+    × installing dependencies
+    × test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every table has RLS enabled AND forced, and one tenant_isolation policy with USING and WITH CHECK
+====================================================================================================
+SABOTAGE S2 GRANT DELETE ON runs to app role
+-- unit: exit=0  Test Files  2 passed (2) | Tests  7 passed (7)
+    × installing dependencies
+-- integration: exit=1  Test Files  1 failed | 6 passed (7) | Tests  2 failed | 91 passed (93)
+    × "pnpm recursive exec" failed in /tmp/claude-1000/s/461731076302/scratchpad/sab/packages/db
+    × installing dependencies
+    × test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > runs: table-level and column-level privileges
+    × test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed > runs: DELETE and TRUNCATE fail with 42501
+====================================================================================================
+SABOTAGE S3 app role BYPASSRLS
+-- unit: exit=0  Test Files  2 passed (2) | Tests  7 passed (7)
+    × installing dependencies
+-- integration: exit=1  Test Files  5 failed | 2 passed (7) | Tests  36 failed | 57 passed (93)
+    × "pnpm recursive exec" failed in /tmp/claude-1000/s/461731076302/scratchpad/sab/packages/db
+    × installing dependencies
+    × test/integration/00-roles-and-privileges.test.ts > the test connection is the restricted app role > is driftguard_app: not superuser, not BYPASSRLS, no CREATEDB/CREATEROLE/REPLICATION
+    × test/integration/constraints.test.ts > UNIQUE keys > runs: idempotency_key is unique per org when set; NULL keys never collide; other orgs may reuse a key
+    × test/integration/constraints.test.ts > UNIQUE keys > the primary key is composite: the same id may exist in two orgs
+    × test/integration/cross-tenant-structural.test.ts > cross-tenant references are rejected by the composite foreign keys > every edge: org B child -> org A parent fails with 23503 on that very constrai
+    × test/integration/cross-tenant-structural.test.ts > fixtures > seed one valid row in every table for each org (so every edge below is testable)
+    × test/integration/pooled-connection-leak.test.ts > P1-P3: a released connection is clean > P1 commit: tenant context is gone after COMMIT (and which empty value Postgres returns is pinned)
+    × test/integration/pooled-connection-leak.test.ts > P1-P3: a released connection is clean > P2 rollback on error: fn throws inside withTenant(A)
+    × test/integration/pooled-connection-leak.test.ts > P1-P3: a released connection is clean > P3 aborted transaction: a failing statement (swallowed, then propagated) leaves a clean, usable connection
+    × test/integration/pooled-connection-leak.test.ts > P4: interleaving under concurrency > a few hundred overlapping calls for orgs A and B only ever see their own tenant and rows
+    × test/integration/pooled-connection-leak.test.ts > P5: cross-switch on one connection > withTenant(A) then withTenant(B) on the same connection sees only B
+    × test/integration/pooled-connection-leak.test.ts > P6b: the failure the lint/source guard exists for > a deliberate session-level SET leaks the tenant to the next borrower (DO NOT do this in src/)
+    × test/integration/rls-behaviour.test.ts > WITH CHECK and column privileges > INSERT with another org's org_id is rejected by RLS WITH CHECK (42501)
+    × test/integration/rls-behaviour.test.ts > WITH CHECK and column privileges > INSERT with no tenant set is rejected (default-deny)
+    × test/integration/rls-behaviour.test.ts > fail closed > agent_versions: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > agents: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > cases: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > datasets: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > orgs: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > projects: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > results: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > run_attempts: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > runs: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > tenant set to a non-uuid string errors (22P02) instead of returning rows
+    × test/integration/rls-behaviour.test.ts > fail closed > tenant set to the empty string returns 0 rows (NULLIF path)
+    × test/integration/rls-behaviour.test.ts > isolation > A cannot read B's row by primary key
+    × test/integration/rls-behaviour.test.ts > isolation > A's UPDATE of B's row matches 0 rows and B's row is unchanged
+    × test/integration/rls-behaviour.test.ts > isolation > agent_versions: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > agents: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > cases: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > datasets: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > orgs: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > projects: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > results: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > run_attempts: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > runs: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > org bootstrap path (spec §6) > creating an orgs row whose id differs from the tenant fails (42501)
+====================================================================================================
+SABOTAGE S4 RLS disabled entirely (DISABLE ROW LEVEL SECURITY on all nine)
+-- unit: exit=0  Test Files  2 passed (2) | Tests  7 passed (7)
+    × installing dependencies
+-- integration: exit=1  Test Files  5 failed | 2 passed (7) | Tests  36 failed | 57 passed (93)
+    × "pnpm recursive exec" failed in /tmp/claude-1000/s/461731076302/scratchpad/sab/packages/db
+    × installing dependencies
+    × test/integration/constraints.test.ts > UNIQUE keys > runs: idempotency_key is unique per org when set; NULL keys never collide; other orgs may reuse a key
+    × test/integration/constraints.test.ts > UNIQUE keys > the primary key is composite: the same id may exist in two orgs
+    × test/integration/cross-tenant-structural.test.ts > cross-tenant references are rejected by the composite foreign keys > every edge: org B child -> org A parent fails with 23503 on that very constrai
+    × test/integration/cross-tenant-structural.test.ts > fixtures > seed one valid row in every table for each org (so every edge below is testable)
+    × test/integration/pooled-connection-leak.test.ts > P1-P3: a released connection is clean > P1 commit: tenant context is gone after COMMIT (and which empty value Postgres returns is pinned)
+    × test/integration/pooled-connection-leak.test.ts > P1-P3: a released connection is clean > P2 rollback on error: fn throws inside withTenant(A)
+    × test/integration/pooled-connection-leak.test.ts > P1-P3: a released connection is clean > P3 aborted transaction: a failing statement (swallowed, then propagated) leaves a clean, usable connection
+    × test/integration/pooled-connection-leak.test.ts > P4: interleaving under concurrency > a few hundred overlapping calls for orgs A and B only ever see their own tenant and rows
+    × test/integration/pooled-connection-leak.test.ts > P5: cross-switch on one connection > withTenant(A) then withTenant(B) on the same connection sees only B
+    × test/integration/pooled-connection-leak.test.ts > P6b: the failure the lint/source guard exists for > a deliberate session-level SET leaks the tenant to the next borrower (DO NOT do this in src/)
+    × test/integration/rls-behaviour.test.ts > WITH CHECK and column privileges > INSERT with another org's org_id is rejected by RLS WITH CHECK (42501)
+    × test/integration/rls-behaviour.test.ts > WITH CHECK and column privileges > INSERT with no tenant set is rejected (default-deny)
+    × test/integration/rls-behaviour.test.ts > fail closed > agent_versions: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > agents: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > cases: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > datasets: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > orgs: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > projects: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > results: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > run_attempts: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > runs: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > tenant set to a non-uuid string errors (22P02) instead of returning rows
+    × test/integration/rls-behaviour.test.ts > fail closed > tenant set to the empty string returns 0 rows (NULLIF path)
+    × test/integration/rls-behaviour.test.ts > isolation > A cannot read B's row by primary key
+    × test/integration/rls-behaviour.test.ts > isolation > A's UPDATE of B's row matches 0 rows and B's row is unchanged
+    × test/integration/rls-behaviour.test.ts > isolation > agent_versions: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > agents: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > cases: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > datasets: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > orgs: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > projects: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > results: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > run_attempts: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > isolation > runs: org A sees only A rows, org B only B rows
+    × test/integration/rls-behaviour.test.ts > org bootstrap path (spec §6) > creating an orgs row whose id differs from the tenant fails (42501)
+    × test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every table has RLS enabled AND forced, and one tenant_isolation policy with USING and WITH CHECK
+====================================================================================================
+SABOTAGE S5 set_config(..., false) instead of true in withTenant
+-- unit: exit=1  Test Files  1 failed | 1 passed (2) | Tests  1 failed | 6 passed (7)
+    × "pnpm recursive exec" failed in /tmp/claude-1000/s/461731076302/scratchpad/sab/packages/db
+    × installing dependencies
+    × test/unit/source-guard.test.ts > P6a source guard > finds no session-level SET or set_config(..., false) in src/
+-- integration: exit=1  Test Files  2 failed | 5 passed (7) | Tests  11 failed | 82 passed (93)
+    × "pnpm recursive exec" failed in /tmp/claude-1000/s/461731076302/scratchpad/sab/packages/db
+    × installing dependencies
+    × test/integration/pooled-connection-leak.test.ts > P1-P3: a released connection is clean > P1 commit: tenant context is gone after COMMIT (and which empty value Postgres returns is pinned)
+    × test/integration/pooled-connection-leak.test.ts > P4: interleaving under concurrency > a few hundred overlapping calls for orgs A and B only ever see their own tenant and rows
+    × test/integration/rls-behaviour.test.ts > fail closed > agent_versions: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > agents: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > cases: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > datasets: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > orgs: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > projects: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > results: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > run_attempts: no tenant set returns 0 rows and no error
+    × test/integration/rls-behaviour.test.ts > fail closed > runs: no tenant set returns 0 rows and no error
+
+## Reading the S5 result: P1, P4 and P6a fail. P2, P3, P5 correctly still pass (a rolled-back transaction also reverts a session-level setting, and P5 re-sets its own tenant), and P6b is a characterisation test of the leak itself, so it passes by design.
+## Reading the S1 result: FORCE only changes behaviour for a non-superuser non-BYPASSRLS OWNER; the app role owns nothing, so only the catalog test detects its removal.
