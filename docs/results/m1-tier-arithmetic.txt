@@ -1,0 +1,8 @@
+# Tier arithmetic (results = cases x repeats x checks x runs; attempts = cases x repeats x runs)
+# computed 2026-12-14T11:14:15Z with bash arithmetic
+S: cases=100 repeats=5 checks=5 runs=40 attempts=20000 results=100000
+M: cases=1000 repeats=5 checks=5 runs=200 attempts=1000000 results=5000000
+L: cases=1000 repeats=5 checks=5 runs=2000 attempts=10000000 results=50000000
+small org (x20): cases=50 repeats=3 checks=3 runs=10 results=4500 each; 20 orgs=90000; share of M target = 18 per mille
+Q4/Q5 run shape (largest org): results per run = 25000; attempts per run = 5000; results per (run,check) = 5000
+assumed usage: 100 cases x 5 repeats x 10 runs/day = 5000 attempts/day = 1825000 attempts/year
