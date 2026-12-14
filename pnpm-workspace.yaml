@@ -1,0 +1,19 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Single source of truth for shared dev-tool versions (see docs/adr/0001-monorepo-tooling.md).
+# Ranges only; the resolved versions live in pnpm-lock.yaml.
+catalog:
+  '@eslint/js': ^10.0.1
+  '@types/node': ^26.6.12
+  '@vitest/coverage-v8': ^5.1.2
+  eslint: ^10.17.0
+  eslint-config-prettier: ^10.2.0
+  # Exact pin: 3.10.3 was published 2026-12-14, inside pnpm's release-age window (see docs/adr/0001-monorepo-tooling.md).
+  prettier: 3.10.2
+  turbo: ^2.11.14
+  # Held at 6.x: typescript-eslint's peer range is <6.1.0 (see docs/adr/0002-typescript-strictness.md).
+  typescript: ~6.0.3
+  typescript-eslint: ^8.75.0
+  vitest: ^5.1.2
