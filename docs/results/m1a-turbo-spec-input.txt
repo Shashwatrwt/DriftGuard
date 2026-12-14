@@ -1,0 +1,74 @@
+# Turbo cache gap: packages/db test:unit reads docs/M1_SPEC.md (test/unit/privilege-snapshot-vs-spec.test.ts)
+# Date: 2026-12-14T11:54Z  turbo 2.11.14
+# Backup of the spec (outside the repo): /tmp/claude-1000/s/461731076302/scratchpad/M1_SPEC.md.bak
+# sha256 before: 706938e04e1f4a30ba3bc06a64348632004c7e1aa956a5374688324c002bc4dc
+
+################ PHASE A: BEFORE the fix (no packages/db/turbo.json) ################
+packages/db/turbo.json: absent
+## A1 prime the cache
+@driftguard/db:test:unit: cache hit, replaying logs 05ba8b1fd190f165
+@driftguard/core:test:unit: cache hit, replaying logs c3fc9bed9947758f
+ Tasks:    2 successful, 2 total
+Cached:    2 cached, 2 total
+## A2 unchanged spec -> expect cache hit
+@driftguard/core:test:unit: cache hit, replaying logs c3fc9bed9947758f
+@driftguard/db:test:unit: cache hit, replaying logs 05ba8b1fd190f165
+ Tasks:    2 successful, 2 total
+Cached:    2 cached, 2 total
+## A3 append one blank line to the spec
+bytes: 86726 -> 86727
+## A4 run test:unit -> BUG if @driftguard/db shows 'cache hit'
+@driftguard/core:test:unit: cache hit, replaying logs c3fc9bed9947758f
+@driftguard/db:test:unit: cache hit, replaying logs 05ba8b1fd190f165
+ Tasks:    2 successful, 2 total
+Cached:    2 cached, 2 total
+## A5 restore the spec from the backup
+diff vs backup: empty
+
+################ THE FIX: packages/db/turbo.json (package configuration, extends the root) ################
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:unit": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/M1_SPEC.md"]
+    }
+  }
+}
+
+## syntax source: https://turborepo.com/docs/reference/configuration  ($TURBO_ROOT$ = path relative to the repo root; $TURBO_DEFAULT$ = the default inputs)
+## 'turbo run test:unit --filter=@driftguard/db --dry=json' now lists 45 hashed input files: the 44 default ones plus ../../docs/M1_SPEC.md
+
+################ PHASE B: AFTER the fix ################
+## B1 first run after the config change (inputs changed, so a miss is expected)
+@driftguard/core:test:unit: cache hit, replaying logs c3fc9bed9947758f
+@driftguard/db:test:unit: cache miss, executing 8edb0098c3a0db93
+ Tasks:    2 successful, 2 total
+Cached:    1 cached, 2 total
+## B2 unchanged spec -> expect cache hit
+@driftguard/db:test:unit: cache hit, replaying logs 8edb0098c3a0db93
+@driftguard/core:test:unit: cache hit, replaying logs c3fc9bed9947758f
+ Tasks:    2 successful, 2 total
+Cached:    2 cached, 2 total
+## B3 append one blank line to the spec
+bytes: 86726 -> 86727
+## B4 run test:unit -> expect @driftguard/db 'cache miss' (core, which does not read the spec, stays a hit)
+@driftguard/core:test:unit: cache hit, replaying logs c3fc9bed9947758f
+@driftguard/db:test:unit: cache miss, executing e36cee345135a772
+ Tasks:    2 successful, 2 total
+Cached:    1 cached, 2 total
+## B5 run again with the modified spec -> expect cache hit (the new input state is itself cached)
+@driftguard/core:test:unit: cache hit, replaying logs c3fc9bed9947758f
+@driftguard/db:test:unit: cache hit, replaying logs e36cee345135a772
+ Tasks:    2 successful, 2 total
+Cached:    2 cached, 2 total
+## B6 restore the spec from the backup (cp, no git checkout/reset)
+## B7 diff of the spec against the backup:
+diff exit status: 0 (0 = identical)
+cmp: identical
+sha256 after:  706938e04e1f4a30ba3bc06a64348632004c7e1aa956a5374688324c002bc4dc
+## B8 run test:unit on the restored spec -> expect cache hit on the original hash 05ba8b1fd190f165 or the B1 entry
+@driftguard/core:test:unit: cache hit, replaying logs c3fc9bed9947758f
+@driftguard/db:test:unit: cache hit, replaying logs 8edb0098c3a0db93
+ Tasks:    2 successful, 2 total
+Cached:    2 cached, 2 total

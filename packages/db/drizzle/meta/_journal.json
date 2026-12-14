@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797248687424,
+      "tag": "0000_app_current_org",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797248691969,
+      "tag": "0001_m1_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797248710485,
+      "tag": "0002_force_rls_and_grants",
+      "breakpoints": true
+    }
+  ]
+}
