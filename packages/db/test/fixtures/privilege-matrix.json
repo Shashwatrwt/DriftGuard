@@ -1,0 +1,37 @@
+{
+  "_comment": "Hand-derived from docs/M1_SPEC.md §6 (r4). NOT generated from the database. tableLevel = privileges held on the whole table (all others must be absent); updateColumns = the only columns with UPDATE.",
+  "orgs": { "tableLevel": ["INSERT", "SELECT"], "updateColumns": ["name"] },
+  "projects": {
+    "tableLevel": ["INSERT", "SELECT"],
+    "updateColumns": ["archived_at", "gate_policy", "name"]
+  },
+  "datasets": {
+    "tableLevel": ["INSERT", "SELECT"],
+    "updateColumns": ["archived_at", "description", "name"]
+  },
+  "cases": { "tableLevel": ["INSERT", "SELECT"], "updateColumns": ["retired_at"] },
+  "agents": { "tableLevel": ["INSERT", "SELECT"], "updateColumns": ["description", "name"] },
+  "agent_versions": { "tableLevel": ["INSERT", "SELECT"], "updateColumns": [] },
+  "runs": {
+    "tableLevel": ["INSERT", "SELECT"],
+    "updateColumns": ["error", "finished_at", "started_at", "status"]
+  },
+  "run_attempts": {
+    "tableLevel": ["INSERT", "SELECT"],
+    "updateColumns": [
+      "cost_usd",
+      "error_kind",
+      "error_message",
+      "finished_at",
+      "input_tokens",
+      "latency_ms",
+      "output",
+      "output_tokens",
+      "resolved_model",
+      "started_at",
+      "status",
+      "tries"
+    ]
+  },
+  "results": { "tableLevel": ["INSERT", "SELECT"], "updateColumns": [] }
+}

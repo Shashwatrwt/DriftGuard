@@ -9,9 +9,30 @@
       "dependsOn": ["^build"]
     },
     "lint": {},
-    "test": {
+    "test:unit": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
+    },
+    "test:integration": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": [
+        "DOCKER_HOST",
+        "DOCKER_TLS_VERIFY",
+        "DOCKER_CERT_PATH",
+        "DOCKER_CONFIG",
+        "DOCKER_AUTH_CONFIG",
+        "TESTCONTAINERS_HOST_OVERRIDE",
+        "TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE",
+        "TESTCONTAINERS_RYUK_DISABLED",
+        "TESTCONTAINERS_RYUK_PRIVILEGED",
+        "TESTCONTAINERS_RYUK_VERBOSE",
+        "TESTCONTAINERS_RYUK_PORT",
+        "TESTCONTAINERS_RYUK_RECONNECTION_TIMEOUT",
+        "TESTCONTAINERS_REUSE_ENABLE",
+        "TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX",
+        "TESTCONTAINERS_SSHD_PORT"
+      ]
     }
   }
 }
