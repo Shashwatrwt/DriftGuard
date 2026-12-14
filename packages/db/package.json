@@ -1,0 +1,35 @@
+{
+  "name": "@driftguard/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test:unit": "vitest run --config vitest.unit.config.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "db:bootstrap": "tsx src/bootstrap/run.ts",
+    "db:migrate": "tsx src/migrate/run.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:check": "tsx scripts/check-migrations.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "catalog:",
+    "pg": "catalog:"
+  },
+  "devDependencies": {
+    "@driftguard/eslint-config": "workspace:*",
+    "@driftguard/tsconfig": "workspace:*",
+    "@testcontainers/postgresql": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "drizzle-kit": "catalog:",
+    "eslint": "catalog:",
+    "testcontainers": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "uuid": "catalog:",
+    "vitest": "catalog:"
+  }
+}

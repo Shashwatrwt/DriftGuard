@@ -1,4 +1,4 @@
-# Milestone 1 — Domain Model, Migrations and Query Plans (DRAFT r3, awaiting approval)
+# Milestone 1 — Domain Model, Migrations and Query Plans (r4, M1a approved)
 
 Status: **planning only**. Nothing in this file has been installed, generated or run against a database. Every number in this document is a **proposed design parameter or a fixed budget**, not a result. Results will go in `docs/results/` (CLAUDE.md rule 5).
 
@@ -6,6 +6,7 @@ Revision history:
 
 - r2 (2026-12-14): scope cut to tables through M3; RLS in M1.
 - r3 (2026-12-14): decisions on OQ7, OQ8, OQ10, OQ11 folded in; run pinning designed (§3.3); every former "(verify)" item checked against official sources (§13, details in `docs/results/m1-spec-verification-2026-12-14.md`); OQ3, 5, 6, 13, 14 deferred to named milestones.
+- r4 (2026-12-14, at M1a approval): §6 privilege matrix is column-level `UPDATE` on every table that has any `UPDATE` (no table-level `UPDATE`); §3.3 computes `planned_attempts` and `suite_hash` **before** inserting the run row (the r3 text wrote them afterwards, which the §6 grants forbid); the app role name is fixed to `driftguard_app` and `APP_DB_USER` is removed; the owner role is `driftguard_owner` (`NOSUPERUSER BYPASSRLS`) in tests and CI, with the dev/test difference written down in §6; the jsonb size limit is set to 1 MiB (§2.6).
 
 Companion: `PROJECT_PLAN.md` §4 (core claim). Competitor evidence: `docs/competitor-matrix.md`.
 
@@ -37,7 +38,7 @@ Statistical rule the data model must not break: **an analysis never sees attempt
 3. **IDs.** `uuid`, **UUIDv7 generated in the application**. Postgres 17 has no `uuidv7()`; it first appears in Postgres 18 (V1). The `uuid` npm package ships v7 (V25). No DB default, so the repository supplies ids (this also lets retried requests reuse an id).
 4. **Enumerations** are `text` + `CHECK (col IN (...))`, mirrored by a TypeScript union and a Zod enum (D6).
 5. **Timestamps** are `timestamptz`; `created_at` defaults to `now()` (DB clock). Money is `numeric(12,6)`, never float.
-6. **jsonb columns** have a Zod schema in `packages/core`, validated at the repository boundary, and typed via Drizzle `$type<>`. Untrusted content (`cases.input`, `run_attempts.output`, `results.details`) gets a size `CHECK` (limit to be set, proposed 1 MiB) and is never interpolated into SQL or logs.
+6. **jsonb columns** have a Zod schema in `packages/core`, validated at the repository boundary, and typed via Drizzle `$type<>`. Untrusted content (`cases.input`, `run_attempts.output`, `results.details`) gets a size `CHECK` (limit **1 MiB = 1,048,576 bytes**, set in r4, enforced as `CHECK (octet_length(col::text) <= 1048576)`) and is never interpolated into SQL or logs.
 7. **Immutability is enforced by privileges where it matters for pairing** (D8, §6): the app role cannot `UPDATE` content columns of `cases`, `agent_versions` or the manifest columns of `runs`/`run_attempts`, and cannot `DELETE` anything. Status-transition rules (for example, "a completed run accepts no further changes") remain in the repository plus tests.
 8. **Hash fields** (`content_hash`, `config_hash`, `suite_hash`) are SHA-256 hex of a canonical JSON form (sorted keys, no insignificant whitespace). One shared `canonicalJson()` in `packages/core`, unit-tested.
 9. **Users are opaque.** `created_by` and similar columns are plain `text NULL`. M1 has **no foreign keys to Better Auth tables**; M2 decides how identities link.
@@ -210,7 +211,7 @@ Overall verdict = worst item: `fail` > `inconclusive` > `pass`. `pass` requires 
 
 **Design (r3):**
 
-1. **Pin at creation, atomically.** `createRun` is one transaction: resolve the case set (latest non-retired revision per key via Q6, or an explicit list of case ids) → insert the run → bulk-insert every `run_attempts` row (`case_id × repeat_index`) → write `planned_attempts` and `suite_hash` → commit. Either the whole manifest exists or no run does. The set of `run_attempts` rows **is** the manifest.
+1. **Pin at creation, atomically.** `createRun` is one transaction: resolve the case set (latest non-retired revision per key via Q6, or an explicit list of case ids) → compute `planned_attempts` and `suite_hash` from the resolved case set and `repeats` (both are `NOT NULL` and immutable under the §6 grants, so they are written by the `INSERT` and never updated) → insert the run → bulk-insert every `run_attempts` row (`case_id × repeat_index`) → commit. Either the whole manifest exists or no run does. The set of `run_attempts` rows **is** the manifest.
 2. **Immutable by privilege.** The app role has no `UPDATE` on `agent_versions`; on `cases` only `UPDATE (retired_at)`; on `runs` only the status columns; on `run_attempts` not `run_id`, `case_id` or `repeat_index`; no `DELETE` anywhere (§6, V11). A `case_id` therefore always means the content it had at creation.
 3. **Content-bound `suite_hash`.** SHA-256 of the canonical JSON of the sorted `[case_id, content_hash]` pairs in the manifest. Repeats, `retired_at`, mode and agent version are deliberately excluded, so baseline and candidate may differ in repeat count. It is recomputable from the stored rows; `db:audit` recomputes it from `run_attempts ⋈ cases` and compares, which also catches tampering with a case's content that the privileges did not prevent (for example by the owner role).
 4. **Sealed manifest.** The repository has no insert path for attempts after creation. Invariant: `count(distinct case_id) × repeats = planned_attempts = count(run_attempts)`, checked on the `queued → running` transition, at completion and in `db:audit`.
@@ -293,21 +294,26 @@ Three layers, all in M1.
    - Every table has `ENABLE` and `FORCE ROW LEVEL SECURITY` and one policy `tenant_isolation` with `USING` and `WITH CHECK`: `org_id = app_current_org()`; on `orgs`, `id = app_current_org()`. With RLS on and no matching policy, access is denied by default (V5); owners and superusers bypass unless forced, and `BYPASSRLS` roles always bypass (V2). `TRUNCATE` is not subject to RLS (V4), so the app role never holds it.
    - `app_current_org()` is a `STABLE` SQL function returning `NULLIF(current_setting('app.org_id', true), '')::uuid`. `current_setting(..., true)` returns NULL when the setting does not exist (V7); whether a later read after a transaction-local set returns `''` instead is **not documented** (V8), so the `NULLIF` is kept (fail-closed either way) and test P1 pins the real behaviour. With no tenant set, queries return zero rows.
    - **`withTenant` opens a transaction and runs `SELECT set_config('app.org_id', $1, true)`.** With `is_local = true` the value applies only during the current transaction (V6), the same lifetime as `SET LOCAL`. It takes a bind parameter, which a literal `SET` cannot (V9, inferred from the `PREPARE` documentation).
-   - **Roles.** An owner role runs migrations. The app role `driftguard_app` is `LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE` (V16), owns nothing and has no `CREATE` on the schema. **`DATABASE_URL` is the app role; the application and every repository/integration test use it.** The owner role (`DATABASE_MIGRATE_URL`) is used only to bootstrap, run migrations and in the named exceptions in §8.
-   - **Privilege matrix (app role)** — column-level `UPDATE` is supported (V11). `ALTER DEFAULT PRIVILEGES` grants only `SELECT, INSERT` on future tables (V12); everything else is an explicit grant in a migration, and a test compares the whole matrix to a committed snapshot, so any new grant is deliberate.
+   - **Roles.** An owner role runs migrations. The app role `driftguard_app` (**fixed name**, hard-coded in the grants, since committed SQL cannot read an environment variable) is `LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE` (V16), owns nothing and has no `CREATE` on the schema. **`DATABASE_URL` is the app role; the application and every repository/integration test use it.** The owner role (`DATABASE_MIGRATE_URL`) is used only to bootstrap, run migrations and in the named exceptions in §8.
+   - **Owner role and `FORCE` (r4).** `FORCE ROW LEVEL SECURITY` subjects a non-superuser owner to the policies, so owner-role work that must see every tenant (tamper simulation, `db:audit`, E6) needs an owner that bypasses RLS. In tests and CI the owner is `driftguard_owner`: `NOSUPERUSER BYPASSRLS`, owner of the database, created by the test harness. This proves the migrations do not need superuser rights. **Dev/test difference:** in local dev (`docker compose`) the owner is the compose superuser (`POSTGRES_USER`), because the Postgres image creates only that role; it bypasses RLS as a superuser. A migration that works as `driftguard_owner` also works as a superuser, but not necessarily the other way round, so CI (which uses `driftguard_owner`) is the check that counts. In real deployments the owner is an infrastructure decision, and must be `BYPASSRLS` (or a superuser) for cross-tenant maintenance.
+   - **Privilege matrix (app role)** — column-level `UPDATE` is supported (V11). `ALTER DEFAULT PRIVILEGES` grants only `SELECT, INSERT` on future tables (V12); everything else is an explicit grant in a migration (M1a's `0002` also repeats `SELECT, INSERT` explicitly, because default privileges are per database and per creating role), and a test compares the whole matrix to a committed snapshot, so any new grant is deliberate.
 
-     | Table                                    | Privileges                                                                                                                                                              |
-     | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-     | `orgs`, `projects`, `datasets`, `agents` | `SELECT, INSERT, UPDATE` (rename, archive)                                                                                                                              |
-     | `cases`                                  | `SELECT, INSERT, UPDATE (retired_at)`                                                                                                                                   |
-     | `agent_versions`                         | `SELECT, INSERT`                                                                                                                                                        |
-     | `runs`                                   | `SELECT, INSERT, UPDATE (status, error, started_at, finished_at)`                                                                                                       |
-     | `run_attempts`                           | `SELECT, INSERT, UPDATE (status, error_kind, error_message, tries, output, resolved_model, latency_ms, input_tokens, output_tokens, cost_usd, started_at, finished_at)` |
-     | `results`                                | `SELECT, INSERT`                                                                                                                                                        |
-     | all tables                               | no `DELETE`, no `TRUNCATE`, no `REFERENCES`                                                                                                                             |
+     | Table  | Privileges                      |
+     | ------ | ------------------------------- |
+     | `orgs` | `SELECT, INSERT, UPDATE (name)` |
 
-   - **Creating an org without a tenant yet:** ids are app-generated, so the caller picks the new org id, runs `withTenant(newId, …)` and inserts the `orgs` row; the policy's `WITH CHECK` allows exactly that. The existing PK and `slug` uniqueness reject collisions. M2 puts authentication in front of org creation. Resolving an org by slug needs a tenant-less lookup and is **not** supported for the app role in M1; M2 decides how.
-   - Drizzle 0.45.4 has `.enableRLS()` and `pgPolicy()` (V18) but the docs mention no `FORCE`, so `FORCE ROW LEVEL SECURITY`, `app_current_org()` and the grants are hand-written in a custom migration (D20, V21).
+| `projects` | `SELECT, INSERT, UPDATE (name, gate_policy, archived_at)` |
+| `datasets` | `SELECT, INSERT, UPDATE (name, description, archived_at)` |
+| `agents` | `SELECT, INSERT, UPDATE (name, description)` |
+| `cases` | `SELECT, INSERT, UPDATE (retired_at)` |
+| `agent_versions` | `SELECT, INSERT` |
+| `runs` | `SELECT, INSERT, UPDATE (status, error, started_at, finished_at)` |
+| `run_attempts` | `SELECT, INSERT, UPDATE (status, error_kind, error_message, tries, output, resolved_model, latency_ms, input_tokens, output_tokens, cost_usd, started_at, finished_at)` |
+| `results` | `SELECT, INSERT` |
+| all tables | no `DELETE`, no `TRUNCATE`, no `REFERENCES`, no `TRIGGER`; **no table-level `UPDATE` anywhere** (`id`, `org_id` and `slug` are never updatable, so a slug change needs a privileged path, not M1) |
+
+- **Creating an org without a tenant yet:** ids are app-generated, so the caller picks the new org id, runs `withTenant(newId, …)` and inserts the `orgs` row; the policy's `WITH CHECK` allows exactly that. The existing PK and `slug` uniqueness reject collisions. M2 puts authentication in front of org creation. Resolving an org by slug needs a tenant-less lookup and is **not** supported for the app role in M1; M2 decides how.
+- Drizzle 0.45.4 has `.enableRLS()` and `pgPolicy()` (V18) but the docs mention no `FORCE`, so `FORCE ROW LEVEL SECURITY`, `app_current_org()` and the grants are hand-written in a custom migration (D20, V21).
 
 ## 7. Migration approach
 
@@ -317,11 +323,11 @@ Three layers, all in M1.
 - **Transactions:** Drizzle's migrator applies **all pending migrations in a single transaction** (V20). `CREATE INDEX CONCURRENTLY` cannot run inside a transaction (V13), so it can never be in a Drizzle-applied file. Indexes created in M1 are on empty tables, so they are ordinary `CREATE INDEX`. A later concurrent index build on a populated table is a separate, hand-run step recorded in an ADR at that time.
 - **Large-table changes later** follow expand → backfill → contract across separate migrations; `CHECK` constraints on big tables use `NOT VALID` then `VALIDATE CONSTRAINT` (V14).
 - **Hand-written SQL** (custom migration): `app_current_org()`, `FORCE ROW LEVEL SECURITY`, policies if the `pgPolicy` helper is insufficient, column-level grants.
-- **Bootstrap (`pnpm --filter @driftguard/db db:bootstrap`, D18):** idempotent; connects as the Postgres superuser or owner from the environment, creates `driftguard_app` if missing (password from a placeholder env var), and sets `ALTER DEFAULT PRIVILEGES … GRANT SELECT, INSERT`. Run before migrations in dev, CI and the test harness. In real deployments role creation is infrastructure.
+- **Bootstrap (`pnpm --filter @driftguard/db db:bootstrap`, D18):** idempotent; connects as the Postgres superuser or owner from the environment, creates `driftguard_app` if missing (password from `APP_DB_PASSWORD`), and sets `ALTER DEFAULT PRIVILEGES FOR ROLE <migrating role> … GRANT SELECT, INSERT` (default privileges are per database and per creating role, so it runs against the target database and names the role that will run the migrations). Run before migrations in dev, CI and the test harness. In real deployments role creation is infrastructure.
 - **Audit (`pnpm --filter @driftguard/db db:audit`):** read-only SQL that returns violations of the project-consistency rules (§8) and run-pinning invariants (§3.3). Used by tests and by operators.
 - **Applying:** a standalone `migrate` entrypoint (CI step, one-shot, deploy job). **Not** on API start-up: concurrent replicas race.
 - **CI gates:** (1) `drizzle-kit check`, which verifies consistency of the generated migration history (V21); (2) re-running `generate` produces no diff, which is what proves schema and migrations agree (`check` does not); (3) integration tests apply all migrations to an empty Postgres 17; (4) the meta-tests in §8.
-- **Config:** `.env.example` gets placeholders only: `DATABASE_MIGRATE_URL` (owner), `APP_DB_USER`, `APP_DB_PASSWORD`, with `DATABASE_URL` pointing at the app role. `.env` is never opened.
+- **Config:** `.env.example` gets placeholders only: `DATABASE_MIGRATE_URL` (owner) and `APP_DB_PASSWORD`, with `DATABASE_URL` pointing at the fixed `driftguard_app` role (r4: there is no `APP_DB_USER`). `.env` is never opened.
 
 ## 8. Test plan
 
@@ -330,13 +336,13 @@ Three layers, all in M1.
 - `pnpm test:unit` → `turbo run test:unit`: Vitest unit project in each package. **Needs no Docker.** `packages/db` unit tests cover `canonicalJson()`, hashes, the split-hash helper (M4 later), Zod schemas, `gate_policy` validation, and the run-pinning hash. ESLint `no-restricted-imports` forbids `testcontainers` and database drivers in unit-test files and `src/**`, so a unit test cannot silently depend on Docker.
 - `pnpm test:integration` → `turbo run test:integration`: Vitest integration project (separate config file) with Testcontainers.
 - `pnpm test` → `turbo run test:unit test:integration`: **runs both**; this is the CLAUDE.md gate and the command CI runs. Each package defines only the scripts it has; `packages/core` renames its `test` script to `test:unit`.
-- **`test:integration` is never cached by Turbo:** `"cache": false` on that task (V23). Its result depends on the Docker daemon, the Postgres image and database behaviour, none of which are in Turbo's input hash, so a cached pass could hide a real failure. `test:unit` stays cached.
+- **`test:integration` is never cached by Turbo:** `"cache": false` on that task (V23). Its result depends on the Docker daemon, the Postgres image and database behaviour, none of which are in Turbo's input hash, so a cached pass could hide a real failure. `test:unit` stays cached, with one explicit extra input: `packages/db/turbo.json` adds `$TURBO_ROOT$/docs/M1_SPEC.md` (plus `$TURBO_DEFAULT$`) because a db unit test parses the §6 privilege matrix from this file; without it a spec edit could leave a stale cached pass (shown and fixed in `docs/results/m1a-turbo-spec-input.txt`).
 - Turbo's strict environment mode filters variables not listed (V23) and its docs do not list Docker variables among the built-in passthroughs, so the integration task lists the Docker/Testcontainers variables it needs in `passThroughEnv` explicitly (exact names taken from the Testcontainers docs at implementation; wildcard support there is not verified).
 - CI runs `pnpm test` unchanged. That the hosted runner provides Docker is an assumption confirmed by the first CI run, not verified here.
 
 ### 8.2 Harness
 
-One Postgres 17 container per test run (Testcontainers `PostgreSqlContainer`, V22), started in `globalSetup`. The superuser is used **only** in global setup: it runs `db:bootstrap`, then migrations run as the owner into a **template database**; each test file gets `CREATE DATABASE … TEMPLATE …`. **Every test body connects as `driftguard_app`.** Named exceptions that use the owner role: the migration test, the lifecycle `RESTRICT` test, the tamper-simulation test, and E6 in §9. Same major version as `docker-compose.yml`; tests do not depend on `docker compose up`. Rejected: per-test transaction rollback. It is fast but cannot test code that opens its own transactions, concurrency, or the pooled-connection behaviour required here.
+One Postgres 17 container per test run (Testcontainers `PostgreSqlContainer`, V22), started in `globalSetup`. The container superuser is used **only** in harness code (global setup and the per-file `CREATE DATABASE … TEMPLATE` / `DROP DATABASE` helper, which cannot run as a lesser role), never in test bodies: it creates `driftguard_owner` (`NOSUPERUSER BYPASSRLS`, §6), runs `db:bootstrap`, then migrations run as `driftguard_owner` into a **template database**; each test file gets `CREATE DATABASE … TEMPLATE …`. **Every test body connects as `driftguard_app`.** Named exceptions that use the owner role: the migration test, the lifecycle `RESTRICT` test, the tamper-simulation test, and E6 in §9. Same major version as `docker-compose.yml`; tests do not depend on `docker compose up`. Rejected: per-test transaction rollback. It is fast but cannot test code that opens its own transactions, concurrency, or the pooled-connection behaviour required here.
 
 ### 8.3 Integration tests
 
@@ -538,7 +544,7 @@ OQ12 (provisional tables) was closed by the r2 scope cut.
 ### Design choices made in r3 (no decision needed unless you object)
 
 - **Stable Drizzle line (D20):** the current docs describe the v1 release candidate; the installable `latest` is 0.45.4. Stated in ADR 0008. If you would rather use the RC, say so before implementation.
-- **No `DELETE`/`TRUNCATE` for the app role, and column-level `UPDATE`** on `cases`, `runs`, `run_attempts` (§6). This makes immutability a database guarantee but means purge and deletion jobs need another role.
+- **No `DELETE`/`TRUNCATE` for the app role, and column-level `UPDATE` on every table that has `UPDATE`** (r4 extended this from `cases`, `runs`, `run_attempts` to all nine; §6). This makes immutability a database guarantee but means purge and deletion jobs need another role.
 - **`runs.engine_version`** column added (gap 4 in §3.3).
 - **p95 measurement definition** (§9.2: client-observed, concurrency 1, ≥ 500 samples, random parameters). The budgets themselves are unchanged.
 - **Q4t and Q14** added to the query catalogue (tag-filtered metric; hard-gate scan).
@@ -548,27 +554,47 @@ OQ12 (provisional tables) was closed by the r2 scope cut.
 
 Full evidence (URLs and quoted passages) is in `docs/results/m1-spec-verification-2026-12-14.md`. Summary:
 
-| #       | Item                                                                                       | Status                                                                                               |
-| ------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| V1      | Postgres 17 lacks `uuidv7()`; 18 has it                                                    | Verified. Side note: Postgres 19 is now current; 17 remains supported, spec stays on 17              |
-| V2–V5   | RLS: owner/`FORCE`/`BYPASSRLS`; FK checks bypass RLS; `TRUNCATE` exempt; default-deny      | Verified                                                                                             |
-| V6–V7   | `set_config(..., true)` is transaction-local; `current_setting(..., true)` NULL when unset | Verified                                                                                             |
-| V8      | Empty string vs NULL after a transaction-local set                                         | **Not documented.** Pinned by test P1; `NULLIF` keeps it fail-closed                                 |
-| V9      | `SET` cannot take bind parameters                                                          | Inferred from `PREPARE` docs, not stated directly                                                    |
-| V10     | Two-part custom setting names                                                              | Verified                                                                                             |
-| V11–V12 | Column-level `UPDATE` grants; `ALTER DEFAULT PRIVILEGES` for future objects                | Verified                                                                                             |
-| V13–V14 | `CREATE INDEX CONCURRENTLY` not in a transaction; `NOT VALID`/`VALIDATE` for CHECK and FK  | Verified                                                                                             |
-| V15     | `DROP NOT NULL` is cheap                                                                   | **Not documented.** Measure when the M4 migration is written                                         |
-| V16     | Role options (`NOBYPASSRLS` etc.)                                                          | Verified                                                                                             |
-| V17     | Drizzle release line                                                                       | Decision: stable 0.45.4 / kit 0.31.11 (D20); docs describe v1                                        |
-| V18     | Drizzle RLS API                                                                            | Verified in 0.45.4: `.enableRLS()`, `pgPolicy`; no `FORCE` in docs → custom SQL                      |
-| V19     | Partial indexes, CHECK, composite FKs in schema                                            | Verified in 0.45.4 types                                                                             |
-| V20     | Migrator transaction wrapping                                                              | Verified: all pending migrations in one transaction (0.45.4 source); `CONCURRENTLY` impossible there |
-| V21     | `drizzle-kit check`, `generate --custom`, `migrate`                                        | Verified in 0.31.11; `check` validates history consistency only                                      |
-| V22     | Testcontainers Postgres module; Node engines                                               | Verified                                                                                             |
-| V23     | Turbo per-task `cache: false`; strict env                                                  | Verified; Docker variables must be passed through explicitly                                         |
-| V24     | Vitest projects / `--project`                                                              | Verified                                                                                             |
-| V25     | `uuid` v7                                                                                  | Verified                                                                                             |
-| V26     | Other package versions                                                                     | Recorded (latest on 2026-12-14)                                                                      |
+| #       | Item                                                                                       | Status                                                                                                                                   |
+| ------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| V1      | Postgres 17 lacks `uuidv7()`; 18 has it                                                    | Verified. Side note: Postgres 19 is now current; 17 remains supported, spec stays on 17                                                  |
+| V2–V5   | RLS: owner/`FORCE`/`BYPASSRLS`; FK checks bypass RLS; `TRUNCATE` exempt; default-deny      | Verified                                                                                                                                 |
+| V6–V7   | `set_config(..., true)` is transaction-local; `current_setting(..., true)` NULL when unset | Verified                                                                                                                                 |
+| V8      | Empty string vs NULL after a transaction-local set                                         | **Observed (M1a, test P1, Postgres 17.x):** the empty string `''`, not NULL. Still undocumented; `NULLIF` kept, behaviour pinned by test |
+| V9      | `SET` cannot take bind parameters                                                          | Inferred from `PREPARE` docs, not stated directly                                                                                        |
+| V10     | Two-part custom setting names                                                              | Verified                                                                                                                                 |
+| V11–V12 | Column-level `UPDATE` grants; `ALTER DEFAULT PRIVILEGES` for future objects                | Verified                                                                                                                                 |
+| V13–V14 | `CREATE INDEX CONCURRENTLY` not in a transaction; `NOT VALID`/`VALIDATE` for CHECK and FK  | Verified                                                                                                                                 |
+| V15     | `DROP NOT NULL` is cheap                                                                   | **Not documented.** Measure when the M4 migration is written                                                                             |
+| V16     | Role options (`NOBYPASSRLS` etc.)                                                          | Verified                                                                                                                                 |
+| V17     | Drizzle release line                                                                       | Decision: stable 0.45.4 / kit 0.31.11 (D20); docs describe v1                                                                            |
+| V18     | Drizzle RLS API                                                                            | Verified in 0.45.4: `.enableRLS()`, `pgPolicy`; no `FORCE` in docs → custom SQL                                                          |
+| V19     | Partial indexes, CHECK, composite FKs in schema                                            | Verified in 0.45.4 types                                                                                                                 |
+| V20     | Migrator transaction wrapping                                                              | Verified: all pending migrations in one transaction (0.45.4 source); `CONCURRENTLY` impossible there                                     |
+| V21     | `drizzle-kit check`, `generate --custom`, `migrate`                                        | Verified in 0.31.11; `check` validates history consistency only                                                                          |
+| V22     | Testcontainers Postgres module; Node engines                                               | Verified                                                                                                                                 |
+| V23     | Turbo per-task `cache: false`; strict env                                                  | Verified; Docker variables must be passed through explicitly                                                                             |
+| V24     | Vitest projects / `--project`                                                              | Verified                                                                                                                                 |
+| V25     | `uuid` v7                                                                                  | Verified                                                                                                                                 |
+| V26     | Other package versions                                                                     | Recorded (latest on 2026-12-14)                                                                                                          |
 
-**Still unconfirmed, to be confirmed at implementation (not verifiable without running software):** V8 and V15 (above); the driver's prepared-statement behaviour with Drizzle; exact Testcontainers environment-variable names for Turbo `passThroughEnv`; that the CI runner provides Docker.
+**Still unconfirmed, to be confirmed at implementation (not verifiable without running software):** V15 (above; V8 was settled by P1 in M1a); the driver's prepared-statement behaviour with Drizzle; exact Testcontainers environment-variable names for Turbo `passThroughEnv`; that the CI runner provides Docker.
+
+## 14. Milestone split and the M1b checklist
+
+M1a (database foundation) is implemented: bootstrap, migrations `0000`–`0002`, the Testcontainers harness, role/privilege, tenant meta, structural cross-tenant, RLS, pooled-connection leak (P1–P6), constraint and migration tests, `db:check`, ADRs 0003 and 0008. Its verification output is `docs/results/m1a-verify.txt`.
+
+**M1b checklist** (not started):
+
+- [ ] Repository layer: `withTenant(orgId, fn)` as the package's only export plus tenant-bound repositories (a minimal, unexported `withTenant` exists from M1a); ESLint `no-restricted-imports` so apps cannot import the schema or a raw client; ESLint ban on session-level `SET` / `set_config(..., false)` (the P6a unit test is the interim guard).
+- [ ] `createRun` (atomic manifest, §3.3 r4: compute `planned_attempts` and `suite_hash` before the run `INSERT`), idempotency keys, the same-project checks R1–R3, tests SP1–SP7 and RP1–RP7.
+- [ ] `db:audit` (project-consistency rules, run-pinning invariants).
+- [ ] Cross-tenant repository test, parameterised over every exported repository method (§8.3).
+- [ ] **Enum CHECKs vs TS/Zod unions test:** every `CHECK (col IN (...))` in the database equals the corresponding TypeScript union and Zod enum (D6). M1a tests each CHECK's accept/reject behaviour only; the union side does not exist until `packages/core` has the Zod schemas.
+- [ ] `packages/core`: `canonicalJson()`, hashes, Zod schemas for jsonb (including `gate_policy`), with unit tests.
+- [ ] Nesting/pairing, `gate_mode` vs `tags`, versioning, idempotency (concurrent), lifecycle and untrusted-data integration tests (§8.3).
+- [ ] Seed/bench generator, EXPLAIN plans, p95 budgets (§9), experiments E1–E7.
+- [ ] Decide **FK index policy for `results.attempt_id`**: §5 says a >1M-row FK always has an index with the FK column right after `org_id`, but the only index covering it is the partial unique `(org_id, attempt_id, check_name) WHERE scorer_kind = 'check'`, which the planner cannot use for a join that does not repeat that predicate. M1a followed the explicit §5 index list; measure Q4/Q5 and E1 before adding `results (org_id, attempt_id)`.
+- [ ] Behavioural test for `FORCE ROW LEVEL SECURITY` (needs a non-superuser, non-`BYPASSRLS` owner; M1a verifies it structurally from the catalog only).
+- [ ] ADRs 0004–0007; close the `exactOptionalPropertyTypes` item from ADR 0002.
+- [ ] `CLAUDE.md` Commands update (adds `test:unit`, `test:integration`, `db:*`), for the user's approval.
+- [ ] Confirm that the hosted CI runner provides Docker (first CI run).
