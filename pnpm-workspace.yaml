@@ -26,6 +26,7 @@ catalog:
   typescript-eslint: ^8.75.0
   uuid: ^14.0.3
   vitest: ^5.1.2
+  zod: ^4.6.7
 
 # Dependency build scripts are explicitly denied (supply-chain guard, ERR_PNPM_IGNORED_BUILDS).
 # esbuild ships its binary as a platform optionalDependency; ssh2/cpu-features are optional native

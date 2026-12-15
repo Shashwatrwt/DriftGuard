@@ -1,0 +1,1419 @@
+# M1b-1 verification record (2026-12-15)
+
+Every number below is copied from command output produced in this session. Absolute home paths are replaced by <repo> / <home>.
+
+## Environment
+
+node v26.15.0
+pnpm 12.29.0
+vitest vitest/5.1.2 linux-x64 node-v26.15.0
+docker server 29.10.1
+postgres image: postgres:17-alpine (tests/harness/global-setup.ts)
+  drizzle-orm: ~0.45.4
+  pg: ^8.23.1
+  uuid: ^14.0.3
+  zod: ^4.6.7
+  zod@4.6.7:
+
+
+====================================================================================================
+## 1. RED RUN (tests + throwing stubs, before any implementation)
+
+Counts: core unit 9 passed / 49 failed / 0 skipped / 0 todo; db unit 16 passed / 53 failed / 0 skipped / 0 todo; db integration 116 passed / 0 failed tests / 74 skipped / 0 todo, with 6 FILES failed in beforeAll (Error: not implemented).
+The 74 skipped integration tests never ran: their beforeAll seeding hit the stub, so Vitest skipped them. They are not individually red.
+
+### 1a. core unit (pnpm exec vitest run, packages/core)
+
+
+ RUN  v5.1.2 <repo>/packages/core
+
+ ❯ src/canonical-json.test.ts (19 tests | 19 failed) 12ms
+   ❯ canonicalJson: format (7)
+     × sorts object keys and emits no insignificant whitespace 4ms
+     × is independent of key insertion order, at every depth 0ms
+     × keeps array order (order is data) 0ms
+     × sorts keys by UTF-16 code units, like RFC 8785 0ms
+     × serialises primitives like JSON 0ms
+     × escapes lone surrogates so the output is always well-formed 0ms
+     × distinguishes a missing key from null 0ms
+   ❯ canonicalJson: rejects values that have no canonical JSON form (12)
+     × top-level undefined 2ms
+     × top-level NaN 0ms
+     × top-level Infinity 0ms
+     × top-level bigint 0ms
+     × top-level function 0ms
+     × top-level symbol 0ms
+     × top-level Date 0ms
+     × top-level Map 0ms
+     × top-level class instance 0ms
+     × nested undefined (an omitted key would silently change the hash) 0ms
+     × cycles 0ms
+     × accepts a shared (non-cyclic) reference 0ms
+ ❯ src/hash.test.ts (19 tests | 19 failed) 11ms
+   ❯ sha256Hex (1)
+     × matches the FIPS 180 test vector for "abc" 3ms
+   ❯ caseContentHash (10)
+     × matches a golden value computed outside this code with `printf ... | sha256sum` 1ms
+     × is deterministic and independent of object key order 1ms
+     × treats an absent expected like null 0ms
+     × changing input changes the hash 0ms
+     × changing expected changes the hash 0ms
+     × changing checks changes the hash 0ms
+     × changing gate_mode changes the hash 0ms
+     × changing tags changes the hash 0ms
+     × treats tags as a set: order and duplicates do not matter 0ms
+     × keeps check order significant 0ms
+   ❯ configHash (1)
+     × is key-order independent and content sensitive 0ms
+   ❯ suiteHash (7)
+     × matches a golden value computed outside this code with `printf ... | sha256sum` 0ms
+     × is deterministic 0ms
+     × does not depend on the order the pairs are given in 0ms
+     × changes when a case content hash changes (content-bound, spec §3.3) 0ms
+     × changes when the set of cases changes 0ms
+     × is bound to which case holds which hash (swapping hashes changes it) 0ms
+     × rejects an empty manifest and duplicate case ids 2ms
+ ❯ src/schemas.test.ts (13 tests | 11 failed) 11ms
+   ❯ boundedJsonSchema (untrusted jsonb input) (5)
+     × accepts ordinary JSON 3ms
+     × rejects non-JSON values 1ms
+     × accepts nesting at the depth limit and rejects one level deeper (cleanly, no stack overflow) 0ms
+     × rejects canonical JSON over the byte limit and accepts one at it 0ms
+     × counts bytes, not characters 0ms
+   ❯ gatePolicySchema (2)
+     × defaults to schema_version 1 and neutral 0ms
+     × accepts block and rejects unknown values and unknown keys (M5 fields do not exist yet) 0ms
+   ❯ caseCheckSchema (1)
+     × defaults params to {} and requires name and kind 0ms
+   ❯ tagsSchema (2)
+     × sorts and de-duplicates 0ms
+     × rejects empty, oversized and too many tags 0ms
+   ❯ agentConfigSchema (1)
+     × defaults params and tools; requires prompt and model; rejects unknown keys 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 49 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/canonical-json.test.ts > canonicalJson: format > sorts object keys and emits no insignificant whitespace
+Error: not implemented
+ ❯ canonicalJson src/canonical-json.ts:3:9
+      1| /** STUB (M1b-1 red phase): replaced by the real implementation after …
+      2| export function canonicalJson(_value: unknown): string {
+      3|   throw new Error('not implemented');
+       |         ^
+      4| }
+      5|
+ ❯ src/canonical-json.test.ts:7:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/37]⎯
+
+ FAIL  src/canonical-json.test.ts > canonicalJson: format > is independent of key insertion order, at every depth
+Error: not implemented
+ ❯ canonicalJson src/canonical-json.ts:3:9
+      1| /** STUB (M1b-1 red phase): replaced by the real implementation after …
+      2| export function canonicalJson(_value: unknown): string {
+      3|   throw new Error('not implemented');
+       |         ^
+      4| }
+      5|
+ ❯ src/canonical-json.test.ts:15:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/37]⎯
+
+ FAIL  src/canonical-json.test.ts > canonicalJson: format > keeps array order (order is data)
+Error: not implemented
+ ❯ canonicalJson src/canonical-json.ts:3:9
+      1| /** STUB (M1b-1 red phase): replaced by the real implementation after …
+      2| export function canonicalJson(_value: unknown): string {
+      3|   throw new Error('not implemented');
+       |         ^
+      4| }
+      5|
+ ❯ src/canonical-json.test.ts:19:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/37]⎯
+
+ FAIL  src/canonical-json.test.ts > canonicalJson: format > sorts keys by UTF-16 code units, like RFC 8785
+Error: not implemented
+ ❯ canonicalJson src/canonical-json.ts:3:9
+      1| /** STUB (M1b-1 red phase): replaced by the real implementation after …
+      2| export function canonicalJson(_value: unknown): string {
+      3|   throw new Error('not implemented');
+       |         ^
+      4| }
+      5|
+ ❯ src/canonical-json.test.ts:25:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/37]⎯
+
+ FAIL  src/canonical-json.test.ts > canonicalJson: format > serialises primitives like JSON
+Error: not implemented
+ ❯ canonicalJson src/canonical-json.ts:3:9
+      1| /** STUB (M1b-1 red phase): replaced by the real implementation after …
+      2| export function canonicalJson(_value: unknown): string {
+      3|   throw new Error('not implemented');
+       |         ^
+      4| }
+      5|
+ ❯ src/canonical-json.test.ts:29:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/37]⎯
+
+ FAIL  src/canonical-json.test.ts > canonicalJson: format > escapes lone surrogates so the output is always well-formed
+Error: not implemented
+ ❯ canonicalJson src/canonical-json.ts:3:9
+      1| /** STUB (M1b-1 red phase): replaced by the real implementation after …
+      2| export function canonicalJson(_value: unknown): string {
+      3|   throw new Error('not implemented');
+       |         ^
+      4| }
+      5|
+ ❯ src/canonical-json.test.ts:38:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/37]⎯
+
+ FAIL  src/canonical-json.test.ts > canonicalJson: format > distinguishes a missing key from null
+Error: not implemented
+ ❯ canonicalJson src/canonical-json.ts:3:9
+      1| /** STUB (M1b-1 red phase): replaced by the real implementation after …
+      2| export function canonicalJson(_value: unknown): string {
+      3|   throw new Error('not implemented');
+       |         ^
+      4| }
+      5|
+ ❯ src/canonical-json.test.ts:42:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/37]⎯
+
+ FAIL  src/canonical-json.test.ts > canonicalJson: rejects values that have no canonical JSON form > top-level undefined
+ FAIL  src/canonical-json.test.ts > canonicalJson: rejects values that have no canonical JSON form > top-level NaN
+ FAIL  src/canonical-json.test.ts > canonicalJson: rejects values that have no canonical JSON form > top-level Infinity
+ FAIL  src/canonical-json.test.ts > canonicalJson: rejects values that have no canonical JSON form > top-level bigint
+ FAIL  src/canonical-json.test.ts > canonicalJson: rejects values that have no canonical JSON form > top-level function
+ FAIL  src/canonical-json.test.ts > canonicalJson: rejects values that have no canonical JSON form > top-level symbol
+ FAIL  src/canonical-json.test.ts > canonicalJson: rejects values that have no canonical JSON form > top-level Date
+ FAIL  src/canonical-json.test.ts > canonicalJson: rejects values that have no canonical JSON form > top-level Map
+ FAIL  src/canonical-json.test.ts > canonicalJson: rejects values that have no canonical JSON form > top-level class instance
+AssertionError: expected error to be instance of TypeError
+
+- Expected:
+[Function TypeError]
+
++ Received:
+Error {
+  "message": "not implemented",
+}
+
+ ❯ src/canonical-json.test.ts:58:40
+     56|     ['class instance', new (class Foo {})()],
+     57|   ])('top-level %s', (_name, value) => {
+     58|     expect(() => canonicalJson(value)).toThrow(TypeError);
+       |                                        ^
+     59|   });
+     60|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/37]⎯
+
+ FAIL  src/canonical-json.test.ts > canonicalJson: rejects values that have no canonical JSON form > nested undefined (an omitted key would silently change the hash)
+AssertionError: expected error to be instance of TypeError
+
+- Expected:
+[Function TypeError]
+
++ Received:
+Error {
+  "message": "not implemented",
+}
+
+ ❯ src/canonical-json.test.ts:62:51
+     60|
+     61|   it('nested undefined (an omitted key would silently change the hash)…
+     62|     expect(() => canonicalJson({ a: undefined })).toThrow(TypeError);
+       |                                                   ^
+     63|     expect(() => canonicalJson([undefined])).toThrow(TypeError);
+     64|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/37]⎯
+
+ FAIL  src/canonical-json.test.ts > canonicalJson: rejects values that have no canonical JSON form > cycles
+AssertionError: expected error to be instance of TypeError
+
+- Expected:
+[Function TypeError]
+
++ Received:
+Error {
+  "message": "not implemented",
+}
+
+ ❯ src/canonical-json.test.ts:69:36
+     67|     const o: Record<string, unknown> = {};
+     68|     o.self = o;
+     69|     expect(() => canonicalJson(o)).toThrow(TypeError);
+       |                                    ^
+     70|   });
+     71|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/37]⎯
+
+ FAIL  src/canonical-json.test.ts > canonicalJson: rejects values that have no canonical JSON form > accepts a shared (non-cyclic) reference
+Error: not implemented
+ ❯ canonicalJson src/canonical-json.ts:3:9
+      1| /** STUB (M1b-1 red phase): replaced by the real implementation after …
+      2| export function canonicalJson(_value: unknown): string {
+      3|   throw new Error('not implemented');
+       |         ^
+      4| }
+      5|
+ ❯ src/canonical-json.test.ts:74:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/37]⎯
+
+ FAIL  src/hash.test.ts > sha256Hex > matches the FIPS 180 test vector for "abc"
+Error: not implemented
+ ❯ sha256Hex src/hash.ts:20:9
+     18| /** STUBS (M1b-1 red phase). */
+     19| export function sha256Hex(_text: string): string {
+     20|   throw new Error('not implemented');
+       |         ^
+     21| }
+     22| export function caseContentHash(_content: CaseContent): string {
+ ❯ src/hash.test.ts:16:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/37]⎯
+
+ FAIL  src/hash.test.ts > caseContentHash > matches a golden value computed outside this code with `printf ... | sha256sum`
+Error: not implemented
+ ❯ caseContentHash src/hash.ts:23:9
+     21| }
+     22| export function caseContentHash(_content: CaseContent): string {
+     23|   throw new Error('not implemented');
+       |         ^
+     24| }
+     25| export function configHash(_config: JsonValue): string {
+ ❯ src/hash.test.ts:25:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/37]⎯
+
+ FAIL  src/hash.test.ts > caseContentHash > is deterministic and independent of object key order
+Error: not implemented
+ ❯ caseContentHash src/hash.ts:23:9
+     21| }
+     22| export function caseContentHash(_content: CaseContent): string {
+     23|   throw new Error('not implemented');
+       |         ^
+     24| }
+     25| export function configHash(_config: JsonValue): string {
+ ❯ src/hash.test.ts:38:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/37]⎯
+
+ FAIL  src/hash.test.ts > caseContentHash > treats an absent expected like null
+Error: not implemented
+ ❯ caseContentHash src/hash.ts:23:9
+     21| }
+     22| export function caseContentHash(_content: CaseContent): string {
+     23|   throw new Error('not implemented');
+       |         ^
+     24| }
+     25| export function configHash(_config: JsonValue): string {
+ ❯ src/hash.test.ts:46:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/37]⎯
+
+ FAIL  src/hash.test.ts > caseContentHash > changing input changes the hash
+ FAIL  src/hash.test.ts > caseContentHash > changing expected changes the hash
+ FAIL  src/hash.test.ts > caseContentHash > changing checks changes the hash
+ FAIL  src/hash.test.ts > caseContentHash > changing gate_mode changes the hash
+ FAIL  src/hash.test.ts > caseContentHash > changing tags changes the hash
+Error: not implemented
+ ❯ caseContentHash src/hash.ts:23:9
+     21| }
+     22| export function caseContentHash(_content: CaseContent): string {
+     23|   throw new Error('not implemented');
+       |         ^
+     24| }
+     25| export function configHash(_config: JsonValue): string {
+ ❯ src/hash.test.ts:56:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/37]⎯
+
+ FAIL  src/hash.test.ts > caseContentHash > treats tags as a set: order and duplicates do not matter
+Error: not implemented
+ ❯ caseContentHash src/hash.ts:23:9
+     21| }
+     22| export function caseContentHash(_content: CaseContent): string {
+     23|   throw new Error('not implemented');
+       |         ^
+     24| }
+     25| export function configHash(_config: JsonValue): string {
+ ❯ src/hash.test.ts:60:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/37]⎯
+
+ FAIL  src/hash.test.ts > caseContentHash > keeps check order significant
+Error: not implemented
+ ❯ caseContentHash src/hash.ts:23:9
+     21| }
+     22| export function caseContentHash(_content: CaseContent): string {
+     23|   throw new Error('not implemented');
+       |         ^
+     24| }
+     25| export function configHash(_config: JsonValue): string {
+ ❯ src/hash.test.ts:68:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/37]⎯
+
+ FAIL  src/hash.test.ts > configHash > is key-order independent and content sensitive
+Error: not implemented
+ ❯ configHash src/hash.ts:26:9
+     24| }
+     25| export function configHash(_config: JsonValue): string {
+     26|   throw new Error('not implemented');
+       |         ^
+     27| }
+     28| export function suiteHash(_pairs: readonly SuitePair[]): string {
+ ❯ src/hash.test.ts:76:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/37]⎯
+
+ FAIL  src/hash.test.ts > suiteHash > matches a golden value computed outside this code with `printf ... | sha256sum`
+Error: not implemented
+ ❯ suiteHash src/hash.ts:29:9
+     27| }
+     28| export function suiteHash(_pairs: readonly SuitePair[]): string {
+     29|   throw new Error('not implemented');
+       |         ^
+     30| }
+     31|
+ ❯ src/hash.test.ts:93:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/37]⎯
+
+ FAIL  src/hash.test.ts > suiteHash > is deterministic
+Error: not implemented
+ ❯ suiteHash src/hash.ts:29:9
+     27| }
+     28| export function suiteHash(_pairs: readonly SuitePair[]): string {
+     29|   throw new Error('not implemented');
+       |         ^
+     30| }
+     31|
+ ❯ src/hash.test.ts:99:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/37]⎯
+
+ FAIL  src/hash.test.ts > suiteHash > does not depend on the order the pairs are given in
+Error: not implemented
+ ❯ suiteHash src/hash.ts:29:9
+     27| }
+     28| export function suiteHash(_pairs: readonly SuitePair[]): string {
+     29|   throw new Error('not implemented');
+       |         ^
+     30| }
+     31|
+ ❯ src/hash.test.ts:103:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/37]⎯
+
+ FAIL  src/hash.test.ts > suiteHash > changes when a case content hash changes (content-bound, spec §3.3)
+Error: not implemented
+ ❯ suiteHash src/hash.ts:29:9
+     27| }
+     28| export function suiteHash(_pairs: readonly SuitePair[]): string {
+     29|   throw new Error('not implemented');
+       |         ^
+     30| }
+     31|
+ ❯ src/hash.test.ts:108:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/37]⎯
+
+ FAIL  src/hash.test.ts > suiteHash > changes when the set of cases changes
+Error: not implemented
+ ❯ suiteHash src/hash.ts:29:9
+     27| }
+     28| export function suiteHash(_pairs: readonly SuitePair[]): string {
+     29|   throw new Error('not implemented');
+       |         ^
+     30| }
+     31|
+ ❯ src/hash.test.ts:112:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/37]⎯
+
+ FAIL  src/hash.test.ts > suiteHash > is bound to which case holds which hash (swapping hashes changes it)
+Error: not implemented
+ ❯ suiteHash src/hash.ts:29:9
+     27| }
+     28| export function suiteHash(_pairs: readonly SuitePair[]): string {
+     29|   throw new Error('not implemented');
+       |         ^
+     30| }
+     31|
+ ❯ src/hash.test.ts:123:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/37]⎯
+
+ FAIL  src/hash.test.ts > suiteHash > rejects an empty manifest and duplicate case ids
+AssertionError: expected error to be instance of RangeError
+
+- Expected:
+[Function RangeError]
+
++ Received:
+Error {
+  "message": "not implemented",
+}
+
+ ❯ src/hash.test.ts:127:33
+    125|
+    126|   it('rejects an empty manifest and duplicate case ids', () => {
+    127|     expect(() => suiteHash([])).toThrow(RangeError);
+       |                                 ^
+    128|     expect(() => suiteHash([pairs[0]!, pairs[0]!])).toThrow(RangeError…
+    129|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/37]⎯
+
+ FAIL  src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts ordinary JSON
+Error: not implemented
+ ❯ Object.fn src/schemas.ts:30:11
+     28| const notImplemented = <T>(): z.ZodType<T> =>
+     29|   z.custom<T>(() => {
+     30|     throw new Error('not implemented');
+       |           ^
+     31|   });
+     32|
+ ❯ inst._zod.check ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.fn ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:11:36
+ ❯ ZodCustom._parse ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:135:22
+ ❯ src/schemas.test.ts:50:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/37]⎯
+
+ FAIL  src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > rejects non-JSON values
+Error: not implemented
+ ❯ Object.fn src/schemas.ts:30:11
+     28| const notImplemented = <T>(): z.ZodType<T> =>
+     29|   z.custom<T>(() => {
+     30|     throw new Error('not implemented');
+       |           ^
+     31|   });
+     32|
+ ❯ inst._zod.check ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.<anonymous> ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:43:32
+ ❯ ZodCustom.safeParse ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:141:22
+ ❯ src/schemas.test.ts:57:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/37]⎯
+
+ FAIL  src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts nesting at the depth limit and rejects one level deeper (cleanly, no stack overflow)
+Error: not implemented
+ ❯ Object.fn src/schemas.ts:30:11
+     28| const notImplemented = <T>(): z.ZodType<T> =>
+     29|   z.custom<T>(() => {
+     30|     throw new Error('not implemented');
+       |           ^
+     31|   });
+     32|
+ ❯ inst._zod.check ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.<anonymous> ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:43:32
+ ❯ ZodCustom.safeParse ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:141:22
+ ❯ src/schemas.test.ts:67:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/37]⎯
+
+ FAIL  src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > rejects canonical JSON over the byte limit and accepts one at it
+Error: not implemented
+ ❯ Object.fn src/schemas.ts:30:11
+     28| const notImplemented = <T>(): z.ZodType<T> =>
+     29|   z.custom<T>(() => {
+     30|     throw new Error('not implemented');
+       |           ^
+     31|   });
+     32|
+ ❯ inst._zod.check ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.<anonymous> ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:43:32
+ ❯ ZodCustom.safeParse ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:141:22
+ ❯ src/schemas.test.ts:76:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/37]⎯
+
+ FAIL  src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > counts bytes, not characters
+Error: not implemented
+ ❯ Object.fn src/schemas.ts:30:11
+     28| const notImplemented = <T>(): z.ZodType<T> =>
+     29|   z.custom<T>(() => {
+     30|     throw new Error('not implemented');
+       |           ^
+     31|   });
+     32|
+ ❯ inst._zod.check ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.<anonymous> ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:43:32
+ ❯ ZodCustom.safeParse ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:141:22
+ ❯ src/schemas.test.ts:81:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/37]⎯
+
+ FAIL  src/schemas.test.ts > gatePolicySchema > defaults to schema_version 1 and neutral
+Error: not implemented
+ ❯ Object.fn src/schemas.ts:30:11
+     28| const notImplemented = <T>(): z.ZodType<T> =>
+     29|   z.custom<T>(() => {
+     30|     throw new Error('not implemented');
+       |           ^
+     31|   });
+     32|
+ ❯ inst._zod.check ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.fn ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:11:36
+ ❯ ZodCustom._parse ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:135:22
+ ❯ src/schemas.test.ts:87:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/37]⎯
+
+ FAIL  src/schemas.test.ts > gatePolicySchema > accepts block and rejects unknown values and unknown keys (M5 fields do not exist yet)
+Error: not implemented
+ ❯ Object.fn src/schemas.ts:30:11
+     28| const notImplemented = <T>(): z.ZodType<T> =>
+     29|   z.custom<T>(() => {
+     30|     throw new Error('not implemented');
+       |           ^
+     31|   });
+     32|
+ ❯ inst._zod.check ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.fn ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:11:36
+ ❯ ZodCustom._parse ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:135:22
+ ❯ src/schemas.test.ts:90:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/37]⎯
+
+ FAIL  src/schemas.test.ts > caseCheckSchema > defaults params to {} and requires name and kind
+Error: not implemented
+ ❯ Object.fn src/schemas.ts:30:11
+     28| const notImplemented = <T>(): z.ZodType<T> =>
+     29|   z.custom<T>(() => {
+     30|     throw new Error('not implemented');
+       |           ^
+     31|   });
+     32|
+ ❯ inst._zod.check ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.fn ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:11:36
+ ❯ ZodCustom._parse ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:135:22
+ ❯ src/schemas.test.ts:99:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/37]⎯
+
+ FAIL  src/schemas.test.ts > tagsSchema > sorts and de-duplicates
+Error: not implemented
+ ❯ Object.fn src/schemas.ts:30:11
+     28| const notImplemented = <T>(): z.ZodType<T> =>
+     29|   z.custom<T>(() => {
+     30|     throw new Error('not implemented');
+       |           ^
+     31|   });
+     32|
+ ❯ inst._zod.check ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.fn ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:11:36
+ ❯ ZodCustom._parse ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:135:22
+ ❯ src/schemas.test.ts:112:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/37]⎯
+
+ FAIL  src/schemas.test.ts > tagsSchema > rejects empty, oversized and too many tags
+Error: not implemented
+ ❯ Object.fn src/schemas.ts:30:11
+     28| const notImplemented = <T>(): z.ZodType<T> =>
+     29|   z.custom<T>(() => {
+     30|     throw new Error('not implemented');
+       |           ^
+     31|   });
+     32|
+ ❯ inst._zod.check ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.<anonymous> ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:43:32
+ ❯ ZodCustom.safeParse ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:141:22
+ ❯ src/schemas.test.ts:115:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/37]⎯
+
+ FAIL  src/schemas.test.ts > agentConfigSchema > defaults params and tools; requires prompt and model; rejects unknown keys
+Error: not implemented
+ ❯ Object.fn src/schemas.ts:30:11
+     28| const notImplemented = <T>(): z.ZodType<T> =>
+     29|   z.custom<T>(() => {
+     30|     throw new Error('not implemented');
+       |           ^
+     31|   });
+     32|
+ ❯ inst._zod.check ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.fn ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:11:36
+ ❯ ZodCustom._parse ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:135:22
+ ❯ src/schemas.test.ts:125:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/37]⎯
+
+
+ Test Files  3 failed | 2 passed (5)
+      Tests  49 failed | 9 passed (58)
+   Start at  16:45:45
+   Duration  210ms (import 50%, tests 28%, transform 12%, worker 9%)
+
+
+### 1b. db unit (vitest.unit.config.ts)
+
+
+ RUN  v5.1.2 <repo>/packages/db
+
+ ❯ test/unit/create-run-input.test.ts (32 tests | 31 failed) 19ms
+   ❯ createRunInputSchema (boundary validation) (15)
+     × accepts a minimal valid input and the repeats bounds 1 and MAX_REPEATS 6ms
+     × rejects repeats 0 1ms
+     × rejects repeats above the limit 0ms
+     × rejects fractional repeats 3ms
+     × rejects unknown mode 0ms
+     × rejects unknown trigger 0ms
+     × rejects non-uuid project 0ms
+     × rejects empty engine version 0ms
+     × rejects empty caseIds 0ms
+     × rejects duplicate caseIds 0ms
+     × rejects non-uuid caseId 0ms
+     × rejects negative pr number 0ms
+     × rejects empty idempotency key 0ms
+     × rejects oversized idempotency key 0ms
+     × rejects unknown field 0ms
+   ❯ createRunRequestHash (idempotency request_hash) (12)
+     × is deterministic and ignores the idempotency key itself 0ms
+     × treats caseIds as a set 0ms
+     × treats undefined and null optional fields alike 0ms
+     × differs when repeats differs 0ms
+     × differs when mode differs 0ms
+     × differs when trigger differs 0ms
+     × differs when agent version differs 0ms
+     × differs when dataset differs 0ms
+     × differs when engine version differs 0ms
+     × differs when explicit case set differs 0ms
+     × differs when git sha differs 0ms
+     × differs when pr number differs 0ms
+   ❯ plannedAttempts (3)
+     × is cases x repeats 0ms
+     × allows exactly MAX_PLANNED_ATTEMPTS and rejects one more case 0ms
+     × rejects an empty case set 3ms
+   ❯ attempt insert chunking (bind-parameter budget) (2)
+     × derives rows per INSERT from columns per row, using at most half the limit 0ms
+ ❯ test/unit/boundary-lint.test.ts (27 tests | 22 failed) 51ms
+   ❯ app boundary: apps may import repositories only (16)
+     × rejects: import { Pool } from 'pg'; 18ms
+     × rejects: import pg from 'pg'; 2ms
+     × rejects: import { drizzle } from 'drizzle-orm'; 1ms
+     × rejects: import { drizzle } from 'drizzle-orm/node-postgres'; 1ms
+     × rejects: import { pgTable } from 'drizzle-orm/pg-core'; 1ms
+     × rejects: import { runs } from '@driftguard/db/src/schema/index.js'; 1ms
+     × rejects: import { runs } from '@driftguard/db/dist/schema/index.js'; 1ms
+     × rejects: import { runs } from '@driftguard/db/schema'; 1ms
+     × rejects: export { Pool } from 'pg'; 2ms
+     × rejects: const m = await import('pg'); 3ms
+     × rejects: const pg = require('pg'); 1ms
+     × rejects: const d = require('drizzle-orm/node-postgres'); 1ms
+   ❯ SQL guard: no session-level state in source (11)
+     × rejects: const q = sql`SET app.org_id = 'x'`; 1ms
+     × rejects: const q = 'SET SESSION app.org_id = 1'; 1ms
+     × rejects: const q = 'set session app.org_id = 1'; 1ms
+     × rejects: const q = 'SET ROLE postgres'; 1ms
+     × rejects: const q = 'RESET ROLE'; 1ms
+     × rejects: const q = 'SET SESSION AUTHORIZATION postgres'; 1ms
+     × rejects: const q = 'SET search_path = public'; 1ms
+     × rejects: const q = sql`SELECT set_config('app.org_id', 'x', false)`; 1ms
+     × rejects: const q = sql`SELECT set_config('app.org_id', ${id},false)`; 1ms
+     × rejects any set_config( outside the one allowed file 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 53 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/boundary-lint.test.ts > app boundary: apps may import repositories only > rejects: import { Pool } from 'pg';
+ FAIL  test/unit/boundary-lint.test.ts > app boundary: apps may import repositories only > rejects: import pg from 'pg';
+ FAIL  test/unit/boundary-lint.test.ts > app boundary: apps may import repositories only > rejects: import { drizzle } from 'drizzle-orm';
+ FAIL  test/unit/boundary-lint.test.ts > app boundary: apps may import repositories only > rejects: import { drizzle } from 'drizzle-orm/node-postgres';
+ FAIL  test/unit/boundary-lint.test.ts > app boundary: apps may import repositories only > rejects: import { pgTable } from 'drizzle-orm/pg-core';
+ FAIL  test/unit/boundary-lint.test.ts > app boundary: apps may import repositories only > rejects: import { runs } from '@driftguard/db/src/schema/index.js';
+ FAIL  test/unit/boundary-lint.test.ts > app boundary: apps may import repositories only > rejects: import { runs } from '@driftguard/db/dist/schema/index.js';
+ FAIL  test/unit/boundary-lint.test.ts > app boundary: apps may import repositories only > rejects: import { runs } from '@driftguard/db/schema';
+ FAIL  test/unit/boundary-lint.test.ts > app boundary: apps may import repositories only > rejects: export { Pool } from 'pg';
+ FAIL  test/unit/boundary-lint.test.ts > app boundary: apps may import repositories only > rejects: const m = await import('pg');
+ FAIL  test/unit/boundary-lint.test.ts > app boundary: apps may import repositories only > rejects: const pg = require('pg');
+ FAIL  test/unit/boundary-lint.test.ts > app boundary: apps may import repositories only > rejects: const d = require('drizzle-orm/node-postgres');
+AssertionError: expected 0 to be greater than 0
+ ❯ test/unit/boundary-lint.test.ts:33:30
+     31|     "const d = require('drizzle-orm/node-postgres');",
+     32|   ])('rejects: %s', (code) => {
+     33|     expect(app(code).length).toBeGreaterThan(0);
+       |                              ^
+     34|   });
+     35|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  test/unit/boundary-lint.test.ts > SQL guard: no session-level state in source > rejects: const q = sql`SET app.org_id = 'x'`;
+ FAIL  test/unit/boundary-lint.test.ts > SQL guard: no session-level state in source > rejects: const q = 'SET SESSION app.org_id = 1';
+ FAIL  test/unit/boundary-lint.test.ts > SQL guard: no session-level state in source > rejects: const q = 'set session app.org_id = 1';
+ FAIL  test/unit/boundary-lint.test.ts > SQL guard: no session-level state in source > rejects: const q = 'SET ROLE postgres';
+ FAIL  test/unit/boundary-lint.test.ts > SQL guard: no session-level state in source > rejects: const q = 'RESET ROLE';
+ FAIL  test/unit/boundary-lint.test.ts > SQL guard: no session-level state in source > rejects: const q = 'SET SESSION AUTHORIZATION postgres';
+ FAIL  test/unit/boundary-lint.test.ts > SQL guard: no session-level state in source > rejects: const q = 'SET search_path = public';
+ FAIL  test/unit/boundary-lint.test.ts > SQL guard: no session-level state in source > rejects: const q = sql`SELECT set_config('app.org_id', 'x', false)`;
+ FAIL  test/unit/boundary-lint.test.ts > SQL guard: no session-level state in source > rejects: const q = sql`SELECT set_config('app.org_id', ${id},false)`;
+AssertionError: expected 0 to be greater than 0
+ ❯ test/unit/boundary-lint.test.ts:61:36
+     59|     "const q = sql`SELECT set_config('app.org_id', ${id},false)`;",
+     60|   ])('rejects: %s', (code) => {
+     61|     expect(src(code, true).length).toBeGreaterThan(0);
+       |                                    ^
+     62|   });
+     63|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  test/unit/boundary-lint.test.ts > SQL guard: no session-level state in source > rejects any set_config( outside the one allowed file
+AssertionError: expected 0 to be greater than 0
+ ❯ test/unit/boundary-lint.test.ts:67:7
+     65|     expect(
+     66|       src("const q = sql`SELECT set_config('app.org_id', ${id}, true)`…
+     67|     ).toBeGreaterThan(0);
+       |       ^
+     68|   });
+     69|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > accepts a minimal valid input and the repeats bounds 1 and MAX_REPEATS
+Error: not implemented
+ ❯ Object.fn src/repo/create-run-input.ts:7:9
+      5| /** STUBS (M1b-1 red phase). */
+      6| export const createRunInputSchema: z.ZodType<CreateRunInput> = z.custo…
+      7|   throw new Error('not implemented');
+       |         ^
+      8| });
+      9|
+ ❯ inst._zod.check ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.<anonymous> ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:43:32
+ ❯ ZodCustom.safeParse ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:141:22
+ ❯ test/unit/create-run-input.test.ts:31:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects repeats 0
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects repeats above the limit
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects fractional repeats
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects unknown mode
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects unknown trigger
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects non-uuid project
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects empty engine version
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects empty caseIds
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects duplicate caseIds
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects non-uuid caseId
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects negative pr number
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects empty idempotency key
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects oversized idempotency key
+ FAIL  test/unit/create-run-input.test.ts > createRunInputSchema (boundary validation) > rejects unknown field
+Error: not implemented
+ ❯ Object.fn src/repo/create-run-input.ts:7:9
+      5| /** STUBS (M1b-1 red phase). */
+      6| export const createRunInputSchema: z.ZodType<CreateRunInput> = z.custo…
+      7|   throw new Error('not implemented');
+       |         ^
+      8| });
+      9|
+ ❯ inst._zod.check ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:2614:23
+ ❯ runChecks ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:51:35
+ ❯ inst._zod.run ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js:118:20
+ ❯ Module.<anonymous> ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js:43:32
+ ❯ ZodCustom.safeParse ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js:141:22
+ ❯ test/unit/create-run-input.test.ts:53:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  test/unit/create-run-input.test.ts > createRunRequestHash (idempotency request_hash) > is deterministic and ignores the idempotency key itself
+Error: not implemented
+ ❯ createRunRequestHash src/repo/create-run-input.ts:12:9
+     10| /** sha256 over the canonical, normalised request (idempotency key exc…
+     11| export function createRunRequestHash(_input: CreateRunInput): string {
+     12|   throw new Error('not implemented');
+       |         ^
+     13| }
+     14|
+ ❯ h test/unit/create-run-input.test.ts:59:5
+ ❯ test/unit/create-run-input.test.ts:62:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  test/unit/create-run-input.test.ts > createRunRequestHash (idempotency request_hash) > treats caseIds as a set
+Error: not implemented
+ ❯ createRunRequestHash src/repo/create-run-input.ts:12:9
+     10| /** sha256 over the canonical, normalised request (idempotency key exc…
+     11| export function createRunRequestHash(_input: CreateRunInput): string {
+     12|   throw new Error('not implemented');
+       |         ^
+     13| }
+     14|
+ ❯ h test/unit/create-run-input.test.ts:59:5
+ ❯ test/unit/create-run-input.test.ts:68:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  test/unit/create-run-input.test.ts > createRunRequestHash (idempotency request_hash) > treats undefined and null optional fields alike
+Error: not implemented
+ ❯ createRunRequestHash src/repo/create-run-input.ts:12:9
+     10| /** sha256 over the canonical, normalised request (idempotency key exc…
+     11| export function createRunRequestHash(_input: CreateRunInput): string {
+     12|   throw new Error('not implemented');
+       |         ^
+     13| }
+     14|
+ ❯ h test/unit/create-run-input.test.ts:59:5
+ ❯ test/unit/create-run-input.test.ts:72:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  test/unit/create-run-input.test.ts > createRunRequestHash (idempotency request_hash) > differs when repeats differs
+ FAIL  test/unit/create-run-input.test.ts > createRunRequestHash (idempotency request_hash) > differs when mode differs
+ FAIL  test/unit/create-run-input.test.ts > createRunRequestHash (idempotency request_hash) > differs when trigger differs
+ FAIL  test/unit/create-run-input.test.ts > createRunRequestHash (idempotency request_hash) > differs when agent version differs
+ FAIL  test/unit/create-run-input.test.ts > createRunRequestHash (idempotency request_hash) > differs when dataset differs
+ FAIL  test/unit/create-run-input.test.ts > createRunRequestHash (idempotency request_hash) > differs when engine version differs
+ FAIL  test/unit/create-run-input.test.ts > createRunRequestHash (idempotency request_hash) > differs when explicit case set differs
+ FAIL  test/unit/create-run-input.test.ts > createRunRequestHash (idempotency request_hash) > differs when git sha differs
+ FAIL  test/unit/create-run-input.test.ts > createRunRequestHash (idempotency request_hash) > differs when pr number differs
+Error: not implemented
+ ❯ createRunRequestHash src/repo/create-run-input.ts:12:9
+     10| /** sha256 over the canonical, normalised request (idempotency key exc…
+     11| export function createRunRequestHash(_input: CreateRunInput): string {
+     12|   throw new Error('not implemented');
+       |         ^
+     13| }
+     14|
+ ❯ h test/unit/create-run-input.test.ts:59:5
+ ❯ test/unit/create-run-input.test.ts:87:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  test/unit/create-run-input.test.ts > plannedAttempts > is cases x repeats
+Error: not implemented
+ ❯ plannedAttempts src/repo/create-run-input.ts:17:9
+     15| /** cases x repeats, rejecting a manifest larger than MAX_PLANNED_ATTE…
+     16| export function plannedAttempts(_caseCount: number, _repeats: number):…
+     17|   throw new Error('not implemented');
+       |         ^
+     18| }
+     19|
+ ❯ test/unit/create-run-input.test.ts:93:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  test/unit/create-run-input.test.ts > plannedAttempts > allows exactly MAX_PLANNED_ATTEMPTS and rejects one more case
+Error: not implemented
+ ❯ plannedAttempts src/repo/create-run-input.ts:17:9
+     15| /** cases x repeats, rejecting a manifest larger than MAX_PLANNED_ATTE…
+     16| export function plannedAttempts(_caseCount: number, _repeats: number):…
+     17|   throw new Error('not implemented');
+       |         ^
+     18| }
+     19|
+ ❯ test/unit/create-run-input.test.ts:97:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  test/unit/create-run-input.test.ts > plannedAttempts > rejects an empty case set
+AssertionError: expected error to be instance of EmptyManifestError
+
+- Expected:
+[Function EmptyManifestError]
+
++ Received:
+Error {
+  "message": "not implemented",
+}
+
+ ❯ test/unit/create-run-input.test.ts:105:41
+    103|   });
+    104|   it('rejects an empty case set', () => {
+    105|     expect(() => plannedAttempts(0, 3)).toThrow(EmptyManifestError);
+       |                                         ^
+    106|   });
+    107| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  test/unit/create-run-input.test.ts > attempt insert chunking (bind-parameter budget) > derives rows per INSERT from columns per row, using at most half the limit
+Error: not implemented
+ ❯ attemptChunkRows src/limits.ts:17:9
+     15| /** STUB (red phase). */
+     16| export function attemptChunkRows(): number {
+     17|   throw new Error('not implemented');
+       |         ^
+     18| }
+     19|
+ ❯ test/unit/create-run-input.test.ts:115:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  2 failed | 3 passed (5)
+      Tests  53 failed | 16 passed (69)
+   Start at  16:45:45
+   Duration  291ms (import 56%, tests 29%, transform 10%, worker 5%)
+
+
+### 1c. db integration (vitest.integration.config.ts)
+
+
+ RUN  v5.1.2 <repo>/packages/db
+
+ ❯ test/integration/run-pinning.test.ts (16 tests | 16 skipped) 152ms
+ ❯ test/integration/repo-cross-tenant.test.ts (31 tests | 31 skipped) 153ms
+ ❯ test/integration/repositories.test.ts (11 tests | 11 skipped) 154ms
+ ❯ test/integration/same-project-rules.test.ts (7 tests | 7 skipped) 125ms
+ ❯ test/integration/run-idempotency.test.ts (6 tests | 6 skipped) 182ms
+ ❯ test/integration/run-large-and-bind-limit.test.ts (3 tests | 3 skipped) 101ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/repo-cross-tenant.test.ts [ test/integration/repo-cross-tenant.test.ts ]
+Error: not implemented
+ ❯ Object.notImplemented src/repo/build-repos.ts:5:9
+      3|
+      4| const notImplemented = (): never => {
+      5|   throw new Error('not implemented');
+       |         ^
+      6| };
+      7|
+ ❯ test/harness/fixtures.ts:36:18
+ ❯ src/database.ts:25:66
+ ❯ src/tenant/with-tenant.ts:26:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/repo-cross-tenant.test.ts:22:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/integration/repositories.test.ts [ test/integration/repositories.test.ts ]
+Error: not implemented
+ ❯ Object.notImplemented src/repo/build-repos.ts:5:9
+      3|
+      4| const notImplemented = (): never => {
+      5|   throw new Error('not implemented');
+       |         ^
+      6| };
+      7|
+ ❯ test/integration/repositories.test.ts:23:50
+ ❯ src/database.ts:25:66
+ ❯ src/tenant/with-tenant.ts:26:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/repositories.test.ts:23:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/integration/run-idempotency.test.ts [ test/integration/run-idempotency.test.ts ]
+Error: not implemented
+ ❯ Object.notImplemented src/repo/build-repos.ts:5:9
+      3|
+      4| const notImplemented = (): never => {
+      5|   throw new Error('not implemented');
+       |         ^
+      6| };
+      7|
+ ❯ test/harness/fixtures.ts:36:18
+ ❯ src/database.ts:25:66
+ ❯ src/tenant/with-tenant.ts:26:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/run-idempotency.test.ts:22:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/integration/run-large-and-bind-limit.test.ts [ test/integration/run-large-and-bind-limit.test.ts ]
+Error: not implemented
+ ❯ Object.notImplemented src/repo/build-repos.ts:5:9
+      3|
+      4| const notImplemented = (): never => {
+      5|   throw new Error('not implemented');
+       |         ^
+      6| };
+      7|
+ ❯ test/harness/fixtures.ts:36:18
+ ❯ src/database.ts:25:66
+ ❯ src/tenant/with-tenant.ts:26:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/run-large-and-bind-limit.test.ts:24:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/integration/run-pinning.test.ts [ test/integration/run-pinning.test.ts ]
+Error: not implemented
+ ❯ Object.notImplemented src/repo/build-repos.ts:5:9
+      3|
+      4| const notImplemented = (): never => {
+      5|   throw new Error('not implemented');
+       |         ^
+      6| };
+      7|
+ ❯ test/harness/fixtures.ts:36:18
+ ❯ src/database.ts:25:66
+ ❯ src/tenant/with-tenant.ts:26:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/run-pinning.test.ts:34:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/integration/same-project-rules.test.ts [ test/integration/same-project-rules.test.ts ]
+Error: not implemented
+ ❯ Object.notImplemented src/repo/build-repos.ts:5:9
+      3|
+      4| const notImplemented = (): never => {
+      5|   throw new Error('not implemented');
+       |         ^
+      6| };
+      7|
+ ❯ test/harness/fixtures.ts:36:18
+ ❯ src/database.ts:25:66
+ ❯ src/tenant/with-tenant.ts:26:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/same-project-rules.test.ts:34:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  6 failed | 9 passed (15)
+      Tests  116 passed | 74 skipped (190)
+   Start at  16:45:15
+   Duration  5.07s (tests 70%, import 23%, transform 6%, worker 1%)
+
+    Isolate  15 workers spawned · ~94ms startup each (spawn + environment, per file)
+             at least ~375ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+====================================================================================================
+## 2. GREEN
+
+### 2a. Per-suite counts, three consecutive full `pnpm test` runs, all exit 0
+
+run 1:
+ Test Files  5 passed (5)
+      Tests  58 passed (58)
+ Test Files  5 passed (5)
+      Tests  69 passed (69)
+ Test Files  15 passed (15)
+      Tests  190 passed (190)
+
+run 2:
+ Test Files  5 passed (5)
+      Tests  58 passed (58)
+ Test Files  5 passed (5)
+      Tests  69 passed (69)
+ Test Files  15 passed (15)
+      Tests  190 passed (190)
+
+run 3:
+ Test Files  5 passed (5)
+      Tests  58 passed (58)
+ Test Files  5 passed (5)
+      Tests  69 passed (69)
+ Test Files  15 passed (15)
+      Tests  190 passed (190)
+
+### 2b. `pnpm test` full output (run 3)
+
+$ turbo run test:unit test:integration
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/tsconfig
+   • Running test:unit, test:integration in 4 packages
+   • Remote caching disabled
+
+@driftguard/core:test:unit: cache hit, replaying logs fb5b5647e97ec166
+@driftguard/core:test:unit: $ vitest run
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit:  RUN  v5.1.2 <repo>/packages/core
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit:  ✓ src/never.test.ts (3 tests) 6ms
+@driftguard/core:test:unit:  ✓ src/result.test.ts (4 tests) 10ms
+@driftguard/core:test:unit:  ✓ src/hash.test.ts (19 tests) 21ms
+@driftguard/core:test:unit:  ✓ src/schemas.test.ts (13 tests) 40ms
+@driftguard/core:test:unit:  ✓ src/canonical-json.test.ts (19 tests) 9ms
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit:  Test Files  5 passed (5)
+@driftguard/core:test:unit:       Tests  58 passed (58)
+@driftguard/core:test:unit:    Start at  16:59:25
+@driftguard/core:test:unit:    Duration  835ms (import 59%, transform 18%, tests 13%, worker 10%)
+@driftguard/core:test:unit: 
+@driftguard/core:build: cache hit, replaying logs 73b3cf21b5c45164
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/db:test:integration: cache bypass, force executing 97d378498168ed41
+@driftguard/db:test:unit: cache hit, replaying logs a1c4a8b8246fa592
+@driftguard/db:test:unit: $ vitest run --config vitest.unit.config.ts
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit:  RUN  v5.1.2 <repo>/packages/db
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit:  ✓ test/unit/source-guard.test.ts (4 tests) 7ms
+@driftguard/db:test:unit:  ✓ test/unit/privilege-snapshot-vs-spec.test.ts (3 tests) 6ms
+@driftguard/db:test:unit:  ✓ test/unit/create-run-input.test.ts (32 tests) 18ms
+@driftguard/db:test:unit:  ✓ test/unit/boundary-lint.test.ts (27 tests) 249ms
+@driftguard/db:test:unit:  ✓ test/unit/public-api.test.ts (3 tests) 4ms
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit:  Test Files  5 passed (5)
+@driftguard/db:test:unit:       Tests  69 passed (69)
+@driftguard/db:test:unit:    Start at  16:59:25
+@driftguard/db:test:unit:    Duration  1.12s (import 55%, tests 24%, transform 17%, worker 4%)
+@driftguard/db:test:unit: 
+@driftguard/db:test:integration: $ vitest run --config vitest.integration.config.ts
+@driftguard/db:test:integration: 
+@driftguard/db:test:integration:  RUN  v5.1.2 <repo>/packages/db
+@driftguard/db:test:integration: 
+@driftguard/db:test:integration:  ✓ test/integration/repo-cross-tenant.test.ts (31 tests) 973ms
+@driftguard/db:test:integration:  ✓ test/integration/pooled-connection-leak.test.ts (6 tests) 1251ms
+@driftguard/db:test:integration:    ✓ P4: interleaving under concurrency (1)
+@driftguard/db:test:integration:      ✓ a few hundred overlapping calls for orgs A and B only ever see their own tenant and rows 969ms
+@driftguard/db:test:integration:  ✓ test/integration/run-pinning.test.ts (16 tests) 547ms
+@driftguard/db:test:integration:  ✓ test/integration/repositories.test.ts (11 tests) 620ms
+@driftguard/db:test:integration:  ✓ test/integration/constraints.test.ts (21 tests) 440ms
+@driftguard/db:test:integration:  ✓ test/integration/run-idempotency.test.ts (6 tests) 563ms
+@driftguard/db:test:integration:  ✓ test/integration/migrations.test.ts (4 tests) 314ms
+@driftguard/db:test:integration:  ✓ test/integration/same-project-rules.test.ts (7 tests) 281ms
+@driftguard/db:test:integration:  ✓ test/integration/cross-tenant-structural.test.ts (3 tests) 217ms
+@driftguard/db:test:integration:  ✓ test/integration/force-rls-behavioural.test.ts (21 tests) 253ms
+@driftguard/db:test:integration:  ✓ test/integration/run-large-and-bind-limit.test.ts (3 tests) 4019ms
+@driftguard/db:test:integration:    ✓ large manifest (1)
+@driftguard/db:test:integration:      ✓ 100 cases x 250 repeats = 25,000 attempts: all written, once, in one atomic createRun 3351ms
+@driftguard/db:test:integration:  ✓ test/integration/rls-behaviour.test.ts (29 tests) 523ms
+@driftguard/db:test:integration:  ✓ test/integration/tenant-meta.test.ts (6 tests) 275ms
+@driftguard/db:test:integration:  ✓ test/integration/00-roles-and-privileges.test.ts (24 tests) 469ms
+@driftguard/db:test:integration:  ✓ test/integration/repo-enum-checks.test.ts (2 tests) 70ms
+@driftguard/db:test:integration: 
+@driftguard/db:test:integration:  Test Files  15 passed (15)
+@driftguard/db:test:integration:       Tests  190 passed (190)
+@driftguard/db:test:integration:    Start at  16:59:40
+@driftguard/db:test:integration:    Duration  7.02s (tests 83%, import 16%, transform 1%)
+@driftguard/db:test:integration: 
+@driftguard/db:test:integration:     Isolate  15 workers spawned · ~103ms startup each (spawn + environment, per file)
+@driftguard/db:test:integration:              at least ~412ms faster with isolate: false — reuses workers across files instead of one per file
+@driftguard/db:test:integration: 
+
+ Tasks:    4 successful, 4 total
+Cached:    3 cached, 4 total
+  Time:    7.825s
+
+
+### 2c. `pnpm lint` (exit 0)
+
+$ turbo run lint
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/tsconfig
+   • Running lint in 4 packages
+   • Remote caching disabled
+
+@driftguard/core:lint: cache miss, executing dd802560b421f426
+@driftguard/db:lint: cache miss, executing df48dd649cd50e40
+@driftguard/core:lint: $ eslint . --max-warnings 0
+@driftguard/db:lint: $ eslint . --max-warnings 0
+
+ Tasks:    2 successful, 2 total
+Cached:    0 cached, 2 total
+  Time:    4.442s
+
+
+### 2d. `pnpm typecheck` (exit 0; exactOptionalPropertyTypes now on in packages/tsconfig/base.json)
+
+$ turbo run typecheck
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/tsconfig
+   • Running typecheck in 4 packages
+   • Remote caching disabled
+
+@driftguard/core:build: cache miss, executing 73b3cf21b5c45164
+@driftguard/core:typecheck: cache miss, executing 34855e3306c03b59
+@driftguard/core:typecheck: $ tsc --noEmit
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/db:typecheck: cache miss, executing 9207f2b84029a4ae
+@driftguard/db:typecheck: $ tsc --noEmit
+
+ Tasks:    3 successful, 3 total
+Cached:    0 cached, 3 total
+  Time:    3.092s
+
+
+### 2e. `pnpm format:check`
+
+`pnpm format:check` fails on ONE file that is not part of this change: .claude/settings.local.json. It is untracked, git-ignored only by the user's global git ignore (`git check-ignore -v`), created 2026-12-15 16:34 during this session, and not covered by .prettierignore. The same command passed in M1a (docs/results/m1a-verify.txt) when the file did not exist. I did not touch it. With it excluded:
+
+Checking formatting...
+All matched files use Prettier code style!
+
+
+### 2f. `pnpm --filter @driftguard/db db:check` (migrations: history consistent, generate produces no diff) and `pnpm build`
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '<repo>/packages/db/drizzle.config.ts'
+Everything's fine 🐶🔥
+db:check ok: history consistent, generate produces no diff
+ Tasks:    2 successful, 2 total
+Cached:    2 cached, 2 total
+  Time:    19ms >>> FULL TURBO
+
+
+### 2g. Turbo input for the ESLint-rule unit test
+
+packages/db/turbo.json test:unit inputs: $TURBO_DEFAULT$, $TURBO_ROOT$/docs/M1_SPEC.md (M1a), and now $TURBO_ROOT$/packages/eslint-config/** (test/unit/boundary-lint.test.ts imports @driftguard/eslint-config/boundaries). Probe: after a first cached run, appending a comment line to packages/eslint-config/boundaries.js turned `@driftguard/db:test:unit: cache hit` into `cache miss, executing`; the file was restored byte-for-byte. Honest note: with the extra input REMOVED the same edit also produced a cache miss, so Turbo already picks up changes of this workspace dependency; the explicit input is kept as the documented, checked guarantee, but this probe does not prove it was necessary.
+
+====================================================================================================
+## 3. BIND-PARAMETER LIMIT AND CHUNK SIZE
+
+Protocol fact: the Bind message carries the number of parameter values as a 16-bit integer, so 65,535 is the maximum. Pinned empirically by test/integration/run-large-and-bind-limit.test.ts on postgres:17-alpine + node-postgres (pg 8.23.1): an ARRAY[$1::int .. $65535::int] query returns cardinality 65535 and 65,536 parameters are rejected (an earlier draft of the probe hit the separate 1,664-entry SELECT-list limit, error 54011, and was rewritten).
+Chunk size: attempt rows bind 6 columns (org_id, id, run_id, case_id, repeat_index, status); rows per INSERT = floor(65535 * 0.5 / 6) = 5461 (32,766 parameters, 50% margin). Large-run test: 100 cases x 250 repeats = 25,000 attempts (> 20,000, 5 chunks), all present, once, distinct (case, repeat) = 25,000.
+
+====================================================================================================
+## 4. SABOTAGE PROOFS (in a copy of the repo OUTSIDE the repo; copy deleted afterwards)
+
+Method: rsync copy of the working tree (no .git) under the session scratchpad; for each sabotage one edit is applied to the copy, core is rebuilt where core changed, all three suites are run (vitest --reporter=json), then the edited file is restored from the real repo. Control (unsabotaged copy) first: core 58/0, db unit 69/0, db integration 190/0 (passed/failed). Script: <scratch>/tools/sabotage.py.
+
+### S1-hash-ignores-case-content
+caseContentHash ignores input, expected and checks
+  core-unit: passed 53, failed 5, skipped 0, todo 0
+    FAILED core/src/hash.test.ts (5):
+      - caseContentHash matches a golden value computed outside this code with `printf ... | sha256sum`
+      - caseContentHash changing input changes the hash
+      - caseContentHash changing expected changes the hash
+      - caseContentHash changing checks changes the hash
+      - caseContentHash keeps check order significant
+  db-unit: passed 69, failed 0, skipped 0, todo 0
+  db-integration: passed 187, failed 3, skipped 0, todo 0
+    FAILED db/test/integration/repositories.test.ts (1):
+      - cases createRevision numbers revisions, reuses identical content, tags are a set; listLatest respects retire
+    FAILED db/test/integration/run-pinning.test.ts (2):
+      - createRun pins the manifest default resolution = latest non-retired revision of every key (Q6); an explicit list may pin a retired one
+      - RP2: suite_hash is bound to case content, not to repeats or retirement changes when a case gets a new revision, flips gate_mode, or changes tags; iden
+
+### S2-createRun-not-transactional
+withTenant runs without BEGIN/COMMIT (autocommit, session-level tenant)
+  core-unit: passed 58, failed 0, skipped 0, todo 0
+  db-unit: passed 68, failed 1, skipped 0, todo 0
+    FAILED db/test/unit/source-guard.test.ts (1):
+      - P6a source guard finds no session-level SET or set_config(..., false) in src/
+  db-integration: passed 186, failed 4, skipped 0, todo 0
+    FAILED db/test/integration/constraints.test.ts (1):
+      - CHECK constraints accept valid rows and reject invalid ones (23514) run_attempts: valid variants are accepted
+    FAILED db/test/integration/pooled-connection-leak.test.ts (1):
+      - P1-P3: a released connection is clean P2 rollback on error: fn throws inside withTenant(A)
+    FAILED db/test/integration/rls-behaviour.test.ts (1):
+      - fail closed withTenant rejects a non-uuid orgId before touching the database
+    FAILED db/test/integration/run-pinning.test.ts (1):
+      - RP1: createRun is atomic a fault after the run row and some attempts leaves no run and no attempts; without the fault it succeeds
+
+### S3-repository-returns-raw-handle
+orgs.get returns the row plus the transaction object
+  core-unit: passed 58, failed 0, skipped 0, todo 0
+  db-unit: passed 69, failed 0, skipped 0, todo 0
+  db-integration: passed 161, failed 29, skipped 0, todo 0
+    FAILED db/test/integration/repo-cross-tenant.test.ts (29):
+      - org A using org B ids, slugs and idempotency key orgs.create: never reaches B, returns plain data
+      - org A using org B ids, slugs and idempotency key orgs.get: never reaches B, returns plain data
+      - org A using org B ids, slugs and idempotency key projects.create: never reaches B, returns plain data
+      - org A using org B ids, slugs and idempotency key projects.get: never reaches B, returns plain data
+      - org A using org B ids, slugs and idempotency key projects.getBySlug: never reaches B, returns plain data
+      - org A using org B ids, slugs and idempotency key projects.list: never reaches B, returns plain data
+      ... and 23 more
+
+### S3b-package-exports-the-schema
+src/index.ts exports the Drizzle schema (a raw table handle)
+  core-unit: passed 58, failed 0, skipped 0, todo 0
+  db-unit: passed 68, failed 1, skipped 0, todo 0
+    FAILED db/test/unit/public-api.test.ts (1):
+      - @driftguard/db public surface exports exactly the allow-listed runtime names (adding one is a deliberate edit here)
+  db-integration: passed 190, failed 0, skipped 0, todo 0
+
+### S4-FORCE-RLS-removed
+migration 0002 without FORCE ROW LEVEL SECURITY
+  core-unit: passed 58, failed 0, skipped 0, todo 0
+  db-unit: passed 69, failed 0, skipped 0, todo 0
+  db-integration: passed 170, failed 20, skipped 0, todo 0
+    FAILED db/test/integration/force-rls-behavioural.test.ts (19):
+      - FORCE ROW LEVEL SECURITY binds the table owner orgs: owner with no tenant sees 0 rows
+      - FORCE ROW LEVEL SECURITY binds the table owner projects: owner with no tenant sees 0 rows
+      - FORCE ROW LEVEL SECURITY binds the table owner datasets: owner with no tenant sees 0 rows
+      - FORCE ROW LEVEL SECURITY binds the table owner cases: owner with no tenant sees 0 rows
+      - FORCE ROW LEVEL SECURITY binds the table owner agents: owner with no tenant sees 0 rows
+      - FORCE ROW LEVEL SECURITY binds the table owner agent_versions: owner with no tenant sees 0 rows
+      ... and 13 more
+    FAILED db/test/integration/tenant-meta.test.ts (1):
+      - tenant structure, from pg_catalog every table has RLS enabled AND forced, and one tenant_isolation policy with USING and WITH CHECK
+
+### S5-idempotency-request-hash-not-compared
+replay never compares request_hash
+  core-unit: passed 58, failed 0, skipped 0, todo 0
+  db-unit: passed 69, failed 0, skipped 0, todo 0
+  db-integration: passed 188, failed 2, skipped 0, todo 0
+    FAILED db/test/integration/run-idempotency.test.ts (2):
+      - createRun idempotency, sequential same key with a different request is an IdempotencyConflictError and writes nothing
+      - createRun idempotency, concurrent (separate connections) parallel calls with the same key but different requests: one wins, the others get Idempotency
+
+### S6-R1-check-skipped
+createRun skips the R1 same-project check
+  core-unit: passed 58, failed 0, skipped 0, todo 0
+  db-unit: passed 69, failed 0, skipped 0, todo 0
+  db-integration: passed 189, failed 1, skipped 0, todo 0
+    FAILED db/test/integration/same-project-rules.test.ts (1):
+      - same-project rules (org-only tenancy, enforced by the repository) SP1/R1: a dataset from another project (same org) is rejected and nothing is written
+
+### S7-chunk-size-above-bind-limit
+BIND_PARAM_SAFETY 0.5 -> 2.5 (chunk of 27,306 rows = 163,836 parameters)
+  core-unit: passed 58, failed 0, skipped 0, todo 0
+  db-unit: passed 68, failed 1, skipped 0, todo 0
+    FAILED db/test/unit/create-run-input.test.ts (1):
+      - attempt insert chunking (bind-parameter budget) derives rows per INSERT from columns per row, using at most half the limit
+  db-integration: passed 188, failed 2, skipped 0, todo 0
+    FAILED db/test/integration/run-large-and-bind-limit.test.ts (2):
+      - PostgreSQL bind-parameter limit (characterisation on this server + driver) one chunk of attempt rows stays under half the limit
+      - large manifest 100 cases x 250 repeats = 25,000 attempts: all written, once, in one atomic createRun
+
+Note on S3b: in the first sabotage-all pass the db-integration phase of S3b produced no result file (0 tests, a harness hiccup, not a test outcome). Re-running S3b alone gave db unit 68 passed / 1 failed and db integration 190 passed / 0 failed; the re-run is what is shown above. S3b is a unit-level guard (the export allow-list).
+
+### Mapping: which sabotage makes a test fail in each of the 6 files that were skipped in the red run
+
+| file | sabotage | failing test(s) |
+|---|---|---|
+| repo-cross-tenant.test.ts | S3 repository returns a raw handle | 29 fail. The intended one: 'orgs.get: never reaches B, returns plain data' fails on `result.tx must be a plain object`. The other 28 probes fail collaterally: their before/after snapshot of org B now contains the live transaction object, so the 'org B data must be unchanged' comparison fails. |
+| repositories.test.ts | S1 hash ignores case content | cases > createRevision numbers revisions, reuses identical content ... |
+| same-project-rules.test.ts | S6 R1 check skipped | SP1/R1: a dataset from another project is rejected |
+| run-pinning.test.ts | S1 hash ignores case content (2 tests) and S2 not transactional (1 test) | S1: 'default resolution ...' and 'RP2 ... changes when a case gets a new revision'; S2: 'RP1: createRun is atomic ...' |
+| run-idempotency.test.ts | S5 request hash not compared | sequential 'same key with a different request is an IdempotencyConflictError' and concurrent 'parallel calls with the same key but different requests' |
+| run-large-and-bind-limit.test.ts | S7 chunk size above the bind limit | 'large manifest 100 cases x 250 repeats = 25,000 attempts' and 'one chunk ... stays under half the limit' |
+
+FORCE (S4): fails the BEHAVIOURAL test, not only the catalog test: force-rls-behavioural.test.ts 19 failed (e.g. 'orgs: owner with no tenant sees 0 rows') AND tenant-meta.test.ts 1 failed (catalog).
+S2 is stronger than the name suggests: it removes BEGIN/COMMIT and uses a session-level tenant for ALL of withTenant, so besides RP1 it also trips source-guard (P6a), constraints, pooled-connection-leak (P2) and rls-behaviour tests. A createRun-only variant (the transaction removed from just that method) is not possible without changing how every repository obtains its transaction.
+
+====================================================================================================
+## 5. WHAT THIS DOES NOT SHOW
+
+- db:audit and everything that needs it (SP4-SP6, RP4, RP5), Q2-Q5/Q7/Q9/Q13/Q14, RP6, RP7's compatibility helper, EXPLAIN and budgets: M1b-2, not done.
+- createRun time at 100,000 planned attempts is NOT measured; MAX_PLANNED_ATTEMPTS = 100,000 is provisional (ADR 0005) until M1b-2 measures it. The 25,000-attempt test passed; no timing is claimed.
+- Hosted CI Docker availability is not confirmed.
+- Concurrency tests (6 parallel same-key calls x 5 rounds; 4 parallel different-request calls x 5 rounds) passed in every run, but a pass is not a proof of the absence of races.
