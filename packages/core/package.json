@@ -19,6 +19,9 @@
     "test:unit": "vitest run",
     "test:coverage": "vitest run --coverage"
   },
+  "dependencies": {
+    "zod": "catalog:"
+  },
   "devDependencies": {
     "@driftguard/eslint-config": "workspace:*",
     "@driftguard/tsconfig": "workspace:*",
