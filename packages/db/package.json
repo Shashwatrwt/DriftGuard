@@ -3,6 +3,15 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
@@ -15,8 +24,11 @@
     "db:check": "tsx scripts/check-migrations.ts"
   },
   "dependencies": {
+    "@driftguard/core": "workspace:*",
     "drizzle-orm": "catalog:",
-    "pg": "catalog:"
+    "pg": "catalog:",
+    "uuid": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@driftguard/eslint-config": "workspace:*",
@@ -29,7 +41,6 @@
     "testcontainers": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
-    "uuid": "catalog:",
     "vitest": "catalog:"
   }
 }
