@@ -25,6 +25,12 @@ export interface TestDb {
   ownerUrl: string;
   /** Roles are cluster-wide; this runs bootstrap + migrations on an EMPTY database (migration test). */
   bootstrapAndMigrate(): Promise<void>;
+  /**
+   * FORCE behavioural test only (spec §14): gives ownership of every public table to a fresh
+   * NOSUPERUSER NOBYPASSRLS login role and returns its URL. Done with the harness superuser; the role is
+   * dropped with the database.
+   */
+  makeNonBypassOwner(): Promise<{ role: string; url: string }>;
   drop(): Promise<void>;
 }
 
@@ -47,6 +53,7 @@ export async function createTestDatabase(options?: { template?: boolean }): Prom
     await admin.end();
   }
 
+  const extraRoles: string[] = [];
   return {
     name,
     appUrl: urlFor(h, APP_ROLE, name),
@@ -59,11 +66,44 @@ export async function createTestDatabase(options?: { template?: boolean }): Prom
       });
       await runMigrations(urlFor(h, OWNER_ROLE, name));
     },
+    async makeNonBypassOwner() {
+      const role = `t_fo_${randomBytes(5).toString('hex')}`;
+      const password = randomBytes(12).toString('hex');
+      const sup = new pg.Client({ connectionString: urlFor(h, 'postgres', name) });
+      await sup.connect();
+      try {
+        await sup.query(
+          `CREATE ROLE ${role} LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD '${password}'`,
+        );
+        extraRoles.push(role);
+        const tables = await sup.query<{ tablename: string }>(
+          "SELECT tablename FROM pg_tables WHERE schemaname = 'public'",
+        );
+        for (const t of tables.rows)
+          await sup.query(`ALTER TABLE public.${t.tablename} OWNER TO ${role}`);
+        await sup.query(`GRANT ALL ON SCHEMA public TO ${role}`);
+      } finally {
+        await sup.end();
+      }
+      return { role, url: `postgres://${role}:${password}@${h.host}:${String(h.port)}/${name}` };
+    },
     async drop() {
       const dropper = new pg.Client({ connectionString: urlFor(h, 'postgres', 'postgres') });
       await dropper.connect();
       try {
+        // Let graceful disconnects (pool.end()) finish first: forcing the drop while a backend is still
+        // reading its Terminate message makes the server send a 57P01 FATAL to an already-closed client,
+        // which node-postgres reports as an unhandled 'error' event.
+        for (let i = 0; i < 40; i++) {
+          const { rows } = await dropper.query<{ n: string }>(
+            'SELECT count(*) AS n FROM pg_stat_activity WHERE datname = $1',
+            [name],
+          );
+          if (Number(rows[0]?.n) === 0) break;
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
         await dropper.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
+        for (const role of extraRoles) await dropper.query(`DROP ROLE IF EXISTS ${role}`);
       } finally {
         await dropper.end();
       }

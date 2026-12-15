@@ -1,3 +1,4 @@
+import type { GatePolicy } from '@driftguard/core';
 import {
   foreignKey,
   jsonb,
@@ -23,10 +24,7 @@ export const orgs = pgTable(
   () => [tenantPolicy('id')],
 ).enableRLS();
 
-export interface GatePolicy {
-  schema_version: number;
-  on_inconclusive: 'neutral' | 'block';
-}
+export type { GatePolicy };
 
 export const projects = pgTable(
   'projects',
