@@ -4,10 +4,16 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./index.js"
+    ".": "./index.js",
+    "./boundaries": {
+      "types": "./boundaries.d.ts",
+      "default": "./boundaries.js"
+    }
   },
   "files": [
-    "index.js"
+    "index.js",
+    "boundaries.js",
+    "boundaries.d.ts"
   ],
   "dependencies": {
     "@eslint/js": "catalog:",

@@ -8,9 +8,15 @@ Status: accepted (M0)
 
 `useUnknownInCatchVariables` is implied by `strict`.
 
-## `exactOptionalPropertyTypes` is deferred
+## `exactOptionalPropertyTypes` is enabled (decided in M1b-1)
 
-It catches real bugs but often fights generated types from ORMs and validation libraries. Revisit in M1 once Drizzle and Zod are in the same codebase, then record the outcome here.
+It was deferred at M0 because it often fights generated types from ORMs and validation libraries. M1b-1
+time-boxed the trial against the real code (Drizzle 0.45 + Zod 4): turning it on produced **one** error in
+`packages/db` and none in `packages/core`. Zod writes optional fields as `x?: T | undefined`, which the
+hand-written input interfaces (`x?: T`) rejected. Fix: optional properties of repository input types are
+declared `x?: T | undefined`, meaning "may be omitted or passed as undefined"; nothing else changed. It is now
+in `packages/tsconfig/base.json` for every package. The benefit is that `{ x: undefined }` and an omitted `x`
+are no longer silently the same type, which matters where an omitted key changes a hash or an UPDATE.
 
 ## TypeScript is held at 6.x
 

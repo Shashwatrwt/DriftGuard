@@ -3,7 +3,11 @@
   "extends": ["//"],
   "tasks": {
     "test:unit": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/M1_SPEC.md"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/docs/M1_SPEC.md",
+        "$TURBO_ROOT$/packages/eslint-config/**"
+      ]
     }
   }
 }
