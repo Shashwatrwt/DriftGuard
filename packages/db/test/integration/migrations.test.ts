@@ -51,6 +51,22 @@ describe('migrations', () => {
     expect(Number(applied.rows[0]?.n)).toBe(journal.entries.length);
   });
 
+  it('migration 0003: the three jsonb size CHECKs are validated and use the 1.5 MiB text limit', async () => {
+    const { rows } = await owner.query<{ conname: string; convalidated: boolean; def: string }>(
+      `SELECT conname, convalidated, pg_get_constraintdef(oid) AS def FROM pg_constraint
+       WHERE conname LIKE '%\\_size\\_check' ORDER BY conname`,
+    );
+    expect(rows.map((r) => r.conname)).toEqual([
+      'cases_input_size_check',
+      'results_details_size_check',
+      'run_attempts_output_size_check',
+    ]);
+    for (const row of rows) {
+      expect(row.convalidated, row.conname).toBe(true);
+      expect(row.def, row.conname).toContain('<= 1572864');
+    }
+  });
+
   it('re-applying is a no-op', async () => {
     const before = await owner.query(
       'SELECT id, hash, created_at FROM drizzle.__drizzle_migrations ORDER BY id',

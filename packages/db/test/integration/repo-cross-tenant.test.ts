@@ -219,7 +219,82 @@ const PROBES: Record<string, Probe[]> = {
       }),
     },
   ],
+  'runs.findReusableBaseline': [
+    {
+      call: (r, o) =>
+        r.runs.findReusableBaseline({
+          projectId: o.projectId,
+          agentVersionId: o.agentVersionId,
+          suiteHash: 'a'.repeat(64),
+          mode: 'live',
+          minRepeats: 1,
+        }),
+      expect: isNull,
+    },
+  ],
+  'runs.listForPr': [
+    { call: (r, o) => r.runs.listForPr(o.projectId, 7), expect: isEmpty },
+    {
+      // control: the same PR number in A's own project returns A's own run, and only that
+      call: (r) => r.runs.listForPr(A.projectId, 7),
+      expect: returns((v) => {
+        expect((v as unknown[]).length).toBeGreaterThan(0);
+        expect(new Set(orgIdsIn(v))).toEqual(new Set([A.orgId]));
+      }),
+    },
+  ],
+  'runs.checkCompatibility': [
+    { call: (r, o) => r.runs.checkCompatibility(o.runId, o.runId), expect: rejects(NotFoundError) },
+    { call: (r, o) => r.runs.checkCompatibility(A.runId, o.runId), expect: rejects(NotFoundError) },
+    { call: (r, o) => r.runs.checkCompatibility(o.runId, A.runId), expect: rejects(NotFoundError) },
+  ],
+  'runs.transition': [
+    { call: (r, o) => r.runs.transition(o.runId, 'running'), expect: rejects(NotFoundError) },
+  ],
   'runAttempts.listByRun': [{ call: (r, o) => r.runAttempts.listByRun(o.runId), expect: isEmpty }],
+  'runAttempts.progress': [
+    {
+      call: (r, o) => r.runAttempts.progress(o.runId),
+      expect: returns((v) => {
+        expect((v as { total: number }).total).toBe(0);
+      }),
+    },
+  ],
+  'runAttempts.listErrored': [
+    { call: (r, o) => r.runAttempts.listErrored(o.runId), expect: isEmpty },
+  ],
+  'runAttempts.historyForCase': [
+    { call: (r, o) => r.runAttempts.historyForCase(o.caseIds[0] ?? ''), expect: isEmpty },
+  ],
+  'scores.perCase': [
+    { call: (r, o) => r.scores.perCase(o.runId, 'exact_match'), expect: isEmpty },
+    {
+      // control: A's own run has one ok exact_match result
+      call: (r) => r.scores.perCase(A.runId, 'exact_match'),
+      expect: returns((v) => {
+        expect((v as unknown[]).length).toBe(1);
+      }),
+    },
+  ],
+  'scores.paired': [
+    {
+      call: (r, o) => r.scores.paired(o.runId, o.runId, 'exact_match'),
+      expect: returns((v) => {
+        expect((v as { items: unknown[] }).items).toEqual([]);
+      }),
+    },
+    {
+      // A's run against B's: B contributes nothing, so no case can be paired
+      call: (r, o) => r.scores.paired(A.runId, o.runId, 'exact_match'),
+      expect: returns((v) => {
+        expect((v as { nPaired: number; nCandidateOnly: number }).nPaired).toBe(0);
+        expect((v as { nCandidateOnly: number }).nCandidateOnly).toBe(0);
+      }),
+    },
+  ],
+  'scores.hardGateFindings': [
+    { call: (r, o) => r.scores.hardGateFindings(o.runId), expect: isEmpty },
+  ],
   'results.insert': [
     {
       call: (r, o) =>
@@ -243,6 +318,9 @@ async function snapshot(seed: RepoSeed): Promise<unknown> {
     versions: await r.agentVersions.list(seed.agentId),
     runs: await r.runs.list(seed.projectId),
     attempts: await r.runAttempts.listByRun(seed.runId),
+    progress: await r.runAttempts.progress(seed.runId),
+    scores: await r.scores.perCase(seed.runId, 'exact_match'),
+    forPr: await r.runs.listForPr(seed.projectId, 7),
     results: await r.results.listByAttempt(seed.attemptId),
   }));
 }

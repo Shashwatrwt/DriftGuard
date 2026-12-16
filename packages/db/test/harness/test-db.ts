@@ -4,6 +4,8 @@ import pg from 'pg';
 import { inject } from 'vitest';
 
 import { bootstrap } from '../../src/bootstrap/bootstrap.js';
+import { runAudit } from '../../src/audit/audit.js';
+import type { AuditViolation } from '../../src/audit/audit.js';
 import { runMigrations } from '../../src/migrate/migrate.js';
 import { APP_ROLE } from '../../src/roles.js';
 import type { PgHarness } from './types.js';
@@ -31,6 +33,16 @@ export interface TestDb {
    * dropped with the database.
    */
   makeNonBypassOwner(): Promise<{ role: string; url: string }>;
+  /**
+   * Tamper-simulation files only. Declares that this file deliberately leaves rule violations behind, with a
+   * reason. `drop()` then fails if db:audit finds NOTHING to allow (a stale or vacuous declaration).
+   * Throws on an empty reason.
+   */
+  allowAuditViolations(reason: string): void;
+  /**
+   * SP5 guard: runs db:audit on this database and fails if it reports any violation that was not declared
+   * with allowAuditViolations; then drops the database (always).
+   */
   drop(): Promise<void>;
 }
 
@@ -54,6 +66,44 @@ export async function createTestDatabase(options?: { template?: boolean }): Prom
   }
 
   const extraRoles: string[] = [];
+  let allowReason: string | undefined;
+  let ownershipMoved = false;
+
+  async function auditGuard(): Promise<Error | undefined> {
+    // The audit needs a BYPASSRLS role. After makeNonBypassOwner the owner role no longer owns the tables
+    // (and has no grants), so harness code falls back to the container superuser.
+    const url = ownershipMoved ? urlFor(h, 'postgres', name) : urlFor(h, OWNER_ROLE, name);
+    const probe = new pg.Client({ connectionString: url });
+    await probe.connect();
+    let migrated: boolean;
+    try {
+      const res = await probe.query<{ t: string | null }>(
+        "SELECT to_regclass('public.run_attempts') AS t",
+      );
+      migrated = res.rows[0]?.t != null;
+    } finally {
+      await probe.end();
+    }
+    if (!migrated) return undefined; // an empty database (migration test) has nothing to audit
+    const violations: AuditViolation[] = await runAudit(url);
+    const summary = violations
+      .slice(0, 10)
+      .map((v) => `${v.rule} ${v.table} ${v.id}`)
+      .join('; ');
+    if (allowReason === undefined) {
+      return violations.length === 0
+        ? undefined
+        : new Error(
+            `SP5 guard: db:audit found ${String(violations.length)} violation(s): ${summary}`,
+          );
+    }
+    return violations.length > 0
+      ? undefined
+      : new Error(
+          `SP5 guard: allowAuditViolations(${JSON.stringify(allowReason)}) was declared but db:audit found nothing to allow`,
+        );
+  }
+
   return {
     name,
     appUrl: urlFor(h, APP_ROLE, name),
@@ -66,7 +116,12 @@ export async function createTestDatabase(options?: { template?: boolean }): Prom
       });
       await runMigrations(urlFor(h, OWNER_ROLE, name));
     },
+    allowAuditViolations(reason) {
+      if (reason.trim() === '') throw new Error('allowAuditViolations needs a non-empty reason');
+      allowReason = reason;
+    },
     async makeNonBypassOwner() {
+      ownershipMoved = true;
       const role = `t_fo_${randomBytes(5).toString('hex')}`;
       const password = randomBytes(12).toString('hex');
       const sup = new pg.Client({ connectionString: urlFor(h, 'postgres', name) });
@@ -88,25 +143,37 @@ export async function createTestDatabase(options?: { template?: boolean }): Prom
       return { role, url: `postgres://${role}:${password}@${h.host}:${String(h.port)}/${name}` };
     },
     async drop() {
-      const dropper = new pg.Client({ connectionString: urlFor(h, 'postgres', 'postgres') });
-      await dropper.connect();
+      let failure: Error | undefined;
       try {
-        // Let graceful disconnects (pool.end()) finish first: forcing the drop while a backend is still
-        // reading its Terminate message makes the server send a 57P01 FATAL to an already-closed client,
-        // which node-postgres reports as an unhandled 'error' event.
-        for (let i = 0; i < 40; i++) {
-          const { rows } = await dropper.query<{ n: string }>(
-            'SELECT count(*) AS n FROM pg_stat_activity WHERE datname = $1',
-            [name],
-          );
-          if (Number(rows[0]?.n) === 0) break;
-          await new Promise((resolve) => setTimeout(resolve, 50));
-        }
-        await dropper.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
-        for (const role of extraRoles) await dropper.query(`DROP ROLE IF EXISTS ${role}`);
+        failure = await auditGuard();
+      } catch (error) {
+        failure = error instanceof Error ? error : new Error(String(error));
       } finally {
-        await dropper.end();
+        await dropDatabase();
       }
+      if (failure !== undefined) throw failure;
     },
   };
+
+  async function dropDatabase(): Promise<void> {
+    const dropper = new pg.Client({ connectionString: urlFor(h, 'postgres', 'postgres') });
+    await dropper.connect();
+    try {
+      // Let graceful disconnects (pool.end()) finish first: forcing the drop while a backend is still
+      // reading its Terminate message makes the server send a 57P01 FATAL to an already-closed client,
+      // which node-postgres reports as an unhandled 'error' event.
+      for (let i = 0; i < 40; i++) {
+        const { rows } = await dropper.query<{ n: string }>(
+          'SELECT count(*) AS n FROM pg_stat_activity WHERE datname = $1',
+          [name],
+        );
+        if (Number(rows[0]?.n) === 0) break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      await dropper.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
+      for (const role of extraRoles) await dropper.query(`DROP ROLE IF EXISTS ${role}`);
+    } finally {
+      await dropper.end();
+    }
+  }
 }

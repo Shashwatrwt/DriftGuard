@@ -1,3 +1,4 @@
+import { MAX_JSONB_TEXT_BYTES } from '@driftguard/core';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -14,7 +15,8 @@ let pool: pg.Pool;
 let a: SeedIds;
 let b: SeedIds;
 
-const MIB = 1_048_576;
+/** The database backstop: 1.5 MiB of jsonb::text (migration 0003). The 1 MiB policy limit lives in core. */
+const LIMIT = MAX_JSONB_TEXT_BYTES;
 type Child = Exclude<TableName, 'orgs'>;
 
 beforeAll(async () => {
@@ -72,7 +74,7 @@ async function attempt(
   }
 }
 
-const big = { pad: 'a'.repeat(MIB) };
+const big = { pad: 'a'.repeat(LIMIT) };
 
 describe('CHECK constraints accept valid rows and reject invalid ones (23514)', () => {
   const cases: { table: Child; ok: Record<string, unknown>[]; bad: Record<string, unknown>[] }[] = [
@@ -102,7 +104,9 @@ describe('CHECK constraints accept valid rows and reject invalid ones (23514)', 
     {
       table: 'run_attempts',
       ok: [
-        { repeat_index: 0 },
+        // 0 (the lower bound) is exercised by every createRun attempt; the seeded attempt already holds
+        // repeat_index 0, so the upper end of smallint is checked here instead.
+        { repeat_index: 32767 },
         { status: 'errored', error_kind: 'infra' },
         { error_kind: 'agent' },
         { output: { text: 'hi' } },
@@ -147,10 +151,10 @@ describe('CHECK constraints accept valid rows and reject invalid ones (23514)', 
     });
   }
 
-  it('the size limit is exactly 1 MiB of jsonb text: at the limit passes, one byte over fails', async () => {
+  it('the size limit is exactly 1.5 MiB of jsonb text: at the limit passes, one byte over fails', async () => {
     // jsonb prints {"pad": "aaa"} (with a space after the colon): 11 bytes of framing around the value.
-    const atLimit = { pad: 'a'.repeat(MIB - 11) };
-    const over = { pad: 'a'.repeat(MIB - 10) };
+    const atLimit = { pad: 'a'.repeat(LIMIT - 11) };
+    const over = { pad: 'a'.repeat(LIMIT - 10) };
     expect(await attempt(a, 'cases', { input: atLimit })).toBeNull();
     expect((await attempt(a, 'cases', { input: over }))?.code).toBe('23514');
   });
@@ -181,6 +185,8 @@ describe('UNIQUE keys', () => {
   });
 
   it('runs: idempotency_key is unique per org when set; NULL keys never collide; other orgs may reuse a key', async () => {
+    // This test commits copies of a run that have no attempts, so P1-P3 of db:audit rightly flag them (SP5).
+    db.allowAuditViolations('UNIQUE-key test commits runs copied by raw SQL without a manifest');
     expect(await attempt(a, 'runs', {})).toBeNull();
     await withTenant(pool, a.orgId, async (tx) => {
       await copyRow(tx, 'runs', { idempotency_key: 'key-1' });
