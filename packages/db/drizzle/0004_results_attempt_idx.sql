@@ -1,0 +1,1 @@
+CREATE INDEX "results_attempt_idx" ON "results" USING btree ("org_id","attempt_id");
