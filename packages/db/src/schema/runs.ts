@@ -165,6 +165,9 @@ export const results = pgTable(
     uniqueIndex('results_org_attempt_check_unique')
       .on(t.orgId, t.attemptId, t.checkName)
       .where(sql`${t.scorerKind} = 'check'`),
+    // Full (non-partial) index on the FK columns: the partial unique index above cannot serve
+    // queries that do not repeat its predicate. Measured in docs/adr/0013.
+    index('results_attempt_idx').on(t.orgId, t.attemptId),
     tenantPolicy(),
   ],
 ).enableRLS();
