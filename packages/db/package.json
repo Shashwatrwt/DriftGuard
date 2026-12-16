@@ -22,7 +22,8 @@
     "db:migrate": "tsx src/migrate/run.ts",
     "db:generate": "drizzle-kit generate",
     "db:audit": "tsx src/audit/run.ts",
-    "db:check": "tsx scripts/check-migrations.ts"
+    "db:check": "tsx scripts/check-migrations.ts",
+    "bench": "node --expose-gc --import tsx bench/run.ts"
   },
   "dependencies": {
     "@driftguard/core": "workspace:*",

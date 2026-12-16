@@ -3,8 +3,9 @@
  */
 export const MAX_REPEATS = 1000;
 /**
- * Bounds the manifest one createRun materialises in memory (cases x repeats). Provisional: revisit after
- * M1b-2 measures createRun time at this size (ADR 0005).
+ * Bounds the manifest one createRun materialises in memory (cases x repeats). Measured at this size in
+ * M1b-2b (ADR 0013): kept. The measurement is one laptop, so it is a floor on what was checked, not a
+ * guarantee for slower hardware; revisit if a deployment's createRun wall time nears its own limit.
  */
 export const MAX_PLANNED_ATTEMPTS = 100_000;
 
