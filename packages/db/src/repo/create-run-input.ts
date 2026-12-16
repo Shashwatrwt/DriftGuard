@@ -1,4 +1,10 @@
-import { canonicalJson, runModeSchema, runTriggerSchema, sha256Hex } from '@driftguard/core';
+import {
+  canonicalJson,
+  cleanText,
+  runModeSchema,
+  runTriggerSchema,
+  sha256Hex,
+} from '@driftguard/core';
 import { z } from 'zod';
 
 import { EmptyManifestError, ValidationError } from '../errors.js';
@@ -13,7 +19,7 @@ const parsedSchema = z.strictObject({
   mode: runModeSchema,
   repeats: z.number().int().min(1).max(MAX_REPEATS),
   trigger: runTriggerSchema,
-  engineVersion: z.string().min(1).max(200),
+  engineVersion: cleanText.min(1).max(200),
   caseIds: z
     .array(idSchema)
     .min(1)
@@ -23,11 +29,11 @@ const parsedSchema = z.strictObject({
       'duplicate case ids',
     )
     .optional(),
-  gitSha: z.string().min(1).max(64).nullable().optional(),
-  gitRef: z.string().min(1).max(255).nullable().optional(),
+  gitSha: cleanText.min(1).max(64).nullable().optional(),
+  gitRef: cleanText.min(1).max(255).nullable().optional(),
   prNumber: z.number().int().positive().nullable().optional(),
-  createdBy: z.string().min(1).max(255).nullable().optional(),
-  idempotencyKey: z.string().min(1).max(255).nullable().optional(),
+  createdBy: cleanText.min(1).max(255).nullable().optional(),
+  idempotencyKey: cleanText.min(1).max(255).nullable().optional(),
 });
 
 /** Boundary schema for `runs.createRun`. Output is assignable to `CreateRunInput` (checked by the return type below). */

@@ -14,7 +14,8 @@ import {
   runModeSchema,
   runStatusSchema,
 } from './enums.js';
-import { MAX_JSON_BYTES, MAX_JSON_DEPTH } from './json.js';
+import { MAX_JSON_BYTES, MAX_JSON_DEPTH, MAX_JSONB_TEXT_BYTES } from './json.js';
+import { jsonbTextBytes } from './jsonb-text.js';
 import {
   agentConfigSchema,
   boundedJsonSchema,
@@ -80,6 +81,26 @@ describe('boundedJsonSchema (untrusted jsonb input)', () => {
   it('counts bytes, not characters', () => {
     expect(boundedJsonSchema.safeParse({ s: 'é'.repeat(MAX_JSON_BYTES / 2) }).success).toBe(false);
   });
+
+  it('accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x)', () => {
+    // [0,0,...,0]: 2 compact bytes per element, 3 in jsonb text. 524,287 elements = 1,048,575 compact bytes.
+    const zeros = Array<number>(524_287).fill(0);
+    expect(Buffer.byteLength(JSON.stringify(zeros))).toBe(MAX_JSON_BYTES - 1);
+    expect(jsonbTextBytes(zeros)).toBeLessThanOrEqual(MAX_JSONB_TEXT_BYTES);
+    expect(boundedJsonSchema.safeParse(zeros).success).toBe(true);
+  });
+
+  it('measures the jsonb text form too: small compact JSON with huge printed numbers is refused', () => {
+    // 1e300 is 6 compact bytes but 301 bytes of jsonb text (probe, docs/results/m1b2a-probes.txt).
+    const fits = Array<number>(5190).fill(1e300); // 1,572,570 text bytes
+    const over = Array<number>(5191).fill(1e300); // 1,572,873 text bytes: 9 over
+    expect(jsonbTextBytes(fits)).toBe(1_572_570);
+    expect(jsonbTextBytes(over)).toBe(1_572_873);
+    expect(boundedJsonSchema.safeParse(fits).success).toBe(true);
+    const result = boundedJsonSchema.safeParse(over);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toContain('jsonb text form');
+  });
 });
 
 describe('gatePolicySchema', () => {
@@ -132,5 +153,38 @@ describe('agentConfigSchema', () => {
     expect(agentConfigSchema.safeParse({ prompt: 'p', model: 'm', temprature: 0 }).success).toBe(
       false,
     );
+  });
+});
+
+describe('well-formed text is enforced wherever a string can reach the database', () => {
+  const NUL = 'a\u0000b';
+  const LONE = 'a\uD800b';
+
+  it.each([
+    ['NUL', NUL],
+    ['a lone surrogate', LONE],
+  ])('boundedJsonSchema rejects %s in a value, a nested value and a key', (_n, bad) => {
+    expect(boundedJsonSchema.safeParse(bad).success).toBe(false);
+    expect(boundedJsonSchema.safeParse({ k: [{ deep: bad }] }).success).toBe(false);
+    expect(boundedJsonSchema.safeParse({ [bad]: 1 }).success).toBe(false);
+  });
+
+  it('boundedJsonSchema still accepts hostile-but-legal text', () => {
+    const legal = { q: "'; DROP TABLE x; --", [String.raw`\u0000`]: 'a\u{1F600}', '': '' };
+    expect(boundedJsonSchema.safeParse(legal).success).toBe(true);
+  });
+
+  it.each([
+    ['NUL', NUL],
+    ['a lone surrogate', LONE],
+  ])('tags, check specs and agent config reject %s', (_n, bad) => {
+    expect(tagsSchema.safeParse([bad]).success).toBe(false);
+    expect(caseCheckSchema.safeParse({ name: bad, kind: 'exact_match' }).success).toBe(false);
+    expect(caseCheckSchema.safeParse({ name: 'n', kind: bad }).success).toBe(false);
+    expect(agentConfigSchema.safeParse({ prompt: bad, model: 'm' }).success).toBe(false);
+    expect(agentConfigSchema.safeParse({ prompt: 'p', model: bad }).success).toBe(false);
+    expect(
+      agentConfigSchema.safeParse({ prompt: 'p', model: 'm', tools: [{ name: bad }] }).success,
+    ).toBe(false);
   });
 });

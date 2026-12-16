@@ -1,6 +1,6 @@
 # ADR 0007: Org-only tenancy boundary and the same-project rule
 
-Status: accepted (M1b-1: repository enforcement and tests; the audit query is M1b-2). Spec: `docs/M1_SPEC.md`
+Status: accepted (M1b-1: repository enforcement and tests; M1b-2a: the audit, ADR 0010). Spec: `docs/M1_SPEC.md`
 §8.5, D2, OQ8.
 
 ## Decision
@@ -26,8 +26,8 @@ becomes a leak.
 
 ## Known limits
 
-- A privileged role (owner, superuser) can still write a mismatched run. `db:audit` will report it and the
-  characterisation test SP4 will document it, both in M1b-2. Until then the rules are enforced on write only.
+- A privileged role (owner, superuser) can still write a mismatched run. `db:audit` reports it (rules R1-R3) and the
+  characterisation test SP4 documents it (M1b-2a, ADR 0010).
 - `orgs.slug` is globally unique, so creating an org with a taken slug reveals that the slug exists in some
   tenant (23505 is raised before RLS can hide it). Accepted: slugs are public-facing names; M2 decides how org
   creation is authorised.
