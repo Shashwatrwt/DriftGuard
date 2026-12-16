@@ -1,10 +1,13 @@
-import { suiteHash } from '@driftguard/core';
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { cleanText, runStatusSchema, suiteHash } from '@driftguard/core';
+import type { RunStatus } from '@driftguard/core';
+import { and, desc, eq, gte, inArray, isNotNull, sql } from 'drizzle-orm';
 import { v7 as uuidv7 } from 'uuid';
 import { z } from 'zod';
 
 import {
   IdempotencyConflictError,
+  IllegalTransitionError,
+  ManifestInvariantError,
   NotFoundError,
   ProjectMismatchError,
   ValidationError,
@@ -23,10 +26,19 @@ import type { TenantTx } from '../tenant/with-tenant.js';
 import { latestRevisions } from './case-repo.js';
 import { createRunInputSchema, createRunRequestHash, plannedAttempts } from './create-run-input.js';
 import { guard, parse } from './helpers.js';
-import { idSchema, listRunsOptions } from './inputs.js';
+import {
+  findBaselineInput,
+  idSchema,
+  listForPrOptions,
+  listRunsOptions,
+  prNumberSchema,
+  transitionInput,
+} from './inputs.js';
 import type { Case, Run, RunRepo } from './types.js';
 
 const DEFAULT_PAGE = 50;
+/** Q9: runs of one pull request. A PR rarely has more than a few dozen runs; callers may ask for up to 200. */
+const DEFAULT_PR_RUNS = 50;
 /** Ids per `IN (...)` lookup: far below the bind-parameter limit. */
 const LOOKUP_CHUNK = 10_000;
 
@@ -34,7 +46,7 @@ const LOOKUP_CHUNK = 10_000;
  * Keyset cursor for Q1. `created_at` is carried as Postgres' own text form: a JS Date has millisecond
  * precision and would skip or repeat rows that differ by microseconds.
  */
-const cursorSchema = z.tuple([z.string().min(1).max(64), idSchema]);
+const cursorSchema = z.tuple([cleanText.min(1).max(64), idSchema]);
 const encodeCursor = (createdAtText: string, id: string): string =>
   Buffer.from(JSON.stringify([createdAtText, id])).toString('base64url');
 function decodeCursor(cursor: string): [string, string] {
@@ -107,8 +119,179 @@ async function resolveCases(
   return ordered;
 }
 
+/**
+ * The run state machine (spec §3.3.4). Everything not listed is illegal, including "to the state it is in".
+ * `completed`, `failed` and `canceled` are terminal.
+ */
+const LEGAL_TRANSITIONS: Readonly<Record<RunStatus, readonly RunStatus[]>> = {
+  queued: ['running', 'canceled'],
+  running: ['completed', 'failed', 'canceled'],
+  completed: [],
+  failed: [],
+  canceled: [],
+};
+const FINISHED: readonly RunStatus[] = ['completed', 'failed', 'canceled'];
+
+/**
+ * The invariants checked before a transition (reads only; the compare-and-set that follows is the write):
+ *  - queued -> running and ->completed: the manifest is sealed, i.e. count(run_attempts) = planned_attempts
+ *    ('manifest_count') and count(distinct case) x repeats = planned_attempts ('manifest_shape');
+ *  - ->completed additionally: no attempt is queued or running ('attempts_not_terminal');
+ *  - ->failed and ->canceled: none. They are the way out of a broken run and must never be blocked.
+ * Not atomic with writes to run_attempts by other transactions (see ADR 0004, addendum).
+ */
+async function checkInvariants(
+  tx: TenantTx,
+  orgId: string,
+  run: Pick<Run, 'id' | 'status' | 'plannedAttempts' | 'repeats'>,
+  to: RunStatus,
+): Promise<void> {
+  const sealsManifest = (run.status === 'queued' && to === 'running') || to === 'completed';
+  if (!sealsManifest) return;
+  const [counts] = await tx
+    .select({
+      attempts: sql<number>`count(*)::int`,
+      distinctCases: sql<number>`count(DISTINCT ${runAttempts.caseId})::int`,
+      nonTerminal: sql<number>`(count(*) FILTER (WHERE ${runAttempts.status} IN ('queued', 'running')))::int`,
+    })
+    .from(runAttempts)
+    .where(and(eq(runAttempts.orgId, orgId), eq(runAttempts.runId, run.id)));
+  if (counts === undefined) throw new Error('count query returned no row');
+  if (counts.attempts !== run.plannedAttempts) {
+    throw new ManifestInvariantError(
+      'manifest_count',
+      `the run has ${String(counts.attempts)} attempts but planned ${String(run.plannedAttempts)}`,
+    );
+  }
+  if (counts.distinctCases * run.repeats !== run.plannedAttempts) {
+    throw new ManifestInvariantError(
+      'manifest_shape',
+      `${String(counts.distinctCases)} cases x ${String(run.repeats)} repeats is not the planned ${String(run.plannedAttempts)} attempts`,
+    );
+  }
+  if (to === 'completed' && counts.nonTerminal > 0) {
+    throw new ManifestInvariantError(
+      'attempts_not_terminal',
+      `${String(counts.nonTerminal)} attempts are still queued or running`,
+    );
+  }
+}
+
 export function runRepo(tx: TenantTx, orgId: string): RunRepo {
   return {
+    // Q2: the partial index runs_baseline_idx serves this exactly (status = 'completed', finished_at DESC).
+    // finished_at IS NOT NULL keeps a completed run without a finish time (only a raw writer can make one) out.
+    findReusableBaseline: async (raw) => {
+      const input = parse(findBaselineInput, raw);
+      const [row] = await tx
+        .select()
+        .from(runs)
+        .where(
+          and(
+            eq(runs.orgId, orgId),
+            eq(runs.projectId, input.projectId),
+            eq(runs.agentVersionId, input.agentVersionId),
+            eq(runs.suiteHash, input.suiteHash),
+            eq(runs.status, 'completed'),
+            eq(runs.mode, input.mode),
+            gte(runs.repeats, input.minRepeats),
+            isNotNull(runs.finishedAt),
+          ),
+        )
+        .orderBy(desc(runs.finishedAt), desc(runs.id))
+        .limit(1);
+      return row ?? null;
+    },
+
+    // Q9
+    listForPr: async (projectId, prNumber, rawOptions = {}) => {
+      const options = parse(listForPrOptions, rawOptions);
+      return tx
+        .select()
+        .from(runs)
+        .where(
+          and(
+            eq(runs.orgId, orgId),
+            eq(runs.projectId, parse(idSchema, projectId)),
+            eq(runs.prNumber, parse(prNumberSchema, prNumber)),
+          ),
+        )
+        .orderBy(desc(runs.createdAt), desc(runs.id))
+        .limit(options.limit ?? DEFAULT_PR_RUNS);
+    },
+
+    // RP7
+    checkCompatibility: async (baselineRunId, candidateRunId) => {
+      const ids = [parse(idSchema, baselineRunId), parse(idSchema, candidateRunId)];
+      const found = await tx
+        .select({
+          id: runs.id,
+          datasetId: runs.datasetId,
+          suiteHash: runs.suiteHash,
+          engineVersion: runs.engineVersion,
+        })
+        .from(runs)
+        .where(and(eq(runs.orgId, orgId), inArray(runs.id, ids)));
+      const byId = new Map(found.map((r) => [r.id, r]));
+      const [baseline, candidate] = ids.map((id) => {
+        const run = byId.get(id);
+        if (run === undefined) throw new NotFoundError('run', id);
+        return run;
+      }) as [(typeof found)[number], (typeof found)[number]];
+      return {
+        sameDataset: baseline.datasetId === candidate.datasetId,
+        sameSuite: baseline.suiteHash === candidate.suiteHash,
+        engineVersionMatch: baseline.engineVersion === candidate.engineVersion,
+        baselineEngineVersion: baseline.engineVersion,
+        candidateEngineVersion: candidate.engineVersion,
+      };
+    },
+
+    // Spec §3.3.4: read, check legality, check invariants, then a compare-and-set UPDATE ... WHERE status = $from.
+    transition: (rawRunId, rawTo, rawOptions = {}) =>
+      guard(async () => {
+        const { runId, to, error } = parse(transitionInput, {
+          ...rawOptions,
+          runId: rawRunId,
+          to: rawTo,
+        });
+        const [run] = await tx
+          .select({
+            id: runs.id,
+            status: runs.status,
+            plannedAttempts: runs.plannedAttempts,
+            repeats: runs.repeats,
+          })
+          .from(runs)
+          .where(and(eq(runs.orgId, orgId), eq(runs.id, runId)))
+          .limit(1);
+        if (run === undefined) throw new NotFoundError('run', runId);
+        const from = runStatusSchema.parse(run.status);
+        if (!LEGAL_TRANSITIONS[from].includes(to)) throw new IllegalTransitionError(from, to);
+        await checkInvariants(tx, orgId, run, to);
+
+        const [updated] = await tx
+          .update(runs)
+          .set({
+            status: to,
+            ...(to === 'running' ? { startedAt: sql`now()` } : {}),
+            ...(FINISHED.includes(to) ? { finishedAt: sql`now()` } : {}),
+            ...(error === undefined ? {} : { error }),
+          })
+          .where(and(eq(runs.orgId, orgId), eq(runs.id, runId), eq(runs.status, from)))
+          .returning();
+        if (updated !== undefined) return updated;
+
+        // Zero rows: another transaction moved the run between our read and our write. Report what is true now.
+        const [now] = await tx
+          .select({ status: runs.status })
+          .from(runs)
+          .where(and(eq(runs.orgId, orgId), eq(runs.id, runId)))
+          .limit(1);
+        if (now === undefined) throw new NotFoundError('run', runId);
+        throw new IllegalTransitionError(now.status, to, true);
+      }),
+
     createRun: (raw) =>
       guard(async () => {
         const input = parse(createRunInputSchema, raw);

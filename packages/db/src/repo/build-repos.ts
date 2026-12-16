@@ -3,6 +3,7 @@ import { agentRepo, agentVersionRepo, datasetRepo } from './catalog-repos.js';
 import { caseRepo } from './case-repo.js';
 import { resultRepo, runAttemptRepo } from './result-repos.js';
 import { runRepo } from './run-repo.js';
+import { scoreRepo } from './score-repo.js';
 import { orgRepo, projectRepo } from './tenancy-repos.js';
 import type { TenantRepos } from './types.js';
 
@@ -22,5 +23,6 @@ export function buildRepos(tx: TenantTx, orgId: string): TenantRepos {
     runs: runRepo(tx, orgId),
     runAttempts: runAttemptRepo(tx, orgId),
     results: resultRepo(tx, orgId),
+    scores: scoreRepo(tx, orgId),
   };
 }

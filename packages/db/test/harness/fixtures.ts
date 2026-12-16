@@ -60,6 +60,7 @@ export async function seedViaRepos(
       trigger: 'manual',
       engineVersion: 'engine-test-1',
       idempotencyKey: RUN_KEY,
+      prNumber: 7,
     });
     const attempts = await r.runAttempts.listByRun(run.id);
     const attemptId = attempts[0]?.id;
@@ -100,5 +101,52 @@ export async function countRows(pool: Pool, orgId: string, table: string): Promi
       sql`SELECT count(*)::text AS n FROM ${sql.identifier(table)}`,
     );
     return Number(res.rows[0]?.n);
+  });
+}
+
+export type AttemptStatusValue = 'queued' | 'running' | 'succeeded' | 'errored' | 'canceled';
+
+/** Raw app-role UPDATE of an attempt's status columns (the runner that owns this arrives in M3). */
+export async function setAttempt(
+  pool: Pool,
+  orgId: string,
+  attemptId: string,
+  patch: { status: AttemptStatusValue; errorKind?: 'agent' | 'infra'; errorMessage?: string },
+): Promise<void> {
+  await rawTenantTx(pool, orgId, async (tx) => {
+    await tx.execute(sql`UPDATE run_attempts
+      SET status = ${patch.status}, error_kind = ${patch.errorKind ?? null},
+          error_message = ${patch.errorMessage ?? null}
+      WHERE id = ${attemptId}`);
+  });
+}
+
+/** Marks every attempt of a run with one status (default: all succeeded, so the run may complete). */
+export async function finishAll(
+  pool: Pool,
+  orgId: string,
+  runId: string,
+  status: AttemptStatusValue = 'succeeded',
+): Promise<void> {
+  await rawTenantTx(pool, orgId, async (tx) => {
+    await tx.execute(sql`UPDATE run_attempts SET status = ${status} WHERE run_id = ${runId}`);
+  });
+}
+
+/** One check result for one attempt, through the repository. `score: null` records an errored check. */
+export async function scoreAttempt(
+  database: Database,
+  orgId: string,
+  attemptId: string,
+  checkName: string,
+  score: number | null,
+  passed?: boolean,
+): Promise<void> {
+  await database.withTenant(orgId, async (r) => {
+    await r.results.insert(
+      score === null
+        ? { attemptId, checkName, status: 'error' }
+        : { attemptId, checkName, status: 'ok', score, passed: passed ?? score >= 0.5 },
+    );
   });
 }

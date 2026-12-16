@@ -27,7 +27,7 @@ export class ConflictError extends RepoError {
   }
 }
 
-/** A CHECK constraint rejected the write (SQLSTATE 23514), e.g. the 1 MiB jsonb limit. */
+/** A CHECK constraint rejected the write (SQLSTATE 23514), e.g. the 1.5 MiB jsonb text backstop. */
 export class ConstraintViolationError extends RepoError {
   readonly code = 'constraint_violation';
   constructor(
@@ -73,5 +73,36 @@ export class EmptyManifestError extends RepoError {
   readonly code = 'empty_manifest';
   constructor() {
     super('the run would contain no cases');
+  }
+}
+
+/**
+ * The run's current status does not allow the requested transition (including "already in that state").
+ * `concurrent` is true when the transition was legal from the status the caller read, but another transaction
+ * changed the status before this one's compare-and-set; `from` is then the status found afterwards.
+ */
+export class IllegalTransitionError extends RepoError {
+  readonly code = 'illegal_transition';
+  constructor(
+    readonly from: string,
+    readonly to: string,
+    readonly concurrent = false,
+  ) {
+    super(
+      concurrent
+        ? `run was changed concurrently: it is now ${from}, so the transition to ${to} was not applied`
+        : `run cannot go from ${from} to ${to}`,
+    );
+  }
+}
+
+/** The sealed-manifest or completion invariant (spec §3.3.4) does not hold, so the transition was refused. */
+export class ManifestInvariantError extends RepoError {
+  readonly code = 'manifest_invariant';
+  constructor(
+    readonly reason: 'manifest_count' | 'manifest_shape' | 'attempts_not_terminal',
+    message: string,
+  ) {
+    super(message);
   }
 }

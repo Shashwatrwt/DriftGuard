@@ -7,6 +7,8 @@ export {
   ConstraintViolationError,
   EmptyManifestError,
   IdempotencyConflictError,
+  IllegalTransitionError,
+  ManifestInvariantError,
   NotFoundError,
   ProjectMismatchError,
   RepoError,
