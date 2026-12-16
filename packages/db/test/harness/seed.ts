@@ -1,3 +1,4 @@
+import { caseContentHash, configHash, suiteHash } from '@driftguard/core';
 import { sql } from 'drizzle-orm';
 import type { Pool } from 'pg';
 import { v7 as uuidv7 } from 'uuid';
@@ -38,6 +39,16 @@ export async function seedOrg(pool: Pool, label: string, orgId = newId()): Promi
     attemptId: newId(),
     resultId: newId(),
   };
+  // Real hashes and a legal manifest, so the SP5 guard (db:audit after every file) passes on seeded data.
+  const caseHash = caseContentHash({
+    input: { q: 'hi' },
+    expected: null,
+    checks: [],
+    gateMode: 'statistical',
+    tags: [],
+  });
+  const configHashValue = configHash({ model: 'm' });
+  const suite = suiteHash([{ caseId: ids.caseId, contentHash: caseHash }]);
   await withTenant(pool, orgId, async (tx) => {
     await tx.execute(
       sql`INSERT INTO orgs (id, slug, name) VALUES (${orgId}, ${`org-${label}`}, ${`Org ${label}`})`,
@@ -47,17 +58,17 @@ export async function seedOrg(pool: Pool, label: string, orgId = newId()): Promi
     await tx.execute(sql`INSERT INTO datasets (org_id, id, project_id, name)
       VALUES (${orgId}, ${ids.datasetId}, ${ids.projectId}, 'dataset')`);
     await tx.execute(sql`INSERT INTO cases (org_id, id, dataset_id, key, revision, input, content_hash)
-      VALUES (${orgId}, ${ids.caseId}, ${ids.datasetId}, 'case-1', 1, '{"q":"hi"}', 'hash-case-1')`);
+      VALUES (${orgId}, ${ids.caseId}, ${ids.datasetId}, 'case-1', 1, '{"q":"hi"}', ${caseHash})`);
     await tx.execute(sql`INSERT INTO agents (org_id, id, project_id, name)
       VALUES (${orgId}, ${ids.agentId}, ${ids.projectId}, 'agent')`);
     await tx.execute(sql`INSERT INTO agent_versions (org_id, id, agent_id, version, config, config_hash)
-      VALUES (${orgId}, ${ids.agentVersionId}, ${ids.agentId}, 1, '{"model":"m"}', 'hash-config-1')`);
+      VALUES (${orgId}, ${ids.agentVersionId}, ${ids.agentId}, 1, '{"model":"m"}', ${configHashValue})`);
     await tx.execute(sql`INSERT INTO runs (org_id, id, project_id, dataset_id, agent_version_id, mode, repeats,
         suite_hash, planned_attempts, engine_version, status, "trigger")
       VALUES (${orgId}, ${ids.runId}, ${ids.projectId}, ${ids.datasetId}, ${ids.agentVersionId}, 'live', 1,
-        'suite-hash', 1, 'test-engine', 'queued', 'manual')`);
+        ${suite}, 1, 'test-engine', 'queued', 'manual')`);
     await tx.execute(sql`INSERT INTO run_attempts (org_id, id, run_id, case_id, repeat_index, status)
-      VALUES (${orgId}, ${ids.attemptId}, ${ids.runId}, ${ids.caseId}, 1, 'queued')`);
+      VALUES (${orgId}, ${ids.attemptId}, ${ids.runId}, ${ids.caseId}, 0, 'queued')`);
     await tx.execute(sql`INSERT INTO results (org_id, id, attempt_id, check_name, status, score, passed)
       VALUES (${orgId}, ${ids.resultId}, ${ids.attemptId}, 'exact_match', 'ok', 1, true)`);
   });

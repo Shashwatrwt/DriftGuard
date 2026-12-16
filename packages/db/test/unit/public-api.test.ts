@@ -14,6 +14,8 @@ describe('@driftguard/db public surface', () => {
         'ConstraintViolationError',
         'EmptyManifestError',
         'IdempotencyConflictError',
+        'IllegalTransitionError',
+        'ManifestInvariantError',
         'NotFoundError',
         'ProjectMismatchError',
         'RepoError',
@@ -21,6 +23,10 @@ describe('@driftguard/db public surface', () => {
         'createDatabase',
       ].sort(),
     );
+  });
+
+  it('does not export the audit (it needs the owner role; apps must never hold one)', () => {
+    expect(Object.keys(api).filter((k) => /audit/i.test(k))).toEqual([]);
   });
 
   it('exposes only "." through package.json exports (no deep imports of schema or client)', () => {

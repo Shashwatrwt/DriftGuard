@@ -21,6 +21,7 @@
     "db:bootstrap": "tsx src/bootstrap/run.ts",
     "db:migrate": "tsx src/migrate/run.ts",
     "db:generate": "drizzle-kit generate",
+    "db:audit": "tsx src/audit/run.ts",
     "db:check": "tsx scripts/check-migrations.ts"
   },
   "dependencies": {

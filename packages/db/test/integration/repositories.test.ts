@@ -1,3 +1,4 @@
+import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
@@ -8,6 +9,7 @@ import {
   createDatabase,
 } from '../../src/index.js';
 import type { Database } from '../../src/index.js';
+import { guard } from '../../src/repo/helpers.js';
 import { createTestDatabase, newId } from '../harness/index.js';
 import type { TestDb } from '../harness/index.js';
 
@@ -210,22 +212,38 @@ describe('cases', () => {
     await expect(attempt({ checks: [{ name: '' }] })).rejects.toBeInstanceOf(ValidationError);
   });
 
-  it('maps a database CHECK rejection (jsonb text slightly over the limit) to ConstraintViolationError', async () => {
+  it('maps a real Postgres CHECK violation (23514) to ConstraintViolationError, naming the constraint', async () => {
+    // The boundary now refuses everything the jsonb size CHECKs would refuse (jsonbTextBytes), so those CHECKs
+    // are unreachable through a repository by design. The mapping is exercised with a genuine server error.
+    const owner = new pg.Pool({ connectionString: db.ownerUrl, max: 1 });
+    try {
+      const error = await guard(() =>
+        owner.query(
+          `CREATE TEMP TABLE guard_probe (x int CONSTRAINT guard_probe_positive CHECK (x > 0));
+           INSERT INTO guard_probe VALUES (0)`,
+        ),
+      ).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ConstraintViolationError);
+      expect((error as ConstraintViolationError).constraint).toBe('guard_probe_positive');
+    } finally {
+      await owner.end();
+    }
+  });
+
+  it('a value the old 1 MiB text limit refused (1 MiB of compact JSON, worst structural case) is now stored and read back', async () => {
     const p = await database.withTenant(orgId, (r) =>
       r.projects.create({ slug: 'cc', name: 'CC' }),
     );
     const d = await database.withTenant(orgId, (r) =>
       r.datasets.create({ projectId: p.id, name: 'd' }),
     );
-    // Canonical JSON of an array of 1-char strings is "x",... (4 bytes each incl. comma); jsonb::text adds a
-    // space after each comma, so this passes the boundary limit but exceeds the database CHECK.
-    const n = Math.floor(1_048_576 / 4) - 1;
-    const input = Array.from({ length: n }, () => 'x');
-    await expect(
-      database.withTenant(orgId, (r) =>
-        r.cases.createRevision({ datasetId: d.id, key: 'k', input }),
-      ),
-    ).rejects.toBeInstanceOf(ConstraintViolationError);
+    // [0,0,...] is 2 compact bytes and 3 jsonb text bytes per element: 524,287 elements = 1,048,575 compact
+    // bytes (accepted by the boundary) and 1,572,861 text bytes (over the old CHECK, under the new one).
+    const input = Array<number>(524_287).fill(0);
+    const { case: stored } = await database.withTenant(orgId, (r) =>
+      r.cases.createRevision({ datasetId: d.id, key: 'k', input }),
+    );
+    expect(stored.input).toEqual(input);
   });
 });
 

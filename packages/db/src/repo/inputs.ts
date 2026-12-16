@@ -2,9 +2,12 @@ import {
   agentConfigSchema,
   boundedJsonSchema,
   caseCheckSchema,
+  cleanText,
   gateModeSchema,
   gatePolicySchema,
   resultStatusSchema,
+  runModeSchema,
+  runStatusSchema,
   tagsSchema,
 } from '@driftguard/core';
 import { z } from 'zod';
@@ -15,8 +18,8 @@ const slug = z
   .string()
   .max(64)
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'lowercase letters, digits and single hyphens');
-const name = z.string().min(1).max(200);
-const description = z.string().max(10_000).nullable();
+const name = cleanText.min(1).max(200);
+const description = cleanText.max(10_000).nullable();
 
 export const createOrgInput = z.strictObject({ slug, name });
 
@@ -54,7 +57,7 @@ export const updateAgentInput = z.strictObject({
 
 export const createCaseRevisionInput = z.strictObject({
   datasetId: idSchema,
-  key: z.string().min(1).max(256),
+  key: cleanText.min(1).max(256),
   input: boundedJsonSchema,
   expected: boundedJsonSchema.nullable().optional(),
   checks: z.array(caseCheckSchema).max(100).default([]),
@@ -65,13 +68,13 @@ export const createCaseRevisionInput = z.strictObject({
 export const getOrCreateAgentVersionInput = z.strictObject({
   agentId: idSchema,
   config: agentConfigSchema,
-  gitSha: z.string().min(1).max(64).nullable().optional(),
+  gitSha: cleanText.min(1).max(64).nullable().optional(),
 });
 
 export const insertResultInput = z
   .strictObject({
     attemptId: idSchema,
-    checkName: z.string().min(1).max(128),
+    checkName: cleanText.min(1).max(128),
     status: resultStatusSchema,
     score: z.number().min(0).max(1).nullable().optional(),
     passed: z.boolean().nullable().optional(),
@@ -91,3 +94,42 @@ export const listRunsOptions = z.strictObject({
   limit: z.number().int().min(1).max(200).optional(),
   cursor: z.string().min(1).max(512).optional(),
 });
+
+/** Q9 and Q13 page sizes (defaults live next to the queries). */
+export const listForPrOptions = z.strictObject({
+  limit: z.number().int().min(1).max(200).optional(),
+});
+export const historyOptions = z.strictObject({
+  limit: z.number().int().min(1).max(500).optional(),
+});
+export const prNumberSchema = z.number().int().min(1).max(2_147_483_647);
+
+/** Q2. A suite hash is 64 lowercase hex characters (SHA-256); `minRepeats` is bounded like `repeats`. */
+export const findBaselineInput = z.strictObject({
+  projectId: idSchema,
+  agentVersionId: idSchema,
+  suiteHash: z.string().regex(/^[0-9a-f]{64}$/, '64 lowercase hex characters'),
+  mode: runModeSchema,
+  minRepeats: z.number().int().min(1).max(1_000),
+});
+
+/** Q4 / Q4t / Q5 / Q14. */
+export const checkNameSchema = cleanText.min(1).max(128);
+export const scoreOptions = z.strictObject({ tag: cleanText.min(1).max(64).optional() });
+
+/** `runs.transition`: an error message is only meaningful for a run that did not complete. */
+export const transitionInput = z
+  .strictObject({
+    runId: idSchema,
+    to: runStatusSchema,
+    error: cleanText.min(1).max(10_000).optional(),
+  })
+  .superRefine((t, ctx) => {
+    if (t.error !== undefined && t.to !== 'failed' && t.to !== 'canceled') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['error'],
+        message: "an error message is only allowed with 'failed' or 'canceled'",
+      });
+    }
+  });

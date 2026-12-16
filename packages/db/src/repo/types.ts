@@ -1,12 +1,15 @@
 import type {
   AgentConfig,
+  AttemptStatus,
   CaseCheck,
+  ErrorKind,
   GateMode,
   GatePolicy,
   JsonValue,
   OnInconclusive,
   ResultStatus,
   RunMode,
+  RunStatus,
   RunTrigger,
 } from '@driftguard/core';
 
@@ -116,6 +119,104 @@ export interface InsertResultInput {
   details?: JsonValue | null | undefined;
 }
 
+export interface FindBaselineInput {
+  projectId: string;
+  agentVersionId: string;
+  suiteHash: string;
+  mode: RunMode;
+  /** A baseline must have at least this many repeats. */
+  minRepeats: number;
+}
+
+export interface LimitOption {
+  limit?: number | undefined;
+}
+
+/** Q3: attempts of one run by status. All five statuses are always present. */
+export type AttemptProgress = Record<AttemptStatus, number> & { total: number };
+
+/** Q7: an errored attempt, without its (untrusted, possibly large) output. */
+export interface ErroredAttempt {
+  id: string;
+  caseId: string;
+  repeatIndex: number;
+  errorKind: ErrorKind | null;
+  errorMessage: string | null;
+  tries: number;
+  finishedAt: Date | null;
+}
+
+/** Q13: one attempt of a case in some run, without its output. */
+export interface AttemptHistoryItem {
+  id: string;
+  runId: string;
+  caseId: string;
+  repeatIndex: number;
+  status: AttemptStatus;
+  errorKind: ErrorKind | null;
+  latencyMs: number | null;
+  costUsd: string | null;
+  createdAt: Date;
+  finishedAt: Date | null;
+}
+
+/**
+ * The ONLY score shape the stats layer sees (spec §1): one row per case, the mean over its repeats and how
+ * many repeats it is the mean of. No attempt-level value is reachable from here.
+ */
+export interface CaseScore {
+  caseId: string;
+  mean: number;
+  nRepeats: number;
+}
+export interface ScoreSide {
+  mean: number;
+  nRepeats: number;
+}
+/** Q5: one case; `null` on a side means that run has no ok score for it (unpaired). */
+export interface PairedCaseScore {
+  caseId: string;
+  baseline: ScoreSide | null;
+  candidate: ScoreSide | null;
+}
+export interface PairedScores {
+  items: PairedCaseScore[];
+  nPaired: number;
+  nBaselineOnly: number;
+  nCandidateOnly: number;
+}
+export interface ScoreOptions {
+  /** Q4t / Q5 restricted to cases carrying this tag. */
+  tag?: string | undefined;
+}
+
+/** Q14: why a hard-gate case counts against a run. */
+export type HardGateReason = 'attempt_errored' | 'check_failed' | 'check_error';
+export interface HardGateFinding {
+  caseId: string;
+  caseKey: string;
+  attemptId: string;
+  repeatIndex: number;
+  /** null for `attempt_errored` (the attempt produced no check result). */
+  checkName: string | null;
+  reason: HardGateReason;
+}
+
+/** RP7: what the verdict logic (M5) needs to know before it compares two runs. */
+export interface RunCompatibility {
+  sameDataset: boolean;
+  /** Equal `suite_hash`: same case revisions with the same content, i.e. fully paired (spec §3.3.6). */
+  sameSuite: boolean;
+  engineVersionMatch: boolean;
+  baselineEngineVersion: string;
+  candidateEngineVersion: string;
+}
+
+export interface TransitionOptions {
+  /** Failure or cancellation reason; only with `failed` or `canceled`. */
+  error?: string | undefined;
+}
+
 export interface ListRunsOptions {
   limit?: number | undefined;
   cursor?: string | undefined;
@@ -167,9 +268,39 @@ export interface RunRepo {
   get(id: string): Promise<Run | null>;
   /** Q1: newest first, keyset-paginated. */
   list(projectId: string, options?: ListRunsOptions): Promise<Page<Run>>;
+  /** Q2: newest completed run (by finished_at) that can serve as a cached baseline, or null. */
+  findReusableBaseline(input: FindBaselineInput): Promise<Run | null>;
+  /** Q9: runs for a pull request, `created_at DESC, id DESC`. */
+  listForPr(projectId: string, prNumber: number, options?: LimitOption): Promise<Run[]>;
+  /** RP7: compatibility of two runs. Throws NotFoundError if either is missing. */
+  checkCompatibility(baselineRunId: string, candidateRunId: string): Promise<RunCompatibility>;
+  /**
+   * Compare-and-set status change (spec §3.3.4). Throws NotFoundError, IllegalTransitionError (not allowed
+   * from the current status, including same-state) or ManifestInvariantError.
+   */
+  transition(runId: string, to: RunStatus, options?: TransitionOptions): Promise<Run>;
 }
 export interface RunAttemptRepo {
   listByRun(runId: string): Promise<RunAttempt[]>;
+  /** Q3. */
+  progress(runId: string): Promise<AttemptProgress>;
+  /** Q7. */
+  listErrored(runId: string): Promise<ErroredAttempt[]>;
+  /** Q13: newest first (`created_at DESC, id DESC`). Provisional (M6). */
+  historyForCase(caseId: string, options?: LimitOption): Promise<AttemptHistoryItem[]>;
+}
+export interface ScoreRepo {
+  /** Q4 (and Q4t with `tag`): per-case scores of one run and check; statistical cases, ok results only. */
+  perCase(runId: string, checkName: string, options?: ScoreOptions): Promise<CaseScore[]>;
+  /** Q5: baseline vs candidate per case (FULL OUTER JOIN on case id). */
+  paired(
+    baselineRunId: string,
+    candidateRunId: string,
+    checkName: string,
+    options?: ScoreOptions,
+  ): Promise<PairedScores>;
+  /** Q14: hard-gate cases of one run that errored or failed a check. Not a statistics input. */
+  hardGateFindings(runId: string): Promise<HardGateFinding[]>;
 }
 export interface ResultRepo {
   insert(input: InsertResultInput): Promise<Result>;
@@ -187,4 +318,5 @@ export interface TenantRepos {
   runs: RunRepo;
   runAttempts: RunAttemptRepo;
   results: ResultRepo;
+  scores: ScoreRepo;
 }

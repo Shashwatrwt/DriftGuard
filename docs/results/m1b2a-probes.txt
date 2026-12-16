@@ -1,0 +1,163 @@
+# M1b-2a probes against PostgreSQL 17 (postgres:17-alpine, throwaway container, 2026-12-15)
+
+Raw output of two ad-hoc node-postgres scripts (not committed). Used by ADR 0012 and by the 1 MiB size-measure
+proposal in the M1b-2a chunk (a) report.
+
+## Probe 1: NUL and lone surrogates (text, jsonb)
+
+text lone surrogate OK [{"s":"a�b","h":"61efbfbd62"}]        (stored bytes 61 ef bf bd 62: U+FFFD, silently)
+text NUL ERR 22021 invalid byte sequence for encoding "UTF8": 0x00
+jsonb value lone surrogate (JSON.stringify) ERR 22P02 invalid input syntax for type json
+jsonb key lone surrogate ERR 22P02 invalid input syntax for type json
+jsonb value NUL ERR 22P05 unsupported Unicode escape sequence
+jsonb key NUL ERR 22P05 unsupported Unicode escape sequence
+text[] lone surrogate OK [{"s":"a�b"}]
+valid astral OK [{"s":"a😀b"}]
+
+## Probe 2: size of jsonb::text against compact JSON (what the CHECK octet_length(col::text) measures)
+
+compact = bytes of JSON.stringify(value); jsonb_text = octet_length(value::jsonb::text); jsonb_stored = pg_column_size
+
+1e300 (JSON.stringify gives 1e+300)            {"compact":6,"jsonb_text":301,"jsonb_stored":22} 2ms
+1e-300                                         {"compact":6,"jsonb_text":302,"jsonb_stored":22} 0ms
+5e-324 (smallest double)                       {"compact":6,"jsonb_text":326,"jsonb_stored":22} 1ms
+max double                                     {"compact":23,"jsonb_text":309,"jsonb_stored":30} 0ms
+[1e300 x 100]                                  {"compact":701,"jsonb_text":30300,"jsonb_stored":1606} 1ms
+[1e300 x 17,000] (~1e5 bytes compact)          {"compact":119001,"jsonb_text":5151000,"jsonb_stored":272006} 14ms
+[1e300 x 150,000] (~1 MiB compact)             {"compact":1050001,"jsonb_text":45450000,"jsonb_stored":2400006} 124ms
+[5e-324 x 150,000] (~1 MiB compact)            {"compact":1050001,"jsonb_text":49200000,"jsonb_stored":2400006} 129ms
+[0 x 500,000] (~1 MiB compact)                 {"compact":1000001,"jsonb_text":1500000,"jsonb_stored":6000006} 118ms
+[1 x 500,000]                                  {"compact":1000001,"jsonb_text":1500000,"jsonb_stored":6000008} 121ms
+{"a":1,"b":1,...} 1-char-ish keys              {"compact":648891,"jsonb_text":768890,"jsonb_stored":1308900} 27ms
+[[],[],...] x 300,000                          {"compact":900001,"jsonb_text":1200000,"jsonb_stored":2400008} 71ms
+{"s": 1 MiB string} (1 key)                    {"compact":1048576,"jsonb_text":1048577,"jsonb_stored":1048585} 8ms
+raw: 1e100000 (6 bytes compact)                {"jsonb_text":100001} 1ms
+raw: 1e131071                                  {"jsonb_text":131072} 0ms
+raw: 1e131072                                  ERR 22003 value overflows numeric format
+raw: [1e100000 x 100] time                     {"jsonb_text":10000300} 10ms
+
+Reading: jsonb prints exponent numbers in full (1e300 -> 301 bytes, 5e-324 -> 326 bytes), so jsonb::text is up to
+~54x the compact size for any JavaScript double, and up to ~14,500x for raw numerics (1e131071 is 9 compact bytes
+and 131,072 text bytes). Structural expansion alone (a space after each "," and ":") is at most 1.5x.
+
+## Probe 3: option 6, CHECK (pg_column_size(col) <= N) as an O(1) backstop (postgres:17-alpine, psql in the container)
+
+Requested by the reviewer before choosing a fix for the 1 MiB divergence. Question (a): is the ratio
+pg_column_size / compact bytes bounded? (b): is the value the same on INSERT, UPDATE and for a stored/compressed
+row? (c): does VALIDATE CONSTRAINT behave the same? Criterion: bounded AND deterministic, else fall back to the
+jsonb::text emulation (option 1). Raw psql output follows (the 38 per-call "rec / (1 row)" lines that psql printed
+for the helper function are removed; every number is kept).
+
+### 3a: pg_column_size(doc::jsonb) as an INSERT would see it, by document shape (compact = bytes of the JSON I built)
+
+label  |  compact  |  stored  |  ratio
+scalar 1  |  1  |  20  |  20.000
+scalar 0  |  1  |  18  |  18.000
+[1 x 524286]  |  1048575  |  6291452  |  6.000
+[9 x 524286]  |  1048575  |  6291452  |  6.000
+""  |  2  |  12  |  6.000
+[0 x 524286]  |  1048575  |  6291450  |  6.000
+[[1,1] x 149796]  |  898783  |  4793512  |  5.333
+[[0] x 262143]  |  1048577  |  5242886  |  5.000
+[[[0]] x 174762]  |  1048579  |  4893370  |  4.667
+nested [[[...0...]]] depth 1000  |  2001  |  8010  |  4.003
+nested [[[...0...]]] depth 5000  |  10001  |  40010  |  4.001
+[-1 x 349524]  |  1048576  |  4194308  |  4.000
+{}  |  2  |  8  |  4.000
+[]  |  2  |  8  |  4.000
+[{"a":1} x 131071]  |  1048577  |  3670024  |  3.500
+[{"":0} x 149796]  |  1048580  |  3595134  |  3.429
+[1,"a" alternating]  |  1048575  |  3495260  |  3.333
+["",1 alternating]  |  1048578  |  3355460  |  3.200
+[0.5 x 349524]  |  1048577  |  3145736  |  3.000
+[100 x 262143]  |  1048577  |  3145736  |  3.000
+scalar null  |  4  |  12  |  3.000
+nested {"a":{"a":...}} depth 1000  |  6001  |  16010  |  2.668
+[{} x 349524]  |  1048576  |  2796208  |  2.667
+[[] x 349524]  |  1048576  |  2796208  |  2.667
+[{"a":{}} x 131071]  |  1179649  |  3145736  |  2.667
+[5e-324 x 149796]  |  1048580  |  2396758  |  2.286
+[1e+300 x 149796]  |  1048580  |  2396758  |  2.286
+{"k<i>":0} 100k distinct keys  |  1088896  |  2188902  |  2.010
+{"k<i>":1} 130k distinct keys  |  1448896  |  2878904  |  1.987
+[""  x 349524]  |  1048576  |  1398108  |  1.333
+["a" x 262143]  |  1048577  |  1310728  |  1.250
+["é" x 209715] (2-byte utf8)  |  1048581  |  1258304  |  1.200
+{ <1 MiB key> :1}  |  1048006  |  1048024  |  1.000
+["<1 MiB string>"]  |  1048004  |  1048012  |  1.000
+[12345678901234567890 x 49932]  |  1048575  |  998660  |  0.952
+[null x 209715]  |  1048581  |  838872  |  0.800
+[true x 209715]  |  1048581  |  838872  |  0.800
+["\u0001" x 149796] (escapes)  |  1348174  |  748993  |  0.556
+(38 rows)
+
+nesting deeper than the parser allows: depth 100000 -> ERROR:  stack depth limit exceeded (max_stack_depth 2048kB)
+
+Fuzz: 4000 random documents (50-400 random values each, weighted to tiny tokens, depth <= 5):
+docs  |  4000
+min compact  |  370
+max compact  |  8014
+max stored/compact (compact >= 500)  |  2.0628
+max stored - 6*compact (all docs)  |  -1556
+
+All 38 shapes above: max stored - 6*compact = 14 (the fixed overhead of a tiny scalar), min -7340051.
+
+Reading (a): BOUNDED. Worst case 6.000x, reached by arrays of single-digit numbers (12 stored bytes per 2 compact
+bytes: a 4-byte JEntry plus an 8-byte aligned numeric). stored <= 6 x compact + 14 held for every document tried.
+For a 1 MiB compact value, 6 x 1,048,576 = 6,291,456; the largest value seen is 6,291,452.
+
+### 3b: INSERT vs UPDATE vs stored/compressed rows vs VALIDATE (ones = [1 x 524286], in-memory 6,291,452 bytes)
+
+A first run used L = 100000, which is BELOW the pglz size (117,741), so it rejected the pglz rows for a reason
+unrelated to what was being measured. It is superseded by this run with L = 200000 (above both compressed sizes,
+far below the in-memory size). The one thing the first run did show correctly: the lz4 row (98,455 < 100,000) was
+accepted by INSERT ... SELECT and by VALIDATE while the pglz row was not.
+
+b1: what a stored row reports
+in-memory (jsonb_in output)  |  6291452
+stored, pglz  |  117741
+stored, lz4  |  98455
+stored, external (uncompressed)  |  6291448
+
+b2: INSERT of the in-memory value into a table with CHECK (pg_column_size(v) <= 200000)
+ERROR:  new row for relation "t_chk" violates check constraint "v_size"     (the INSERT sees 6,291,452)
+INSERT of a small value: INSERT 0 1
+
+b3: INSERT ... SELECT from rows that are already stored compressed, same table
+from the pglz row:      INSERT 0 1     (accepted; the CHECK saw 117,741; the same value in-memory is rejected in b2)
+                        stored row 3: 117741 bytes, octet_length(v::text) = 1572861
+from the lz4 row:       INSERT 0 1     (accepted; saw 98,455)
+from the external row:  ERROR: violates check constraint "v_size"   (uncompressed storage: saw ~6.29 MB)
+
+b4: UPDATE of the row stored compressed (row 3)
+UPDATE ... SET note = 'other column updated':         UPDATE 1   (CHECK saw the stored, compressed size)
+UPDATE ... SET v = v:                                  UPDATE 1   (saw the stored size)
+UPDATE ... SET v = <new literal of the same value>:    ERROR: violates check constraint (saw the in-memory size)
+UPDATE ... SET v = v || '[]'::jsonb:                   ERROR: violates check constraint (computed value, in-memory)
+
+b5: ADD CONSTRAINT ... NOT VALID, then VALIDATE
+pglz table (stored 117,741):  NOT VALID still enforced for new writes (INSERT of the in-memory value: ERROR);
+                              VALIDATE succeeded
+external table (stored 6,291,448 uncompressed): VALIDATE ERROR: check constraint "v_size" of relation "t_ext" is violated by some row
+lz4 table (stored 98,455):    VALIDATE succeeded
+
+b6: the stored size is stable across a rewrite: pglz 117741 before and after VACUUM FULL.
+
+b7: incompressible value (2.5 MB of hex): in-memory 2560012, stored 2560008 (external storage reports 4 bytes less).
+
+b8: candidate N = 6 MiB + 64 = 6291520, INSERT of fresh values
+[1 x 524286] (1,048,575 compact): accepted
+[1 x 524287] (1,048,577 compact, over the boundary limit; in-memory 6,291,464): accepted
+[1 x 600000] (in-memory ~7.2 MB): rejected
+6 MB string (boundary would refuse it; compact 6 MB): accepted   <- the backstop is 6x loose for strings
+7 MB string: rejected
+
+Reading (b), (c): NOT DETERMINISTIC. The same logical value reports 6,291,452 bytes as a fresh INSERT/UPDATE value,
+117,741 as a pglz-stored value, 98,455 as an lz4-stored value, and 6,291,448 as an external-stored value.
+Consequences: INSERT ... SELECT from an existing compressed row, UPDATE of another column, UPDATE SET v = v and
+VALIDATE CONSTRAINT all judge the compressed size, so the backstop can be bypassed through a staging table and its
+verdict depends on compression method and configuration. The error is always toward leniency (compressed <=
+in-memory), so it never rejects a stored value; but the criterion was "bounded and deterministic".
+
+DECISION: option 6 is bounded but not deterministic, so fall back to option 1 (CHECK on octet_length(col::text) <=
+1,572,864 plus a parity-tested emulation, core jsonbTextBytes, at the repository boundary).

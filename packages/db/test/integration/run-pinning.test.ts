@@ -91,6 +91,13 @@ describe('createRun pins the manifest', () => {
     expect(run.suiteHash).toBe(await recomputeSuiteHash(run.id));
   });
 
+  it('repeat_index 0 is accepted by createRun: repeats = 1 yields exactly one attempt per case, at index 0', async () => {
+    const { run } = await createRun({ repeats: 1 });
+    const attempts = await database.withTenant(S.orgId, (r) => r.runAttempts.listByRun(run.id));
+    expect(attempts).toHaveLength(S.caseIds.length);
+    expect(attempts.map((a) => a.repeatIndex)).toEqual(attempts.map(() => 0));
+  });
+
   it('suite_hash does not depend on the order of an explicit case list', async () => {
     const [c0, c1] = S.caseIds as [string, string];
     const x = await createRun({ caseIds: [c0, c1] });
