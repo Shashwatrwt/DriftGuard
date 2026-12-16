@@ -5,8 +5,10 @@ export { canonicalJson } from './canonical-json.js';
 export * from './enums.js';
 export { caseContentHash, configHash, sha256Hex, suiteHash } from './hash.js';
 export type { CaseContent, SuitePair } from './hash.js';
-export { MAX_JSON_BYTES, MAX_JSON_DEPTH } from './json.js';
+export { cleanText, isCleanText } from './text.js';
+export { MAX_JSON_BYTES, MAX_JSON_DEPTH, MAX_JSONB_TEXT_BYTES } from './json.js';
 export type { JsonValue } from './json.js';
+export { jsonbTextBytes } from './jsonb-text.js';
 export {
   agentConfigSchema,
   agentToolSchema,
