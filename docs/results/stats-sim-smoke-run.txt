@@ -1,0 +1,4 @@
+tier=smoke cells=4 workers=1
+sha256=e934be4abd76ce7fb2ee1d1ae8168b21fd9032c1dbf366cc15abb542498cf57a
+seeds checked=800 collisions=0
+wall seconds=10.0

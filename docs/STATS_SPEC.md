@@ -166,7 +166,7 @@ seed = SHA-256( canonicalJson({
 
 Sharing a seed across replicates would correlate them and make the Monte Carlo standard errors too small. Therefore:
 
-- The simulation calls the **production** `analyze` with **replicate-unique case ids** (`<cellId>:<replicate>:<i>`), so the production seed derivation is exercised unchanged and every replicate gets a different seed. No seed override exists on the public API; the independently salted check (V4 below) uses an internal `analyzeWithSeed` that is not exported from the package index, and a test asserts that it is not.
+- The simulation calls the **production** `analyze` with **replicate-unique case ids** (`<cellId>:<replicate>:<i>`), so the production seed derivation is exercised unchanged and every replicate gets a different seed. No seed override exists on the public API; the independently salted check (V4 below) uses the internal `analyzeInternal` with a seed override (`src/internal.ts`, not exported from the package index; `sim/internal-runs.ts` is the only simulation file allowed to use it), and tests assert both.
 - Data come from a separate generator stream seeded `SHA-256(masterSeed, cellId, replicate, "data")`; the bootstrap stream is seeded from the case ids. The two do not share state.
 - Verified, with pass criteria, in `stats-hypotheses.md` §7 (harness checks V1–V6): all bootstrap seeds across the whole run are distinct; the verdict rate with production seeds matches the rate with an independently salted seed within `2√2·MCSE` on check cells (this also yields the **bootstrap-noise flip rate**: how often two independent seeds disagree); the lag-1 autocorrelation of the verdict indicators is within `4/√S`; and the empirical batch variance of each rate matches the binomial formula on average. Any failure invalidates the affected results before they are used.
 
@@ -178,7 +178,7 @@ A verdict has `K` statistical items (one per metric); hard items are outside the
 - **Fail side: Holm** (Holm 1979) over the `K` one-sided p-values for H0_fail: sort ascending, reject `p_(j)` while `p_(j) ≤ α/(K − j + 1)`. An item whose unadjusted rule says `fail` but is not rejected becomes `inconclusive / multiplicity_unconfirmed_fail`. It can never become `pass` (`hi < −δ` implies `lo < −δ`).
 - **Overall:** worst item, `fail > inconclusive > pass` (M1 §3.2).
 - **p-values.** B1: closed form from the t distribution. M2a: from the score statistic. BCa: **inversion of the BCa level map** at `q = G(−δ)` (the bootstrap CDF with mid-ranks): `w = Φ⁻¹(q) − z0`, `z = w/(1 + a·w) − z0`, `p_fail = 1 − Φ(z)`.
-- **Documented fallback: Bonferroni on the fail side.** If, for any item in the family, the BCa inversion is **unstable** — `z0` not finite, `1 + a·w ≤ 0` (the level map is not monotone), `q` outside `[1/(B+1), B/(B+1)]` (−δ outside the resampled range, so no resolution), `K/α` exceeding what `B` can resolve (`α/K < 5/B`), or the forward map at the inverted `p` does not reproduce `−δ` to within 1e-9 on the quantile scale — then **the whole family** switches to Bonferroni: item `k` fails iff its upper BCa limit at one-sided level `α/K` is below −δ. Bonferroni never rejects more than Holm, so the fallback is conservative on the error rate and costs power only. The output records `multiplicity: 'holm' | 'bonferroni_fallback'` and the reason. The simulation reports the fallback rate (`stats-hypotheses.md` G6).
+- **Documented fallback: Bonferroni on the fail side.** _(Implementation refinement, disclosed: instability is only considered for items the interval rule calls `fail`. An item that is not a `fail` candidate has `p ≥ α` and sorts after every candidate, so it is treated as `p = 1` and its BCa inversion is never computed or tested; the fallback can therefore not be triggered by an item that cannot affect the Holm decision. Spec text below is otherwise unchanged.)_ If, for any item in the family, the BCa inversion is **unstable** — `z0` not finite, `1 + a·w ≤ 0` (the level map is not monotone), `q` outside `[1/(B+1), B/(B+1)]` (−δ outside the resampled range, so no resolution), `K/α` exceeding what `B` can resolve (`α/K < 5/B`), or the forward map at the inverted `p` does not reproduce `−δ` to within 1e-9 on the quantile scale — then **the whole family** switches to Bonferroni: item `k` fails iff its upper BCa limit at one-sided level `α/K` is below −δ. Bonferroni never rejects more than Holm, so the fallback is conservative on the error rate and costs power only. The output records `multiplicity: 'holm' | 'bonferroni_fallback'` and the reason. The simulation reports the fallback rate (`stats-hypotheses.md` G6).
 
 ## 10. Power guidance
 
@@ -207,7 +207,8 @@ For one item, with `σ̂ = s`, `n`, and `t_n = t_{1−α, n−1}`, `z_p = Φ⁻�
 
 ### 11.2 Degenerate-variance guards (map to `inconclusive` only; can never raise an error rate)
 
-- **R-DEG (not tunable):** `s = 0` (every `d_i` equal) ⇒ `inconclusive / degenerate_variance`, whatever the common value. A zero-width interval is the signature of deterministic or replayed data (M1 §11 "replay degeneracy"), not evidence.
+- **R-DEG (not tunable):** every `d_i` equal **within 1e-9** (`max d − min d ≤ 1e-9`, the same tolerance as "non-zero" below, so floating-point noise in an otherwise constant difference cannot defeat the guard) ⇒ `inconclusive / degenerate_variance`, whatever the common value. A zero-width interval is the signature of deterministic or replayed data (M1 §11 "replay degeneracy"), not evidence.
+- **BCa unusable interval:** if `z0` is not finite (the bootstrap distribution lies entirely on one side of the estimate) or the level map is not monotone, the BCa interval is not trusted ⇒ the same outcome `inconclusive / degenerate_variance`; it is reported in `guard.degenerate` and can only cost power.
 - **Non-zero-difference guard `m`:** fewer than `m` paired cases with `|d_i| > 1e-9` ⇒ the same outcome. `m` is chosen by §7 from `{0, 5, 10, 20}`; provisional 0.
 
 ### 11.3 Behaviour outside the validated range
@@ -289,15 +290,22 @@ Single call, one core, Node 26, warm (after a discarded warm-up), `p95` over at 
 - **Model drift** under one config changes the population between baseline and candidate; the engine cannot see it.
 - **Shared baseline noise** (OQ14): per-PR error rates are valid conditional on nothing; across PRs the errors are correlated (G5 measures how much).
 - **Numerics** are per Node major (§8.1).
+- **G5 uses independent candidate agents** (one baseline run, 20 candidates with their own case-level shocks and attempts). The shared-baseline correlation in the P10 derivation (ρ ≈ 0.5 between estimates of two PRs) assumed two same-size runs; whether the simulated clustering matches that figure is exactly what P10 can falsify, and a mismatch is a finding about the derivation, not a harness fault.
+
+### M5 backlog (carried forward from S1; none of these is decided here)
+
+- **How low paired-case coverage affects a verdict.** S1 reports `nBaselineOnly`, `nCandidateOnly` and `pairedFraction` but never lets them change an outcome. M5 must decide what a low `pairedFraction` means (for example a revised suite, errored attempts under OQ15, or a candidate that dropped hard cases): a threshold below which the verdict is `inconclusive`, whether the excluded cases are shown by name, and whether informative missingness needs its own warning. The simulation only covers completely-random missingness (`mcar`, 10% of attempts).
+- A Q5 extension carrying one within-case variance per case (§10), so the repeats-versus-cases split is estimable for continuous scores.
+- Counting runs per PR (optional stopping, above), baseline refresh and staleness (OQ14), hard-gate semantics (OQ3), errored attempts (OQ15), and showing `validated: false` in the PR check (§11.3).
 
 ## 16. Phase 2 outline (needs a separate approval; unchanged from the approved plan except as noted)
 
 - Package `packages/stats` (deps: `@driftguard/core` for `canonicalJson`, `sha256Hex`, `Result`; `zod`; no new dependency). Layout, files and the implementation order (foundations → B1 → B0/comparators → BCa → Tango/sign-flip → decision/Holm/power → simulation → ADR 0014) as in the approved plan.
-- **Fixtures** are hand-computed and, where an independent oracle is needed, cross-checked. **The agreed SciPy scratch venv is not currently possible on this machine** (no `pip`, no `ensurepip`, no `uv`; installing needs `apt` and sudo). Options are in §18; until the owner chooses, Phase 2 fixtures rely on published table values, hand arithmetic and a second implementation in Python's standard library.
+- **Fixtures** are hand-computed and, where an independent oracle is needed, cross-checked against a scratch venv with pinned `numpy`/`scipy` (outside the repo; nothing in `package.json` or the lockfile). _Resolved 2026-12-17: the owner installed `python3-venv`; versions, commands and date are in the header of `src/oracle-fixtures.ts` and in `docs/results/stats-oracle.txt` (generator: `docs/results/stats-oracle.py`)._
 - **Invariants tested:** swapping sides mirrors the interval (within 1e-12 for BCa, exact for B1; the seed is bit-identical); permuting cases is bit-identical; identical sides, or every `d_i ≥ 0`, never fail; scaling every `nRepeats` with the same means leaves the interval unchanged; B-PR violates that invariant (this is the sabotage proof) ; monotone in δ and in a uniform shift of the candidate; Holm with K = 1 equals the unadjusted rule; golden determinism file; guards map to `inconclusive` only. **"A/A never fails" is an invariant only for identical inputs or `d_i ≥ 0`**: two independent A/A runs can fail, which is a simulated rate (C2), not a unit property.
 - **CI smoke simulation** (about 4 cells, S = 200, seconds): golden fingerprint, and B-PR's margin false-pass exceeds B1's at r = 5. Statistically it validates nothing (S = 200 is 1.6 MCSE from the C1 threshold); it only guards against breakage.
 - **Sabotage** (in a copy outside the repo, results in `docs/results/stats-sabotage.txt`): B-PR in place of B1 must break the repeat-scaling test and the smoke check; removing the guard must let an all-zero fixture pass and a test must catch it; removing the case sort must break the permutation test; strict `<` instead of mid-rank for `z0` must break the mirror test; `Math.random` in `src` must fail lint.
-- Raw results: `docs/results/stats-sim-raw.csv`, `stats-sim-run.txt`, `stats-perf.txt`, `stats-sabotage.txt`, `stats-verify.txt`. M1 spec §12 gets one-line pointers for OQ3, 5, 13, 14. CLAUDE.md is not edited by me; the Commands lines go in the final message.
+- Raw results: `docs/results/stats-sim-raw.jsonl` (canonical JSON, one line per cell, per-cell aggregates and harness counters rather than one row per replicate: a full run would otherwise be ~10⁷ rows; **the pre-registration said `.csv`**, this is a format change, not a change of what is measured), `stats-sim-run.txt`, `stats-sim-timing.txt`, `stats-perf.txt`, `stats-sabotage.txt`, `stats-verify.txt`. M1 spec §12 gets one-line pointers for OQ3, 5, 13, 14. CLAUDE.md is not edited by me; the Commands lines go in the final message.
 
 ## 17. References
 
@@ -307,12 +315,17 @@ Verified against search results on 2026-12-17 (not against the paper itself unle
 - Tango, T. (1998). Equivalence test and confidence interval for the difference in proportions for the paired-sample design. _Statistics in Medicine_ 17(8), 891–908. DOI `10.1002/(SICI)1097-0258(19980430)17:8<891::AID-SIM780>3.0.CO;2-B` (from a CRAN vignette). **The formulas must be taken from the paper, not from secondary sources.**
 - Morris, T. P., White, I. R., Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. _Statistics in Medicine_ 38(11), 2074–2102. DOI `10.1002/sim.8086`; open access (PMC6492164). ADEMP framework and Monte Carlo standard errors.
 
-**Not verified; cite only after checking the primary record:**
+**Confirmed via secondary sources (reference lists), publisher pages not checked** (details as supplied by the owner on 2026-12-17; I have not seen the papers):
 
-- Efron, B. (1987). Better bootstrap confidence intervals. _Journal of the American Statistical Association_ (BCa). Title, author and journal confirmed; volume and pages **not** confirmed in this session (I believe 82(397), 171–185).
-- Berger, R. L. (1982). Multiparameter hypothesis testing and acceptance sampling. _Technometrics_ (intersection–union tests). Title, author, year and the intersection–union contribution confirmed from citing papers; volume and pages **not** confirmed (I believe 24, 295–300).
-- Bradley, J. V. (1978). Robustness? _British Journal of Mathematical and Statistical Psychology_ 31, 144–152. Citation confirmed from reference lists; the **exact liberal criterion (0.5α–1.5α) is not confirmed** from the paper. The pre-registered thresholds (§C1 of the hypotheses file) are defined on their own and do not rely on Bradley.
-- Blackman, D., Vigna, S., xoshiro128\*\*. Reference C code and test vectors will be taken from the authors' site at implementation; not verified yet.
+- Efron, B. (1987). Better bootstrap confidence intervals. _Journal of the American Statistical Association_ 82, 171–200 (with comments and rejoinder). BCa.
+- Berger, R. L. (1982). Multiparameter hypothesis testing and acceptance sampling. _Technometrics_ 24(4), 295–300. Intersection–union tests.
+- Bradley, J. V. (1978). Robustness? _British Journal of Mathematical and Statistical Psychology_ 31, 144–152. The **0.075 threshold (1.5α) is defined on its own terms** in the hypotheses file (§5), "cf. Bradley 1978"; the paper's exact liberal criterion has not been checked and nothing here depends on it.
+
+**Code, not a paper:**
+
+- xoshiro128\*\* (Blackman and Vigna): the reference C source was downloaded from `https://prng.di.unimi.it/xoshiro128starstar.c` on 2026-12-17, read in full, and `rotl`/`next` were compiled verbatim with gcc to generate the test vectors in `src/rng.test.ts` (driver and output in `docs/results/stats-verify.txt`). The accompanying paper was not consulted and is not cited.
+
+**Tango (1998), formulas:** the score interval in `src/methods/tango.ts` was **derived from the likelihood and verified against a numerical restricted maximum-likelihood optimiser** (`docs/results/stats-oracle.txt`), not copied from the paper. **The paper's worked example was not checked** (no access to the source), so agreement with the published method rests on the independent optimiser, not on the paper.
 
 ## 18. Decisions needed from the owner
 

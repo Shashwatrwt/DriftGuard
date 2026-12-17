@@ -1,0 +1,99 @@
+cells: 4 (ok 4, infeasible 0)
+replicates: 800
+
+== SMOKE TIER: rates per method (S = 200: a breakage guard, it validates nothing; MCSE ≈ 0.015–0.035) ==
+SMOKE:base:binary:n100:r5:dm1:e0p05  (Δ/δ = -1, r = 5, binary, n = 100)
+  b0       pass 0.470  fail 0.530  inconclusive 0.000  coverage    n/a
+  b1       pass 0.045  fail 0.035  inconclusive 0.920  coverage 0.920
+  bca      pass 0.050  fail 0.045  inconclusive 0.905  coverage 0.905
+  pct      pass 0.050  fail 0.045  inconclusive 0.905  coverage 0.905
+  signflip pass 0.040  fail 0.035  inconclusive 0.925  coverage    n/a
+  bpr      pass 0.235  fail 0.300  inconclusive 0.465  coverage 0.465
+  bpr2     pass 0.045  fail 0.035  inconclusive 0.920  coverage 0.920
+  b2       pass 0.015  fail 0.010  inconclusive 0.975  coverage 0.975
+SMOKE:base:binary:n100:r3:dm1:e0p05  (Δ/δ = -1, r = 3, binary, n = 100)
+  b0       pass 0.505  fail 0.495  inconclusive 0.000  coverage    n/a
+  b1       pass 0.035  fail 0.030  inconclusive 0.935  coverage 0.935
+  bca      pass 0.035  fail 0.035  inconclusive 0.930  coverage 0.930
+  pct      pass 0.035  fail 0.035  inconclusive 0.930  coverage 0.930
+  signflip pass 0.035  fail 0.030  inconclusive 0.935  coverage    n/a
+  bpr      pass 0.165  fail 0.135  inconclusive 0.700  coverage 0.700
+  bpr2     pass 0.020  fail 0.025  inconclusive 0.955  coverage 0.955
+  b2       pass 0.010  fail 0.010  inconclusive 0.980  coverage 0.980
+SMOKE:base:beta:n100:r3:d0:e0p05  (Δ/δ = 0, r = 3, beta, n = 100)
+  b0       pass 0.995  fail 0.005  inconclusive 0.000  coverage    n/a
+  b1       pass 0.925  fail 0.000  inconclusive 0.075  coverage 0.910
+  bca      pass 0.925  fail 0.000  inconclusive 0.075  coverage 0.905
+  pct      pass 0.925  fail 0.000  inconclusive 0.075  coverage 0.915
+  signflip pass 0.920  fail 0.000  inconclusive 0.080  coverage    n/a
+  bpr      pass 0.990  fail 0.000  inconclusive 0.010  coverage 0.675
+  bpr2     pass 0.850  fail 0.000  inconclusive 0.150  coverage 0.970
+  b2       pass 0.520  fail 0.000  inconclusive 0.480  coverage 0.990
+SMOKE:base:binary:n100:r1:d0:e0p05  (Δ/δ = 0, r = 1, binary, n = 100)
+  b0       pass 0.760  fail 0.240  inconclusive 0.000  coverage    n/a
+  b1       pass 0.155  fail 0.015  inconclusive 0.830  coverage 0.930
+  bca      pass 0.140  fail 0.010  inconclusive 0.850  coverage 0.950
+  pct      pass 0.145  fail 0.010  inconclusive 0.845  coverage 0.950
+  signflip pass 0.155  fail 0.015  inconclusive 0.830  coverage    n/a
+  bpr      pass 0.155  fail 0.015  inconclusive 0.830  coverage 0.930
+  bpr2     pass 0.140  fail 0.010  inconclusive 0.850  coverage 0.955
+  b2       pass 0.140  fail 0.010  inconclusive 0.850  coverage 0.955
+  tango    pass 0.160  fail 0.015  inconclusive 0.825  coverage 0.930
+
+== HARNESS CHECKS (a failure voids the affected results) ==
+V1a calibration vs arithmetic file §5 (reference printed to 3 decimals, so the match is to 5e-4, not the 1e-6 of the pre-registration): worst |diff| 0.0005 PASS
+  binary r=1 Δ=0: β 0.0361 vs 0.036; σ_d 0.5986 vs 0.599
+  binary r=1 Δ=-0.05: β -0.2443 vs -0.244; σ_d 0.6096 vs 0.61
+  binary r=3 Δ=0: β 0.0361 vs 0.036; σ_d 0.3536 vs 0.354
+  binary r=3 Δ=-0.05: β -0.2443 vs -0.244; σ_d 0.3607 vs 0.361
+  binary r=5 Δ=0: β 0.0361 vs 0.036; σ_d 0.2799 vs 0.28
+  binary r=5 Δ=-0.05: β -0.2443 vs -0.244; σ_d 0.2861 vs 0.286
+  beta r=1 Δ=0: β 0.0361 vs 0.036; σ_d 0.2416 vs 0.242
+  beta r=1 Δ=-0.05: β -0.2443 vs -0.244; σ_d 0.2473 vs 0.247
+  beta r=3 Δ=0: β 0.0361 vs 0.036; σ_d 0.1582 vs 0.158
+  beta r=3 Δ=-0.05: β -0.2443 vs -0.244; σ_d 0.1633 vs 0.163
+  beta r=5 Δ=0: β 0.0361 vs 0.036; σ_d 0.1355 vs 0.136
+  beta r=5 Δ=-0.05: β -0.2443 vs -0.244; σ_d 0.1406 vs 0.141
+V1b mean Δ̂ within 3 MCSE of the target Δ: 4/4 cells PASS (at 3 SE, about 0.0 chance exceedances are expected by chance in 4 cells)
+V3 seeds distinct within every cell, resample fingerprints distinct: PASS
+V5 lag-1 autocorrelation within 4/√S: 8/8 indicators PASS (4 SE exceedances expected by chance: 0.00)
+V6 batch-variance / binomial-variance, mean over 0 cell-indicators: n/a (accept 0.9–1.1) NOT ASSESSED
+V7 B-PR == B1 bit for bit at r = 1: 200 replicates, 0 mismatches PASS
+V7 B0 verdict == (Δ̂ > −δ): 800 replicates, 0 mismatches
+V7 swap mirror (B1 exact, BCa/Tango 1e-12, seed identical): 18 checks, 0 failures, max error 4.163336342344337e-17
+V7 permutation bit-identical: 18 checks, 0 failures
+non-finite intervals produced by any method: 0
+
+== C4: wrong baselines must be exposed (if not, the harness is suspect: stop) ==
+C4 NOT ASSESSED (no such cells in this tier)
+
+== SELECTION (spec §7; criteria C1–C3 evaluated on point estimates) ==
+Class A: 0 validity cells
+Class B: 0 validity cells
+
+== P2/P4/P5/P6/P8: observed vs predicted ==
+
+== C5: guidance formula (B1 A/A P(pass) vs Φ(δ√n/σ_d − t), tolerance 0.10) ==
+C5 NOT ASSESSED (0/0 within ±0.10)
+
+== C5b: conservative guidance (share of replicates with nNeededConservative ≥ population nNeeded; required ≥ 0.75) ==
+C5b NOT ASSESSED
+
+== C6: pairing earns its keep (beta, realised correlation ≥ 0.5, n ∈ {100, 300}, Δ = 0) ==
+C6 NOT ASSESSED
+
+== D4 / G4: A/A P(pass) at n = 100, r = 3 by δ (B1 and BCa, m = 0) ==
+
+== G5 shared baseline (P10: variance of the count of passes among 20 PRs vs binomial; predicted ≈ 4.9, falsified if < 2.5 or > 8) ==
+
+== G6 multiplicity (C9: both ≤ 0.075; unadjusted any-fail is predicted to exceed it for K = 5; P11/D6: fallback share) ==
+C9 NOT ASSESSED; worst fallback share at n ≥ 100: 0.0% (D6 trigger at ≥ 5%)
+
+== G7 beyond the validated range (informational) ==
+
+== G8 bootstrap size (C10: |rate(B=4000) − rate(B=20000)| ≤ 0.01; P9: verdict flip rate) ==
+C10 NOT ASSESSED
+
+== POWER CURVES: P(pass) by Δ/δ (G1G2, m = 0) ==
+method b1: columns Δ/δ = 0, −0.5, −1, −1.5, −2, −3
+method bca: columns Δ/δ = 0, −0.5, −1, −1.5, −2, −3

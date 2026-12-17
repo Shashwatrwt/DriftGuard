@@ -77,7 +77,7 @@ Validity cells = cells with true Δ = 0 or −δ. `N` and `m` are the spec §7 p
 | C9   | **Multiplicity (G6).** With Holm (and with the Bonferroni fallback): `P(any item fails)` when all K items are at Δ = −δ ≤ 0.075; `P(overall pass)` when one item is at −δ and the others at +0.10 ≤ 0.075. The unadjusted any-fail rate is reported and predicted to exceed 0.075 for K = 5. |
 | C10  | **Bootstrap size (G8).** The absolute difference between the rate at B = 4,000 and the rate at B = 20,000 is at most 0.01, for P(pass) and for P(fail), in every G8 cell.                                                                                                               |
 
-Thresholds are chosen before any data. `0.075 = 1.5α` is a liberal-robustness convention commonly attributed to Bradley (1978); **I have not verified Bradley's criterion from the paper**, so the threshold is defined here on its own terms and stands without that attribution. At S = 10,000 it is 11.5 MCSE above the nominal 0.05, at S = 4,000 it is 7.3 and at S = 2,000 it is 5.1 (arithmetic §1), so a cell near the threshold is a real finding, not noise.
+Thresholds are chosen before any data. `0.075 = 1.5α` is a liberal-robustness convention commonly attributed to Bradley (cf. Bradley 1978, _Br. J. Math. Stat. Psychol._ 31, 144–152; citation confirmed via secondary sources (reference lists), publisher page not checked); **I have not verified Bradley's criterion from the paper**, so the threshold is defined here on its own terms and stands without that attribution. At S = 10,000 it is 11.5 MCSE above the nominal 0.05, at S = 4,000 it is 7.3 and at S = 2,000 it is 5.1 (arithmetic §1), so a cell near the threshold is a real finding, not noise.
 
 ## 6. Predictions (P) and falsifiers
 
