@@ -6,7 +6,13 @@ export { analyzeInternal, bcaFitOf, classify } from './analyze.js';
 export type { InternalOptions } from './analyze.js';
 export { normalCdf, normalPdf, normalQuantile } from './distributions/normal.js';
 export { betaIncomplete, erfc, lnGamma } from './distributions/special.js';
-export { tCdf, tQuantile, tSurvival } from './distributions/t.js';
+export {
+  T_QUANTILE_MEMO_MAX,
+  tCdf,
+  tQuantile,
+  tQuantileMemoSize,
+  tSurvival,
+} from './distributions/t.js';
 export { prepare } from './input.js';
 export type { PreparedCases } from './input.js';
 export {
