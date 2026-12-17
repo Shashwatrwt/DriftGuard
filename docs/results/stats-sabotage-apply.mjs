@@ -1,11 +1,22 @@
+// RECORD, not a maintained tool: this is how the S1 sabotage proof was run (log: docs/results/stats-sabotage.txt).
 // Creates a fresh copy of packages/stats OUTSIDE the repo and applies one sabotage to it.
-// usage: node apply.mjs <name>      names: bpr | noguard | nosort | strictz0 | mathrandom
+//
+// usage: node stats-sabotage-apply.mjs <name> <repo> <scratch>
+//   names: bpr | noguard | nosort | strictz0 | mathrandom | control
+//   <repo>    root of the DriftGuard checkout           (or env SABOTAGE_REPO)
+//   <scratch> scratch directory outside the repository  (or env SABOTAGE_SCRATCH); copies go to <scratch>/sabotage/work/<name>
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
-const repoStats = '/home/shashwat/DriftGuard/packages/stats';
-const root = '/tmp/claude-1000/s/477990354564/scratchpad/sabotage/work';
 const name = process.argv[2];
+const repo = process.argv[3] ?? process.env.SABOTAGE_REPO;
+const scratch = process.argv[4] ?? process.env.SABOTAGE_SCRATCH;
+if (name === undefined || repo === undefined || scratch === undefined) {
+  throw new Error('usage: node stats-sabotage-apply.mjs <name> <repo> <scratch>  (or env SABOTAGE_REPO, SABOTAGE_SCRATCH)');
+}
+
+const repoStats = join(resolve(repo), 'packages/stats');
+const root = join(resolve(scratch), 'sabotage/work');
 const copy = join(root, name);
 
 rmSync(copy, { recursive: true, force: true });
