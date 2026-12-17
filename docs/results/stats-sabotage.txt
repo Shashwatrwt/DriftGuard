@@ -1,0 +1,78 @@
+DriftGuard S1: sabotage proofs. Date 2026-12-17. Node v26.15.0.
+Each case is a fresh copy of packages/stats in a scratch directory OUTSIDE the repo (node_modules symlinked), with one
+deliberate defect applied by /…/sabotage/apply.mjs (exact-one-match string replacement). The repo itself is not modified.
+Commands: node <vitest.mjs> run --root <copy> --reporter=default   |   node <eslint.js> <copy>/src (cwd = copy)
+
+================ control: unmodified copy (must pass everything)
+sabotage 'control' applied in /tmp/claude-1000/s/477990354564/scratchpad/sabotage/work/control; exists=true
+exit status: 0
+  Test Files  9 passed (9)
+  Tests  127 passed (127)
+
+================ bpr: B1 replaced by B-PR (SE = s/sqrt(sum of repeats)); expected: repeat-scaling invariant and smoke fingerprint fail
+sabotage 'bpr' applied in /tmp/claude-1000/s/477990354564/scratchpad/sabotage/work/bpr; exists=true
+exit status: 1
+  × repeats are not independent observations: scaling every nRepeats with the same means leaves B1 unchanged 28ms
+  × reproduces its golden fingerprint inline, and the harness checks hold 10907ms
+  Test Files  2 failed | 7 passed (9)
+  Tests  2 failed | 125 passed (127)
+  ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+  FAIL  sim/sim.test.ts > smoke tier (breakage guard; it validates nothing statistically) > reproduces its golden fingerprint inline, and the harness checks hold
+  AssertionError: expected '014084cb7af523cc186e1aac4217d3c1e1e04…' to be 'e934be4abd76ce7fb2ee1d1ae8168b21fd903…' // Object.is equality
+  FAIL  src/analyze.test.ts > invariants > repeats are not independent observations: scaling every nRepeats with the same means leaves B1 unchanged
+  AssertionError: expected [ 0.026189219644475657, …(3) ] to deeply equal [ -0.03730895245705283, …(3) ]
+
+================ noguard: degenerate/non-zero guard removed; expected: the all-zero fixture passes and a test catches it
+sabotage 'noguard' applied in /tmp/claude-1000/s/477990354564/scratchpad/sabotage/work/noguard; exists=true
+exit status: 1
+  × identical baseline and candidate never fail; all-equal differences are `degenerate_variance`, not a pass 21ms
+  × the non-zero-difference guard m 15ms
+  Test Files  1 failed | 8 passed (9)
+  Tests  2 failed | 125 passed (127)
+  ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+  FAIL  src/analyze.test.ts > invariants > identical baseline and candidate never fail; all-equal differences are `degenerate_variance`, not a pass
+  AssertionError: expected 'pass' to be 'inconclusive' // Object.is equality
+  FAIL  src/analyze.test.ts > guards (they only ever map to inconclusive) > the non-zero-difference guard m
+  AssertionError: expected { ciLevel: 0.9, nPaired: 60, …(20) } to match object { outcome: 'inconclusive', …(1) }
+
+================ nosort: case sort removed from input preparation; expected: the permutation test fails
+sabotage 'nosort' applied in /tmp/claude-1000/s/477990354564/scratchpad/sabotage/work/nosort; exists=true
+exit status: 1
+  × permuting the cases changes nothing, bit for bit (BCa included) 66ms
+  × reproduces its golden fingerprint inline, and the harness checks hold 11748ms
+  Test Files  2 failed | 7 passed (9)
+  Tests  2 failed | 125 passed (127)
+  ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+  FAIL  sim/sim.test.ts > smoke tier (breakage guard; it validates nothing statistically) > reproduces its golden fingerprint inline, and the harness checks hold
+  AssertionError: expected '1c6d65b14b6ceb3a508e3ef3b6b1f366a00c8…' to be 'e934be4abd76ce7fb2ee1d1ae8168b21fd903…' // Object.is equality
+  FAIL  src/analyze.test.ts > invariants > permuting the cases changes nothing, bit for bit (BCa included)
+  AssertionError: expected { ciLevel: 0.9, nPaired: 40, …(20) } to strictly equal { ciLevel: 0.9, nPaired: 40, …(20) }
+
+================ strictz0: BCa z0 uses strict "<" instead of mid-ranks for ties; expected: the mirror/tie test fails
+sabotage 'strictz0' applied in /tmp/claude-1000/s/477990354564/scratchpad/sabotage/work/strictz0; exists=true
+exit status: 1
+  × uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 466ms
+  × flags an unusable interval (z0 not finite) instead of returning one 5ms
+  × all-equal differences: proportion 0.5 by mid-ranks, a zero-width interval (the engine maps it to R-DEG) 1ms
+  × mirror also holds on a lattice with many ties (binary differences −1/0/1), where mid-ranks matter 26ms
+  × reproduces its golden fingerprint inline, and the harness checks hold 10578ms
+  Test Files  3 failed | 6 passed (9)
+  Tests  5 failed | 122 passed (127)
+  ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+  FAIL  sim/sim.test.ts > smoke tier (breakage guard; it validates nothing statistically) > reproduces its golden fingerprint inline, and the harness checks hold
+  AssertionError: expected 'ccb51148f1cf120a3e7a248ea684133367a84…' to be 'e934be4abd76ce7fb2ee1d1ae8168b21fd903…' // Object.is equality
+  FAIL  src/analyze.test.ts > invariants > mirror also holds on a lattice with many ties (binary differences −1/0/1), where mid-ranks matter
+  AssertionError: expected -0.21739130434782608 to be close to -0.17391304347826086, received difference is 0.043478260869565216, but expected 5e-13
+  FAIL  src/methods/methods.test.ts > M1: BCa bootstrap > uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one
+  AssertionError: expected 0.1080725397719287 to be less than 0.01
+  FAIL  src/methods/methods.test.ts > M1: BCa bootstrap > flags an unusable interval (z0 not finite) instead of returning one
+  AssertionError: expected false to be true // Object.is equality
+  FAIL  src/methods/methods.test.ts > M1: BCa bootstrap > all-equal differences: proportion 0.5 by mid-ranks, a zero-width interval (the engine maps it to R-DEG)
+  AssertionError: expected 'z0_not_finite' to be null
+
+================ mathrandom: src/_probe.ts calls Math.random(); expected: eslint fails
+sabotage 'mathrandom' applied in /tmp/claude-1000/s/477990354564/scratchpad/sabotage/work/mathrandom; exists=true
+exit status: 1
+  1:22  error  'Math.random' is restricted from being used. The statistics engine is pure and deterministic (spec docs/STATS_SPEC.md §8): no randomness source, no clock, no environment, no I/O. Seeds come from the input hash only  no-restricted-properties
+  ✖ 1 problem (1 error, 0 warnings)
+
