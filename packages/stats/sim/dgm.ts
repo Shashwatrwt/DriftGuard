@@ -349,6 +349,10 @@ export function generateReplicate(
     }
     const b = side(rng, scale, pb, r, p.mcar);
     const c = side(rng, scale, pc, r, p.mcar);
+    // A case with no observation on either side has no scored row, so a full outer join of scored rows (the real Q5)
+    // never returns it; the engine rejects it as invalid input. Omit it here. The random stream is consumed before
+    // this point, so every other case, id and draw is unchanged. (Stage 1 crash, docs/results/stats-run-plan.md §2b.)
+    if (b.n === 0 && c.n === 0) continue;
     cases.push({
       caseId: `${idPrefix}:${String(i)}`,
       baseline: b.n === 0 ? null : { mean: b.sum / b.n, nRepeats: b.n },
