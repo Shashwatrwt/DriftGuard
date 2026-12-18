@@ -1,0 +1,261 @@
+== C1–C3: worst cells of the methods the strict procedure selects (and the alternatives) ==
+SELECTED (strict): class A b1 at (N=30, m=0), 64 validity cells
+    C1 worst P(pass) at Δ=−δ           0.0708 ± 0.0026 (thr ≤0.075; headroom 1.637 MCSE)  G3:zv50:binary:n30:r1:dm1:e0p05
+    C1 worst P(fail) at Δ=−δ           0.0562 ± 0.0023 (thr ≤0.075; headroom 8.163 MCSE)  G3:rho-lo:binary:n30:r1:dm1:e0p05
+    C2 worst A/A P(fail)               0.0194 ± 0.0014 (thr ≤0.05; headroom 22.186 MCSE)  G3:het-lo:binary:n30:r1:d0:e0p05
+    C3 min coverage (guarded)          0.8888 ± 0.0031 (thr ≥0.875; headroom 4.390 MCSE)  G3:rho-lo:binary:n30:r1:dm1:e0p05
+    C3 max upper miss P(hi<Δ)          0.0564 ± 0.0023 (thr ≤0.075; headroom 8.063 MCSE)  G3:heavy:binary:n30:r1:d0:e0p05
+    C3 max lower miss P(lo>Δ)          0.0713 ± 0.0026 (thr ≤0.075; headroom 1.426 MCSE)  G3:ceil:binary:n30:r1:dm1:e0p05
+    unconditional coverage, min        0.8707 ± 0.0034 (thr ref 0.875; headroom 1.282 MCSE)  G3:zv80:binary:n30:r1:dm1:e0p05
+SELECTED (strict): class B b1 at (N=300, m=0), 82 validity cells
+    C1 worst P(pass) at Δ=−δ           0.0699 ± 0.0025 (thr ≤0.075; headroom 2.000 MCSE)  G3:zv80:beta:n300:r3:dm1:e0p05
+    C1 worst P(fail) at Δ=−δ           0.0630 ± 0.0077 (thr ≤0.075; headroom 1.562 MCSE)  G1G2:base:binary:n5000:r5:dm1:e0p05
+    C2 worst A/A P(fail)               0.0038 ± 0.0006 (thr ≤0.05; headroom 75.089 MCSE)  G4:base:binary:n300:r3:d0:e0p02
+    C3 min coverage (guarded)          0.8750 ± 0.0105 (thr ≥0.875; headroom 0.000 MCSE)  G1G2:base:binary:n5000:r5:dm1:e0p05
+    C3 max upper miss P(hi<Δ)          0.0650 ± 0.0078 (thr ≤0.075; headroom 1.283 MCSE)  G1G2:base:binary:n5000:r5:d0:e0p05
+    C3 max lower miss P(lo>Δ)          0.0699 ± 0.0025 (thr ≤0.075; headroom 2.000 MCSE)  G3:zv80:beta:n300:r3:dm1:e0p05
+    unconditional coverage, min        0.8750 ± 0.0105 (thr ref 0.875; headroom 0.000 MCSE)  G1G2:base:binary:n5000:r5:dm1:e0p05
+alternative: Tango, tied: class A tango at (N=20, m=0), 84 validity cells
+    C1 worst P(pass) at Δ=−δ           0.0585 ± 0.0023 (thr ≤0.075; headroom 7.031 MCSE)  G3:rho-hi:binary:n20:r1:dm1:e0p05
+    C1 worst P(fail) at Δ=−δ           0.0618 ± 0.0024 (thr ≤0.075; headroom 5.482 MCSE)  G3:het-hi:binary:n30:r1:dm1:e0p05
+    C2 worst A/A P(fail)               0.0254 ± 0.0016 (thr ≤0.05; headroom 15.635 MCSE)  G3:rho-lo:binary:n20:r1:d0:e0p05
+    C3 min coverage (guarded)          0.8840 ± 0.0032 (thr ≥0.875; headroom 2.818 MCSE)  G3:het-hi:binary:n20:r1:dm1:e0p05
+    C3 max upper miss P(hi<Δ)          0.0618 ± 0.0024 (thr ≤0.075; headroom 5.463 MCSE)  G3:het-hi:binary:n30:r1:dm1:e0p05
+    C3 max lower miss P(lo>Δ)          0.0585 ± 0.0023 (thr ≤0.075; headroom 7.031 MCSE)  G3:rho-hi:binary:n20:r1:dm1:e0p05
+    unconditional coverage, min        0.8846 ± 0.0032 (thr ref 0.875; headroom 3.005 MCSE)  G3:het-hi:binary:n20:r1:dm1:e0p05
+alternative: B1 (§10 reading): class A b1 at (N=20, m=10), 84 validity cells
+    C1 worst P(pass) at Δ=−δ           0.0616 ± 0.0024 (thr ≤0.075; headroom 5.573 MCSE)  G3:zv80:binary:n300:r1:dm1:e0p05
+    C1 worst P(fail) at Δ=−δ           0.0546 ± 0.0023 (thr ≤0.075; headroom 8.979 MCSE)  G1G2:base:binary:n100:r1:dm1:e0p05
+    C2 worst A/A P(fail)               0.0170 ± 0.0013 (thr ≤0.05; headroom 25.528 MCSE)  G3:het-lo:binary:n30:r1:d0:e0p05
+    C3 min coverage (guarded)          0.8793 ± 0.0181 (thr ≥0.875; headroom 0.235 MCSE)  G3:zv50:binary:n30:r1:d0:e0p05
+    C3 max upper miss P(hi<Δ)          0.0817 ± 0.0074 (thr ≤0.075; headroom 0.911 MCSE)  G3:het-hi:binary:n30:r1:dm1:e0p05
+    C3 max lower miss P(lo>Δ)          0.0619 ± 0.0134 (thr ≤0.075; headroom 0.975 MCSE)  G3:zv50:binary:n30:r1:d0:e0p05
+    unconditional coverage, min        0.7598 ± 0.0043 (thr ref 0.875; headroom 26.966 MCSE)  G3:zv80:binary:n20:r1:dm1:e0p05
+alternative: BCa: class B bca at (N=300, m=0), 82 validity cells
+    C1 worst P(pass) at Δ=−δ           0.0640 ± 0.0077 (thr ≤0.075; headroom 1.421 MCSE)  G1G2:base:beta:n5000:r5:dm1:e0p05
+    C1 worst P(fail) at Δ=−δ           0.0630 ± 0.0077 (thr ≤0.075; headroom 1.562 MCSE)  G1G2:base:binary:n5000:r5:dm1:e0p05
+    C2 worst A/A P(fail)               0.0047 ± 0.0007 (thr ≤0.05; headroom 66.233 MCSE)  G4:base:binary:n300:r3:d0:e0p02
+    C3 min coverage (guarded)          0.8740 ± 0.0105 (thr ≥0.875; headroom 0.095 MCSE)  G1G2:base:binary:n5000:r5:dm1:e0p05
+    C3 max upper miss P(hi<Δ)          0.0640 ± 0.0077 (thr ≤0.075; headroom 1.421 MCSE)  G1G2:base:binary:n5000:r5:d0:e0p05
+    C3 max lower miss P(lo>Δ)          0.0640 ± 0.0077 (thr ≤0.075; headroom 1.421 MCSE)  G1G2:base:beta:n5000:r5:dm1:e0p05
+    unconditional coverage, min        0.8740 ± 0.0105 (thr ref 0.875; headroom 0.095 MCSE)  G1G2:base:binary:n5000:r5:dm1:e0p05
+alternative: BCa: class A bca at (N=100, m=0), 44 validity cells
+    C1 worst P(pass) at Δ=−δ           0.0540 ± 0.0051 (thr ≤0.075; headroom 4.155 MCSE)  G1G2:base:binary:n1000:r1:dm1:e0p05
+    C1 worst P(fail) at Δ=−δ           0.0510 ± 0.0070 (thr ≤0.075; headroom 3.450 MCSE)  G1G2:base:binary:n5000:r1:dm1:e0p05
+    C2 worst A/A P(fail)               0.0071 ± 0.0008 (thr ≤0.05; headroom 51.095 MCSE)  G3:heavy:binary:n100:r1:d0:e0p05
+    C3 min coverage (guarded)          0.8760 ± 0.0033 (thr ≥0.875; headroom 0.300 MCSE)  G3:zv80:binary:n100:r1:d0:e0p05
+    C3 max upper miss P(hi<Δ)          0.0620 ± 0.0024 (thr ≤0.075; headroom 5.408 MCSE)  G3:zv80:binary:n100:r1:d0:e0p05
+    C3 max lower miss P(lo>Δ)          0.0621 ± 0.0024 (thr ≤0.075; headroom 5.363 MCSE)  G3:zv80:binary:n100:r1:d0:e0p05
+    unconditional coverage, min        0.8761 ± 0.0033 (thr ref 0.875; headroom 0.334 MCSE)  G3:zv80:binary:n100:r1:d0:e0p05
+
+== What blocks smaller N (strict violations; * = marginal, within 2 MCSE) ==
+class B b1 N=20 m=0: valid false, 34 violations in 15 cells of 256
+    violating cells by shape: {"ceil":4,"zv50":3,"zv80":6,"sparse":2}
+class B b1 N=30 m=0: valid false, 18 violations in 8 cells of 206
+    violating cells by shape: {"ceil":2,"zv80":4,"zv50":1,"sparse":1}
+      G3:ceil:binary:n30:r3:dm1:e0p05: C1-pass=0.076*, C3-lower=0.076*
+      G3:zv80:binary:n30:r3:dm1:e0p05: C1-pass=0.141, C3-coverage=0.845, C3-lower=0.142
+      G3:zv80:binary:n100:r3:dm1:e0p05: C1-pass=0.085, C3-lower=0.085
+      G3:ceil:beta:n30:r3:dm1:e0p05: C1-pass=0.085, C3-lower=0.085
+      G3:zv50:beta:n30:r3:dm1:e0p05: C1-pass=0.083, C3-lower=0.083
+      G3:zv80:beta:n30:r3:dm1:e0p05: C1-pass=0.125, C3-coverage=0.859, C3-lower=0.126
+      G3:zv80:beta:n100:r3:dm1:e0p05: C1-pass=0.086, C3-lower=0.086
+      G3:sparse:beta:n30:r3:dm1:e0p05: C1-pass=0.085, C3-lower=0.085
+class B b1 N=100 m=0: valid false, 4 violations in 2 cells of 144
+    violating cells by shape: {"zv80":2}
+      G3:zv80:binary:n100:r3:dm1:e0p05: C1-pass=0.085, C3-lower=0.085
+      G3:zv80:beta:n100:r3:dm1:e0p05: C1-pass=0.086, C3-lower=0.086
+class B bca N=20 m=0: valid false, 120 violations in 65 cells of 256
+    violating cells by shape: {"base":14,"ceil":8,"zv50":8,"zv80":9,"het-hi":8,"rho-lo":2,"mcar":5,"sparse":3,"heavy":4,"het-lo":2,"rho-hi":2}
+class B bca N=100 m=0: valid false, 6 violations in 3 cells of 144
+    violating cells by shape: {"zv80":2,"base":1}
+      G3:zv80:binary:n100:r3:d0:e0p05: C3-coverage=0.851, C3-lower=0.075*
+      G3:zv80:beta:n100:r3:d0:e0p05: C3-coverage=0.840, C3-upper=0.077*, C3-lower=0.083
+      G1G2:base:binary:n5000:r5:dm1:e0p05: C3-coverage=0.874*
+class B bca N=300 m=0: valid false, 1 violations in 1 cells of 82
+    violating cells by shape: {"base":1}
+      G1G2:base:binary:n5000:r5:dm1:e0p05: C3-coverage=0.874*
+class A b1 N=20 m=0: valid false, 4 violations in 2 cells of 84
+    violating cells by shape: {"ceil":1,"zv80":1}
+      G3:ceil:binary:n20:r1:dm1:e0p05: C1-pass=0.089, C3-lower=0.096
+      G3:zv80:binary:n20:r1:dm1:e0p05: C1-pass=0.085, C3-lower=0.100
+class A bca N=30 m=0: valid false, 14 violations in 4 cells of 64
+    violating cells by shape: {"ceil":1,"zv50":1,"zv80":1,"het-hi":1}
+      G3:ceil:binary:n30:r1:dm1:e0p05: C1-pass=0.082, C1-fail=0.093, C3-coverage=0.821, C3-upper=0.095, C3-lower=0.084
+      G3:zv50:binary:n30:r1:dm1:e0p05: C1-pass=0.078*, C1-fail=0.077*, C3-coverage=0.845, C3-upper=0.077*, C3-lower=0.078*
+      G3:zv80:binary:n30:r1:dm1:e0p05: C1-fail=0.083, C3-coverage=0.839, C3-upper=0.089
+      G3:het-hi:binary:n30:r1:dm1:e0p05: C3-coverage=0.859
+class A tango N=20 m=0: valid true, 0 violations in 0 cells of 84
+    violating cells by shape: {}
+class B b1 N=100 m=5: valid false, 4 violations in 2 cells of 144
+    violating cells by shape: {"zv80":2}
+      G3:zv80:binary:n100:r3:dm1:e0p05: C1-pass=0.084, C3-lower=0.084
+      G3:zv80:beta:n100:r3:dm1:e0p05: C1-pass=0.086, C3-lower=0.086
+class B b1 N=100 m=10: valid false, 2 violations in 1 cells of 144
+    violating cells by shape: {"zv80":1}
+      G3:zv80:beta:n100:r3:dm1:e0p05: C1-pass=0.084, C3-lower=0.084
+class B b1 N=100 m=20: valid false, 2 violations in 1 cells of 144
+    violating cells by shape: {"zv80":1}
+      G3:zv80:binary:n100:r3:dm1:e0p05: C3-coverage=0.809, C3-upper=0.189
+
+== Selection: strict reading (spec §7.2, as implemented before the run) against the hypotheses-§10 marginal-neighbour reading ==
+class A strict: b1 qualifies at (N=30, m=0), pilot power 0.2508 ± 0.0024
+class A strict: bca qualifies at (N=100, m=0), pilot power 0.2011 ± 0.0021
+class A strict: tango qualifies at (N=20, m=0), pilot power 0.2508 ± 0.0024
+class A strict WINNER: b1 (N=30, m=0)
+    tie test b1 vs bca: diff -0.0497, tie margin 2·sqrt(se²+se²) = 0.0064
+    tie test b1 vs tango: diff -0.0000, tie margin 2·sqrt(se²+se²) = 0.0068
+class A §10 : b1 qualifies at (N=20, m=10), pilot power 0.2358 ± 0.0023
+class A §10 : bca qualifies at (N=100, m=0), pilot power 0.2011 ± 0.0021
+class A §10 : tango qualifies at (N=20, m=0), pilot power 0.2508 ± 0.0024
+class A §10  WINNER: tango (N=20, m=0)
+    tie test b1 vs bca: diff -0.0347, tie margin 2·sqrt(se²+se²) = 0.0062
+    tie test b1 vs tango: diff 0.0149, tie margin 2·sqrt(se²+se²) = 0.0066
+class B strict: b1 qualifies at (N=300, m=0), pilot power 0.3103 ± 0.0004
+class B strict WINNER: b1 (N=300, m=0)
+class B §10 : b1 qualifies at (N=300, m=0), pilot power 0.3103 ± 0.0004
+class B §10 : bca qualifies at (N=300, m=0), pilot power 0.3102 ± 0.0004
+class B §10  WINNER: b1 (N=300, m=0)
+    tie test b1 vs bca: diff -0.0001, tie margin 2·sqrt(se²+se²) = 0.0011
+
+== C4 with MCSE (G1G2, Δ=−δ, Class B, n ≥ 100, r ∈ {3,5}) ==
+  binary n=100 r=3 S=10000: B0 pass 0.4773 ± 0.0050; B-PR pass 0.1712 ± 0.0038; B-PR coverage 0.6575 ± 0.0047
+  binary n=100 r=5 S=10000: B0 pass 0.4874 ± 0.0050; B-PR pass 0.2287 ± 0.0042; B-PR coverage 0.5462 ± 0.0050
+  binary n=300 r=3 S=10000: B0 pass 0.4981 ± 0.0050; B-PR pass 0.1690 ± 0.0037; B-PR coverage 0.6633 ± 0.0047
+  binary n=300 r=5 S=10000: B0 pass 0.4985 ± 0.0050; B-PR pass 0.2332 ± 0.0042; B-PR coverage 0.5349 ± 0.0050
+  beta n=100 r=3 S=10000: B0 pass 0.5068 ± 0.0050; B-PR pass 0.1742 ± 0.0038; B-PR coverage 0.6581 ± 0.0047
+  beta n=100 r=5 S=10000: B0 pass 0.5041 ± 0.0050; B-PR pass 0.2401 ± 0.0043; B-PR coverage 0.5354 ± 0.0050
+  beta n=300 r=3 S=10000: B0 pass 0.4949 ± 0.0050; B-PR pass 0.1699 ± 0.0038; B-PR coverage 0.6572 ± 0.0047
+  beta n=300 r=5 S=10000: B0 pass 0.5041 ± 0.0050; B-PR pass 0.2312 ± 0.0042; B-PR coverage 0.5471 ± 0.0050
+  binary n=1000 r=3 S=2000: B0 pass 0.4945 ± 0.0112; B-PR pass 0.1745 ± 0.0085; B-PR coverage 0.6540 ± 0.0106
+  binary n=1000 r=5 S=2000: B0 pass 0.4995 ± 0.0112; B-PR pass 0.2385 ± 0.0095; B-PR coverage 0.5240 ± 0.0112
+  binary n=5000 r=3 S=1000: B0 pass 0.4760 ± 0.0158; B-PR pass 0.1590 ± 0.0116; B-PR coverage 0.6620 ± 0.0150
+  binary n=5000 r=5 S=1000: B0 pass 0.5060 ± 0.0158; B-PR pass 0.2480 ± 0.0137; B-PR coverage 0.5140 ± 0.0158
+  beta n=1000 r=3 S=2000: B0 pass 0.5080 ± 0.0112; B-PR pass 0.1810 ± 0.0086; B-PR coverage 0.6590 ± 0.0106
+  beta n=1000 r=5 S=2000: B0 pass 0.5035 ± 0.0112; B-PR pass 0.2300 ± 0.0094; B-PR coverage 0.5305 ± 0.0112
+  beta n=5000 r=3 S=1000: B0 pass 0.4970 ± 0.0158; B-PR pass 0.1600 ± 0.0116; B-PR coverage 0.6600 ± 0.0150
+  beta n=5000 r=5 S=1000: B0 pass 0.4950 ± 0.0158; B-PR pass 0.2430 ± 0.0136; B-PR coverage 0.4940 ± 0.0158
+
+== P1 as written (B-PR at the margin, n ≥ 300; falsified if > 0.03 from 0.171/0.658 (r=3) or 0.231/0.538 (r=5)) ==
+  binary n=300 r=3 S=10000: pass 0.1690 (diff -0.0020); coverage 0.6633 (diff 0.0053, MCSE 0.0047)
+  binary n=300 r=5 S=10000: pass 0.2332 (diff 0.0022); coverage 0.5349 (diff -0.0031, MCSE 0.0050)
+  beta n=300 r=3 S=10000: pass 0.1699 (diff -0.0011); coverage 0.6572 (diff -0.0008, MCSE 0.0047)
+  beta n=300 r=5 S=10000: pass 0.2312 (diff 0.0002); coverage 0.5471 (diff 0.0091, MCSE 0.0050)
+  binary n=1000 r=3 S=2000: pass 0.1745 (diff 0.0035); coverage 0.6540 (diff -0.0040, MCSE 0.0106)
+  binary n=1000 r=5 S=2000: pass 0.2385 (diff 0.0075); coverage 0.5240 (diff -0.0140, MCSE 0.0112)
+  binary n=5000 r=3 S=1000: pass 0.1590 (diff -0.0120); coverage 0.6620 (diff 0.0040, MCSE 0.0150)
+  binary n=5000 r=5 S=1000: pass 0.2480 (diff 0.0170); coverage 0.5140 (diff -0.0240, MCSE 0.0158)
+  beta n=1000 r=3 S=2000: pass 0.1810 (diff 0.0100); coverage 0.6590 (diff 0.0010, MCSE 0.0106)
+  beta n=1000 r=5 S=2000: pass 0.2300 (diff -0.0010); coverage 0.5305 (diff -0.0075, MCSE 0.0112)
+  beta n=5000 r=3 S=1000: pass 0.1600 (diff -0.0110); coverage 0.6600 (diff 0.0020, MCSE 0.0150)
+  beta n=5000 r=5 S=1000: pass 0.2430 (diff 0.0120); coverage 0.4940 (diff -0.0440 BREACH, MCSE 0.0158)
+  comparisons beyond 0.03: 1
+
+== C5 with MCSE ==
+  binary r=3 n=30: sim 0.1971 ± 0.0040, formula 0.1776, diff 0.0195
+  binary r=5 n=30: sim 0.2550 ± 0.0044, formula 0.2355, diff 0.0195
+  binary r=3 n=100: sim 0.4105 ± 0.0049, formula 0.4027, diff 0.0078
+  binary r=5 n=100: sim 0.5558 ± 0.0050, formula 0.5501, diff 0.0057
+  binary r=3 n=300: sim 0.7931 ± 0.0041, formula 0.7880, diff 0.0051
+  binary r=5 n=300: sim 0.9300 ± 0.0026, formula 0.9256, diff 0.0044
+  beta r=1 n=30: sim 0.3021 ± 0.0046, formula 0.2859, diff 0.0162
+  beta r=3 n=30: sim 0.5214 ± 0.0050, formula 0.5127, diff 0.0087
+  beta r=5 n=30: sim 0.6332 ± 0.0048, formula 0.6261, diff 0.0071
+  beta r=1 n=100: sim 0.6615 ± 0.0047, formula 0.6588, diff 0.0027
+  beta r=3 n=100: sim 0.9302 ± 0.0025, formula 0.9332, diff -0.0030
+  beta r=5 n=100: sim 0.9769 ± 0.0015, formula 0.9788, diff -0.0019
+  beta r=1 n=300: sim 0.9748 ± 0.0016, formula 0.9735, diff 0.0013
+  beta r=3 n=300: sim 1.0000 ± 0.0000, formula 0.9999, diff 0.0001
+  beta r=5 n=300: sim 1.0000 ± 0.0000, formula 1.0000, diff 0.0000
+  binary r=3 n=1000: sim 0.9965 ± 0.0013, formula 0.9976, diff -0.0011
+  binary r=5 n=1000: sim 1.0000 ± 0.0000, formula 1.0000, diff 0.0000
+  beta r=1 n=1000: sim 1.0000 ± 0.0000, formula 1.0000, diff 0.0000
+  beta r=3 n=1000: sim 1.0000 ± 0.0000, formula 1.0000, diff 0.0000
+  beta r=5 n=1000: sim 1.0000 ± 0.0000, formula 1.0000, diff 0.0000
+  max |diff| 0.0195 (tolerance 0.10)
+== C5b with MCSE ==
+  binary r=3 n=100: conservative 7609/10000 = 0.7609 ± 0.0043 (distance from 0.75: 2.555 MCSE); point 0.4785
+  binary r=5 n=100: conservative 7651/10000 = 0.7651 ± 0.0042 (distance from 0.75: 3.562 MCSE); point 0.4886
+  binary r=3 n=300: conservative 7836/10000 = 0.7836 ± 0.0041 (distance from 0.75: 8.159 MCSE); point 0.4881
+  binary r=5 n=300: conservative 7693/10000 = 0.7693 ± 0.0042 (distance from 0.75: 4.581 MCSE); point 0.4846
+  beta r=1 n=100: conservative 7665/10000 = 0.7665 ± 0.0042 (distance from 0.75: 3.900 MCSE); point 0.5016
+  beta r=3 n=100: conservative 7502/10000 = 0.7502 ± 0.0043 (distance from 0.75: 0.046 MCSE); point 0.4816
+  beta r=5 n=100: conservative 7784/10000 = 0.7784 ± 0.0042 (distance from 0.75: 6.838 MCSE); point 0.5148
+  beta r=1 n=300: conservative 7848/10000 = 0.7848 ± 0.0041 (distance from 0.75: 8.468 MCSE); point 0.5097
+  beta r=3 n=300: conservative 7734/10000 = 0.7734 ± 0.0042 (distance from 0.75: 5.590 MCSE); point 0.5043
+  beta r=5 n=300: conservative 8135/10000 = 0.8135 ± 0.0039 (distance from 0.75: 16.303 MCSE); point 0.5599
+== C6 exact differences (beta, realised ρ ≥ 0.5, Δ=0) ==
+  r=1 n=100 ρ=0.522: B1 0.6615 B2 0.3788 diff 0.2827 needs > 0.0137
+  r=3 n=100 ρ=0.722: B1 0.9302 B2 0.5159 diff 0.4143 needs > 0.0141
+  r=5 n=100 ρ=0.779: B1 0.9769 B2 0.5697 diff 0.4072 needs > 0.0140
+  r=1 n=300 ρ=0.524: B1 0.9748 B2 0.8860 diff 0.0888 needs > 0.0090
+  r=3 n=300 ρ=0.721: B1 1.0000 B2 0.9896 diff 0.0104 needs > 0.0029
+  r=5 n=300 ρ=0.780: B1 1.0000 B2 0.9980 diff 0.0020 needs > 0.0013
+
+== C9 per method (24 G6 cells each; S=4000) ==
+  b1: cells over 0.075 (Holm or Bonferroni): 0; worst all-at-margin any-fail 0.0517 ± 0.0035 (G6:K5:rho0:n100:all-margin); worst one-at-margin overall-pass 0.0560 ± 0.0036 (G6:K5:rho0:n100:one-margin); K=5 unadjusted any-fail max 0.2300; worst fallback share at n ≥ 100 0.0000 (G6:K2:rho0:n100:all-margin)
+  bca: cells over 0.075 (Holm or Bonferroni): 2; worst all-at-margin any-fail 0.0813 ± 0.0043 (G6:K5:rho0p8:n30:all-margin); worst one-at-margin overall-pass 0.0578 ± 0.0037 (G6:K5:rho0:n100:one-margin); K=5 unadjusted any-fail max 0.2612; worst fallback share at n ≥ 100 0.0032 (G6:K5:rho0:n100:all-margin)
+
+== C10 (G8) with a bound on the MCSE of the paired difference, sqrt(flip/reps) ==
+  G8:base:binary:n30:r3:d0:e0p05: |Δpass| 0.0020, |Δfail| 0.0015, flip 0.0145, MCSE of paired difference ≤ 0.0027
+  G8:base:binary:n30:r3:dm1:e0p05: |Δpass| 0.0005, |Δfail| 0.0015, flip 0.0110, MCSE of paired difference ≤ 0.0023
+  G8:base:binary:n100:r3:d0:e0p05: |Δpass| 0.0000, |Δfail| 0.0000, flip 0.0150, MCSE of paired difference ≤ 0.0027
+  G8:base:binary:n100:r3:dm1:e0p05: |Δpass| 0.0015, |Δfail| 0.0015, flip 0.0090, MCSE of paired difference ≤ 0.0021
+  G8:base:beta:n30:r3:d0:e0p05: |Δpass| 0.0050, |Δfail| 0.0000, flip 0.0160, MCSE of paired difference ≤ 0.0028
+  G8:base:beta:n30:r3:dm1:e0p05: |Δpass| 0.0040, |Δfail| 0.0020, flip 0.0110, MCSE of paired difference ≤ 0.0023
+  G8:base:beta:n100:r3:d0:e0p05: |Δpass| 0.0000, |Δfail| 0.0000, flip 0.0030, MCSE of paired difference ≤ 0.0012
+  G8:base:beta:n100:r3:dm1:e0p05: |Δpass| 0.0050, |Δfail| 0.0005, flip 0.0125, MCSE of paired difference ≤ 0.0025
+== P9 from V4 (production seed vs independent seed, both B = 4000, S = 10000) ==
+  G1G2:base:binary:n100:r3:dm1:e0p05: verdict disagreement 0.0123 ± 0.0011
+  G1G2:base:binary:n300:r3:dm1:e0p05: verdict disagreement 0.0092 ± 0.0010
+  G1G2:base:beta:n100:r3:d0:e0p05: verdict disagreement 0.0071 ± 0.0008
+
+== V1b and V5 detail ==
+  V1b G1G2:base:binary:n5000:r3:dm1p5:e0p05: S 1000, mean Δ̂ -0.074466, target -0.075000, z 3.335; used by a criterion: false
+  cells checked 468; chance expected exceedances at 3 SE 1.26
+  V5 G1G2:base:binary:n100:r3:dm2:e0p05 pass: lag-1 0.07572 > 0.04000; events (sum of indicator) 13; adjacent event pairs 1; used by a criterion: false
+
+== D4 / G4: A/A P(pass), B1 and BCa, r=3, by δ, at n=100 and n=300 ==
+  n=100 binary δ=0.02: B1 0.1419 ± 0.0035; BCa 0.1481; ≥ 0.50: false; with the selected class-B guard N_MIN=300: 0 (inconclusive, n < N_MIN)
+  n=100 binary δ=0.03: B1 0.2139 ± 0.0041; BCa 0.2185; ≥ 0.50: false; with the selected class-B guard N_MIN=300: 0 (inconclusive, n < N_MIN)
+  n=100 binary δ=0.05: B1 0.4105 ± 0.0049; BCa 0.4171; ≥ 0.50: false; with the selected class-B guard N_MIN=300: 0 (inconclusive, n < N_MIN)
+  n=100 binary δ=0.1: B1 0.8739 ± 0.0033; BCa 0.8747; ≥ 0.50: true; with the selected class-B guard N_MIN=300: 0 (inconclusive, n < N_MIN)
+  n=100 beta δ=0.02: B1 0.3470 ± 0.0048; BCa 0.3555; ≥ 0.50: false; with the selected class-B guard N_MIN=300: 0 (inconclusive, n < N_MIN)
+  n=100 beta δ=0.03: B1 0.5880 ± 0.0049; BCa 0.5921; ≥ 0.50: true; with the selected class-B guard N_MIN=300: 0 (inconclusive, n < N_MIN)
+  n=100 beta δ=0.05: B1 0.9302 ± 0.0025; BCa 0.9305; ≥ 0.50: true; with the selected class-B guard N_MIN=300: 0 (inconclusive, n < N_MIN)
+  n=100 beta δ=0.1: B1 1.0000 ± 0.0000; BCa 1.0000; ≥ 0.50: true; with the selected class-B guard N_MIN=300: 0 (inconclusive, n < N_MIN)
+  n=300 binary δ=0.02: B1 0.2513 ± 0.0043; BCa 0.2569; ≥ 0.50: false; with the selected class-B guard N_MIN=300: 0.2513
+  n=300 binary δ=0.03: B1 0.4279 ± 0.0049; BCa 0.4325; ≥ 0.50: false; with the selected class-B guard N_MIN=300: 0.4279
+  n=300 binary δ=0.05: B1 0.7931 ± 0.0041; BCa 0.7913; ≥ 0.50: true; with the selected class-B guard N_MIN=300: 0.7931
+  n=300 binary δ=0.1: B1 0.9993 ± 0.0003; BCa 0.9993; ≥ 0.50: true; with the selected class-B guard N_MIN=300: 0.9993
+  n=300 beta δ=0.02: B1 0.7050 ± 0.0046; BCa 0.7070; ≥ 0.50: true; with the selected class-B guard N_MIN=300: 0.7050
+  n=300 beta δ=0.03: B1 0.9483 ± 0.0022; BCa 0.9478; ≥ 0.50: true; with the selected class-B guard N_MIN=300: 0.9483
+  n=300 beta δ=0.05: B1 1.0000 ± 0.0000; BCa 1.0000; ≥ 0.50: true; with the selected class-B guard N_MIN=300: 1.0000
+  n=300 beta δ=0.1: B1 1.0000 ± 0.0000; BCa 1.0000; ≥ 0.50: true; with the selected class-B guard N_MIN=300: 1.0000
+
+== P2 including r = 1 (B0 false pass at Δ=−δ, G1G2, n ≥ 100; predicted 0.45–0.55) ==
+  binary n=100 r=1: 0.4567 ± 0.0050
+  binary n=300 r=1: 0.4800 ± 0.0050
+  beta n=100 r=1: 0.5056 ± 0.0050
+  beta n=300 r=1: 0.5063 ± 0.0050
+  binary n=1000 r=1: 0.4710 ± 0.0112
+  binary n=5000 r=1: 0.5060 ± 0.0158
+  beta n=1000 r=1: 0.4875 ± 0.0112
+  beta n=5000 r=1: 0.4740 ± 0.0158
+  cells outside 0.45–0.55: 0
+
+== P3: B1 and BCa violations at N=20 by shape (class B, strict) ==
+  b1: ceil:4 zv50:3 zv80:6 sparse:2
+  bca: base:14 ceil:8 zv50:8 zv80:9 het-hi:8 rho-lo:2 mcar:5 sparse:3 heavy:4 het-lo:2 rho-hi:2
+== P8 second clause: mean |P(pass) BCa − percentile| by shape (n ≤ 100, base and G3, Δ ∈ {0,−δ}) ==
+  zv80    cells  18  mean 0.0212  max 0.0612
+  zv50    cells  18  mean 0.0100  max 0.0305
+  ceil    cells  18  mean 0.0091  max 0.0326
+  rho-lo  cells  18  mean 0.0048  max 0.0189
+  het-hi  cells  18  mean 0.0047  max 0.0159
+  sparse  cells  18  mean 0.0037  max 0.0125
+  het-lo  cells  18  mean 0.0028  max 0.0116
+  heavy   cells  18  mean 0.0026  max 0.0081
+  rho-hi  cells  18  mean 0.0025  max 0.0082
+  base    cells  36  mean 0.0022  max 0.0096
+  mcar    cells  12  mean 0.0016  max 0.0056

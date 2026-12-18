@@ -1,0 +1,24 @@
+POST HOC derivation of the B-PR margin false-pass rate and coverage, from the definition in spec §6 only.
+Definition: B-PR = the B1 interval  Δ̂ ± t_{0.95, n−1}·s/√(Σ r_i)  with Σ r_i the number of attempts per side. With the same repeat count r in every case Σ r_i = n·r,
+so  half-width(B-PR) = half-width(B1)/√r.  Let T = (Δ̂ − Δ)/(s/√n); for large n, T ≈ N(0, 1) (central limit theorem on the mean of n i.i.d. case differences).
+  coverage(B-PR)   = P(|T| ≤ t/√r)           ≈ 2Φ(t/√r) − 1
+  false pass at the margin (Δ = −δ): pass iff lo > −δ  ⇔  T > t/√r                ≈ 1 − Φ(t/√r)
+  false fail at the margin: hi < −δ  ⇔  T < −t/√r                                  ≈ 1 − Φ(t/√r)
+The distribution of the scores (binary, beta), κ, σ_θ, β never enters: only the normality of T. Self-check of the own Φ: Φ(1.6448536) = 0.9500000 (should be 0.9500000).
+
+   n    r   t_{0.95,n−1}   t/√r    coverage(B-PR)   false pass    (pre-registered P1: r=3 0.171/0.658, r=5 0.231/0.538)
+     300   1   1.64997   1.6500   0.9011           0.0495
+     300   3   1.64997   0.9526   0.6592           0.1704
+     300   5   1.64997   0.7379   0.5394           0.2303
+    1000   1   1.64638   1.6464   0.9003           0.0498
+    1000   3   1.64638   0.9505   0.6582           0.1709
+    1000   5   1.64638   0.7363   0.5384           0.2308
+    5000   1   1.64516   1.6452   0.9001           0.0500
+    5000   3   1.64516   0.9498   0.6578           0.1711
+    5000   5   1.64516   0.7357   0.5381           0.2309
+1000000000   1   1.64485   1.6449   0.9000           0.0500
+1000000000   3   1.64485   0.9497   0.6577           0.1711
+1000000000   5   1.64485   0.7356   0.5380           0.2310
+
+Result: beta, n = 5000, r = 5: coverage(B-PR) = 2Φ(1.64516/√5) − 1 = 0.5381; the pre-registered 0.538 is right (0.5382 to 4 decimals).
+The harness value 0.494 (S = 1000) is 0.044 below it; with S = 1000 its MCSE is 0.0158, so the gap is 2.79 MCSE.

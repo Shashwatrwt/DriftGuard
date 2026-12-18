@@ -1,0 +1,56 @@
+== Stage 1 ==
+file ends with newline: true; header type header, stage 1, tier full
+cells in file 448; planned by stageGrid(1) 448; unique ids 448
+(a) cellsSha256 in header   df9302ad88eb5bb259198ed5779d1c2d03cbfb32dd041cbaafb8984bf246d4d2
+    cellsSha256 in log      df9302ad88eb5bb259198ed5779d1c2d03cbfb32dd041cbaafb8984bf246d4d2
+    recomputed from cell lines (SHA-256 of lines joined by \n + trailing \n)  df9302ad88eb5bb259198ed5779d1c2d03cbfb32dd041cbaafb8984bf246d4d2
+    cellListSha256 in header                      de26d529ee2e100960d98b7aae7772a77be4a34ca2ac270c4d85706ac7fed8b7
+    cellListSha256 from specs embedded in results de26d529ee2e100960d98b7aae7772a77be4a34ca2ac270c4d85706ac7fed8b7
+    cellListSha256 from stageGrid(1) in current code de26d529ee2e100960d98b7aae7772a77be4a34ca2ac270c4d85706ac7fed8b7
+    hash appears in the pre-run dry-run record (stats-run-plan-cells.txt): true
+    cellsSha256 differs from cellListSha256 (they hash results+specs vs specs only): true
+    executed specs differing from stageGrid(1) at the same index: 0; id mismatches: 0; S != spec.S: 0
+    cells whose S differs from the PRE-REGISTERED S (fullGrid): 0 (expected 0)
+(b) replicates planned (sum of S) 4240000; in file 4240000
+    seeds checked: header 4136000; log 4136000; expected from the code (BCa seed per replicate that ran BCa) 4136000; collisions 0
+      group G1G2: cells 144, replicates 1440000, seeds recorded 1440000, gap 0, cells with changed S 0
+      group G3: cells 232, replicates 2320000, seeds recorded 2320000, gap 0, cells with changed S 0
+      group G4: cells 36, replicates 360000, seeds recorded 360000, gap 0, cells with changed S 0
+      group G5: cells 4, replicates 8000, seeds recorded 0, gap 8000, cells with changed S 0
+      group G6: cells 24, replicates 96000, seeds recorded 0, gap 96000, cells with changed S 0
+      group G8: cells 8, replicates 16000, seeds recorded 16000, gap 0, cells with changed S 0
+(c) infeasible/not ok cells 0; structurally partial cells (missing method, reps != S or != bcaReps, count sums, G5/G6/G8/V4 reps) 0
+    resumedCells 0; sessions 1; workers 4; commit 50615a2bdb5b0513ebd83c53833066ae37650424
+    dirty false; dirtyRelevant false; codeSha256 3bffc70db4dccebb383f43d159f03bb0f0220c0604117d863a12442cfe7f7b79
+    node v26.15.0; v8 14.6.202.34-node.58; platform linux-x64
+(d) wall seconds this session 10127.3 (2.81 h); projected 5.34 h; actual/projected 0.53
+
+== Stage 2 ==
+file ends with newline: true; header type header, stage 2, tier full
+cells in file 76; planned by stageGrid(2) 76; unique ids 76
+(a) cellsSha256 in header   85f1d884cb08a0719b2b6e82802dd79035f520343b0190b6ddef3526e869c409
+    cellsSha256 in log      85f1d884cb08a0719b2b6e82802dd79035f520343b0190b6ddef3526e869c409
+    recomputed from cell lines (SHA-256 of lines joined by \n + trailing \n)  85f1d884cb08a0719b2b6e82802dd79035f520343b0190b6ddef3526e869c409
+    cellListSha256 in header                      0d8553ddb2ed6fa21d5198af9db5168d01ad90638ff7fc9ab168fde57ec37bb4
+    cellListSha256 from specs embedded in results 0d8553ddb2ed6fa21d5198af9db5168d01ad90638ff7fc9ab168fde57ec37bb4
+    cellListSha256 from stageGrid(2) in current code 0d8553ddb2ed6fa21d5198af9db5168d01ad90638ff7fc9ab168fde57ec37bb4
+    hash appears in the pre-run dry-run record (stats-run-plan-cells.txt): true
+    cellsSha256 differs from cellListSha256 (they hash results+specs vs specs only): true
+    executed specs differing from stageGrid(2) at the same index: 0; id mismatches: 0; S != spec.S: 0
+    cells whose S differs from the PRE-REGISTERED S (fullGrid): 72 (expected 72: R1 halving at n = 1000 and 5000)
+(b) replicates planned (sum of S) 110000; in file 110000
+    seeds checked: header 108800; log 108800; expected from the code (BCa seed per replicate that ran BCa) 108800; collisions 0
+      group G1G2: cells 72, replicates 108000, seeds recorded 108000, gap 0, cells with changed S 72
+      group G7: cells 4, replicates 2000, seeds recorded 800, gap 1200, cells with changed S 0
+(c) infeasible/not ok cells 0; structurally partial cells (missing method, reps != S or != bcaReps, count sums, G5/G6/G8/V4 reps) 0
+    resumedCells 0; sessions 1; workers 4; commit 50615a2bdb5b0513ebd83c53833066ae37650424
+    dirty true; dirtyRelevant false; codeSha256 3bffc70db4dccebb383f43d159f03bb0f0220c0604117d863a12442cfe7f7b79
+    node v26.15.0; v8 14.6.202.34-node.58; platform linux-x64
+(d) wall seconds this session 4529.6 (1.26 h); projected 1.92 h; actual/projected 0.66
+
+== Both stages ==
+cells 524; unique ids 524; fullGrid cells 524; fullGrid ids not executed 0; executed ids not in fullGrid 0
+same codeSha256 in both headers: true; same commit: true
+codeSha256 of the CURRENT tree (packages/stats/src, sim, packages/core/src, non-test .ts): 3bffc70db4dccebb383f43d159f03bb0f0220c0604117d863a12442cfe7f7b79
+current tree equals the code that produced the run: true
+(d) total wall 4.07 h vs projected 7.26 h; actual/projected 0.56; projected/actual 1.78

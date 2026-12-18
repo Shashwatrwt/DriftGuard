@@ -1,0 +1,6 @@
+POST HOC independent simulation: beta scores, n = 5000, r = 5, κ = 6, S = 20000, seed 20261218; generator, RNG (sfc32), Box–Muller, Marsaglia–Tsang gamma and the t quantile are all local to this file.
+Quadrature (own, 20,001 trapezoid points on ±10 SD): E[p_b] = 0.696735, E[p_c] = 0.646790, Δ = -0.049945 (the margin −δ = −0.05; the harness calibrates β so that Δ = −δ exactly; a Δ of -0.0499 does not matter for coverage and is used as the margin for the false-pass rate).
+B-PR coverage 0.5437 ± 0.0035   (derived 0.5382; pre-registered 0.538; harness cell 0.494 ± 0.0158 at S = 1000)
+B-PR false pass 0.2261 ± 0.0030  false fail 0.2302 ± 0.0030  (derived 0.2310)
+B1   coverage 0.9010 ± 0.0021   (nominal 0.90)   false pass 0.0488 ± 0.0015  false fail 0.0503 ± 0.0015  (nominal 0.05)
+wall 408 s
