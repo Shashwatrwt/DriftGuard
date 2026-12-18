@@ -1,0 +1,7 @@
+{
+  "extends": "@driftguard/tsconfig/node.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src", "sim", "vitest.config.ts", "eslint.config.mjs"]
+}

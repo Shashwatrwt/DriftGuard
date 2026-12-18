@@ -1,0 +1,6 @@
+provenance: {"codeSha256":"3bffc70db4dccebb383f43d159f03bb0f0220c0604117d863a12442cfe7f7b79","commit":"50615a2bdb5b0513ebd83c53833066ae37650424","dirty":true,"dirtyRelevant":false,"node":"v26.15.0","platform":"linux-x64","v8":"14.6.202.34-node.58","workers":1}
+stage=1 cells=23 resumed=0 computed=23 workers=1
+cellsSha256=e57cfc3ee715b077ce11a5ad9d06db705b3343010d222f056bf1eb7a994c94aa
+seeds checked=212000 collisions=0
+wall seconds this session=1991.6
+verify-against: 23 identical, 0 different

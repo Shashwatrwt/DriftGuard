@@ -1,0 +1,35 @@
+P1 confirmation: compare
+integrity and validity checks:
+  ok   self-test byte-identical to the Stage 1 line: self-test: 1 identical, 0 different (cell G1G2:base:beta:n20:r5:dm1:e0p05, S 10000, original id)
+  ok   self-test: header codeSha256: 3bffc70db4dccebb383f43d159f03bb0f0220c0604117d863a12442cfe7f7b79
+  ok   self-test: session codeSha256 3bffc70d…, dirtyRelevant false
+  ok   run: header codeSha256: 3bffc70db4dccebb383f43d159f03bb0f0220c0604117d863a12442cfe7f7b79
+  ok   run: session codeSha256 3bffc70d…, dirtyRelevant false
+  ok   one commit across all sessions: 8790e41bf87a759e6bb74797e357e33c8ba55b9d
+  ok   driver in that commit is the driver with the recorded SHA-256: recorded ba1bca956a383637627636ea5da91a766c0b545eab51b03746a9dc5cacc74109
+  ok   the pre-registration is in that commit and records the same driver hash
+  ok   hashed directories identical between 50615a2 and 8790e41
+  ok   no .partial file left
+  ok   exactly the 2 planned cells
+  ok   header cellListSha256 equals the planned list
+  ok   cellsSha256: log = header = recomputed: a4554db1…
+  ok   seeds checked 14000 = 2 x S, collisions 0 = 0
+  ok   G1G2:base:beta:n5000:r5:dm1:e0p05:p1confirm: spec equals the Stage 2 spec apart from id and S
+  ok   G1G2:base:beta:n5000:r5:dm1:e0p05:p1confirm: every method has reps = S
+  ok   G1G2:base:beta:n5000:r5:dm1:e0p05:p1confirm: V1b mean Δ̂ within 3 MCSE of the target: z 0.09
+  ok   G1G2:base:beta:n5000:r3:dm1:e0p05:p1confirm: spec equals the Stage 2 spec apart from id and S
+  ok   G1G2:base:beta:n5000:r3:dm1:e0p05:p1confirm: every method has reps = S
+  ok   G1G2:base:beta:n5000:r3:dm1:e0p05:p1confirm: V1b mean Δ̂ within 3 MCSE of the target: z 0.62
+  ok   independence of the data streams
+  G1G2:base:beta:n5000:r5:dm1:e0p05:p1confirm: data seeds for reps 0..6999 against the original ids' reps 0..6999 (both cells): overlap 0 of 7000 (256-bit digest), 0 (128-bit RNG state); duplicates inside the new stream 0
+  G1G2:base:beta:n5000:r3:dm1:e0p05:p1confirm: data seeds for reps 0..6999 against the original ids' reps 0..6999 (both cells): overlap 0 of 7000 (256-bit digest), 0 (128-bit RNG state); duplicates inside the new stream 0
+  BCa seeds (structural): new case ids carry ':p1confirm:' after the cell id (e.g. G1G2:base:beta:n5000:r5:dm1:e0p05:p1confirm:0:0), original ones never do (e.g. G1G2:base:beta:n5000:r5:dm1:e0p05:0:0); the original BCa seeds were not stored (results section 1b), so they are not compared directly; inside the new run the seed collision check (V3) applies
+pre-registered comparisons (all four B-PR comparisons and both B1 coverages are binding):
+  r = 5: B-PR pass 0.2361 ± 0.0051 (predicted 0.231, diff +0.0051, 1.0131 MCSE) within 0.03
+  r = 5: B-PR coverage 0.5294 ± 0.0060 (predicted 0.538, diff -0.0086, 1.4368 MCSE) within 0.03
+  r = 5: B1 coverage (guard m = 0) 0.8966 ± 0.0036 (needs >= 0.875) ok; B1 unconditional coverage 0.8966; B1 pass 0.0523
+  r = 3: B-PR pass 0.1680 ± 0.0045 (predicted 0.171, diff -0.0030, 0.6714 MCSE) within 0.03
+  r = 3: B-PR coverage 0.6621 ± 0.0057 (predicted 0.658, diff +0.0041, 0.7328 MCSE) within 0.03
+  r = 3: B1 coverage (guard m = 0) 0.9043 ± 0.0035 (needs >= 0.875) ok; B1 unconditional coverage 0.9043; B1 pass 0.0469
+OUTCOME: LIFTED
+(the meaning of each clause for P1 and for the Class B selection is in stats-p1-confirmation.md section 3)

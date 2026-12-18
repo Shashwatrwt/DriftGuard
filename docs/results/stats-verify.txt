@@ -1,0 +1,199 @@
+DriftGuard S1: verification record. Generated 2026-12-17T06:31:11.487Z by a script that runs the commands below and
+captures their output. Nothing in this file is typed by hand except these headings.
+
+== 1. Toolchain ==
+$ node --version
+v26.15.0
+(exit status 0)
+
+$ pnpm --version
+12.29.0
+(exit status 0)
+
+$ gcc --version (first line)
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+Copyright (C) 2025 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+(exit status 0)
+
+== 2. xoshiro128** reference vectors (src/rng.test.ts) ==
+Reference: https://prng.di.unimi.it/xoshiro128starstar.c (public domain), downloaded 2026-12-17.
+$ sha256sum of the downloaded reference file
+2e3e540e15e1b1edf6144509ba3a71bc4611e3676d52e03d567a0f230a141a67  <scratch>/xoshiro-ref/xoshiro128starstar.c
+(exit status 0)
+
+Driver (rotl() and next() copied verbatim from the reference; scratch file vectors.c):
+/* Test-vector driver. rotl() and next() are copied verbatim from the official xoshiro128** 1.1 reference source
+   (https://prng.di.unimi.it/xoshiro128starstar.c, public domain, Blackman & Vigna 2018), lines 34-56 of the file as
+   downloaded on 2026-12-17. The jump functions of that file are not used (they need an f2x.c that is not downloaded). */
+#include <stdint.h>
+#include <stdio.h>
+
+static inline uint32_t rotl(const uint32_t x, int k) {
+	return (x << k) | (x >> (32 - k));
+}
+
+static uint32_t s[4];
+
+uint32_t next(void) {
+	const uint32_t result = rotl(s[1] * 5, 7) * 9;
+
+	const uint32_t t = s[1] << 9;
+
+	s[2] ^= s[0];
+	s[3] ^= s[1];
+	s[1] ^= s[2];
+	s[0] ^= s[3];
+
+	s[2] ^= t;
+
+	s[3] = rotl(s[3], 11);
+
+	return result;
+}
+
+static void run(uint32_t a, uint32_t b, uint32_t c, uint32_t d, int count) {
+	s[0] = a; s[1] = b; s[2] = c; s[3] = d;
+	printf("state %u %u %u %u\n", a, b, c, d);
+	for (int i = 0; i < count; i++) printf("%u\n", next());
+}
+
+int main(void) {
+	run(1, 2, 3, 4, 12);
+	run(0xdeadbeefu, 0x01234567u, 0x89abcdefu, 0xfedcba98u, 12);
+	run(0x00000000u, 0x00000001u, 0x00000000u, 0x00000000u, 12);
+	/* long run: output number 100000 (index 99999) from state (1,2,3,4) */
+	s[0] = 1; s[1] = 2; s[2] = 3; s[3] = 4;
+	uint32_t last = 0;
+	for (int i = 0; i < 100000; i++) last = next();
+	printf("state 1 2 3 4 output#100000 %u\n", last);
+	return 0;
+}
+
+$ gcc -O2 -o vectors vectors.c
+
+(exit status 0)
+
+$ ./vectors  (these numbers are pasted into src/rng.test.ts)
+state 1 2 3 4
+11520
+0
+5927040
+70819200
+2031721883
+1637235492
+1287239034
+3734860849
+3729100597
+4258142804
+337829053
+2142557243
+state 3735928559 19088743 2309737967 4275878552
+2576977298
+1162350735
+558593417
+7144843
+2523195487
+3129381430
+3688772568
+1727139565
+2138660864
+1116707375
+170318514
+2399004742
+state 0 1 0 0
+5760
+5760
+2949120
+14751360
+4194304000
+1509960960
+2707953460
+973085197
+2712400576
+3105809856
+1346630642
+3694694464
+state 1 2 3 4 output#100000 3017257022
+(exit status 0)
+
+== 3. Oracle (NumPy/SciPy in a scratch venv outside the repo; nothing in package.json or the lockfile) ==
+$ venv/bin/python -I -c "import sys,numpy,scipy; print(sys.version.split()[0], numpy.__version__, scipy.__version__)"
+3.14.4 2.5.5 1.18.1
+(exit status 0)
+
+Header of docs/results/stats-oracle.txt (the generator run, with its date, commands and versions):
+date (UTC): 2026-12-17T06:00:34+00:00
+python 3.14.4  numpy 2.5.5  scipy 1.18.1
+install command: pip install --only-binary :all: numpy==2.5.5 scipy==1.18.1
+script: docs/results/stats-oracle.py   args: <fixtures.ts> <log.txt>
+
+scipy.stats.norm.ppf / norm.cdf: 17 + 14 values
+scipy.stats.t.ppf / t.cdf / t.sf values written
+scipy.special gammaln / erfc / betainc values written
+t interval n=5: mean=0.0200000000 sd=0.1923538406 t=2.1318467863 lo=-0.1633883948 hi=0.2033883948
+t interval n=20 (rng seed 20261217): lo=-0.0363026757 hi=0.0442624757  [matches ttest_1samp CI]
+BCa skew n=25: numpy(B=2e6) z0=0.06510 a=0.06416752 lo=-0.420013 hi=0.721369; scipy.stats.bootstrap(BCa, B=2e5) lo=-0.421630 hi=0.721027; SE=0.335808
+BCa ties n=30: numpy mid-rank z0=0.00167 (strict-rank z0=-0.10078) a=0.000483 lo=0.000000 hi=0.133333
+
+== 4. Gates ==
+$ pnpm --filter @driftguard/stats lint
+$ eslint . --max-warnings 0
+(exit status 0)
+
+$ pnpm --filter @driftguard/stats typecheck
+$ tsc --noEmit
+(exit status 0)
+
+$ pnpm --filter @driftguard/stats test:unit (summary)
+
+
+ Test Files  9 passed (9)
+      Tests  127 passed (127)
+   Start at  06:31:24
+   Duration  13.10s (tests 91%, import 8%, transform 1%)
+
+$ vitest run
+(exit status 0)
+
+$ pnpm format:check
+Checking formatting...
+All matched files use Prettier code style!
+$ prettier --check .
+(exit status 0)
+
+$ pnpm build (stats and db; core cached)
+@driftguard/stats:build: cache hit, replaying logs d2ca4219c7352ac9
+@driftguard/stats:build: $ tsc -p tsconfig.build.json
+
+ Tasks:    3 successful, 3 total
+Cached:    3 cached, 3 total
+  Time:    27ms >>> FULL TURBO
+
+$ turbo run build
+(exit status 0)
+
+$ pnpm --filter @driftguard/stats exec node --import tsx sim/run.ts --tier smoke --workers 1 --log <file>   (stdout lines below; the sha256 is C7(a))
+[4/4] SMOKE:base:binary:n100:r1:d0:e0p05 2.2s
+(exit status 0)
+
+tier=smoke cells=4 workers=1
+sha256=e934be4abd76ce7fb2ee1d1ae8168b21fd9032c1dbf366cc15abb542498cf57a
+seeds checked=800 collisions=0
+wall seconds=12.0
+
+$ pnpm --filter @driftguard/stats exec node --import tsx sim/run.ts --tier smoke --workers 4 --log <file>   (stdout lines below; the sha256 is C7(a))
+[4/4] SMOKE:base:binary:n100:r1:d0:e0p05 6.2s
+(exit status 0)
+
+tier=smoke cells=4 workers=4
+sha256=e934be4abd76ce7fb2ee1d1ae8168b21fd9032c1dbf366cc15abb542498cf57a
+seeds checked=800 collisions=0
+wall seconds=6.7
+
+
+== 5. Addendum 2026-12-17 (after the two-stage / resumable run infrastructure; supersedes the counts in section 4) ==
+root gate, run after the last edit of sim/*: format:check OK; lint OK; typecheck OK; build OK
+root pnpm test: core 86 (7 files), db unit 89 (8 files), db integration 445 (26 files), stats 135 (10 files)
+smoke tier sha256 is now the digest of the CELL LINES only: 9d14b37ccfc12c7c3c1776533c5894284d10c1e6ce3aa3189f328af7c82a6d1a (equal to the digest of the cell lines of the section-4 file; the header is no longer hashed, so provenance cannot break C7)

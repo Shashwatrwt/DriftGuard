@@ -1,0 +1,11 @@
+provenance: {"commit":"8790e41bf87a759e6bb74797e357e33c8ba55b9d","dirty":true,"dirtyRelevant":false,"codeSha256":"3bffc70db4dccebb383f43d159f03bb0f0220c0604117d863a12442cfe7f7b79","node":"v26.15.0","v8":"14.6.202.34-node.58","platform":"linux-x64","workers":2}
+driver sha256 ba1bca956a383637627636ea5da91a766c0b545eab51b03746a9dc5cacc74109
+cell-list sha256 5b5831b65579771ebaf17f618e790cd37d3b8a71ec81f8ddf23627713820609e
+  G1G2:base:beta:n5000:r5:dm1:e0p05:p1confirm: data seeds for reps 0..6999 against the original ids' reps 0..6999 (both cells): overlap 0 of 7000 (256-bit digest), 0 (128-bit RNG state); duplicates inside the new stream 0
+  G1G2:base:beta:n5000:r3:dm1:e0p05:p1confirm: data seeds for reps 0..6999 against the original ids' reps 0..6999 (both cells): overlap 0 of 7000 (256-bit digest), 0 (128-bit RNG state); duplicates inside the new stream 0
+  BCa seeds (structural): new case ids carry ':p1confirm:' after the cell id (e.g. G1G2:base:beta:n5000:r5:dm1:e0p05:p1confirm:0:0), original ones never do (e.g. G1G2:base:beta:n5000:r5:dm1:e0p05:0:0); the original BCa seeds were not stored (results section 1b), so they are not compared directly; inside the new run the seed collision check (V3) applies
+cells=2 resumed=0 computed=2 workers=2
+cellsSha256=a4554db1625364077466bc242be74421e38919b475255e62acd13174f0cc7f8c
+seeds checked=14000 collisions=0
+ms per cell: 1690.8 s, 1672.5 s
+wall seconds this session=1690.9

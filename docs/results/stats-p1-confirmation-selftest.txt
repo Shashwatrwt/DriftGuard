@@ -1,0 +1,4 @@
+provenance: {"commit":"8790e41bf87a759e6bb74797e357e33c8ba55b9d","dirty":true,"dirtyRelevant":false,"codeSha256":"3bffc70db4dccebb383f43d159f03bb0f0220c0604117d863a12442cfe7f7b79","node":"v26.15.0","v8":"14.6.202.34-node.58","platform":"linux-x64","workers":1}
+cellsSha256=7f7d084f1a65f4c1efd92862915ff04985937a3b5ffaba07cb2952e6930ab7de
+wall seconds=17.1
+self-test: 1 identical, 0 different (cell G1G2:base:beta:n20:r5:dm1:e0p05, S 10000, original id)

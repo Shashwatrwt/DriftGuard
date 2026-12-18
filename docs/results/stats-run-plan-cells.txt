@@ -1,0 +1,25 @@
+Stage 1 (n <= 300, pre-registered S): 448 cells, 4240000 replicates, cell-list sha256 de26d529ee2e100960d98b7aae7772a77be4a34ca2ac270c4d85706ac7fed8b7
+  group G1G2: 144 cells, 0 with S different from the pre-registered S
+  group G3: 232 cells, 0 with S different from the pre-registered S
+  group G4: 36 cells, 0 with S different from the pre-registered S
+  group G5: 4 cells, 0 with S different from the pre-registered S
+  group G6: 24 cells, 0 with S different from the pre-registered S
+  group G8: 8 cells, 0 with S different from the pre-registered S
+  n      S      cells  changed  MCSE@0.05  MCSE@0.10  MCSE@0.50  (0.075 − 0.05)/MCSE@0.05
+  20     10000  94     0        0.0022     0.0030     0.0050     11.5
+  30     2000   4      0        0.0049     0.0067     0.0112     5.1
+  30     4000   8      0        0.0034     0.0047     0.0079     7.3
+  30     10000  106    0        0.0022     0.0030     0.0050     11.5
+  100    2000   8      0        0.0049     0.0067     0.0112     5.1
+  100    4000   8      0        0.0034     0.0047     0.0079     7.3
+  100    10000  106    0        0.0022     0.0030     0.0050     11.5
+  300    4000   8      0        0.0034     0.0047     0.0079     7.3
+  300    10000  106    0        0.0022     0.0030     0.0050     11.5
+
+Stage 2 (n > 300; fallback S at n = 1000/5000, power-curve cap; G7 at its pre-registered S): 76 cells, 110000 replicates, cell-list sha256 0d8553ddb2ed6fa21d5198af9db5168d01ad90638ff7fc9ab168fde57ec37bb4
+  group G1G2: 72 cells, 72 with S different from the pre-registered S
+  group G7: 4 cells, 0 with S different from the pre-registered S
+  n      S      cells  changed  MCSE@0.05  MCSE@0.10  MCSE@0.50  (0.075 − 0.05)/MCSE@0.05
+  1000   2000   36     36       0.0049     0.0067     0.0112     5.1
+  5000   1000   36     36       0.0069     0.0095     0.0158     3.6
+  20000  500    4      0        0.0097     0.0134     0.0224     2.6

@@ -547,6 +547,13 @@ Dependencies to add. These are the `latest` versions on 2026-12-14 (V17, V22, V2
 
 OQ12 (provisional tables) was closed by the r2 scope cut.
 
+Pointers from S1 (statistics engine, `docs/STATS_SPEC.md` §12, 2026-12-17; the table above is unchanged):
+
+- **OQ3:** still M5. S1 fixes only that hard cases never reach the engine, hard items sit outside the Holm family, and the overall verdict is the worst item.
+- **OQ5:** resolved in S1 spec §5: absolute δ in score units, required per metric, no default, 0.05 recommended.
+- **OQ13:** still open (needs a real pilot suite); the S1 simulation covers 20–5,000 cases so no method choice depends on a guessed size.
+- **OQ14:** still M5; S1 group G5 supplies evidence on how errors cluster across PRs that share a baseline.
+
 ### Design choices made in r3 (no decision needed unless you object)
 
 - **Stable Drizzle line (D20):** the current docs describe the v1 release candidate; the installable `latest` is 0.45.4. Stated in ADR 0008. If you would rather use the RC, say so before implementation.
