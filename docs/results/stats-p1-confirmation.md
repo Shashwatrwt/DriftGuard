@@ -157,6 +157,39 @@ Outputs, all in `docs/results/`:
 - The independence check finds 0 overlaps and 0 duplicates. No `.partial` file is left.
 - V1b: each cell's mean Δ̂ is within 3 MCSE of its target.
 
-## 6. Result
+## 6. Result (2026-12-19)
 
-(empty: to be appended as a dated section after the run)
+**OUTCOME: LIFTED** (`stats-p1-confirmation-compare.txt`). No clause of section 3 fired: all four B-PR comparisons are within 0.03, both B1 coverages are at least 0.875, and every integrity and validity check is `ok`.
+
+### 6.1 The six numbers (quoted from `stats-p1-confirmation-compare.txt`)
+
+Fresh stream, S = 7,000 per cell. "MCSE dist." is the distance from the prediction in MCSE, as printed by `compare`.
+
+| Cell | Quantity | Observed ± MCSE | Predicted | Diff | MCSE dist. | Verdict |
+| ---- | -------- | --------------- | --------- | ---- | ---------- | ------- |
+| r = 5 | B-PR pass rate | 0.2361 ± 0.0051 | 0.231 | +0.0051 | 1.0131 | within 0.03 |
+| r = 5 | B-PR coverage | 0.5294 ± 0.0060 | 0.538 | −0.0086 | 1.4368 | within 0.03 |
+| r = 5 | B1 coverage (guard m = 0) | 0.8966 ± 0.0036 | ≥ 0.875 | | | ok |
+| r = 3 | B-PR pass rate | 0.1680 ± 0.0045 | 0.171 | −0.0030 | 0.6714 | within 0.03 |
+| r = 3 | B-PR coverage | 0.6621 ± 0.0057 | 0.658 | +0.0041 | 0.7328 | within 0.03 |
+| r = 3 | B1 coverage (guard m = 0) | 0.9043 ± 0.0035 | ≥ 0.875 | | | ok |
+
+Printed beside the B1 coverages: B1 unconditional coverage 0.8966 (r = 5) and 0.9043 (r = 3); B1 pass rate 0.0523 and 0.0469.
+
+### 6.2 Run facts
+
+- **Commit and code identity:** one commit across all sessions, `8790e41`. `codeSha256` is `3bffc70d…7b79` in both headers and in every session, `dirtyRelevant` false throughout (`dirty` is true: files outside the hashed directories). The hashed directories are identical between `50615a2` and `8790e41`. The driver in that commit has the recorded SHA-256, and this file in that commit records the same hash.
+- **Self-test:** `self-test: 1 identical, 0 different` (cell `G1G2:base:beta:n20:r5:dm1:e0p05`, S = 10,000, original id), 17.1 s against the 1–2 min extrapolation in section 2.
+- **Seeds:** 14,000 checked (2 × S), **0 collisions**. Independence check: overlap 0 of 7,000 (256-bit digest) and 0 (128-bit RNG state) for each cell, 0 duplicates inside the new stream.
+- **Cells:** exactly the 2 planned ids; each spec equals the Stage 2 spec apart from `id` and `S`; every method has reps = S; `cellListSha256` and `cellsSha256` (`a4554db1…`) agree; no `.partial` file left. V1b: mean Δ̂ within 3 MCSE of target in both cells (z 0.09 for r = 5, 0.62 for r = 3).
+- **Run:** 2 workers, 2 cells computed, 0 resumed. **Wall 1,690.9 s (about 1,691 s, 28.2 min) against the 28-minute estimate** (bracket 14–43 min). Per-cell times 1,690.8 s and 1,672.5 s (the log line is labelled "ms per cell" but prints seconds). The estimate of 1,687 s per cell in section 2 was within 0.5% of the slower cell (hand arithmetic, not a command output).
+- **Outputs** are committed in `5ff31d5`.
+
+### 6.3 What LIFTED means, and what it does not
+
+- **P1 stays "falsified as written."** Its verdict is unchanged by this run, as section 1 said it would be.
+- **The stop is lifted.** The focal miss (B-PR coverage 0.494 at S = 1,000) did not reproduce on fresh data at S = 7,000 (0.5294 ± 0.0060, 1.4368 MCSE below the derived 0.538). It is read as a low draw. The original 0.494 is not pooled with the fresh value: it was flagged because it looked extreme, so pooling it would bias the estimate.
+- **It supports, and does not prove,** the derivation, the B-PR code and the beta generator on these two cells (beta, n = 5,000, r = 5 and r = 3, the `dm1` cells). The B1 coverages of 0.8966 and 0.9043 are the same kind of support for B1 there.
+- **Class B (B1, N_MIN 300, m 0)** is no longer held by P1's stop. It is **not adopted**: the owner's decisions stay open in ADR 0014 (strict §7.2 against §10 for Class A, the §7.5 product-risk flag, C8, C9, the binary cell below, `CLASS_CONFIG` and the spec §7.6 amendment).
+- **Not re-tested:** the binary n = 5,000, r = 5 cell, where Class B's C3 coverage is exactly 0.8750 (results §8, item 2). A separate pre-registration is a candidate for it.
+- Nothing frozen was changed: `stats-hypotheses.md`, every criterion and threshold, and all code under `packages/` are untouched by this run and by this section.

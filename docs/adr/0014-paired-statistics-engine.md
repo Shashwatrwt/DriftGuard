@@ -1,14 +1,17 @@
 # ADR 0014: paired statistics engine (`packages/stats`), and what S1 has and has not established
 
 Status: **proposed. The full simulation has run and been analysed (2026-12-18). The selection it yields is reported
-below but is NOT adopted**: the pre-registered stop condition of prediction P1 fired (one comparison of the
-attempts-as-independent comparator, 0.044 from its derived value, limit 0.03), and the two readings of the "marginal
-cell" rule give different answers for Class A. `CLASS_CONFIG` in `packages/stats/src/analyze.ts` is still the provisional
-`{ method: 'b1', nMin: 20, m: 0 }` for both classes and was not changed; the spec amendment of §7.6 is not written.
-The owner decides. Spec: `docs/STATS_SPEC.md`. Pre-registration: `docs/results/stats-hypotheses.md` (criteria C1–C10,
-predictions P1–P13, harness checks V1–V7; criteria unchanged since approval, one reference correction). Results:
-`docs/results/stats-results.md`; deviations and judgement calls: `docs/results/stats-run-plan.md` §8. Raw output and every
-number below: `docs/results/stats-*.{txt,jsonl,md}`.
+below but is NOT adopted; adoption is the owner's decision.** The pre-registered stop condition of prediction P1 fired
+(one comparison of the attempts-as-independent comparator, 0.044 from its derived value, limit 0.03). **It was lifted on
+2026-12-19** by the pre-registered confirmation run (`OUTCOME: LIFTED`; P1 stays "falsified as written"), so the stop no
+longer blocks adoption. What remains open is listed under "P1 confirmation and open owner decisions" below, including the
+two readings of the "marginal cell" rule, which give different answers for Class A. `CLASS_CONFIG` in
+`packages/stats/src/analyze.ts` is still the provisional `{ method: 'b1', nMin: 20, m: 0 }` for both classes and was not
+changed; the spec amendment of §7.6 is not written. Spec: `docs/STATS_SPEC.md`. Pre-registration:
+`docs/results/stats-hypotheses.md` (criteria C1–C10, predictions P1–P13, harness checks V1–V7; criteria unchanged since
+approval, one reference correction). Results: `docs/results/stats-results.md` (section 10 is the 2026-12-19 update);
+confirmation run: `docs/results/stats-p1-confirmation.md` (result in its section 6); deviations and judgement calls:
+`docs/results/stats-run-plan.md` §8. Raw output and every number below: `docs/results/stats-*.{txt,jsonl,md}`.
 
 ## Context
 
@@ -71,8 +74,8 @@ All figures are from commands recorded in `docs/results/`; none is a claim about
 
 ## Outcome of the full run (2026-12-18; `stats-results.md`)
 
-524 cells, 4,350,000 replicates, one commit, one code hash; the integrity checks pass. Reported, **not adopted** (stop condition
-of P1, see Status):
+524 cells, 4,350,000 replicates, one commit, one code hash; the integrity checks pass. Reported, **not adopted**: the owner
+decides (the P1 stop is lifted, see "P1 confirmation and open owner decisions" below):
 
 | Rule       | Result                                                                                                                                                                                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -94,6 +97,29 @@ anything about real suites (OQ13). The product risk of charter §2 is now a meas
 scores at r = 1 have A/A P(pass) 0.21 at n = 100 and 0.42 at n = 300, and Class B suites below 300 cases are ungateable under the
 rule as written.
 
+## P1 confirmation and open owner decisions (2026-12-19)
+
+The confirmation run pre-registered in `docs/results/stats-p1-confirmation.md` reran the two beta n = 5,000, r ∈ {5, 3}
+cells on a fresh data stream at S = 7,000 (same code, `codeSha256` `3bffc70d…7b79`; 14,000 seeds, 0 collisions). Result:
+**LIFTED.** The focal B-PR coverage was 0.5294 ± 0.0060 against 0.494 ± 0.0158 in the full run (derived value 0.538), about
+2.1 combined standard errors apart (hand arithmetic), so the original is read as a low draw; all four B-PR comparisons are
+within 0.03, and B1 coverage is 0.8966 ± 0.0036 (r = 5) and 0.9043 ± 0.0035 (r = 3), above the 0.875 threshold. The two
+values are not pooled. P1 stays "falsified as written". This supports the derivation, the B-PR code and the beta generator
+on these two cells; it does not prove them.
+
+The stop no longer blocks adoption, and nothing else has been decided. Open for the owner:
+
+1. **Strict §7.2 or hypotheses §10 for Class A.** Strict ("every validity cell") gives B1 at N_MIN 30; the §10
+   marginal-neighbour reading gives Tango at N_MIN 20. Class B is B1 under both.
+2. **Accept or reject the §7.5 product-risk flag.** Class B N_MIN 300 means suites of 30–299 cases are never gated; the
+   blocker at N = 100 is the 80%-deterministic stress shape (zv80), and no `m` removes it.
+3. **C8 (performance) was not assessed.**
+4. **C9 fails as aggregated** (BCa at n = 30, K = 5); the selected method B1 passes all 24 cells.
+5. **The binary n = 5,000, r = 5 cell was not re-tested.** Class B's C3 coverage there is exactly 0.8750, at the threshold.
+   A separate pre-registration is a candidate.
+6. **Follow-ups once decided:** `CLASS_CONFIG` in `packages/stats/src/analyze.ts` (code) and the spec §7.6 amendment
+   (spec). Neither is done.
+
 ## Consequences and known limits
 
 - Only the simulated mechanisms are validated (binary and beta scores; heterogeneity, ceiling, zero-variance, sparse
@@ -108,6 +134,6 @@ rule as written.
 
 ## Revisit when
 
-The owner resolves the P1 stop condition and the strict-versus-§10 reading (then `CLASS_CONFIG` and the spec §7.6
-amendment follow, and this ADR becomes accepted), when C8 has been measured, when a real pilot suite gives real σ̂ values
+The owner decides the open items above, in particular the strict-versus-§10 reading and the §7.5 flag (then `CLASS_CONFIG`
+and the spec §7.6 amendment follow, and this ADR becomes accepted), when C8 has been measured, when a real pilot suite gives real σ̂ values
 (OQ13), or when M5 decides how coverage and errored attempts affect a verdict.
