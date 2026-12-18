@@ -115,3 +115,23 @@ C7(b), every 20th cell with a different worker count: rerun the stage with `--st
 - The perf run (C8) is separate and happens only after the simulation, and only when the owner confirms the machine state. Until then the power state is **unverified**.
 - It does not change any criterion, threshold or decision rule of `stats-hypotheses.md`.
 - It does not promise that the projection holds; the actual wall time of each stage will be recorded in its log.
+
+## 8. 2026-12-18: post-run analysis (both stages complete)
+
+Written after both stages finished and after the pre-registered report was run. Nothing above this section was edited, and neither was `stats-hypotheses.md`. No threshold, criterion or rule was changed. Results: `stats-results.md`.
+
+**What happened.** Stage 1 (448 cells, 10,127 s) and Stage 2 (76 cells, 4,530 s) ran at commit `50615a2`, same `codeSha256` `3bffc70d…7b79`, 4 workers, no resume. Timing outcome: actual 4.07 h against 7.26 h projected (the §3 "±10%" was wrong by a factor of 1.78); P13 is falsified (§1 and `stats-results.md` §1d).
+
+**Departures from a literal reading, and judgement calls, all made after seeing the output:**
+
+1. **P1's stop condition fired.** One comparison (B-PR coverage, beta, n = 5,000, r = 5: 0.494 against 0.538) is 0.044 away, limit 0.03. The pre-registered consequence is "stop". At the owner's instruction the analysis was completed, the verdict is reported as written, and ADR 0014 does not adopt the selection while the stop stands. C4's separate stop clause did not fire.
+2. **Strict against §10 on "marginal".** Hypotheses §10 (a marginal cell does not disqualify unless a neighbour also fails) and spec §7.2 ("every validity cell") differ. The pre-run code (`sim/analysis.ts`, hashed into `codeSha256`) selects under §7.2 and prints §10 as information. The report uses the strict result as the decision. Class B is the same under both (B1, N = 300); **Class A differs: B1 (N = 30) strict, Tango (N = 20) under §10.** The owner decides which reading governs; this section only records that the code fixed it before the data existed.
+3. **D1–D3 numbering.** Hypotheses §8 numbers only D4–D6; "D1–D3 = method, N_MIN, m" is taken from the text in `sim/report.ts`.
+4. **D4 has two readings.** As computed by the report (selected method, unguarded, n = 100, r = 3): binary 0.4105 fires, beta 0.9302 does not. With the selected Class B N_MIN of 300 applied, n = 100 is always inconclusive for both scales. Both are reported.
+5. **C9 is not method-qualified in the hypotheses.** The report's aggregate is FAIL because of BCa (n = 30, K = 5); B1 passes all 24 cells. Both are reported; the criterion text is unchanged.
+6. **V1b and V5 each fail in one cell** (a power-curve cell; no criterion reads either). Under the "affected results are void" rule those two cells' rates are not used. No other result is voided.
+7. **V3 is per stage.** Seeds are not stored in the final files, so cross-stage distinctness was not measured; G5, G6 and the non-BCa replicates of G7 carry no seeds (`stats-results.md` §1b).
+8. **C7(b) stride.** `--stride 20 --offset 0` selects every 20th cell by index within each stage (23 + 4 cells), not by a global index. This is the only way the code supports. Result: Stage 1 23/23 and Stage 2 4/4 byte-identical on 1 worker (`stats-sim-c7b-stage{1,2}.txt`); the owner approved running them on 2026-12-18.
+9. **The `.partial` file kept as evidence in §2b** (`stats-sim-raw-stage1.jsonl.partial`) is not present in `docs/results/` at analysis time. I did not look for it elsewhere.
+10. **New post-run scripts**, outside `packages/` so that `codeSha256` is unchanged: `stats-results-extract.mjs` (reads the raw stage files and the sim analysis helpers) and, for the post-hoc diagnosis requested after the analysis began, `stats-posthoc-p1.mjs` (standalone, no harness imports). Both are records, not maintained tools.
+11. **C8 (performance)** was not run: the owner has not confirmed the machine state, so the power state stays "unverified".

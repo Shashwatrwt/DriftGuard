@@ -1,11 +1,14 @@
 # ADR 0014: paired statistics engine (`packages/stats`), and what S1 has and has not established
 
-Status: **proposed. The engine and its harness are built and tested; the production method per input class is NOT yet
-selected**, because the pre-registered full simulation has not been run (the owner is asked first, see "Runtime"). Until
-it runs, `CLASS_CONFIG` is the provisional `{ method: 'b1', nMin: 20, m: 0 }` for both classes, which the selection
-procedure can only raise. Spec: `docs/STATS_SPEC.md`. Pre-registration: `docs/results/stats-hypotheses.md` (criteria
-C1–C10, predictions P1–P13, harness checks V1–V7; criteria unchanged since approval, one reference correction). Raw
-output and every number below: `docs/results/stats-*.txt` and `stats-sim-smoke*.{jsonl,txt}`.
+Status: **proposed. The full simulation has run and been analysed (2026-12-18). The selection it yields is reported
+below but is NOT adopted**: the pre-registered stop condition of prediction P1 fired (one comparison of the
+attempts-as-independent comparator, 0.044 from its derived value, limit 0.03), and the two readings of the "marginal
+cell" rule give different answers for Class A. `CLASS_CONFIG` in `packages/stats/src/analyze.ts` is still the provisional
+`{ method: 'b1', nMin: 20, m: 0 }` for both classes and was not changed; the spec amendment of §7.6 is not written.
+The owner decides. Spec: `docs/STATS_SPEC.md`. Pre-registration: `docs/results/stats-hypotheses.md` (criteria C1–C10,
+predictions P1–P13, harness checks V1–V7; criteria unchanged since approval, one reference correction). Results:
+`docs/results/stats-results.md`; deviations and judgement calls: `docs/results/stats-run-plan.md` §8. Raw output and every
+number below: `docs/results/stats-*.{txt,jsonl,md}`.
 
 ## Context
 
@@ -62,14 +65,34 @@ All figures are from commands recorded in `docs/results/`; none is a claim about
   0.658 (the r = 5 coverage is 2.1 MCSE low at S = 200; the full run decides whether that is noise, and P1 is falsified if
   it is more than 0.03 off at n ≥ 300); B0's false-pass was 0.47–0.51; B-PR equalled B1 bit for bit at r = 1 in all 200
   replicates; no seed collisions. `stats-sim-smoke-report.txt` has every per-method rate.
-- **Runtime projection** (`stats-sim-timing.txt`, one worker, timing pilot only): about 8 h of wall time on 4 workers for the
-  pre-registered S, about 6.5 h with the pre-registered fallback. That falsifies prediction P13 (0.5–6 h) and exceeds the 3 h
-  trigger, so the full run is **not started**; the owner decides how to proceed.
+- **Runtime** (`stats-sim-timing.txt`, `stats-sim-run-stage{1,2}.txt`): the timing pilot projected 8.92 h at the
+  pre-registered S, so the declared two-stage run with the pre-registered fallback was projected at 7.26 h. It took
+  **4.07 h** (Stage 1 10,127 s, Stage 2 4,530 s): the projection was 1.78 times too high. P13 is falsified.
 
-**Not established yet:** which method is valid and most powerful per class, `N_MIN`, `m`, whether `B = 4,000` suffices,
-whether Holm over BCa p-values is usable, the guidance accuracy (C5/C5b), pairing's value (C6), the multiplicity criterion
-(C9), the shared-baseline clustering (P10) and the performance budget (C8). The product risk in charter §2 (binary scores at
-pilot size are mostly `inconclusive`) is a prediction (P4, P5), not a result.
+## Outcome of the full run (2026-12-18; `stats-results.md`)
+
+524 cells, 4,350,000 replicates, one commit, one code hash; the integrity checks pass. Reported, **not adopted** (stop condition
+of P1, see Status):
+
+| Rule       | Result                                                                                                                                                                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1 method  | Class A (binary, r = 1): **B1** under the strict rule (spec §7.2); **Tango** under the hypotheses-§10 marginal-neighbour reading. Class B: **B1** under both                                                                                            |
+| D2 `N_MIN` | A: 30 strict (20 under §10). **B: 300**, which triggers the §7.5 product-risk flag (N_MIN > 200): suites of 30–299 cases can never be gated. The blocker at N = 100 is the 80%-deterministic stress shape (zv80), P(pass) at Δ = −δ 0.085 against 0.075 |
+| D3 `m`     | 0 in both classes; no m removes the zv80 violation                                                                                                                                                                                                      |
+| D4         | fires for binary scores: A/A P(pass) at δ = 0.05, n = 100, r = 3 is 0.41 (beta 0.93); smallest tabulated δ reaching 0.50 is 0.10. With Class B `N_MIN` = 300, n = 100 is not gated at all                                                               |
+| D5         | not triggered (C10: max difference 0.005); `B` stays 4,000; BCa is not selected                                                                                                                                                                         |
+| D6         | not triggered (BCa fallback ≤ 0.3% at n ≥ 100); B1 selected, so closed-form p-values with Holm                                                                                                                                                          |
+
+Criteria: C1–C3 hold for B1 at its (N, m) in both classes, with marginal headroom in places (Class B coverage 0.8750 exactly at the
+0.875 threshold in the n = 5,000, r = 5 cell, where BCa is disqualified at 0.8740). C4, C5, C5b (minimum 0.7502, marginal), C6,
+C10 pass; C7 passes (smoke digests identical for 1 and 4 workers; 27 strided full-run cells byte-identical on 1 worker); C8 not assessed; **C9 fails as aggregated** (BCa at n = 30, K = 5; B1 passes
+all 24 cells). Harness checks V1b and V5 each fail in one power-curve cell that no criterion reads. Falsified predictions: **P1**
+(as written), **P13**, and the `N_MIN` clause of **P3** (predicted 30 or 100, observed 300). P4 and P5 (A/A pass rates) held.
+
+**Not established:** the performance budget (C8, machine state unconfirmed); cross-stage seed distinctness (V3 is per stage);
+anything about real suites (OQ13). The product risk of charter §2 is now a measured finding for the simulated mechanisms: binary
+scores at r = 1 have A/A P(pass) 0.21 at n = 100 and 0.42 at n = 300, and Class B suites below 300 cases are ungateable under the
+rule as written.
 
 ## Consequences and known limits
 
@@ -85,6 +108,6 @@ pilot size are mostly `inconclusive`) is a prediction (P4, P5), not a result.
 
 ## Revisit when
 
-The full simulation has run (this ADR then records the selection, `N_MIN`, `m`, the D4/D5/D6 outcomes and every criterion
-that failed), when a real pilot suite gives real σ̂ values (OQ13), or when M5 decides how coverage and errored attempts
-affect a verdict.
+The owner resolves the P1 stop condition and the strict-versus-§10 reading (then `CLASS_CONFIG` and the spec §7.6
+amendment follow, and this ADR becomes accepted), when C8 has been measured, when a real pilot suite gives real σ̂ values
+(OQ13), or when M5 decides how coverage and errored attempts affect a verdict.
