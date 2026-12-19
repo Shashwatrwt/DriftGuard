@@ -1,0 +1,7 @@
+provenance: {"codeSha256":"235ec61bc35a2ae67af2dd3ac9bff56cf87b13f5815330a6f3d197cf6d594753","commit":"b0b693b7f2ed6d1b0e921a61e0466c62a117fae9","dirty":true,"dirtyRelevant":true,"node":"v26.15.0","platform":"linux-x64","v8":"14.6.202.34-node.58","workers":4}
+WARNING: result-producing directories differ from HEAD; this run is not reproducible from the commit.
+stage=1 cells=27 resumed=0 computed=27 workers=4
+cellsSha256=713de7982a4da98edb2da1b194ce193690f626bf9da13b449748bd8d56792e29
+seeds checked=242000 collisions=0
+wall seconds this session=711.1
+verify-against: 25 identical, 2 different

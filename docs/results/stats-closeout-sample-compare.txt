@@ -1,0 +1,37 @@
+$ node docs/results/stats-closeout-sample-compare.mjs docs/results/stats-closeout-sample.jsonl docs/results/stats-sim-raw-stage1.jsonl
+(output below is verbatim; the run was made with the same files at /tmp paths, copied here afterwards)
+
+IDENTICAL  G1G2:base:beta:n100:r5:dm1p5:e0p05
+IDENTICAL  G1G2:base:beta:n20:r1:d0:e0p05
+IDENTICAL  G1G2:base:beta:n20:r5:dm3:e0p05
+IDENTICAL  G1G2:base:beta:n30:r5:dm2:e0p05
+IDENTICAL  G1G2:base:beta:n300:r5:dm1:e0p05
+IDENTICAL  G1G2:base:binary:n100:r1:dm1:e0p05
+IDENTICAL  G1G2:base:binary:n20:r1:dm2:e0p05
+IDENTICAL  G1G2:base:binary:n30:r1:dm1p5:e0p05
+IDENTICAL  G1G2:base:binary:n300:r1:dm0p5:e0p05
+IDENTICAL  G3:ceil:beta:n20:r3:dm1:e0p05
+IDENTICAL  G3:ceil:binary:n300:r1:d0:e0p05
+IDENTICAL  G3:heavy:beta:n30:r3:dm1:e0p05
+IDENTICAL  G3:het-hi:beta:n100:r3:d0:e0p05
+IDENTICAL  G3:het-lo:binary:n20:r1:d0:e0p05
+IDENTICAL  G3:het-lo:binary:n300:r3:dm1:e0p05
+IDENTICAL  G3:rho-hi:beta:n100:r3:dm1:e0p05
+IDENTICAL  G3:rho-hi:binary:n20:r3:d0:e0p05
+IDENTICAL  G3:rho-lo:binary:n20:r1:dm1:e0p05
+IDENTICAL  G3:sparse:binary:n300:r3:d0:e0p05
+IDENTICAL  G3:zv50:binary:n100:r3:dm1:e0p05
+IDENTICAL  G3:zv80:beta:n30:r3:d0:e0p05
+IDENTICAL  G3:zv80:binary:n300:r1:dm1:e0p05
+IDENTICAL  G4:base:beta:n30:r3:dm1:e0p03
+IDENTICAL  G4:base:binary:n100:r3:d0:e0p02
+DIFFERENT  G5:base:binary:n100:r3:d0
+DIFFERENT  G6:K5:rho0:n30:one-margin
+IDENTICAL  G8:base:beta:n100:r3:d0:e0p05
+{"G1G2":{"identical":9,"different":0},"G3":{"identical":13,"different":0},"G4":{"identical":2,"different":0},"G5":{"identical":0,"different":1},"G6":{"identical":0,"different":1},"G8":{"identical":1,"different":0}}
+
+Nature of the two differences (grep of the "shared" and "multi" fields):
+G5:base:binary:n100:r3:d0   stored  B1 passSum 16272, failSum 42;  BCa passSum 16539, failSum 46   (2000 baselines x 20 candidates)
+                            sample  B1 passSum 0,     failSum 0;   BCa passSum 0,     failSum 0
+G6:K5:rho0:n30:one-margin   sample  every counter 0 for B1 and BCa (reps 4000): anyFail*, overallPass*, fallbackFamilies
+Both cells are Class B (r = 3) below the Class B N_MIN 300, so every item is `inconclusive`.
