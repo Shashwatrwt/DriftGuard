@@ -32,13 +32,13 @@ export interface ClassConfig {
 }
 
 /**
- * Production configuration per input class. **Provisional until the pre-registered simulation has run**
- * (docs/results/stats-hypotheses.md; spec §7): B1 is the tie-break default, `nMin` 20 and `m` 0 are the
- * floors the selection procedure can only raise. The final values are written here by a dated amendment.
+ * Production configuration per input class, as selected by the pre-registered simulation and adopted by the owner on
+ * 2026-12-19 (spec §7.6, ADR 0014). Class A (binary, one repeat): B1, N_MIN 30. Class B (everything else): B1, N_MIN 300,
+ * a documented product limit (suites below it are `inconclusive` with power guidance). `m` is 0: no m helped.
  */
 export const CLASS_CONFIG: Readonly<Record<InputClass, ClassConfig>> = {
-  A: { method: 'b1', nMin: 20, m: 0 },
-  B: { method: 'b1', nMin: 20, m: 0 },
+  A: { method: 'b1', nMin: 30, m: 0 },
+  B: { method: 'b1', nMin: 300, m: 0 },
 };
 
 export interface AnalyzeOptions {
