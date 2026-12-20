@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { analyze, CLASS_CONFIG } from './analyze.js';
 import { analyzeInternal } from './analyze.js';
+import type { InternalOptions } from './analyze.js';
 import { oracle } from './oracle-fixtures.js';
 import { deriveSeedHex, ENGINE_VERSION, saltSeedHex } from './seed.js';
 import {
@@ -17,10 +18,16 @@ import { unwrap } from '@driftguard/core';
 
 const rank: Record<Outcome, number> = { fail: 0, inconclusive: 1, pass: 2 };
 const seedHex = (n: number): string => n.toString(16).padStart(2, '0').repeat(32);
+/**
+ * The interval rule alone: N_MIN is bypassed so that hand-sized inputs (20…60 cases) can exercise it. The production
+ * N_MIN (30 for Class A, 300 for Class B) is tested in 'production configuration per class' below.
+ */
+const runInterval = (input: unknown, options: InternalOptions = {}) =>
+  unwrap(analyzeInternal(input, { ...options, nMin: 1 }));
 
 describe('end to end, hand-computed and oracle fixtures', () => {
   it('n = 20 oracle fixture: B1 interval, outcome `pass` (lo −0.0363 > −δ = −0.05)', () => {
-    const r = run(fromDifferences(oracle.tInterval20.d, 0.05), { method: 'b1' });
+    const r = runInterval(fromDifferences(oracle.tInterval20.d, 0.05), { method: 'b1' });
     expect(r.ciLow).toBeCloseTo(oracle.tInterval20.lo, 9);
     expect(r.ciHigh).toBeCloseTo(oracle.tInterval20.hi, 9);
     expect(r).toMatchObject({
@@ -36,9 +43,9 @@ describe('end to end, hand-computed and oracle fixtures', () => {
   });
   it('the three outcomes and the boundary rule `lo > −δ`, `hi < −δ` (hand-built differences)', () => {
     const base = randomDifferences(60, seedHex(1), -0.04, 0.04, 0);
-    expect(run(fromDifferences(base, 0.2)).outcome).toBe('pass');
+    expect(runInterval(fromDifferences(base, 0.2)).outcome).toBe('pass');
     expect(
-      run(
+      runInterval(
         fromDifferences(
           base.map((v) => v - 0.3),
           0.05,
@@ -49,7 +56,7 @@ describe('end to end, hand-computed and oracle fixtures', () => {
     const raw = randomDifferences(25, seedHex(2), -0.4, 0.4, 0);
     const rawMean = raw.reduce((a, b) => a + b, 0) / raw.length;
     const straddling = raw.map((v) => v - rawMean - 0.05);
-    const r = run(fromDifferences(straddling, 0.05));
+    const r = runInterval(fromDifferences(straddling, 0.05));
     expect(r.outcome).toBe('inconclusive');
     expect(r.reasonCode).toBe('ci_straddles_tolerance');
     expect(r.estimate).toBeCloseTo(-0.05, 12);
@@ -146,7 +153,7 @@ describe('invariants', () => {
       const d = randomDifferences(n, seedHex(trial + 20), 0, 0.5, trial % 3 === 0 ? 0.9 : 0.2);
       const input = fromDifferences(d, 0.01 + (trial % 5) * 0.02);
       for (const method of ['b1', 'bca'] as const) {
-        const r = run(input, { method });
+        const r = runInterval(input, { method });
         expect(r.unguarded.outcome).not.toBe('fail');
         expect(r.outcome).not.toBe('fail');
       }
@@ -158,7 +165,7 @@ describe('invariants', () => {
       const d = randomDifferences(50, seedHex(5), -0.2, 0.25, 0).map((v) => v + shift);
       let previous = -1;
       for (const delta of [0.01, 0.03, 0.05, 0.1, 0.2, 0.4]) {
-        const r = rank[run(fromDifferences(d, delta), { method: 'b1' }).outcome];
+        const r = rank[runInterval(fromDifferences(d, delta), { method: 'b1' }).outcome];
         expect(r).toBeGreaterThanOrEqual(previous);
         previous = r;
       }
@@ -171,7 +178,7 @@ describe('invariants', () => {
     for (const shift of [-0.3, -0.15, -0.05, 0, 0.05, 0.15]) {
       const r =
         rank[
-          run(
+          runInterval(
             fromDifferences(
               d.map((v) => v + shift),
               0.05,
@@ -228,7 +235,7 @@ describe('guards (they only ever map to inconclusive)', () => {
     const r = run(small, { method: 'b1' });
     expect(r.unguarded.outcome).toBe('fail');
     expect(r).toMatchObject({ outcome: 'inconclusive', reasonCode: 'insufficient_paired_cases' });
-    expect(run(strongRegression, { method: 'b1' }).outcome).toBe('fail');
+    expect(runInterval(strongRegression, { method: 'b1' }).outcome).toBe('fail');
   });
   it('N_MIN is applied at exactly the configured size', () => {
     const at = unwrap(analyzeInternal(strongRegression, { method: 'b1', nMin: 60 }));
@@ -239,11 +246,9 @@ describe('guards (they only ever map to inconclusive)', () => {
   it('the non-zero-difference guard m', () => {
     const d = [...new Array<number>(55).fill(0), 0.2, -0.2, 0.2, 0.2, -0.2];
     const input = fromDifferences(d, 0.05);
-    expect(unwrap(analyzeInternal(input, { method: 'b1', m: 5 })).guard.nNonzero).toBe(5);
-    expect(unwrap(analyzeInternal(input, { method: 'b1', m: 5 })).reasonCode).not.toBe(
-      'degenerate_variance',
-    );
-    expect(unwrap(analyzeInternal(input, { method: 'b1', m: 6 }))).toMatchObject({
+    expect(runInterval(input, { method: 'b1', m: 5 }).guard.nNonzero).toBe(5);
+    expect(runInterval(input, { method: 'b1', m: 5 }).reasonCode).not.toBe('degenerate_variance');
+    expect(runInterval(input, { method: 'b1', m: 6 })).toMatchObject({
       outcome: 'inconclusive',
       reasonCode: 'degenerate_variance',
     });
@@ -255,6 +260,108 @@ describe('guards (they only ever map to inconclusive)', () => {
       nPaired: 0,
     });
     expect(run(fromDifferences([0.1], 0.05)).nPaired).toBe(1);
+  });
+});
+
+describe('production configuration per class (spec §7.6, ADR 0014)', () => {
+  // Class A (binary, r = 1): `loss` flips 1 → 0 (a regression), `same` stays 1, `gain` flips 0 → 1.
+  const binaryPairs = (loss: number, same: number, gain: number): (readonly [0 | 1, 0 | 1])[] => [
+    ...Array.from({ length: loss }, () => [1, 0] as const),
+    ...Array.from({ length: same }, () => [1, 1] as const),
+    ...Array.from({ length: gain }, () => [0, 1] as const),
+  ];
+  const classAFail = (n: number) => {
+    const loss = Math.round(n * 0.67);
+    return fromBinaryPairs(binaryPairs(loss, n - loss, 0));
+  };
+  const classAPass = (n: number) => fromBinaryPairs(binaryPairs(0, n - 1, 1));
+  // Class B (everything else): continuous differences.
+  const classBFail = (n: number) =>
+    fromDifferences(randomDifferences(n, seedHex(50), -0.5, -0.3, 0), 0.05);
+  const classBPass = (n: number) =>
+    fromDifferences(randomDifferences(n, seedHex(51), -0.04, 0.04, 0), 0.2);
+  const classBStraddle = (n: number) => {
+    const raw = randomDifferences(n, seedHex(52), -0.4, 0.4, 0);
+    const mean = raw.reduce((a, b) => a + b, 0) / raw.length;
+    return fromDifferences(
+      raw.map((v) => v - mean - 0.05),
+      0.05,
+    );
+  };
+
+  it('the selected configuration: B1 for both classes, N_MIN 30 (A) and 300 (B), m 0', () => {
+    expect(CLASS_CONFIG).toEqual({
+      A: { method: 'b1', nMin: 30, m: 0 },
+      B: { method: 'b1', nMin: 300, m: 0 },
+    });
+  });
+
+  describe.each([
+    {
+      cls: 'A' as const,
+      nMin: 30,
+      fail: classAFail,
+      pass: classAPass,
+      straddle: null,
+    },
+    {
+      cls: 'B' as const,
+      nMin: 300,
+      fail: classBFail,
+      pass: classBPass,
+      straddle: classBStraddle,
+    },
+  ])('Class $cls, N_MIN $nMin', ({ cls, nMin, fail, pass, straddle }) => {
+    it('below N_MIN a verdict the interval would give is inconclusive/insufficient_paired_cases, with power guidance', () => {
+      for (const make of [fail, pass]) {
+        const r = run(make(nMin - 1));
+        expect(r.inputClass).toBe(cls);
+        expect(r.nPaired).toBe(nMin - 1);
+        expect(r.guard).toMatchObject({ nMin, m: 0 });
+        expect(r.unguarded.outcome).not.toBe('inconclusive'); // the interval alone would have decided
+        expect(r).toMatchObject({
+          outcome: 'inconclusive',
+          reasonCode: 'insufficient_paired_cases',
+        });
+        // Power guidance is still delivered: how many cases are needed, and what this size can certify.
+        expect(r.power.sdDiff).toBeGreaterThan(0);
+        expect(r.power.nNeeded).toBeGreaterThan(0);
+        expect(r.power.nNeededConservative).toBeGreaterThanOrEqual(r.power.nNeeded ?? Infinity);
+        expect(r.power.certifiableDelta).toBeGreaterThan(0);
+        expect(r.power.mde).toBeGreaterThan(0);
+      }
+    });
+    it('at N_MIN and above the verdict is exactly the interval rule (nothing else changes)', () => {
+      for (const n of [nMin, nMin + 1, nMin + 70]) {
+        const f = run(fail(n));
+        expect(f).toMatchObject({ outcome: 'fail', reasonCode: 'ci_below_tolerance', nPaired: n });
+        const p = run(pass(n));
+        expect(p).toMatchObject({
+          outcome: 'pass',
+          reasonCode: 'ci_within_tolerance',
+          nPaired: n,
+        });
+        for (const r of [f, p]) {
+          expect({ outcome: r.outcome, reasonCode: r.reasonCode }).toEqual(r.unguarded);
+        }
+        if (straddle !== null) {
+          expect(run(straddle(n))).toMatchObject({
+            outcome: 'inconclusive',
+            reasonCode: 'ci_straddles_tolerance',
+          });
+        }
+      }
+    });
+    it('the guard changes only the verdict, never the interval or the estimate', () => {
+      const below = run(fail(nMin - 1));
+      const at = unwrap(analyzeInternal(fail(nMin - 1), { method: 'b1', nMin: nMin - 1 }));
+      expect([below.ciLow, below.ciHigh, below.estimate]).toEqual([
+        at.ciLow,
+        at.ciHigh,
+        at.estimate,
+      ]);
+      expect(at.outcome).toBe('fail');
+    });
   });
 });
 
@@ -416,7 +523,7 @@ describe('seed derivation (spec §8.2)', () => {
 
 describe('golden determinism', () => {
   it('a fixed input gives these exact numbers on this Node major (a change here is a change of engine version)', () => {
-    const r = run(
+    const r = runInterval(
       fromDifferences(
         oracle.bcaSkew.d.map((v) => v / 20),
         0.02,
