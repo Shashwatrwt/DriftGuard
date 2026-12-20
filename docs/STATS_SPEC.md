@@ -141,6 +141,23 @@ For each class (A, B) separately:
 
 Intermediate sizes (for example 50 or 200) are assumed to behave like their simulated neighbours; they are not simulated (§15).
 
+### 7.6 Amendment 2026-12-19: the selected configuration
+
+Written after the full simulation, by the dated amendment that step 6 above calls for. Nothing above this subsection is changed. The "provisional 20" and "provisional 0" in step 6, §11.1 and §11.2 are superseded for the shipped engine by the table below and are left as written.
+
+| Class                                             | Method | `N_MIN` | `m` |
+| ------------------------------------------------- | ------ | ------- | --- |
+| A (binary scale, one repeat per case)             | B1     | 30      | 0   |
+| B (every other input: continuous, or repeats > 1) | B1     | 300     | 0   |
+
+It is `CLASS_CONFIG` in `packages/stats/src/analyze.ts`. Source: `docs/results/stats-results.md` section 5 (D1–D6) and ADR 0014.
+
+- **Strict reading of §7.2 (owner's decision, 2026-12-19).** A pair `(N, m)` is valid iff C1–C3 hold in **every** validity cell of the class with `n ≥ N`. The marginal-neighbour sentence of `stats-hypotheses.md` §10 (a cell within 2 MCSE of a threshold does not disqualify a method unless a neighbouring cell of the same shape also fails) is **not** applied. Why: the strict rule is the one fixed before any data existed and implemented before the run; the two readings give different Class A winners (B1 at `N_MIN` 30 strictly, Tango at `N_MIN` 20 under §10), so adopting the reading after seeing which one favours a method would be a post hoc choice. Under the strict reading B1 and Tango differ in pilot power by 0.00003 (tie margin 0.0068), so the simplicity order of step 3 gives B1. Class B is B1 under both readings.
+- **`N_MIN` 300 for Class B is a documented product limit (the §7.5 flag, accepted by the owner).** Suites of 30–299 cases are never gated: they get `inconclusive / insufficient_paired_cases` together with the power guidance of §10, which says how many cases the metric would need. For Class A, suites of 20–29 cases are never gated.
+- **Its cause.** At `N = 100` B1 violates C1 and C3 in two cells, both the stress shape `zv80` (80% of cases deterministic) at Δ = −δ: P(pass) 0.0846 (binary) and 0.0856 (beta) against the 0.075 limit, with an MCSE of 0.0028, so 3.4 MCSE above the limit and not marginal. No `m` helps: `m` = 5, 10 and 20 leave 4, 2 and 2 violations at `N = 100`. At `N = 300` there is none, so `N_MIN` is 300 and `m` stays 0.
+- **What this is not.** `N_MIN` is a statement about the simulated grid, not a measured property of real suites (OQ13). It is blunt: it gates by suite size alone, not by whether a particular suite is mostly deterministic, so it also withholds a verdict from suites that would have been fine at `n < 300`. A data-driven guard is a follow-up experiment (ADR 0014), not part of this amendment.
+- **Evidence.** The claim of §11.3 holds as written: C1–C3 held in every simulated cell of the class at or above its `N_MIN`, for the simulated mechanisms only. Where the numbers are, and which recorded cells describe the verdict logic at a different `N_MIN` than the shipped one: ADR 0014, "Evidence and the shipped engine".
+
 ## 8. Determinism
 
 ### 8.1 Guarantee and its limit

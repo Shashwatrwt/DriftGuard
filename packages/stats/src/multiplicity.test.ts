@@ -1,10 +1,16 @@
+import { unwrap } from '@driftguard/core';
 import { describe, expect, it } from 'vitest';
 
 import { combine } from './multiplicity.js';
-import { fromDifferences, randomDifferences, run } from './test-helpers.js';
+import { analyzeInternal } from './analyze.js';
+import type { InternalOptions } from './analyze.js';
+import { fromDifferences, randomDifferences } from './test-helpers.js';
 import type { ItemAnalysis } from './types.js';
 
 const seedHex = (n: number): string => n.toString(16).padStart(2, '0').repeat(32);
+/** The interval rule alone: N_MIN is bypassed so that hand-sized items (30…60 cases) can exercise `combine`. */
+const run = (input: unknown, options: InternalOptions = {}): ItemAnalysis =>
+  unwrap(analyzeInternal(input, { ...options, nMin: 1 }));
 
 const passing = (): ItemAnalysis =>
   run(fromDifferences(randomDifferences(40, seedHex(1), -0.02, 0.05, 0), 0.2), { method: 'b1' });
