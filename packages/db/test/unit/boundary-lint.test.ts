@@ -25,6 +25,10 @@ describe('app boundary: apps may import repositories only', () => {
     "import { runs } from '@driftguard/db/src/schema/index.js';",
     "import { runs } from '@driftguard/db/dist/schema/index.js';",
     "import { runs } from '@driftguard/db/schema';",
+    // The auth schema subpath is for packages/auth only (M2 spec §3.1); apps and everything else are refused.
+    "import { auth_users } from '@driftguard/db/auth-schema';",
+    "export { auth_sessions } from '@driftguard/db/auth-schema';",
+    "const m = await import('@driftguard/db/auth-schema');",
     "export { Pool } from 'pg';",
     "const m = await import('pg');",
     "const pg = require('pg');",

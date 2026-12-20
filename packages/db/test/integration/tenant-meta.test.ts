@@ -1,12 +1,26 @@
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { createTestDatabase, TABLES } from '../harness/index.js';
+import {
+  ALL_TABLES,
+  createTestDatabase,
+  GLOBAL_TABLE_NAMES,
+  GLOBAL_TABLES,
+  TABLES,
+} from '../harness/index.js';
 import type { TestDb } from '../harness/index.js';
 
-/** Spec §8.3 "Tenant meta-tests": a future table that forgets tenancy fails CI. */
+/**
+ * Spec §8.3 "Tenant meta-tests": a future table that forgets tenancy fails CI. M2 (spec §3.1, N25) adds the
+ * GLOBAL_TABLES registry: a table without org_id is allowed only if it is registered with a justification, and
+ * every registered table is checked against its declaration.
+ */
 let db: TestDb;
 let pool: pg.Pool;
+
+const GLOBAL_NAMES: string[] = [...GLOBAL_TABLE_NAMES];
+/** Names that the tenant rules do not apply to: the tenant root plus every registered global table. */
+const NOT_TENANT_CHILD: string[] = ['orgs', ...GLOBAL_NAMES];
 
 beforeAll(async () => {
   db = await createTestDatabase();
@@ -17,15 +31,47 @@ afterAll(async () => {
   await db.drop();
 });
 
+/** Every ordinary or partitioned table in public that has no (live) org_id column. */
+async function tablesWithoutOrgId(p: pg.Pool): Promise<string[]> {
+  const { rows } = await p.query<{ relname: string }>(
+    `SELECT c.relname FROM pg_class c
+     WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r','p')
+       AND NOT EXISTS (SELECT 1 FROM pg_attribute a
+                       WHERE a.attrelid = c.oid AND a.attname = 'org_id' AND a.attnum > 0 AND NOT a.attisdropped)`,
+  );
+  return rows.map((r) => r.relname).sort();
+}
+
+/** Of those, the ones that are neither the tenant root nor registered in GLOBAL_TABLES. */
+const unregistered = (names: string[]): string[] =>
+  names.filter((n) => !NOT_TENANT_CHILD.includes(n));
+
 describe('tenant structure, from pg_catalog', () => {
-  it('public contains exactly the nine known tables (register a new table in harness/tables.ts)', async () => {
+  it('public contains exactly the known tables (register a new table in harness/tables.ts)', async () => {
     const { rows } = await pool.query<{ relname: string }>(
       `SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r','p')`,
     );
-    expect(rows.map((r) => r.relname).sort()).toEqual([...TABLES].sort());
+    expect(rows.map((r) => r.relname).sort()).toEqual([...ALL_TABLES].sort());
   });
 
-  it('every table except orgs has org_id uuid NOT NULL and a primary key that starts with org_id', async () => {
+  it('TABLES and GLOBAL_TABLES are disjoint', () => {
+    expect(GLOBAL_TABLE_NAMES.filter((n) => (TABLES as readonly string[]).includes(n))).toEqual([]);
+  });
+
+  it('every GLOBAL_TABLES entry carries a justification', () => {
+    for (const [name, entry] of Object.entries(GLOBAL_TABLES)) {
+      expect(entry.justification.trim().length, name).toBeGreaterThan(20);
+    }
+  });
+
+  it('a table without org_id is the tenant root or registered in GLOBAL_TABLES, and no other', async () => {
+    const without = await tablesWithoutOrgId(pool);
+    expect(unregistered(without)).toEqual([]);
+    // And the other direction: a registered table that has an org_id column is a stale registration.
+    expect(without).toEqual([...NOT_TENANT_CHILD].sort());
+  });
+
+  it('every other table has org_id uuid NOT NULL and a primary key that starts with org_id', async () => {
     const { rows } = await pool.query<{
       relname: string;
       typ: string | null;
@@ -40,7 +86,8 @@ describe('tenant structure, from pg_catalog', () => {
                WHERE i.indrelid = c.oid AND i.indisprimary) AS first_pk
        FROM pg_class c
        LEFT JOIN pg_attribute a ON a.attrelid = c.oid AND a.attname = 'org_id' AND NOT a.attisdropped
-       WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' AND c.relname <> 'orgs'`,
+       WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' AND c.relname <> ALL ($1::text[])`,
+      [NOT_TENANT_CHILD],
     );
     expect(rows).toHaveLength(TABLES.length - 1);
     for (const r of rows) {
@@ -61,7 +108,15 @@ describe('tenant structure, from pg_catalog', () => {
     expect(orgId.rowCount).toBe(0);
   });
 
-  it('every FK is ON DELETE RESTRICT; every FK except to orgs is composite with org_id first on both sides', async () => {
+  const DELETE_ACTION: Record<string, string> = {
+    a: 'NO ACTION',
+    r: 'RESTRICT',
+    c: 'CASCADE',
+    n: 'SET NULL',
+    d: 'SET DEFAULT',
+  };
+
+  async function foreignKeys() {
     const { rows } = await pool.query<{
       conname: string;
       child: string;
@@ -79,8 +134,15 @@ describe('tenant structure, from pg_catalog', () => {
        JOIN pg_class c ON c.oid = con.conrelid JOIN pg_class p ON p.oid = con.confrelid
        WHERE con.contype = 'f' AND c.relnamespace = 'public'::regnamespace`,
     );
-    expect(rows.length).toBeGreaterThan(0);
-    for (const fk of rows) {
+    return rows;
+  }
+
+  it('every tenant FK is ON DELETE RESTRICT; every one except to orgs is composite with org_id first on both sides', async () => {
+    const tenant = (await foreignKeys()).filter((fk) => !GLOBAL_NAMES.includes(fk.child));
+    expect(tenant.length).toBeGreaterThan(0);
+    for (const fk of tenant) {
+      // A tenant table may not point at a global table under this rule; M2b registers its one exemption.
+      expect(GLOBAL_NAMES, `${fk.conname} parent`).not.toContain(fk.parent);
       expect(fk.deltype, `${fk.conname} ON DELETE`).toBe('r');
       if (fk.parent === 'orgs') {
         expect(fk, fk.conname).toMatchObject({ child_cols: ['org_id'], parent_cols: ['id'] });
@@ -93,7 +155,21 @@ describe('tenant structure, from pg_catalog', () => {
     }
   });
 
-  it('every table has RLS enabled AND forced, and one tenant_isolation policy with USING and WITH CHECK', async () => {
+  it('every global table owns exactly the foreign keys it declares', async () => {
+    const all = await foreignKeys();
+    for (const [name, entry] of Object.entries(GLOBAL_TABLES)) {
+      const owned = all
+        .filter((fk) => fk.child === name)
+        .map(
+          (fk) =>
+            `${fk.child_cols.join(',')}->${fk.parent}(${fk.parent_cols.join(',')}) ON DELETE ${DELETE_ACTION[fk.deltype] ?? fk.deltype}`,
+        )
+        .sort();
+      expect(owned, name).toEqual([...entry.foreignKeys].sort());
+    }
+  });
+
+  it('every tenant table has RLS enabled AND forced, and one tenant_isolation policy with USING and WITH CHECK', async () => {
     const flags = await pool.query<{
       relname: string;
       relrowsecurity: boolean;
@@ -103,6 +179,7 @@ describe('tenant structure, from pg_catalog', () => {
        WHERE relnamespace = 'public'::regnamespace AND relkind = 'r'`,
     );
     for (const r of flags.rows) {
+      if (GLOBAL_NAMES.includes(r.relname)) continue;
       expect(r, r.relname).toMatchObject({ relrowsecurity: true, relforcerowsecurity: true });
     }
     const policies = await pool.query<{
@@ -112,7 +189,9 @@ describe('tenant structure, from pg_catalog', () => {
       qual: string | null;
       with_check: string | null;
     }>(
-      `SELECT tablename, policyname, cmd, qual, with_check FROM pg_policies WHERE schemaname = 'public'`,
+      `SELECT tablename, policyname, cmd, qual, with_check FROM pg_policies
+       WHERE schemaname = 'public' AND tablename <> ALL ($1::text[])`,
+      [GLOBAL_TABLE_NAMES],
     );
     expect(policies.rows.map((p) => p.tablename).sort()).toEqual([...TABLES].sort());
     for (const p of policies.rows) {
@@ -125,6 +204,41 @@ describe('tenant structure, from pg_catalog', () => {
     }
   });
 
+  it('every global table has the RLS flags and policy names it declares', async () => {
+    const flags = await pool.query<{
+      relname: string;
+      relrowsecurity: boolean;
+      relforcerowsecurity: boolean;
+    }>(
+      `SELECT relname, relrowsecurity, relforcerowsecurity FROM pg_class
+       WHERE relnamespace = 'public'::regnamespace AND relkind = 'r' AND relname = ANY ($1::text[])`,
+      [GLOBAL_TABLE_NAMES],
+    );
+    expect(flags.rows).toHaveLength(GLOBAL_TABLE_NAMES.length);
+    const policies = await pool.query<{ tablename: string; policyname: string }>(
+      `SELECT tablename, policyname FROM pg_policies
+       WHERE schemaname = 'public' AND tablename = ANY ($1::text[])`,
+      [GLOBAL_TABLE_NAMES],
+    );
+    for (const [name, entry] of Object.entries(GLOBAL_TABLES)) {
+      const on = entry.rls === 'forced';
+      expect(
+        flags.rows.find((r) => r.relname === name),
+        name,
+      ).toMatchObject({
+        relrowsecurity: on,
+        relforcerowsecurity: on,
+      });
+      expect(
+        policies.rows
+          .filter((p) => p.tablename === name)
+          .map((p) => p.policyname)
+          .sort(),
+        `${name} policies`,
+      ).toEqual([...entry.policies].sort());
+    }
+  });
+
   it('app_current_org() is a STABLE SQL function returning uuid', async () => {
     const { rows } = await pool.query<{ provolatile: string; lang: string; ret: string }>(
       `SELECT provolatile, l.lanname AS lang, format_type(prorettype, NULL) AS ret
@@ -132,5 +246,24 @@ describe('tenant structure, from pg_catalog', () => {
        WHERE proname = 'app_current_org' AND pronamespace = 'public'::regnamespace`,
     );
     expect(rows).toEqual([{ provolatile: 's', lang: 'sql', ret: 'uuid' }]);
+  });
+});
+
+/**
+ * Canary (named owner-role exception: the app role cannot create tables). Proves the check above is not
+ * vacuous: a table that has no org_id and is not registered is reported, so CI would fail for it.
+ */
+describe('canary: an unregistered table without org_id is caught', () => {
+  it('reports zz_canary as an unregistered table without org_id', async () => {
+    const canaryDb = await createTestDatabase();
+    const owner = new pg.Pool({ connectionString: canaryDb.ownerUrl, max: 1 });
+    try {
+      expect(unregistered(await tablesWithoutOrgId(owner))).toEqual([]);
+      await owner.query('CREATE TABLE zz_canary (id uuid PRIMARY KEY)');
+      expect(unregistered(await tablesWithoutOrgId(owner))).toEqual(['zz_canary']);
+    } finally {
+      await owner.end();
+      await canaryDb.drop();
+    }
   });
 });

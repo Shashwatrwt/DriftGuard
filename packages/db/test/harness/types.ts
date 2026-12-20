@@ -5,6 +5,8 @@ export interface PgHarness {
   superPassword: string;
   ownerPassword: string;
   appPassword: string;
+  /** driftguard_auth (M2 spec §3.2): used only by auth-role test files. */
+  authPassword: string;
 }
 
 declare module 'vitest' {

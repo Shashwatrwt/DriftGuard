@@ -1,0 +1,89 @@
+# ADR 0015: identity is global and apart from tenancy; three database roles
+
+Status: accepted (M2a-1). Spec: `docs/M2_SPEC.md` §3.1, §3.2, D-M2-7, and the amendment of 2026-12-20 at the end of
+§3.1. Evidence for the generator facts below: `docs/results/m2a1-auth-generate.md`.
+
+## Context
+
+M2 adds sign-in. Better Auth stores **plaintext session tokens** and password hashes (spec §0, source at
+`v1.7.31`). M1's tenant model has exactly one application role, `driftguard_app`, that every tenant query runs as.
+If that role could read the identity tables, any tenant-code bug or SQL injection in a tenant query would become
+session takeover. Users also belong to no single org, so identity cannot carry an `org_id`.
+
+## Decisions
+
+1. **Identity is global, memberships are tenant data.** The four Better Auth tables (`auth_users`,
+   `auth_sessions`, `auth_accounts`, `auth_verifications`) have no `org_id`. M2b's `memberships` table links a user
+   to an org and is the only place a role lives. `GLOBAL_TABLES` (`test/harness/tables.ts`) registers every
+   table without `org_id`, with a justification, its RLS mode, its policy names and its foreign keys. The tenant
+   meta-tests exempt exactly those tables from the tenant rules and compare each with its declaration; a table with
+   no `org_id` that is not registered fails CI (a canary test creates one and expects it to be reported).
+2. **Three roles, one migration history.**
+
+   | Role               | Purpose                              | On `auth_*`                                                                   | On tenant tables |
+   | ------------------ | ------------------------------------ | ----------------------------------------------------------------------------- | ---------------- |
+   | `driftguard_owner` | migrations, tamper tests, `db:audit` | owns them                                                                     | owns them        |
+   | `driftguard_app`   | all tenant work                      | **none** (M2c adds a column `SELECT` on `auth_users`)                         | M1 matrix        |
+   | `driftguard_auth`  | Better Auth only (M2a-2)             | table-level `SELECT/INSERT/UPDATE` (+ `DELETE` on sessions and verifications) | **none**         |
+
+   `driftguard_auth` is `LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION`, owns nothing, and is
+   created by `db:bootstrap` from `AUTH_DB_PASSWORD`. Quoting is done server-side with `format()` like the app role.
+
+3. **`REVOKE ALL ... FROM driftguard_app` on the four tables, in migration 0006.** `db:bootstrap` runs
+   `ALTER DEFAULT PRIVILEGES ... GRANT SELECT, INSERT ON TABLES TO driftguard_app` (M1 V12), so without the REVOKE the
+   app role would hold `SELECT` on `auth_sessions` the moment migration 0005 creates it. The REVOKE is the control
+   that matters here; the privilege snapshot and the negative tests prove it on every table. The auth role gets **no
+   default privileges**: its grants are explicit and repeated per table, like migration 0002.
+4. **RLS on `auth_users` only, with `FORCE`.** One permissive policy `auth_role_all` for `driftguard_auth`,
+   `USING (true) WITH CHECK (true)`, so the auth role's access is a policy, not a bypass. `FORCE` follows M1 D20 and
+   binds a non-bypass owner. Any other role with a `SELECT` grant sees no row until it has its own policy (M2c adds
+   the co-member policy); a test grants the app role `SELECT` as the owner, shows zero rows, and reverts. The other
+   three tables are protected by privileges alone, as the spec says.
+5. **The schema is exported only as the `@driftguard/db/auth-schema` subpath.** It is not in the package root or in
+   `schema/index.ts`; the M1 rule "no raw schema export" stands for everything else. `appBoundary` already rejects
+   any `@driftguard/db/*` import outside the db package; the single allowed importer (`packages/auth`) is added
+   with that package in M2a-2.
+6. **RLS, `FORCE`, the policy, the REVOKE and the grants are hand-written SQL (migration 0006), not Drizzle.**
+   Drizzle 0.45 cannot express `FORCE` (ADR 0008), and keeping policies out of `schema/auth.ts` keeps that file
+   comparable, line for line, with `auth generate`. Migration 0005 is `drizzle-kit generate` output.
+
+## Deviations from `auth generate` (the complete list; M2a-2's drift test allows these and nothing else)
+
+`auth@1.7.31` was run against a throwaway config (Drizzle adapter, provider `pg`, `generateId` a function, model names
+`auth_users` and so on). Its output was compared with the committed schema and with migration 0005
+(`docs/results/m2a1-auth-generate.md`). The committed schema equals it except:
+
+1. **`uuid` ids and `user_id` foreign keys, no database default.** The generator emits `text` for all of them when
+   `generateId` is a function; only the string `"uuid"` gives `uuid`, with a `gen_random_uuid()` (v4) default.
+   `memberships.user_id` is a `uuid` foreign key (spec §3.3) and ids are UUIDv7 (ADR 0005). UUIDv7 values come from
+   `advanced.database.generateId` in M2a-2; **that sign-up writes them into all four tables is probe U1 and stays open
+   until then**. Until then only the column type is established.
+2. **`timestamptz`** instead of `timestamp` (M1 convention 5). Better Auth writes JavaScript `Date` values;
+   `timestamp` without a zone would store them in the driver's local time.
+3. **`ON DELETE CASCADE`** for `auth_sessions.user_id` and `auth_accounts.user_id`, as generated, against M1 D5
+   (`RESTRICT` everywhere). Declared in `GLOBAL_TABLES`. It is inert today: only the owner role can delete from
+   `auth_users`. A user's sessions and credentials have no meaning without the user.
+
+## Rejected alternatives
+
+- **One role for the app and for Better Auth** (spec D-M2-7). Simpler (one pool, one bootstrap step), but a tenant
+  bug could read plaintext session tokens. Cost of the split: two pools and one more bootstrap secret.
+- **Better Auth in its own PostgreSQL schema** (`auth.*`), with `USAGE` on the schema as the barrier. A stronger
+  boundary than table grants, and it removes the default-privilege hazard. Rejected for now because `memberships.user_id`
+  and M2c's co-member read from the app role cross the schema boundary, it adds a drizzle-kit multi-schema setup, and
+  the spec fixes the table names in `public`. This is my reasoning for this slice, not something the spec evaluated;
+  revisit if a second global table family appears.
+- **`text` ids exactly as generated.** Keeps "schema equals generator output" literally true, but breaks the `uuid`
+  foreign key from `memberships` and the UUIDv7 convention.
+- **Leaving `auth_users` without RLS** and relying on privileges alone. Rejected: M2c gives the app role a column
+  `SELECT` on it, and RLS is what limits that to co-members.
+
+## Consequences and what is not established
+
+- `db:bootstrap` fails until `AUTH_DB_PASSWORD` is set; `db:migrate` before bootstrap fails with "role does not
+  exist" (as for 0002). `.env.example` has placeholders only.
+- **Open, assigned to M2a-2:** the final column-level grants of `driftguard_auth` (probe U8: which columns Better
+  Auth really writes); U1 (UUIDv7 generation end to end); whether the Drizzle adapter finds tables by the
+  generator's export identifiers when `modelName` is custom (source read, not run); case-sensitivity of
+  `auth_users_email_unique` against Better Auth's email normalisation.
+- A column-level or table-level change to these grants needs a new forward-only migration, never an edit of 0006.
