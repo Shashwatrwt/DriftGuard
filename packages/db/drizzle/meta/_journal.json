@@ -36,6 +36,20 @@
       "when": 1797436888696,
       "tag": "0004_results_attempt_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797768171285,
+      "tag": "0005_m2a1_auth_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797768173931,
+      "tag": "0006_auth_rls_and_grants",
+      "breakpoints": true
     }
   ]
 }

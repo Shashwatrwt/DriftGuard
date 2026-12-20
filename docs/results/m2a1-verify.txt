@@ -1,0 +1,47 @@
+M2a-1 verification, 2026-12-20. Branch m2a-1-auth-schema. Heavy commands ran under
+`systemd-run --user --scope -q -p MemoryMax=2G -p MemorySwapMax=0`. Docker 29.10.1 was running for the integration tests.
+Outputs below are summaries of what the commands printed.
+
+pnpm install --frozen-lockfile
+  Lockfile is up to date, resolution step is skipped      (root package.json and pnpm-lock.yaml unchanged)
+
+pnpm format:check
+  All matched files use Prettier code style!               (after formatting the three drizzle meta files, as for 0000-0004)
+
+pnpm lint
+  Tasks: 4 successful, 4 total                             (db: cache miss, executed)
+
+pnpm typecheck
+  Tasks: 4 successful, 4 total                             (db: cache miss, executed)
+
+pnpm test      (turbo run test:unit test:integration)
+  Tasks: 5 successful, 5 total
+  @driftguard/db test:unit          Test Files 8 passed (8)    Tests 102 passed (102)
+  @driftguard/db test:integration   Test Files 27 passed (27)  Tests 494 passed (494)
+
+pnpm --filter @driftguard/db db:generate
+  No schema changes, nothing to migrate                    (git status shows no new file beyond 0005/0006 + meta)
+
+pnpm --filter @driftguard/db db:check
+  Everything's fine
+  db:check ok: history consistent, generate produces no diff
+
+Gates proven to bite (temporary edits, reverted):
+  1. Fixture privilege-matrix-m2.json: auth_sessions given SELECT for the app role
+       -> privilege-snapshot-vs-spec.test.ts failed ("auth_sessions: expected [ 'SELECT' ] to deeply equal []").
+  2. Migration 0006: the REVOKE on auth_sessions replaced by `SELECT 1;`
+       -> auth-role-and-privileges.test.ts: 3 failed | 39 passed. Without the REVOKE the app role held
+          [ 'INSERT', 'SELECT' ] on auth_sessions (default privileges from db:bootstrap).
+  3. tenant-meta.test.ts canary: an owner-created table zz_canary (no org_id, not registered) is reported.
+
+Found while running: lifecycle.test.ts asserted that EVERY public foreign key is ON DELETE RESTRICT and failed on
+the two registered CASCADE keys (auth_sessions.user_id, auth_accounts.user_id). Scoped to tenant tables; the global
+tables' foreign keys are pinned exactly by tenant-meta.test.ts. 493 passed + this one after the fix = 494.
+
+NOT RUN:
+  docker compose up -d --wait; pnpm --filter @driftguard/db db:bootstrap; pnpm --filter @driftguard/db db:migrate
+  against the local compose database. db:bootstrap needs AUTH_DB_PASSWORD, which is not set in the shell this session
+  used (and .env is never opened). The same bootstrap + migrate sequence from an empty database, with the
+  NOSUPERUSER owner role, is exercised by migrations.test.ts inside the integration run above.
+  First run on your machine: add AUTH_DB_PASSWORD (and DATABASE_AUTH_URL) from .env.example to the environment you
+  use for db:bootstrap, then run the §9 commands in order.

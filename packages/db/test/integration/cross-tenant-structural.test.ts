@@ -2,7 +2,14 @@ import { sql } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { copyRow, createTestDatabase, pgError, seedOrg, TABLES } from '../harness/index.js';
+import {
+  copyRow,
+  createTestDatabase,
+  GLOBAL_TABLE_NAMES,
+  pgError,
+  seedOrg,
+  TABLES,
+} from '../harness/index.js';
 import type { SeedIds, TableName, TestDb } from '../harness/index.js';
 import { withTenant } from '../../src/tenant/with-tenant.js';
 
@@ -46,7 +53,9 @@ async function edges(): Promise<Edge[]> {
                   ON a.attrelid = con.conrelid AND a.attnum = n WHERE a.attname <> 'org_id') AS cols
      FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid JOIN pg_class p ON p.oid = con.confrelid
      WHERE con.contype = 'f' AND c.relnamespace = 'public'::regnamespace AND p.relname <> 'orgs'
+       AND c.relname <> ALL ($1::text[])  -- registered global tables have no org_id (GLOBAL_TABLES)
      ORDER BY 2, 1`,
+    [GLOBAL_TABLE_NAMES],
   );
   return rows.map((r) => {
     expect(r.cols, r.conname).toHaveLength(1);

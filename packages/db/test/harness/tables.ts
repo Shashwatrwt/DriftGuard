@@ -1,4 +1,4 @@
-/** The nine M1 tables, in dependency order. A new table must be added here (meta-tests enforce it). */
+/** The nine M1 tenant tables, in dependency order. A new tenant table must be added here (meta-tests enforce it). */
 export const TABLES = [
   'orgs',
   'projects',
@@ -12,3 +12,62 @@ export const TABLES = [
 ] as const;
 
 export type TableName = (typeof TABLES)[number];
+
+export interface GlobalTable {
+  /** Why this table has no org_id. Required: an exemption from tenancy is a decision, not a default. */
+  justification: string;
+  /** `forced`: RLS enabled and FORCEd. `off`: neither; protection is by privileges only. */
+  rls: 'forced' | 'off';
+  /** Exact policy names on the table (none for `off`). */
+  policies: readonly string[];
+  /** Every foreign key the table owns, as `column->parent(column) ON DELETE ACTION`. Anything else fails. */
+  foreignKeys: readonly string[];
+}
+
+/**
+ * Tables without an org_id (M2 spec §3.1, ADR 0015). The tenant meta-tests exempt exactly these from the tenant
+ * rules and check each one against its declaration here; a table that has no org_id and is not listed fails CI.
+ * Adding a table here is a reviewed decision: write the justification and the privilege snapshot row first.
+ */
+export const GLOBAL_TABLES = {
+  auth_users: {
+    justification:
+      'Identity is global: one person can belong to several orgs (memberships link them, M2b). Protected by RLS ' +
+      'for the roles that may read it: only driftguard_auth has a policy until M2c adds the co-member policy.',
+    rls: 'forced',
+    policies: ['auth_role_all'],
+    foreignKeys: [],
+  },
+  auth_sessions: {
+    justification:
+      'Better Auth session rows (plaintext tokens at rest). Global because a session belongs to a user, not an org. ' +
+      'Protected by privileges: driftguard_app has none. CASCADE is an exception to M1 D5 (RESTRICT): a deleted user ' +
+      'takes their sessions along, and only the owner role can delete users.',
+    rls: 'off',
+    policies: [],
+    foreignKeys: ['user_id->auth_users(id) ON DELETE CASCADE'],
+  },
+  auth_accounts: {
+    justification:
+      'Better Auth credential rows (password hash). Global because credentials belong to a user, not an org. ' +
+      'Protected by privileges: driftguard_app has none. CASCADE as for auth_sessions.',
+    rls: 'off',
+    policies: [],
+    foreignKeys: ['user_id->auth_users(id) ON DELETE CASCADE'],
+  },
+  auth_verifications: {
+    justification:
+      'Better Auth one-time tokens (email verification, reset), keyed by an identifier, not by a user or an org. ' +
+      'Protected by privileges: driftguard_app has none.',
+    rls: 'off',
+    policies: [],
+    foreignKeys: [],
+  },
+} as const satisfies Record<string, GlobalTable>;
+
+export type GlobalTableName = keyof typeof GLOBAL_TABLES;
+
+export const GLOBAL_TABLE_NAMES = Object.keys(GLOBAL_TABLES) as GlobalTableName[];
+
+/** Every table expected in `public`, tenant and global. */
+export const ALL_TABLES: readonly string[] = [...TABLES, ...GLOBAL_TABLE_NAMES];

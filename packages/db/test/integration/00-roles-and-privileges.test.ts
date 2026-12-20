@@ -3,7 +3,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import snapshot from '../fixtures/privilege-matrix.json' with { type: 'json' };
-import { createTestDatabase, pgError, seedOrg, TABLES } from '../harness/index.js';
+import { ALL_TABLES, createTestDatabase, pgError, seedOrg, TABLES } from '../harness/index.js';
 import type { SeedIds, TestDb } from '../harness/index.js';
 import { withTenant } from '../../src/tenant/with-tenant.js';
 
@@ -125,11 +125,12 @@ describe('privilege matrix equals the committed snapshot (derived from spec §6)
     expect(effective('REFERENCES'), `${table} REFERENCES columns`).toEqual([]);
   });
 
-  it('the snapshot lists exactly the tables that exist in public', async () => {
+  it('public holds exactly the tenant and registered global tables; this snapshot covers the tenant ones', async () => {
+    // The four auth_* tables are covered for BOTH roles by auth-role-and-privileges.test.ts (M2 spec §3.2).
     const { rows } = await pool.query<{ relname: string }>(
       `SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r','p','v','m','f')`,
     );
-    expect(rows.map((r) => r.relname).sort()).toEqual([...TABLES].sort());
+    expect(rows.map((r) => r.relname).sort()).toEqual([...ALL_TABLES].sort());
     expect(
       Object.keys(snapshot)
         .filter((k) => !k.startsWith('_'))

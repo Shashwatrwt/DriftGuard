@@ -82,7 +82,13 @@ export async function startBenchContainer(
   } finally {
     await admin.end();
   }
-  await bootstrap({ adminUrl: urls().superuser, appPassword, migratingRole: OWNER });
+  // The bench never uses the auth role; bootstrap still creates it (migration 0006 grants to it).
+  await bootstrap({
+    adminUrl: urls().superuser,
+    appPassword,
+    authPassword: secret(),
+    migratingRole: OWNER,
+  });
   await runMigrations(urls().owner);
 
   return {

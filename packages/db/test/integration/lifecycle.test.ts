@@ -10,7 +10,7 @@ import {
   ValidationError,
 } from '../../src/index.js';
 import type { Run } from '../../src/index.js';
-import { TABLES } from '../harness/index.js';
+import { GLOBAL_TABLE_NAMES, TABLES } from '../harness/index.js';
 import {
   newId,
   openWorld,
@@ -110,9 +110,13 @@ describe('as the owner, RESTRICT blocks deleting a parent that has children', ()
     expect(err?.message).toMatch(/violates foreign key constraint/);
   });
 
-  it('every foreign key is declared ON DELETE RESTRICT (Postgres reports RESTRICT as 23503, like NO ACTION, so the code alone cannot tell)', async () => {
+  it('every tenant foreign key is declared ON DELETE RESTRICT (Postgres reports RESTRICT as 23503, like NO ACTION, so the code alone cannot tell)', async () => {
+    // Registered global tables (GLOBAL_TABLES) are exempt: their foreign keys, including the two ON DELETE CASCADE
+    // ones, are pinned exactly by tenant-meta.test.ts.
     const { rows } = await w.owner.query<{ conname: string; confdeltype: string }>(
-      "SELECT conname, confdeltype FROM pg_constraint WHERE contype = 'f' AND connamespace = 'public'::regnamespace",
+      `SELECT con.conname, con.confdeltype FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid
+       WHERE con.contype = 'f' AND con.connamespace = 'public'::regnamespace AND c.relname <> ALL ($1::text[])`,
+      [GLOBAL_TABLE_NAMES],
     );
     expect(rows.length).toBeGreaterThan(8);
     expect(rows.filter((r) => r.confdeltype !== 'r').map((r) => r.conname)).toEqual([]);
