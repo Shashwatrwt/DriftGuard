@@ -1,7 +1,14 @@
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { TABLES, createTestDatabase, newId, pgError, seedOrg } from '../harness/index.js';
+import {
+  ALL_TABLES,
+  TABLES,
+  createTestDatabase,
+  newId,
+  pgError,
+  seedOrg,
+} from '../harness/index.js';
 import type { SeedIds, TestDb } from '../harness/index.js';
 
 /**
@@ -53,7 +60,7 @@ describe('the harness owner really is the kind of owner FORCE applies to', () =>
     const owned = await owner.query<{ n: string }>(
       "SELECT count(*) AS n FROM pg_tables WHERE schemaname = 'public' AND tableowner = current_user",
     );
-    expect(Number(owned.rows[0]?.n)).toBe(TABLES.length);
+    expect(Number(owned.rows[0]?.n)).toBe(ALL_TABLES.length);
   });
 });
 

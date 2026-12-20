@@ -5,7 +5,8 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { MIGRATIONS_FOLDER, runMigrations } from '../../src/migrate/migrate.js';
-import { createTestDatabase, TABLES } from '../harness/index.js';
+import { bootstrap } from '../../src/bootstrap/bootstrap.js';
+import { ALL_TABLES, createTestDatabase } from '../harness/index.js';
 import type { TestDb } from '../harness/index.js';
 
 /**
@@ -33,11 +34,11 @@ describe('migrations', () => {
     expect(rows).toEqual([{ rolsuper: false, rolbypassrls: true }]);
   });
 
-  it('apply from empty: the nine tables exist and every committed migration is recorded', async () => {
+  it('apply from empty: the nine tenant and four auth tables exist and every committed migration is recorded', async () => {
     const tables = await owner.query<{ relname: string }>(
       `SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r'`,
     );
-    expect(tables.rows.map((r) => r.relname).sort()).toEqual([...TABLES].sort());
+    expect(tables.rows.map((r) => r.relname).sort()).toEqual([...ALL_TABLES].sort());
 
     const journal = JSON.parse(
       readFileSync(join(MIGRATIONS_FOLDER, 'meta', '_journal.json'), 'utf8'),
@@ -78,12 +79,12 @@ describe('migrations', () => {
     expect(after.rows).toEqual(before.rows);
   });
 
-  it('db:bootstrap is idempotent: running it again changes no role attribute', async () => {
+  it('db:bootstrap is idempotent: running it again changes no role attribute (app and auth role)', async () => {
     const roleState = async (): Promise<unknown> =>
       (
         await owner.query(
-          `SELECT rolname, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole, rolcanlogin FROM pg_roles
-           WHERE rolname = 'driftguard_app'`,
+          `SELECT rolname, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole, rolreplication, rolcanlogin
+           FROM pg_roles WHERE rolname IN ('driftguard_app', 'driftguard_auth') ORDER BY rolname`,
         )
       ).rows;
     const defaults = async (): Promise<unknown> =>
@@ -93,11 +94,23 @@ describe('migrations', () => {
         )
       ).rows;
     const [roleBefore, defaultsBefore] = [await roleState(), await defaults()];
+    expect(roleBefore).toHaveLength(2);
     await db.bootstrapAndMigrate();
     expect(await roleState()).toEqual(roleBefore);
     expect(await defaults()).toEqual(defaultsBefore);
+    // Default privileges name the app role only: the auth role gets explicit grants (migration 0006), never defaults.
     expect(defaultsBefore).toEqual([
       { role: 'driftguard_owner', acl: '{driftguard_app=ar/driftguard_owner}' },
     ]);
+  });
+
+  it('db:bootstrap refuses an empty password for either login role, before connecting', async () => {
+    const adminUrl = 'postgres://nobody:nobody@127.0.0.1:1/none';
+    await expect(bootstrap({ adminUrl, appPassword: '', authPassword: 'x' })).rejects.toThrow(
+      'appPassword must not be empty',
+    );
+    await expect(bootstrap({ adminUrl, appPassword: 'x', authPassword: '' })).rejects.toThrow(
+      'authPassword must not be empty',
+    );
   });
 });

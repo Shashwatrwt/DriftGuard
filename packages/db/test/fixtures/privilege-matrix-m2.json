@@ -1,0 +1,18 @@
+{
+  "_comment": "Hand-derived from docs/M2_SPEC.md section 3.2 as sequenced by section 9 (M2a-1 row). NOT generated from the database. tableLevel = privileges held on the whole table (all other privileges, and every column-level grant, must be absent). The two roles are listed per auth_* table; tenant tables are asserted as 'none for driftguard_auth' directly in the integration test.",
+  "driftguard_auth": {
+    "auth_users": { "tableLevel": ["INSERT", "SELECT", "UPDATE"] },
+    "auth_sessions": { "tableLevel": ["DELETE", "INSERT", "SELECT", "UPDATE"] },
+    "auth_accounts": { "tableLevel": ["INSERT", "SELECT", "UPDATE"] },
+    "auth_verifications": { "tableLevel": ["DELETE", "INSERT", "SELECT", "UPDATE"] }
+  },
+  "driftguard_app": {
+    "auth_users": {
+      "tableLevel": [],
+      "deferred": "M2c: SELECT (id, name, email) plus the co-member policy (spec section 9, M2a-1 row says the app role gets no auth_* privilege yet)"
+    },
+    "auth_sessions": { "tableLevel": [] },
+    "auth_accounts": { "tableLevel": [] },
+    "auth_verifications": { "tableLevel": [] }
+  }
+}

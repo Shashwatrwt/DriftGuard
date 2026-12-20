@@ -16,10 +16,14 @@ const secret = (): string => randomBytes(18).toString('hex');
  * NOSUPERUSER BYPASSRLS owner role, bootstraps roles, and migrates (as the owner) into a template DB.
  */
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
-  const harness: Pick<PgHarness, 'superPassword' | 'ownerPassword' | 'appPassword'> = {
+  const harness: Pick<
+    PgHarness,
+    'superPassword' | 'ownerPassword' | 'appPassword' | 'authPassword'
+  > = {
     superPassword: secret(),
     ownerPassword: secret(),
     appPassword: secret(),
+    authPassword: secret(),
   };
 
   const container = await new PostgreSqlContainer('postgres:17-alpine')
@@ -42,6 +46,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
   await bootstrap({
     adminUrl: urlFor(full, 'postgres', TEMPLATE_DB),
     appPassword: full.appPassword,
+    authPassword: full.authPassword,
     migratingRole: OWNER_ROLE,
   });
   await runMigrations(urlFor(full, OWNER_ROLE, TEMPLATE_DB));

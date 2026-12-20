@@ -6,6 +6,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/docs/M1_SPEC.md",
+        "$TURBO_ROOT$/docs/M2_SPEC.md",
         "$TURBO_ROOT$/docs/results/m1-tier-arithmetic.txt",
         "$TURBO_ROOT$/packages/eslint-config/**"
       ]
