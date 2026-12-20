@@ -7,15 +7,21 @@ import { bootstrap } from '../../src/bootstrap/bootstrap.js';
 import { runAudit } from '../../src/audit/audit.js';
 import type { AuditViolation } from '../../src/audit/audit.js';
 import { runMigrations } from '../../src/migrate/migrate.js';
-import { APP_ROLE } from '../../src/roles.js';
+import { APP_ROLE, AUTH_ROLE } from '../../src/roles.js';
 import type { PgHarness } from './types.js';
 
 export const OWNER_ROLE = 'driftguard_owner';
 export const TEMPLATE_DB = 'driftguard_tpl';
 
 export function urlFor(h: PgHarness, role: string, database: string): string {
-  const password =
-    role === 'postgres' ? h.superPassword : role === OWNER_ROLE ? h.ownerPassword : h.appPassword;
+  const passwords: Record<string, string> = {
+    postgres: h.superPassword,
+    [OWNER_ROLE]: h.ownerPassword,
+    [APP_ROLE]: h.appPassword,
+    [AUTH_ROLE]: h.authPassword,
+  };
+  const password = passwords[role];
+  if (password === undefined) throw new Error(`urlFor: no password known for role ${role}`);
   return `postgres://${role}:${password}@${h.host}:${String(h.port)}/${database}`;
 }
 
@@ -25,6 +31,8 @@ export interface TestDb {
   appUrl: string;
   /** driftguard_owner (NOSUPERUSER BYPASSRLS): migration, tamper simulation and lifecycle exceptions only. */
   ownerUrl: string;
+  /** driftguard_auth (M2 spec §3.2): the identity role. Only the auth-role privilege tests connect with it. */
+  authUrl: string;
   /** Roles are cluster-wide; this runs bootstrap + migrations on an EMPTY database (migration test). */
   bootstrapAndMigrate(): Promise<void>;
   /**
@@ -108,10 +116,12 @@ export async function createTestDatabase(options?: { template?: boolean }): Prom
     name,
     appUrl: urlFor(h, APP_ROLE, name),
     ownerUrl: urlFor(h, OWNER_ROLE, name),
+    authUrl: urlFor(h, AUTH_ROLE, name),
     async bootstrapAndMigrate() {
       await bootstrap({
         adminUrl: urlFor(h, 'postgres', name),
         appPassword: h.appPassword,
+        authPassword: h.authPassword,
         migratingRole: OWNER_ROLE,
       });
       await runMigrations(urlFor(h, OWNER_ROLE, name));
