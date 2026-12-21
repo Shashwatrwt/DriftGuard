@@ -82,13 +82,17 @@ describe('boundedJsonSchema (untrusted jsonb input)', () => {
     expect(boundedJsonSchema.safeParse({ s: 'é'.repeat(MAX_JSON_BYTES / 2) }).success).toBe(false);
   });
 
+  // Explicit timeout (not the 5 s default, and no global change): the work is CPU-bound and cannot shrink without
+  // weakening the claim, which needs exactly this boundary value. Measured: 162 to 204 ms alone (11 runs), 338 to
+  // 745 ms in 4 parallel `pnpm test` runs, 4153 and 5377 ms in the two M2b-1 runs on a more loaded machine.
+  // 11 s = ceil(2 x 5.377 s), twice the worst observed. docs/results/test-stability-timeouts.txt
   it('accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x)', () => {
     // [0,0,...,0]: 2 compact bytes per element, 3 in jsonb text. 524,287 elements = 1,048,575 compact bytes.
     const zeros = Array<number>(524_287).fill(0);
     expect(Buffer.byteLength(JSON.stringify(zeros))).toBe(MAX_JSON_BYTES - 1);
     expect(jsonbTextBytes(zeros)).toBeLessThanOrEqual(MAX_JSONB_TEXT_BYTES);
     expect(boundedJsonSchema.safeParse(zeros).success).toBe(true);
-  });
+  }, 11_000);
 
   it('measures the jsonb text form too: small compact JSON with huge printed numbers is refused', () => {
     // 1e300 is 6 compact bytes but 301 bytes of jsonb text (probe, docs/results/m1b2a-probes.txt).

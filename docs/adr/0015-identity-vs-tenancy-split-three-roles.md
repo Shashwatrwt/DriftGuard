@@ -126,3 +126,12 @@ Evidence: `docs/results/m2a3-probes.md` and `docs/results/m2a3-probes-run.txt`.
 - **Grants (migration 0007).** No `42501` in any exercised flow. No widening proposed.
 - **Still not established:** behaviour behind more than one proxy hop; retention of the client IP in logs (personal
   data); password-reset and other endpoints (not exposed).
+
+## Update (fix/test-stability): one DriftGuard database per cluster
+
+`driftguard_owner`, `driftguard_app` and `driftguard_auth` have fixed names and are **cluster-wide**, so a PostgreSQL
+cluster supports one DriftGuard database. `db:bootstrap` re-asserts both login roles with the passwords it is given: a
+second DriftGuard database on the same cluster would silently overwrite the first one's role passwords, and two
+bootstraps of different databases at the same time can fail with `tuple concurrently updated`. `bootstrap()` serialises
+concurrent runs against one database only; the test harness, the one place that puts many databases on one cluster,
+serialises its own. Decision and evidence: [ADR 0019](0019-bootstrap-serialisation.md).

@@ -1,0 +1,84 @@
+# test-stability: verification of the final tree (branch fix/test-stability; nothing committed)
+
+Commands, in this order, on the final tree. Exit status of each was 0 (a non-zero status would have shown as a failed tool call).
+Heavy commands were run as `systemd-run --user --scope -q -p MemoryMax=2G -p MemorySwapMax=0 <cmd>`.
+
+## pnpm format:check
+$ prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+
+## pnpm lint
+$ turbo run lint
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/api, @driftguard/auth, @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/stats, @driftguard/tsconfig
+   • Running lint in 7 packages
+   • Remote caching disabled
+
+@driftguard/core:build: cache miss, executing 90b1b301226f5704
+@driftguard/core:lint: cache miss, executing 7991d3702491686b
+@driftguard/core:lint: $ eslint . --max-warnings 0
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/stats:lint: cache miss, executing c73f07759ae0f4d5
+@driftguard/db:build: cache miss, executing b2431d0d34dd1f1f
+@driftguard/db:lint: cache miss, executing 7a12529f87b591b3
+@driftguard/stats:lint: $ eslint . --max-warnings 0
+@driftguard/db:build: $ tsc -p tsconfig.build.json
+@driftguard/db:lint: $ eslint . --max-warnings 0
+@driftguard/auth:lint: cache miss, executing 5d44c8537e37e7b6
+@driftguard/auth:build: cache miss, executing 0dcf8a7aa0d95151
+@driftguard/auth:build: $ tsc -p tsconfig.build.json
+@driftguard/auth:lint: $ eslint . --max-warnings 0
+@driftguard/api:lint: cache miss, executing f8b0342319ae535b
+@driftguard/api:lint: $ eslint . --max-warnings 0
+
+ Tasks:    8 successful, 8 total
+Cached:    0 cached, 8 total
+  Time:    12.781s
+
+## pnpm typecheck
+$ turbo run typecheck
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/api, @driftguard/auth, @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/stats, @driftguard/tsconfig
+   • Running typecheck in 7 packages
+   • Remote caching disabled
+
+@driftguard/core:typecheck: cache miss, executing 7cefb18a0131c7ba
+@driftguard/core:build: cache hit, replaying logs 90b1b301226f5704
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/stats:typecheck: cache miss, executing fa743fd5a76d8b51
+@driftguard/db:typecheck: cache miss, executing 89cdf7ff18922406
+@driftguard/db:build: cache hit, replaying logs b2431d0d34dd1f1f
+@driftguard/db:build: $ tsc -p tsconfig.build.json
+@driftguard/auth:build: cache hit, replaying logs 0dcf8a7aa0d95151
+@driftguard/auth:build: $ tsc -p tsconfig.build.json
+@driftguard/api:typecheck: cache miss, executing 50ca719dfc4ba940
+@driftguard/auth:typecheck: cache miss, executing 121ca9cdd64df14a
+@driftguard/core:typecheck: $ tsc --noEmit
+@driftguard/stats:typecheck: $ tsc --noEmit
+@driftguard/api:typecheck: $ tsc --noEmit
+@driftguard/db:typecheck: $ tsc --noEmit
+@driftguard/auth:typecheck: $ tsc --noEmit
+
+ Tasks:    8 successful, 8 total
+Cached:    3 cached, 8 total
+  Time:    6.238s
+
+## pnpm test --force (full parallel run; turbo cache bypassed so nothing is replayed), 5 runs on the final code
+Full logs: test-stability-run1.txt, -run2, -run3, -run4-probe, -run5 (each starts with its recorded load conditions).
+All 5 exited 0 with "Tasks: 11 successful, 11 total"; none printed TimeoutError or "tuple concurrently updated".
+Runs 1, 2, 3 and 5: nothing else deliberately running. Run 4: the cost probe (one extra CPU-bound node process) ran at the same time.
+Run 1 and 2 and 4 started with the machine still settling after the previous command (loadavg 2.56, 7.38, 7.00).
+
+ run          wall (turbo Time) | core 1MiB | tmemo frac-df | tmemo int-df | tmemo repeat | tmemo casesNeeded | bootstrap-concurrency (i)/(ii)/(iii)
+ 1            37.253 s          |   697 ms  |   1121 ms     |    904 ms    |   1076 ms    |    1494 ms        |  316 / 771 / 340 ms   pass
+ 2            37.821 s          |   761 ms  |   1202 ms     |   1034 ms    |    563 ms    |     635 ms        |  663 / 689 / 567 ms   pass
+ 3            36.456 s          |   580 ms  |   1535 ms     |   1595 ms    |    724 ms    |     796 ms        |  385 / 513 / 679 ms   pass
+ 4 (+ probe)  40.726 s          |   656 ms  |   1924 ms     |    985 ms    |   1452 ms    |    2481 ms        |  398 / 793 / 994 ms   pass
+ 5            36.448 s          |   764 ms  |   2005 ms     |    888 ms    |    823 ms    |     895 ms        |  569 / 394 / 583 ms   pass
+
+Not verified: that these tests stay green on a machine slower than this one (the M2b-1 failures happened at 80 s wall time against 37 s here);
+the explicit 11 s timeouts are the margin for that, extrapolated, not measured. One unexplained "no tests" exit of the new test file
+(1 of 38 runs of the final code) is described in test-stability-bootstrap.txt.

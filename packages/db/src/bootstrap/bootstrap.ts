@@ -2,6 +2,14 @@ import pg from 'pg';
 
 import { APP_ROLE, AUTH_ROLE } from '../roles.js';
 
+/**
+ * Key of the advisory lock that serialises bootstrap (ASCII "DGBOOT01", a positive int64). Advisory locks are
+ * scoped to ONE database (the lock tag carries the database OID), so this serialises bootstraps of the same
+ * database. Roles are cluster-wide: serialising bootstraps of different databases on one cluster is the
+ * caller's job (docs/adr/0019-bootstrap-serialisation.md).
+ */
+export const BOOTSTRAP_LOCK_KEY = 0x4447_424f_4f54_3031n;
+
 export interface BootstrapOptions {
   /** Connection with enough rights to create roles (superuser, or CREATEROLE + owner of the database). */
   adminUrl: string;
@@ -20,6 +28,10 @@ export interface BootstrapOptions {
  * Idempotent: creates or re-asserts the two login roles and the app role's default privileges. Run it against
  * the target database before migrations. In real deployments role creation is infrastructure (spec D18).
  *
+ * Safe to run concurrently against ONE database: the transaction takes `BOOTSTRAP_LOCK_KEY` first, so two runs
+ * take turns. It does not serialise runs against DIFFERENT databases of one cluster (the lock is per database,
+ * the roles are not); one DriftGuard database per cluster is the supported shape (ADR 0019).
+ *
  * The auth role gets NO default privileges: its grants are explicit in migration 0006, so a table added later
  * is invisible to it until someone grants it on purpose (ADR 0015).
  */
@@ -30,7 +42,14 @@ export async function bootstrap(options: BootstrapOptions): Promise<void> {
   const client = new pg.Client({ connectionString: options.adminUrl });
   await client.connect();
   try {
-    await client.query('BEGIN');
+    // READ COMMITTED on purpose: every statement below must see what the bootstrap we waited for has committed.
+    // Under a REPEATABLE READ server default the snapshot would be taken at the lock statement, the EXISTS check
+    // would miss a role committed meanwhile, and CREATE ROLE would fail with 23505.
+    await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
+    // First statement, transaction-scoped: released by COMMIT or ROLLBACK, or when the session ends, so there is
+    // no unlock path to get wrong. ALTER ROLE takes no lock on the role (two concurrent ones fail with
+    // "tuple concurrently updated"); this makes them take turns.
+    await client.query('SELECT pg_advisory_xact_lock($1::bigint)', [String(BOOTSTRAP_LOCK_KEY)]);
 
     for (const [role, password] of [
       [APP_ROLE, options.appPassword],
