@@ -1,0 +1,60 @@
+import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
+
+import type { Logger } from '../logging/logger.js';
+import { requestIdOf } from './request-id.js';
+
+export function sendError(res: Response, status: number, code: string): void {
+  res.status(status).json({ error: { code, requestId: requestIdOf(res) } });
+}
+
+export function sendNotFound(res: Response): void {
+  sendError(res, 404, 'not_found');
+}
+
+export const notFound: RequestHandler = (_req, res) => {
+  sendNotFound(res);
+};
+
+interface HttpishError {
+  readonly status?: unknown;
+  readonly type?: unknown;
+  readonly code?: unknown;
+}
+
+/**
+ * The last layer: a fixed body, never `err.message` or a stack. V8's JSON.parse messages quote part of the input,
+ * so a message can carry a password from a malformed body; the log gets the error's name, status and code only.
+ */
+export function errorHandler(logger: Logger): ErrorRequestHandler {
+  return (err: unknown, _req, res, next) => {
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+    const detail: HttpishError = typeof err === 'object' && err !== null ? err : {};
+    const status =
+      detail.status === 400 || detail.status === 413 || detail.status === 415 ? detail.status : 500;
+    const code =
+      status === 400
+        ? 'bad_request'
+        : status === 413
+          ? 'payload_too_large'
+          : status === 415
+            ? 'unsupported_media_type'
+            : 'internal_error';
+    const line = {
+      reqId: requestIdOf(res),
+      errName: err instanceof Error ? err.name : typeof err,
+      errCode:
+        typeof detail.type === 'string'
+          ? detail.type
+          : typeof detail.code === 'string'
+            ? detail.code
+            : undefined,
+      status,
+    };
+    if (status === 500) logger.error(line, 'unhandled error');
+    else logger.warn(line, 'rejected request');
+    sendError(res, status, code);
+  };
+}

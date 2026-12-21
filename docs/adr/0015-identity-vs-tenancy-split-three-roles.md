@@ -103,3 +103,26 @@ Evidence: `docs/results/m2a2-probes.md` and `docs/results/m2a2-probes-run.txt`.
 - **Email case:** Better Auth lower-cases emails on sign-up and sign-in, so the application path is safe. The DB
   constraint `auth_users_email_unique` is case-sensitive; a `lower(email)` unique index is not added (owner decision).
 - **Sign-up atomicity:** `transaction: true` on the adapter is required; the control run with `false` left an orphan user.
+
+## Update (M2a-3): the HTTP edge, as measured
+
+Evidence: `docs/results/m2a3-probes.md` and `docs/results/m2a3-probes-run.txt`.
+
+- **Client address.** Better Auth reads only `x-driftguard-client-ip`. `apps/api` deletes any inbound value and sets it
+  from `req.ip` (Express `trust proxy` = `TRUST_PROXY_HOPS`, default 0, falling back to the socket address). Rejected:
+  letting Better Auth read `x-forwarded-for` itself, because a client can then rotate the value and never hit the
+  limiter. The limiter map is process-global and keyed `ip|path`; N26 shows a spoofed header is limited by the real
+  address and a second real address is unaffected.
+- **Allowlist.** Six (method, path) pairs, compared on the raw `req.url` path. Better Auth resolves dot segments (a
+  sabotage run reached sign-up through `/api/auth/./sign-up/email`), so anything that is not byte-identical to a literal
+  fails closed. The other 26 endpoints Better Auth serves (probe U4), including `POST /get-session`, answer 404.
+- **Two layers of CSRF defence, neither redundant.** Better Auth's own check refuses cross-site sign-in and sign-up even
+  without a cookie, but not sign-out or send-verification-email, and nothing on header-less requests. Our guard covers
+  those and requires JSON. Better Auth's check is off by default when `NODE_ENV=test`; `buildAuthOptions` now sets
+  `advanced.disableOriginCheck: false` so tests exercise it.
+- **U2, U3, U5.** Sign-in failures are uniform (401) except a correct password on an unverified account (403, visible
+  only to the password holder). Database hooks fire on success paths only, so login events come from the Express wrapper.
+  Custom rate-limit rules replace the built-in ones (5 per 600 s observed for sign-up and send-verification-email).
+- **Grants (migration 0007).** No `42501` in any exercised flow. No widening proposed.
+- **Still not established:** behaviour behind more than one proxy hop; retention of the client IP in logs (personal
+  data); password-reset and other endpoints (not exposed).
