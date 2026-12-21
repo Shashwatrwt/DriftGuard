@@ -105,6 +105,9 @@ export function buildAuthOptions(config: AuthConfig, db: AuthDatabase): BetterAu
     advanced: {
       database: { generateId: () => uuidv7() },
       useSecureCookies: config.production,
+      // Better Auth defaults this to `true` when NODE_ENV=test (create-context.mjs), which also switches off its
+      // CSRF check. Explicit `false` makes the layer-1 checks (spec §5.2) behave the same in tests and production.
+      disableOriginCheck: false,
       // Any client can send X-Forwarded-For. Only a header our own server overwrites is read (spec §5.3).
       ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
     },
