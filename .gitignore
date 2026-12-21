@@ -11,5 +11,7 @@ coverage/
 .DS_Store
 # schema-drift test scratch (packages/auth): `auth generate` output, removed after each run
 .drift-tmp/
+# dev email sink (apps/api): holds live verification links
+.dev-mail/
 # local recordings that may contain real LLM outputs (M3+): keep out until reviewed
 .recordings-local/
