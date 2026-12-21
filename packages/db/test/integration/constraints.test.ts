@@ -3,7 +3,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { copyRow, createTestDatabase, newId, pgError, seedOrg } from '../harness/index.js';
-import type { PgErrorInfo, SeedIds, TableName, TestDb } from '../harness/index.js';
+import type { M1TableName, PgErrorInfo, SeedIds, TestDb } from '../harness/index.js';
 import { withTenant } from '../../src/tenant/with-tenant.js';
 
 /**
@@ -17,7 +17,7 @@ let b: SeedIds;
 
 /** The database backstop: 1.5 MiB of jsonb::text (migration 0003). The 1 MiB policy limit lives in core. */
 const LIMIT = MAX_JSONB_TEXT_BYTES;
-type Child = Exclude<TableName, 'orgs'>;
+type Child = Exclude<M1TableName, 'orgs'>;
 
 beforeAll(async () => {
   db = await createTestDatabase();

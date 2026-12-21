@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import snapshot from '../fixtures/privilege-matrix.json' with { type: 'json' };
 import m2Snapshot from '../fixtures/privilege-matrix-m2.json' with { type: 'json' };
-import { TABLES } from '../harness/tables.js';
+import { M1_TABLES as TABLES } from '../harness/tables.js'; // M1 spec §6 covers the nine M1 tables only
 
 const SPEC = fileURLToPath(new URL('../../../../docs/M1_SPEC.md', import.meta.url));
 
@@ -134,6 +134,74 @@ function tableLevelPrivileges(cell: string): string[] {
     .flatMap((span) => span.split(', '))
     .sort();
 }
+
+/**
+ * The app-role cell of a tenant row in §3.2 (memberships, audit_events): ONLY the first backtick span counts. The
+ * audit_events cell reads "`SELECT, INSERT` (no `UPDATE`)"; the second span names a privilege that is NOT granted,
+ * and the all-spans helper above would wrongly read it as granted.
+ */
+function parseTenantCell(cell: string): Row {
+  const span = /`([^`]+)`/.exec(cell)?.[1];
+  if (span === undefined) throw new Error(`no privilege span in cell: ${cell}`);
+  const row: Row = { tableLevel: [], updateColumns: [] };
+  for (const priv of topLevelCommas(span)) {
+    const column = /^UPDATE\s*\((.+)\)$/.exec(priv);
+    if (column?.[1] !== undefined) {
+      row.updateColumns = column[1]
+        .split(',')
+        .map((c) => c.trim())
+        .sort();
+    } else row.tableLevel.push(priv);
+  }
+  row.tableLevel.sort();
+  return row;
+}
+
+describe('privilege snapshot vs. M2 spec §3.2, tenant tables (M2b-1)', () => {
+  const matrix = parseM2Matrix(readFileSync(M2_SPEC, 'utf8'));
+  const tenant: Record<string, Row> = {
+    memberships: m2Snapshot.driftguard_app_tenant.memberships,
+    audit_events: m2Snapshot.driftguard_app_tenant.audit_events,
+  };
+
+  it('the cell parser reads column-level UPDATE and ignores a privilege named only in a "(no ...)" note (self-test)', () => {
+    expect(
+      parseTenantCell('`SELECT, INSERT, UPDATE (role, removed_at, removed_by)`; INSERT guard §3.4'),
+    ).toEqual({
+      tableLevel: ['INSERT', 'SELECT'],
+      updateColumns: ['removed_at', 'removed_by', 'role'],
+    });
+    expect(parseTenantCell('`SELECT, INSERT` (no `UPDATE`)')).toEqual({
+      tableLevel: ['INSERT', 'SELECT'],
+      updateColumns: [],
+    });
+  });
+
+  it.each(['memberships', 'audit_events'])(
+    'the snapshot row for %s equals the spec cell',
+    (table) => {
+      const specCell = matrix.get(table)?.app;
+      expect(specCell, `§3.2 has a row for ${table}`).toBeDefined();
+      expect(tenant[table]).toEqual(parseTenantCell(specCell ?? ''));
+    },
+  );
+
+  it('the spec gives the auth role nothing on memberships and audit_events', () => {
+    for (const table of ['memberships', 'audit_events']) {
+      expect(matrix.get(table)?.auth, table).toBe('none');
+    }
+  });
+
+  it('audit_events has no UPDATE and memberships has no table-level UPDATE; neither has DELETE or TRUNCATE', () => {
+    expect(tenant.audit_events?.updateColumns).toEqual([]);
+    expect(tenant.audit_events?.tableLevel).not.toContain('UPDATE');
+    expect(tenant.memberships?.tableLevel).not.toContain('UPDATE');
+    for (const table of ['memberships', 'audit_events']) {
+      for (const priv of ['DELETE', 'TRUNCATE'])
+        expect(tenant[table]?.tableLevel).not.toContain(priv);
+    }
+  });
+});
 
 describe('privilege snapshot vs. M2 spec §3.2', () => {
   const spec = readFileSync(M2_SPEC, 'utf8');

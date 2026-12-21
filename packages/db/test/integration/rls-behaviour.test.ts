@@ -2,7 +2,14 @@ import { sql } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { createTestDatabase, newId, pgError, seedOrg, TABLES } from '../harness/index.js';
+import {
+  createTestDatabase,
+  M1_TABLES,
+  newId,
+  pgError,
+  seedOrg,
+  TABLES,
+} from '../harness/index.js';
 import type { SeedIds, TestDb } from '../harness/index.js';
 import { withTenant } from '../../src/tenant/with-tenant.js';
 
@@ -64,7 +71,8 @@ describe('fail closed', () => {
 });
 
 describe('isolation', () => {
-  it.each(TABLES)('%s: org A sees only A rows, org B only B rows', async (table) => {
+  // seedOrg seeds the nine M1 tables; memberships and audit_events have their own isolation test (N02).
+  it.each(M1_TABLES)('%s: org A sees only A rows, org B only B rows', async (table) => {
     for (const org of [a, b]) {
       const column = table === 'orgs' ? 'id' : 'org_id';
       const { total, own } = await withTenant(pool, org.orgId, async (tx) => {
