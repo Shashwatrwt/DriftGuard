@@ -5,6 +5,8 @@ export { actorOf } from './principal.js';
 export type { Principal, UserPrincipal } from './principal.js';
 export { canonicalJson } from './canonical-json.js';
 export * from './enums.js';
+export { AUDIT_DETAILS } from './audit-details.js';
+export type { AuditDetails } from './audit-details.js';
 export { caseContentHash, configHash, sha256Hex, suiteHash } from './hash.js';
 export type { CaseContent, SuitePair } from './hash.js';
 export { cleanText, isCleanText } from './text.js';

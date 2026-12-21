@@ -26,3 +26,27 @@ export async function withTenant<T>(
     return fn(tx);
   });
 }
+
+/**
+ * Like `withTenant`, and also sets the caller's identity for the transaction: `app.user_id`, read by
+ * `app_current_user()` in the first-owner guard on `memberships` (M2 spec §3.4). Both settings are transaction-local
+ * (`is_local = true`), so neither survives COMMIT or ROLLBACK on a pooled connection (N25).
+ *
+ * Not exported from the package. Today only `createOrgWithOwner` uses it; M2b-2's `withMember` will too. This file
+ * is the only place allowed to call `set_config` (ESLint `sqlGuard`, P6a source test).
+ */
+export async function withTenantUser<T>(
+  pool: Pool,
+  orgId: string,
+  userId: string,
+  fn: (tx: TenantTx) => Promise<T>,
+): Promise<T> {
+  if (!UUID.test(orgId)) throw new TypeError('orgId must be a UUID');
+  if (!UUID.test(userId)) throw new TypeError('userId must be a UUID');
+  return drizzle(pool).transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT set_config('app.org_id', ${orgId}, true), set_config('app.user_id', ${userId}, true)`,
+    );
+    return fn(tx);
+  });
+}

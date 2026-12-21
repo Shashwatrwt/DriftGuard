@@ -2,9 +2,9 @@ import { sql } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { createTestDatabase, seedOrg, TABLES } from '../harness/index.js';
+import { createTestDatabase, newId, seedOrg, TABLES } from '../harness/index.js';
 import type { SeedIds, TestDb } from '../harness/index.js';
-import { withTenant } from '../../src/tenant/with-tenant.js';
+import { withTenant, withTenantUser } from '../../src/tenant/with-tenant.js';
 
 /**
  * Spec §8.4: a connection returned to the pool carries no tenant context. Every case records
@@ -36,6 +36,8 @@ afterAll(async () => {
 interface Borrow {
   pid: number;
   setting: string | null;
+  /** `app.user_id` (M2 spec §3.4, N25). */
+  userSetting: string | null;
   counts: Record<string, number>;
 }
 
@@ -43,8 +45,13 @@ interface Borrow {
 async function bareBorrow(pool: pg.Pool): Promise<Borrow> {
   const client = await pool.connect();
   try {
-    const { rows } = await client.query<{ pid: number; setting: string | null }>(
-      `SELECT pg_backend_pid() AS pid, current_setting('app.org_id', true) AS setting`,
+    const { rows } = await client.query<{
+      pid: number;
+      setting: string | null;
+      user_setting: string | null;
+    }>(
+      `SELECT pg_backend_pid() AS pid, current_setting('app.org_id', true) AS setting,
+              current_setting('app.user_id', true) AS user_setting`,
     );
     const counts: Record<string, number> = {};
     for (const table of TABLES) {
@@ -52,7 +59,12 @@ async function bareBorrow(pool: pg.Pool): Promise<Borrow> {
         (await client.query<{ n: string }>(`SELECT count(*) AS n FROM ${table}`)).rows[0]?.n,
       );
     }
-    return { pid: rows[0]?.pid ?? -1, setting: rows[0]?.setting ?? null, counts };
+    return {
+      pid: rows[0]?.pid ?? -1,
+      setting: rows[0]?.setting ?? null,
+      userSetting: rows[0]?.user_setting ?? null,
+      counts,
+    };
   } finally {
     client.release();
   }
@@ -68,6 +80,10 @@ const expectClean = (borrow: Borrow, pid: number): void => {
   expect(
     borrow.setting === null || borrow.setting === '',
     `app.org_id was ${JSON.stringify(borrow.setting)}`,
+  ).toBe(true);
+  expect(
+    borrow.userSetting === null || borrow.userSetting === '',
+    `app.user_id was ${JSON.stringify(borrow.userSetting)}`,
   ).toBe(true);
   expect(
     Object.values(borrow.counts).every((n) => n === 0),
@@ -203,6 +219,92 @@ describe('P5: cross-switch on one connection', () => {
     expect(first.ids).toEqual([a.projectId]);
     expect(second.ids).toEqual([b.projectId]);
     expect(second.setting).toBe(b.orgId);
+  });
+});
+
+/** N25 (M2 spec §3.4, §8): `app.user_id` is transaction-local exactly like `app.org_id`. */
+describe('P7: app.user_id is cleared with the transaction (withTenantUser)', () => {
+  const userA = newId();
+  const userB = newId();
+
+  it('P7a commit: both settings are gone after COMMIT on the SAME connection, and the observed empty value is pinned', async ({
+    annotate,
+  }) => {
+    const pool = makePool(1);
+    const inside = { org: '', user: '' };
+    const pid = await withTenantUser(pool, a.orgId, userA, async (tx) => {
+      const r = await tx.execute<{ o: string; u: string }>(
+        sql`SELECT current_setting('app.org_id') AS o, current_setting('app.user_id') AS u,
+                   app_current_user()::text AS fn`,
+      );
+      inside.org = r.rows[0]?.o ?? '';
+      inside.user = r.rows[0]?.u ?? '';
+      return pidOf(tx);
+    });
+    expect(inside).toEqual({ org: a.orgId, user: userA });
+    const borrow = await bareBorrow(pool);
+    expectClean(borrow, pid);
+    await annotate(
+      `observed: current_setting('app.user_id', true) after a transaction-local set = ${JSON.stringify(borrow.userSetting)}`,
+    );
+    expect(borrow.userSetting).toBe(PINNED_V8_VALUE);
+    const fn = await pool.query<{ u: string | null }>('SELECT app_current_user()::text AS u');
+    expect(fn.rows[0]?.u, 'app_current_user() is NULL once the transaction is over').toBeNull();
+  });
+
+  it('P7b rollback on error, and P7c an aborted transaction, leave no user behind', async () => {
+    const pool = makePool(1);
+    let pid = -1;
+    await expect(
+      withTenantUser(pool, a.orgId, userA, async (tx) => {
+        pid = await pidOf(tx);
+        throw new Error('boom');
+      }),
+    ).rejects.toThrow('boom');
+    expectClean(await bareBorrow(pool), pid);
+
+    await withTenantUser(pool, a.orgId, userA, async (tx) => {
+      await tx.execute(sql`SELECT 1 / 0`).catch(() => undefined);
+    }).catch(() => undefined);
+    expectClean(await bareBorrow(pool), pid);
+  });
+
+  it('P7d the next withTenant (no user) on the same connection sees app_current_user() = NULL', async () => {
+    const pool = makePool(1);
+    const pid = await withTenantUser(pool, a.orgId, userA, (tx) => pidOf(tx));
+    const seen = await withTenant(pool, a.orgId, async (tx) => ({
+      pid: await pidOf(tx),
+      user: (await tx.execute<{ u: string | null }>(sql`SELECT app_current_user()::text AS u`))
+        .rows[0]?.u,
+    }));
+    expect(seen.pid, 'the same physical connection must be reused').toBe(pid);
+    expect(seen.user).toBeNull();
+  });
+
+  it('P7e interleaving: overlapping calls for (A, userA) and (B, userB) only ever see their own pair', async () => {
+    const pool = makePool(4);
+    const rng = mulberry32(20261221);
+    const calls = Array.from({ length: 200 }, (_, i) => ({
+      org: i % 2 === 0 ? a : b,
+      user: i % 2 === 0 ? userA : userB,
+      delay: Math.floor(rng() * 8),
+    }));
+    const seen = await Promise.all(
+      calls.map(({ org, user, delay }) =>
+        withTenantUser(pool, org.orgId, user, async (tx) => {
+          await sleep(delay);
+          const r = await tx.execute<{ o: string; u: string }>(
+            sql`SELECT current_setting('app.org_id') AS o, app_current_user()::text AS u`,
+          );
+          expect(r.rows[0]).toEqual({ o: org.orgId, u: user });
+          return pidOf(tx);
+        }),
+      ),
+    );
+    expect(new Set(seen).size, 'more than one physical connection was used').toBeGreaterThan(1);
+    const after = await bareBorrow(pool);
+    expect(after.userSetting === null || after.userSetting === '').toBe(true);
+    expect(after.setting === null || after.setting === '').toBe(true);
   });
 });
 

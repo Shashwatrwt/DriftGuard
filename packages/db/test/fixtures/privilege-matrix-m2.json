@@ -20,6 +20,14 @@
       "unchanged": "not touched by the six exposed endpoints (probes U1, U8); left at table level, a spec 3.2 row, owner decision pending"
     }
   },
+  "driftguard_app_tenant": {
+    "_comment": "M2b-1, hand-derived from docs/M2_SPEC.md section 3.2 (rows memberships and audit_events), NOT generated from the database. Same shape as privilege-matrix.json. driftguard_auth holds nothing on these tables (asserted for every tenant table by auth-role-and-privileges.test.ts).",
+    "memberships": {
+      "tableLevel": ["INSERT", "SELECT"],
+      "updateColumns": ["removed_at", "removed_by", "role"]
+    },
+    "audit_events": { "tableLevel": ["INSERT", "SELECT"], "updateColumns": [] }
+  },
   "driftguard_app": {
     "auth_users": {
       "tableLevel": [],

@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
   ALL_TABLES,
+  M1_TABLES,
   TABLES,
   createTestDatabase,
   newId,
@@ -69,7 +70,7 @@ describe('FORCE ROW LEVEL SECURITY binds the table owner', () => {
     expect(await total(table)).toBe(0);
   });
 
-  it.each(TABLES)('%s: owner with tenant A sees only A rows', async (table) => {
+  it.each(M1_TABLES)('%s: owner with tenant A sees only A rows', async (table) => {
     expect(await total(table, a.orgId)).toBe(1);
     expect(await total(table, b.orgId)).toBe(1);
   });

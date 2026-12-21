@@ -3,16 +3,20 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
   ATTEMPT_STATUSES,
+  AUDIT_ACTIONS,
   ERROR_KINDS,
   GATE_MODES,
+  ORG_ROLES,
   RESULT_STATUSES,
   RUN_MODES,
   RUN_STATUSES,
   RUN_TRIGGERS,
   SCORER_KINDS,
   attemptStatusSchema,
+  auditActionSchema,
   errorKindSchema,
   gateModeSchema,
+  orgRoleSchema,
   resultStatusSchema,
   runModeSchema,
   runStatusSchema,
@@ -88,6 +92,19 @@ const REGISTRY: Record<string, Registered> = {
     column: 'scorer_kind',
     values: SCORER_KINDS,
     zod: scorerKindSchema.options,
+  },
+  // M2b-1 (M2 spec §3.3, N24): the CHECK list equals the TS union.
+  memberships_role_check: {
+    table: 'memberships',
+    column: 'role',
+    values: ORG_ROLES,
+    zod: orgRoleSchema.options,
+  },
+  audit_events_action_check: {
+    table: 'audit_events',
+    column: 'action',
+    values: AUDIT_ACTIONS,
+    zod: auditActionSchema.options,
   },
 };
 

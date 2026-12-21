@@ -75,6 +75,65 @@ export async function seedOrg(pool: Pool, label: string, orgId = newId()): Promi
   return ids;
 }
 
+/**
+ * Creates a user the way Better Auth does: as the identity role (`driftguard_auth`), into `auth_users`. Returns the
+ * user id. `authPool` must connect as driftguard_auth (db.authUrl).
+ */
+export async function seedUser(authPool: Pool, label = 'user'): Promise<string> {
+  const id = newId();
+  await authPool.query('INSERT INTO auth_users (id, name, email) VALUES ($1, $2, $3)', [
+    id,
+    `Test ${label}`,
+    `${label}-${id}@example.test`,
+  ]);
+  return id;
+}
+
+/**
+ * NAMED HARNESS EXCEPTION (M2 spec §3.4 "honest limit", §9 M2b-1): adds a membership through the OWNER role. The
+ * app role cannot insert a second member (that is what first_owner_guard is for), so tests that need a populated
+ * org (admins, viewers, removed members) seed them here. `ownerPool` must connect as driftguard_owner.
+ */
+export async function seedMember(
+  ownerPool: Pool,
+  orgId: string,
+  userId: string,
+  role: 'owner' | 'admin' | 'member' | 'viewer',
+  removed = false,
+): Promise<string> {
+  const id = newId();
+  await ownerPool.query(
+    `INSERT INTO memberships (org_id, id, user_id, role, created_by, removed_at, removed_by)
+     VALUES ($1, $2, $3, $4, 'harness', ${removed ? 'now()' : 'NULL'}, ${removed ? "'harness'" : 'NULL'})`,
+    [orgId, id, userId, role],
+  );
+  return id;
+}
+
+/**
+ * Owner-role snapshot of every table (N01/N09 "no writes"): row count and an md5 over the sorted text of every row.
+ * `ownerPool` must connect as driftguard_owner (BYPASSRLS), otherwise RLS would hide the rows and the comparison
+ * would be vacuous; the check below refuses a role that cannot see everything.
+ */
+export async function snapshotAll(
+  ownerPool: Pool,
+  tables: readonly string[],
+): Promise<Record<string, { rows: number; md5: string }>> {
+  const role = await ownerPool.query<{ bypass: boolean }>(
+    'SELECT (rolsuper OR rolbypassrls) AS bypass FROM pg_roles WHERE rolname = current_user',
+  );
+  if (role.rows[0]?.bypass !== true) throw new Error('snapshotAll needs a role that bypasses RLS');
+  const out: Record<string, { rows: number; md5: string }> = {};
+  for (const table of tables) {
+    if (!/^[a-z_]+$/.test(table)) throw new Error(`bad table name ${table}`);
+    const { rows } = await ownerPool.query<{ n: string; h: string }>(
+      `SELECT count(*) AS n, md5(coalesce(string_agg(t::text, '|' ORDER BY t::text), '')) AS h FROM "${table}" t`,
+    );
+    out[table] = { rows: Number(rows[0]?.n), md5: rows[0]?.h ?? '' };
+  }
+  return out;
+}
+
 /** Copies one existing row of `table` visible to the current tenant, with a new id and `overrides`. */
 export async function copyRow(
   tx: TenantTx,
