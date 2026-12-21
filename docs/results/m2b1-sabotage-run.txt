@@ -1,0 +1,333 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > the fixture is what the test says: E is populated, F exists with no memberships 7ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT orgs with the id of an existing org: 23505 on the primary key 61ms
+ × test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT membership as owner in a LATER transaction (stranger, org E): policy violation 27ms
+   → later transaction, owner, stranger: must be rejected: expected null not to be null
+ × test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > ... even for a user who is already a member, and for the existing owner themself (later transaction) 18ms
+   → later transaction, owner, existing admin: duplicate key value violates unique constraint "memberships_org_user_active_unique": expected '23505' to be '42501' // Object.is equality
+ × test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT membership as admin in a later transaction: policy violation 16ms
+   → later transaction, admin: duplicate key value violates unique constraint "memberships_org_user_active_unique": expected '23505' to be '42501' // Object.is equality
+ × test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT membership as member in a later transaction: policy violation 14ms
+   → later transaction, member: duplicate key value violates unique constraint "memberships_org_user_active_unique": expected '23505' to be '42501' // Object.is equality
+ × test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT membership as viewer in a later transaction: policy violation 14ms
+   → later transaction, viewer: duplicate key value violates unique constraint "memberships_org_user_active_unique": expected '23505' to be '42501' // Object.is equality
+ × test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > the right user for an existing org with NO memberships: policy violation (created_at <> now()) 16ms
+   → org F, right user, owner: must be rejected: expected null not to be null
+ × test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > app.user_id unset: policy violation (fail closed), also for org E 15ms
+   → org E, user unset: duplicate key value violates unique constraint "memberships_org_user_active_unique": expected '23505' to be '42501' // Object.is equality
+ × test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > a row for a different user than app.user_id: policy violation 17ms
+   → app.user_id = u2, row for u3: duplicate key value violates unique constraint "memberships_org_user_active_unique": expected '23505' to be '42501' // Object.is equality
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > a membership row for ANOTHER org than app.org_id is rejected by tenant_isolation (42501), too 31ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > positive control: all four hold, so the first owner insert SUCCEEDS (and is not a 42P17 recursion error) 7ms
+ × test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > role <> owner alone is enough to reject (admin, member, viewer) 6ms
+   → admin: expected undefined to be '42501' // Object.is equality
+ × test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > user_id <> app_current_user() alone is enough to reject 8ms
+   → expected undefined to be '42501' // Object.is equality
+ × test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > app.user_id unset alone is enough to reject 4ms
+   → expected undefined to be '42501' // Object.is equality
+ × test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > "org created in this transaction" alone is enough to reject (covered above for org F, with every other condition true) 4ms
+   → expected undefined to be '42501' // Object.is equality
+ × test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > "no other membership" alone is enough to reject: a second owner row for the SAME user is a policy violation (42501), not the unique index (23505) 6ms
+   → expected '23505' to be '42501' // Object.is equality
+ × test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > a second owner row for ANOTHER user in the same transaction is rejected too 6ms
+   → expected undefined to be '42501' // Object.is equality
+ × test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > a first owner for an org created in this transaction cannot be followed by a later-transaction insert 11ms
+   → expected undefined to be '42501' // Object.is equality
+ ✓ test/integration/first-owner-guard.test.ts > U7: now() equals orgs.created_at in the creating transaction and in no later one > equal after later statements and a sleep; different in the next transaction 218ms
+ ✓ test/integration/first-owner-guard.test.ts > T5 through the real function (layers 1 and 2) > a colliding org id (forced through the test seam) is 23505 on orgs_pkey: the whole transaction rolls back and org E gains nothing 25ms
+ ✓ test/integration/first-owner-guard.test.ts > T5 through the real function (layers 1 and 2) > a taken slug is a ConflictError and writes nothing (no org, membership or audit row) 41ms
+ ✓ test/integration/first-owner-guard.test.ts > T5 through the real function (layers 1 and 2) > the input schema is strict: an id, orgId or ownerId in the input is rejected before any SQL runs (layer 1) 23ms
+ × test/integration/first-owner-guard.test.ts > SABOTAGE CONTROL: without the restrictive policy, the hole is real and N09 would fail > drops first_owner_guard (owner role, throwaway database): the stranger-owner insert into E SUCCEEDS; after re-creating it, it fails again 378ms
+   → expected [] to have a length of 1 but got +0
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT membership as owner in a LATER transaction (stranger, org E): policy violation
+AssertionError: later transaction, owner, stranger: must be rejected: expected null not to be null
+ ❯ expectRejectedAndUnchanged test/integration/first-owner-guard.test.ts:75:51
+     73|   const before = await snapshot();
+     74|   const error = await attempt();
+     75|   expect(error, `${label}: must be rejected`).not.toBeNull();
+       |                                                   ^
+     76|   expect(error?.code, `${label}: ${error?.message ?? ''}`).toBe(code);
+     77|   expect(await snapshot(), `${label}: owner snapshot changed`).toEqual…
+ ❯ test/integration/first-owner-guard.test.ts:100:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > ... even for a user who is already a member, and for the existing owner themself (later transaction)
+AssertionError: later transaction, owner, existing admin: duplicate key value violates unique constraint "memberships_org_user_active_unique": expected '23505' to be '42501' // Object.is equality
+
+Expected: "42501"
+Received: "23505"
+
+ ❯ expectRejectedAndUnchanged test/integration/first-owner-guard.test.ts:76:60
+     74|   const error = await attempt();
+     75|   expect(error, `${label}: must be rejected`).not.toBeNull();
+     76|   expect(error?.code, `${label}: ${error?.message ?? ''}`).toBe(code);
+       |                                                            ^
+     77|   expect(await snapshot(), `${label}: owner snapshot changed`).toEqual…
+     78| }
+ ❯ test/integration/first-owner-guard.test.ts:106:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT membership as admin in a later transaction: policy violation
+AssertionError: later transaction, admin: duplicate key value violates unique constraint "memberships_org_user_active_unique": expected '23505' to be '42501' // Object.is equality
+
+Expected: "42501"
+Received: "23505"
+
+ ❯ expectRejectedAndUnchanged test/integration/first-owner-guard.test.ts:76:60
+     74|   const error = await attempt();
+     75|   expect(error, `${label}: must be rejected`).not.toBeNull();
+     76|   expect(error?.code, `${label}: ${error?.message ?? ''}`).toBe(code);
+       |                                                            ^
+     77|   expect(await snapshot(), `${label}: owner snapshot changed`).toEqual…
+     78| }
+ ❯ test/integration/first-owner-guard.test.ts:117:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT membership as member in a later transaction: policy violation
+AssertionError: later transaction, member: duplicate key value violates unique constraint "memberships_org_user_active_unique": expected '23505' to be '42501' // Object.is equality
+
+Expected: "42501"
+Received: "23505"
+
+ ❯ expectRejectedAndUnchanged test/integration/first-owner-guard.test.ts:76:60
+     74|   const error = await attempt();
+     75|   expect(error, `${label}: must be rejected`).not.toBeNull();
+     76|   expect(error?.code, `${label}: ${error?.message ?? ''}`).toBe(code);
+       |                                                            ^
+     77|   expect(await snapshot(), `${label}: owner snapshot changed`).toEqual…
+     78| }
+ ❯ test/integration/first-owner-guard.test.ts:117:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT membership as viewer in a later transaction: policy violation
+AssertionError: later transaction, viewer: duplicate key value violates unique constraint "memberships_org_user_active_unique": expected '23505' to be '42501' // Object.is equality
+
+Expected: "42501"
+Received: "23505"
+
+ ❯ expectRejectedAndUnchanged test/integration/first-owner-guard.test.ts:76:60
+     74|   const error = await attempt();
+     75|   expect(error, `${label}: must be rejected`).not.toBeNull();
+     76|   expect(error?.code, `${label}: ${error?.message ?? ''}`).toBe(code);
+       |                                                            ^
+     77|   expect(await snapshot(), `${label}: owner snapshot changed`).toEqual…
+     78| }
+ ❯ test/integration/first-owner-guard.test.ts:117:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > the right user for an existing org with NO memberships: policy violation (created_at <> now())
+AssertionError: org F, right user, owner: must be rejected: expected null not to be null
+ ❯ expectRejectedAndUnchanged test/integration/first-owner-guard.test.ts:75:51
+     73|   const before = await snapshot();
+     74|   const error = await attempt();
+     75|   expect(error, `${label}: must be rejected`).not.toBeNull();
+       |                                                   ^
+     76|   expect(error?.code, `${label}: ${error?.message ?? ''}`).toBe(code);
+     77|   expect(await snapshot(), `${label}: owner snapshot changed`).toEqual…
+ ❯ test/integration/first-owner-guard.test.ts:124:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > app.user_id unset: policy violation (fail closed), also for org E
+AssertionError: org E, user unset: duplicate key value violates unique constraint "memberships_org_user_active_unique": expected '23505' to be '42501' // Object.is equality
+
+Expected: "42501"
+Received: "23505"
+
+ ❯ expectRejectedAndUnchanged test/integration/first-owner-guard.test.ts:76:60
+     74|   const error = await attempt();
+     75|   expect(error, `${label}: must be rejected`).not.toBeNull();
+     76|   expect(error?.code, `${label}: ${error?.message ?? ''}`).toBe(code);
+       |                                                            ^
+     77|   expect(await snapshot(), `${label}: owner snapshot changed`).toEqual…
+     78| }
+ ❯ test/integration/first-owner-guard.test.ts:130:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > a row for a different user than app.user_id: policy violation
+AssertionError: app.user_id = u2, row for u3: duplicate key value violates unique constraint "memberships_org_user_active_unique": expected '23505' to be '42501' // Object.is equality
+
+Expected: "42501"
+Received: "23505"
+
+ ❯ expectRejectedAndUnchanged test/integration/first-owner-guard.test.ts:76:60
+     74|   const error = await attempt();
+     75|   expect(error, `${label}: must be rejected`).not.toBeNull();
+     76|   expect(error?.code, `${label}: ${error?.message ?? ''}`).toBe(code);
+       |                                                            ^
+     77|   expect(await snapshot(), `${label}: owner snapshot changed`).toEqual…
+     78| }
+ ❯ test/integration/first-owner-guard.test.ts:139:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > role <> owner alone is enough to reject (admin, member, viewer)
+AssertionError: admin: expected undefined to be '42501' // Object.is equality
+
+- Expected:
+"42501"
+
++ Received:
+undefined
+
+ ❯ test/integration/first-owner-guard.test.ts:176:33
+    174|     for (const role of ['admin', 'member', 'viewer']) {
+    175|       const error = await creating({ user: u3 }, (c, o) => insertMembe…
+    176|       expect(error?.code, role).toBe('42501');
+       |                                 ^
+    177|     }
+    178|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > user_id <> app_current_user() alone is enough to reject
+AssertionError: expected undefined to be '42501' // Object.is equality
+
+- Expected:
+"42501"
+
++ Received:
+undefined
+
+ ❯ test/integration/first-owner-guard.test.ts:182:25
+    180|   it('user_id <> app_current_user() alone is enough to reject', async …
+    181|     const error = await creating({ user: u3 }, (c, o) => insertMembers…
+    182|     expect(error?.code).toBe('42501');
+       |                         ^
+    183|   });
+    184|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > app.user_id unset alone is enough to reject
+AssertionError: expected undefined to be '42501' // Object.is equality
+
+- Expected:
+"42501"
+
++ Received:
+undefined
+
+ ❯ test/integration/first-owner-guard.test.ts:187:25
+    185|   it('app.user_id unset alone is enough to reject', async () => {
+    186|     const error = await creating({}, (c, o) => insertMembership(c, o, …
+    187|     expect(error?.code).toBe('42501');
+       |                         ^
+    188|   });
+    189|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > "org created in this transaction" alone is enough to reject (covered above for org F, with every other condition true)
+AssertionError: expected undefined to be '42501' // Object.is equality
+
+- Expected:
+"42501"
+
++ Received:
+undefined
+
+ ❯ test/integration/first-owner-guard.test.ts:195:25
+    193|       insertMembership(c, orgF, u3, 'owner').then(() => undefined),
+    194|     );
+    195|     expect(error?.code).toBe('42501');
+       |                         ^
+    196|   });
+    197|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > "no other membership" alone is enough to reject: a second owner row for the SAME user is a policy violation (42501), not the unique index (23505)
+AssertionError: expected '23505' to be '42501' // Object.is equality
+
+Expected: "42501"
+Received: "23505"
+
+ ❯ test/integration/first-owner-guard.test.ts:203:25
+    201|       await insertMembership(c, o, u3, 'owner');
+    202|     });
+    203|     expect(error?.code).toBe('42501');
+       |                         ^
+    204|   });
+    205|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > a second owner row for ANOTHER user in the same transaction is rejected too
+AssertionError: expected undefined to be '42501' // Object.is equality
+
+- Expected:
+"42501"
+
++ Received:
+undefined
+
+ ❯ test/integration/first-owner-guard.test.ts:211:25
+    209|       await insertMembership(c, o, u2, 'owner');
+    210|     });
+    211|     expect(error?.code).toBe('42501');
+       |                         ^
+    212|   });
+    213|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > a first owner for an org created in this transaction cannot be followed by a later-transaction insert
+AssertionError: expected undefined to be '42501' // Object.is equality
+
+- Expected:
+"42501"
+
++ Received:
+undefined
+
+ ❯ test/integration/first-owner-guard.test.ts:225:25
+    223|       insertMembership(c, orgId, u2, 'owner').then(() => undefined),
+    224|     );
+    225|     expect(error?.code).toBe('42501');
+       |                         ^
+    226|   });
+    227| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  test/integration/first-owner-guard.test.ts > SABOTAGE CONTROL: without the restrictive policy, the hole is real and N09 would fail > drops first_owner_guard (owner role, throwaway database): the stranger-owner insert into E SUCCEEDS; after re-creating it, it fails again
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/integration/first-owner-guard.test.ts:309:24
+    307|         ).rows;
+    308|       const original = await definition();
+    309|       expect(original).toHaveLength(1);
+       |                        ^
+    310|
+    311|       const attack = () =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  16 failed | 8 passed (24)
+   Start at  04:47:12
+   Duration  7.12s (tests 82%, import 14%, transform 4%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
