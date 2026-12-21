@@ -1,6 +1,8 @@
 export { assertNever } from './never.js';
 export { err, ok, unwrap } from './result.js';
 export type { Err, Ok, Result } from './result.js';
+export { actorOf } from './principal.js';
+export type { Principal, UserPrincipal } from './principal.js';
 export { canonicalJson } from './canonical-json.js';
 export * from './enums.js';
 export { caseContentHash, configHash, sha256Hex, suiteHash } from './hash.js';
