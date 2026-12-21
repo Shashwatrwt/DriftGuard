@@ -43,6 +43,8 @@ export default async function setup(project: TestProject): Promise<() => Promise
     await admin.end();
   }
 
+  // No cluster bootstrap lock needed: global setup finishes before any test file starts, so nothing else can be
+  // bootstrapping this container yet (test files serialise through TestDb.bootstrap, see bootstrap-lock.ts).
   await bootstrap({
     adminUrl: urlFor(full, 'postgres', TEMPLATE_DB),
     appPassword: full.appPassword,
