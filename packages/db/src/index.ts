@@ -2,6 +2,7 @@
 // schema is exported: apps reach the database through `createDatabase().withTenant(orgId, repos => ...)`.
 export { createDatabase } from './database.js';
 export type { Database, DatabaseOptions } from './database.js';
+export type { CreateOrgWithOwnerResult } from './org/create-org-with-owner.js';
 export {
   ConflictError,
   ConstraintViolationError,

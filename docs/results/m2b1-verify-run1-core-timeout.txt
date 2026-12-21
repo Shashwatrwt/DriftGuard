@@ -1,0 +1,144 @@
+$ turbo run test:unit test:integration
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/api, @driftguard/auth, @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/stats, @driftguard/tsconfig
+   • Running test:unit, test:integration in 7 packages
+   • Remote caching disabled
+
+@driftguard/core:build: cache hit, replaying logs 2fb01ca658e096c0
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/core:test:unit: cache miss, executing 14a17f733cc63c9c
+@driftguard/stats:test:unit: cache miss, executing 5b7b8c4f2ad1c2de
+@driftguard/db:test:unit: cache miss, executing 35dfdf4bd589bf60
+@driftguard/db:test:integration: cache bypass, force executing fe6d2c7801aeac79
+@driftguard/db:build: cache hit, replaying logs 1268b9a05a60a923
+@driftguard/db:build: $ tsc -p tsconfig.build.json
+@driftguard/auth:test:unit: cache miss, executing d98b4bcb8f21685a
+@driftguard/auth:test:integration: cache bypass, force executing 8c47b94cf2d6e0c7
+@driftguard/auth:build: cache hit, replaying logs 549528d3a1645b49
+@driftguard/auth:build: $ tsc -p tsconfig.build.json
+@driftguard/api:test:unit: cache miss, executing 3d7a804779fa325a
+@driftguard/api:test:integration: cache bypass, force executing d1deacb6c680a329
+@driftguard/auth:test:unit: $ vitest run --config vitest.unit.config.ts
+@driftguard/db:test:integration: $ vitest run --config vitest.integration.config.ts
+@driftguard/core:test:unit: $ vitest run
+@driftguard/stats:test:unit: $ vitest run
+@driftguard/auth:test:integration: $ vitest run --config vitest.integration.config.ts
+@driftguard/api:test:integration: $ vitest run --config vitest.integration.config.ts
+@driftguard/db:test:unit: $ vitest run --config vitest.unit.config.ts
+@driftguard/api:test:unit: $ vitest run --config vitest.unit.config.ts
+@driftguard/auth:test:unit: 
+@driftguard/auth:test:unit: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/packages/auth[39m
+@driftguard/auth:test:unit: 
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/packages/core[39m
+@driftguard/core:test:unit: 
+@driftguard/stats:test:unit: 
+@driftguard/stats:test:unit: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/packages/stats[39m
+@driftguard/stats:test:unit: 
+@driftguard/db:test:integration: 
+@driftguard/db:test:integration: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/packages/db[39m
+@driftguard/db:test:integration: 
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/packages/db[39m
+@driftguard/db:test:unit: 
+@driftguard/auth:test:integration: 
+@driftguard/auth:test:integration: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/packages/auth[39m
+@driftguard/auth:test:integration: 
+@driftguard/api:test:unit: 
+@driftguard/api:test:unit: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/apps/api[39m
+@driftguard/api:test:unit: 
+@driftguard/api:test:integration: 
+@driftguard/api:test:integration: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/apps/api[39m
+@driftguard/api:test:integration: 
+@driftguard/core:test:unit:  [32m✓[39m src/hash.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 269[2mms[22m[39m
+@driftguard/auth:test:unit:  [32m✓[39m test/unit/client-content-type.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 905[2mms[22m[39m
+@driftguard/auth:test:unit:    [32m✓[39m Better Auth client: Content-Type on the POSTs our guard covers [2m(3)[22m
+@driftguard/auth:test:unit:      [33m[2m✓[22m[39m sign-out (no arguments) sends JSON[33m 794[2mms[22m[39m
+@driftguard/db:test:unit:  [32m✓[39m test/unit/privilege-snapshot-vs-spec.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 581[2mms[22m[39m
+@driftguard/core:test:unit:  [32m✓[39m src/jsonb-text.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2233[2mms[22m[39m
+@driftguard/core:test:unit:    [32m✓[39m jsonbTextBytes [2m(6)[22m
+@driftguard/core:test:unit:      [33m[2m✓[22m[39m matches the sizes PostgreSQL printed for the large probe documents (pg)[33m 1551[2mms[22m[39m
+@driftguard/core:test:unit:      [33m[2m✓[22m[39m is iterative: a very deep value does not overflow the stack[33m 565[2mms[22m[39m
+@driftguard/db:test:unit:  [32m✓[39m test/unit/create-run-input.test.ts [2m([22m[2m32 tests[22m[2m)[22m[33m 318[2mms[22m[39m
+@driftguard/core:test:unit:  [32m✓[39m src/canonical-json.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 104[2mms[22m[39m
+@driftguard/db:test:unit:  [32m✓[39m test/unit/bench-helpers.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 342[2mms[22m[39m
+@driftguard/db:test:unit:  [32m✓[39m test/unit/boundary-lint.test.ts [2m([22m[2m76 tests[22m[2m)[22m[33m 4198[2mms[22m[39m
+@driftguard/db:test:unit:    [32m✓[39m app boundary: apps may import repositories only [2m(19)[22m
+@driftguard/db:test:unit:      [33m[2m✓[22m[39m rejects: import { Pool } from 'pg';[33m 2288[2mms[22m[39m
+@driftguard/core:test:unit:  [32m✓[39m src/audit-details.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+@driftguard/core:test:unit:  [32m✓[39m src/text.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 212[2mms[22m[39m
+@driftguard/db:test:unit:  [32m✓[39m test/unit/audit-registry.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 172[2mms[22m[39m
+@driftguard/auth:test:unit:  [32m✓[39m test/unit/import-boundary.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 3154[2mms[22m[39m
+@driftguard/auth:test:unit:    [32m✓[39m import boundary, checked on the files [2m(5)[22m
+@driftguard/auth:test:unit:      [33m[2m✓[22m[39m no file outside packages/auth imports better-auth, @better-auth/*, or the auth CLI package[33m 2020[2mms[22m[39m
+@driftguard/auth:test:unit:      [33m[2m✓[22m[39m no file outside packages/auth imports @driftguard/db/auth-schema[33m 900[2mms[22m[39m
+@driftguard/db:test:unit:  [32m✓[39m test/unit/source-guard.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 188[2mms[22m[39m
+@driftguard/core:test:unit:  [32m✓[39m src/result.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 524[2mms[22m[39m
+@driftguard/core:test:unit:  [31m❯[39m src/schemas.test.ts [2m([22m[2m20 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 7084[2mms[22m[39m
+@driftguard/core:test:unit:    [32m✓[39m enums [2m(2)[22m
+@driftguard/core:test:unit:      [32m✓[39m match the values the spec and migration 0001 define[32m 87[2mms[22m[39m
+@driftguard/core:test:unit:      [32m✓[39m Zod enums accept exactly the listed values[32m 2[2mms[22m[39m
+@driftguard/core:test:unit:    [31m❯[39m boundedJsonSchema (untrusted jsonb input) [2m(7)[22m
+@driftguard/core:test:unit:      [32m✓[39m accepts ordinary JSON[32m 18[2mms[22m[39m
+@driftguard/core:test:unit:      [32m✓[39m rejects non-JSON values[32m 1[2mms[22m[39m
+@driftguard/core:test:unit:      [32m✓[39m accepts nesting at the depth limit and rejects one level deeper (cleanly, no stack overflow)[32m 250[2mms[22m[39m
+@driftguard/core:test:unit:      [32m✓[39m rejects canonical JSON over the byte limit and accepts one at it[32m 85[2mms[22m[39m
+@driftguard/core:test:unit:      [32m✓[39m counts bytes, not characters[32m 25[2mms[22m[39m
+@driftguard/core:test:unit: [31m     [31m×[31m accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x)[39m[33m 5377[2mms[22m[39m
+@driftguard/core:test:unit:      [33m[2m✓[22m[39m measures the jsonb text form too: small compact JSON with huge printed numbers is refused[33m 571[2mms[22m[39m
+@driftguard/core:test:unit:    [32m✓[39m gatePolicySchema [2m(2)[22m
+@driftguard/core:test:unit:      [32m✓[39m defaults to schema_version 1 and neutral[32m 15[2mms[22m[39m
+@driftguard/core:test:unit:      [32m✓[39m accepts block and rejects unknown values and unknown keys (M5 fields do not exist yet)[32m 67[2mms[22m[39m
+@driftguard/core:test:unit:    [32m✓[39m caseCheckSchema [2m(1)[22m
+@driftguard/core:test:unit:      [32m✓[39m defaults params to {} and requires name and kind[32m 73[2mms[22m[39m
+@driftguard/core:test:unit:    [32m✓[39m tagsSchema [2m(2)[22m
+@driftguard/core:test:unit:      [32m✓[39m sorts and de-duplicates[32m 1[2mms[22m[39m
+@driftguard/core:test:unit:      [32m✓[39m rejects empty, oversized and too many tags[32m 1[2mms[22m[39m
+@driftguard/core:test:unit:    [32m✓[39m agentConfigSchema [2m(1)[22m
+@driftguard/core:test:unit:      [32m✓[39m defaults params and tools; requires prompt and model; rejects unknown keys[32m 195[2mms[22m[39m
+@driftguard/core:test:unit:    [32m✓[39m well-formed text is enforced wherever a string can reach the database [2m(5)[22m
+@driftguard/core:test:unit:      [32m✓[39m boundedJsonSchema rejects NUL in a value, a nested value and a key[32m 11[2mms[22m[39m
+@driftguard/core:test:unit:      [32m✓[39m boundedJsonSchema rejects a lone surrogate in a value, a nested value and a key[32m 55[2mms[22m[39m
+@driftguard/core:test:unit:      [32m✓[39m boundedJsonSchema still accepts hostile-but-legal text[32m 15[2mms[22m[39m
+@driftguard/core:test:unit:      [32m✓[39m tags, check specs and agent config reject NUL[32m 46[2mms[22m[39m
+@driftguard/core:test:unit:      [32m✓[39m tags, check specs and agent config reject a lone surrogate[32m 3[2mms[22m[39m
+@driftguard/core:test:unit:  [32m✓[39m src/never.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 202[2mms[22m[39m
+@driftguard/core:test:unit:  [32m✓[39m src/principal.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 64[2mms[22m[39m
+@driftguard/auth:test:unit:  [32m✓[39m test/unit/schema-shape.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 573[2mms[22m[39m
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit: [31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit: [41m[1m FAIL [22m[49m src/schemas.test.ts[2m > [22mboundedJsonSchema (untrusted jsonb input)[2m > [22maccepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x)
+@driftguard/core:test:unit: [31m[1mTestTimeoutError[22m: Test timed out in 5000ms.
+@driftguard/core:test:unit: If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+@driftguard/core:test:unit: [36m [2m❯[22m src/schemas.test.ts:[2m85:3[22m[39m
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit:     [90m 83|[39m   })[33m;[39m
+@driftguard/core:test:unit:     [90m 84|[39m
+@driftguard/core:test:unit:     [90m 85|[39m   it('accepts 1 MiB of compact JSON whose jsonb text form is the worst…
+@driftguard/core:test:unit:     [90m   |[39m   [31m^[39m
+@driftguard/core:test:unit:     [90m 86|[39m     // [0,0,...,0]: 2 compact bytes per element, 3 in jsonb text. 524,…
+@driftguard/core:test:unit:     [90m 87|[39m     [35mconst[39m zeros [33m=[39m [33mArray[39m[33m<[39mnumber[33m>[39m([34m524_287[39m)[33m.[39m[34mfill[39m([34m0[39m)[33m;[39m
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit: [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit: [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m8 passed[39m[22m[90m (9)[39m
+@driftguard/core:test:unit: [2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m94 passed[39m[22m[90m (95)[39m
+@driftguard/core:test:unit: [2m   Start at [22m 04:50:59
+@driftguard/core:test:unit: [2m   Duration [22m 14.63s[2m (tests 48%, import 31%, transform 16%, worker 5%)[22m
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit: [2m    Isolate [22m [33m9 workers spawned[39m[2m · ~1.69s startup each (spawn + environment, per file)[22m
+@driftguard/core:test:unit: [2m            [22m [2mat least ~3.37s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+@driftguard/core:test:unit: 
+@driftguard/api:test:unit:  [32m✓[39m test/unit/app.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1260[2mms[22m[39m
+@driftguard/core:test:unit: [ELIFECYCLE] Command failed with exit code 1.
+@driftguard/core#test:unit:  ERROR  command (<repo>/packages/core) <home>/.nvm/versions/node/v26.15.0/bin/pnpm run test:unit exited (1)
+
+ Tasks:    3 successful, 11 total
+Cached:    3 cached, 11 total
+  Time:    19.145s 
+Failed:    @driftguard/core#test:unit
+
+ ERROR  run failed: command  exited (1)
+[ELIFECYCLE] Test failed. See above for more details.

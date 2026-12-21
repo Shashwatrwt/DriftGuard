@@ -57,6 +57,27 @@
       "when": 1797770888884,
       "tag": "0007_m2a2_auth_column_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797827854967,
+      "tag": "0008_m2b1_app_current_user",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797827864720,
+      "tag": "0009_m2b1_memberships_audit_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797827968470,
+      "tag": "0010_m2b1_rls_grants_first_owner_guard",
+      "breakpoints": true
     }
   ]
 }

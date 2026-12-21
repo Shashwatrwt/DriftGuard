@@ -1,10 +1,21 @@
 export { createTestDatabase, OWNER_ROLE, TEMPLATE_DB, urlFor } from './test-db.js';
 export type { TestDb } from './test-db.js';
 export { countAllRows } from './owner-read.js';
-export { copyRow, newId, pgError, seedOrg } from './seed.js';
+export { rawAppTx } from './app-tx.js';
+export type { AppTxContext } from './app-tx.js';
+export { copyRow, newId, pgError, seedMember, seedOrg, seedUser, snapshotAll } from './seed.js';
 export type { PgErrorInfo, SeedIds } from './seed.js';
-export { ALL_TABLES, GLOBAL_TABLE_NAMES, GLOBAL_TABLES, TABLES } from './tables.js';
-export type { GlobalTable, GlobalTableName, TableName } from './tables.js';
+export {
+  ALL_TABLES,
+  GLOBAL_TABLE_NAMES,
+  GLOBAL_TABLES,
+  M1_TABLES,
+  M2_TENANT_TABLES,
+  TABLES,
+  TENANT_EXTRA_POLICIES,
+  TENANT_GLOBAL_FKS,
+} from './tables.js';
+export type { GlobalTable, GlobalTableName, M1TableName, TableName } from './tables.js';
 export {
   countRows,
   finishAll,

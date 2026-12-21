@@ -6,11 +6,11 @@ import {
   copyRow,
   createTestDatabase,
   GLOBAL_TABLE_NAMES,
+  M1_TABLES,
   pgError,
   seedOrg,
-  TABLES,
 } from '../harness/index.js';
-import type { SeedIds, TableName, TestDb } from '../harness/index.js';
+import type { M1TableName, SeedIds, TestDb } from '../harness/index.js';
 import { withTenant } from '../../src/tenant/with-tenant.js';
 
 /**
@@ -25,8 +25,8 @@ let b: SeedIds;
 
 interface Edge {
   conname: string;
-  child: Exclude<TableName, 'orgs'>;
-  parent: Exclude<TableName, 'orgs'>;
+  child: Exclude<M1TableName, 'orgs'>;
+  parent: Exclude<M1TableName, 'orgs'>;
   fkColumn: string;
 }
 
@@ -54,6 +54,8 @@ async function edges(): Promise<Edge[]> {
      FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid JOIN pg_class p ON p.oid = con.confrelid
      WHERE con.contype = 'f' AND c.relnamespace = 'public'::regnamespace AND p.relname <> 'orgs'
        AND c.relname <> ALL ($1::text[])  -- registered global tables have no org_id (GLOBAL_TABLES)
+       AND p.relname <> ALL ($1::text[])  -- tenant-to-global FKs (memberships.user_id) have no org_id pair:
+                                          -- pinned by tenant-meta.test.ts (TENANT_GLOBAL_FKS), not composite edges
      ORDER BY 2, 1`,
     [GLOBAL_TABLE_NAMES],
   );
@@ -71,7 +73,7 @@ async function edges(): Promise<Edge[]> {
 describe('fixtures', () => {
   it('seed one valid row in every table for each org (so every edge below is testable)', async () => {
     for (const org of [a, b]) {
-      for (const table of TABLES) {
+      for (const table of M1_TABLES) {
         const rows = await withTenant(
           pool,
           org.orgId,
