@@ -1,0 +1,41 @@
+# Source: NO_COLOR=1 DG_SHOW_LOG=1 pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts --reporter=verbose test/integration/connection-drop.test.ts, run on the FIXED code (2026-12-21). Lines starting with '|' are the captured log lines of each G test, '=>' is the rejection message; they are printed just before that test's own result line. (saved output of one failed integration run).
+# Transformations: ANSI colour codes removed; the home directory and the repository path replaced by <home> and <repo>. Nothing else changed.
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:33053 readiness retries=0; t+ms start=3672 ready=3701 roles=3759 bootstrap=3810 migrate=4096
+ ✓ test/integration/connection-drop.test.ts > the drop proxy > (P) is deterministic: equal handshake boundaries, and a drop at T forwards exactly T bytes 61ms
+ ✓ test/integration/connection-drop.test.ts > bootstrap() and runMigrations() on a dropped connection > (B) bootstrap: a drop right after the handshake rejects naming the step, with the cause kept 247ms
+ ✓ test/integration/connection-drop.test.ts > bootstrap() and runMigrations() on a dropped connection > (M) runMigrations: a drop right after the handshake rejects naming "apply migrations" 156ms
+ ✓ test/integration/connection-drop.test.ts > bootstrap() and runMigrations() on a dropped connection > (M) runMigrations: a drop before drizzle BEGINs its transaction rejects naming "apply migrations" 145ms
+    | [global-setup] step "readiness" attempt 1 failed after 12 ms: Connection terminated unexpectedly; retrying in 20 ms
+    | [global-setup] step "readiness" attempt 2 failed after 40 ms: Connection terminated unexpectedly; retrying in 40 ms
+    | [global-setup] step "readiness" attempt 3 failed after 92 ms: Connection terminated unexpectedly; retrying in 80 ms
+    | [global-setup] step "readiness" attempt 4 failed after 192 ms: Connection terminated unexpectedly; retrying in 160 ms
+    | [global-setup] step "readiness" attempt 5 failed after 366 ms: Connection terminated unexpectedly; retrying in 320 ms
+    | [global-setup] step "readiness" attempt 6 failed after 696 ms: Connection terminated unexpectedly; retrying in 640 ms
+    | [global-setup] step "readiness" attempt 7 failed after 1347 ms: Connection terminated unexpectedly; retrying in 1000 ms
+    | [global-setup] postgres 127.0.0.1:46555 readiness retries=7; t+ms start=0; failed at readiness
+    => global-setup: step "readiness" failed: gave up after 8 attempt(s) in 2358 ms: Connection terminated unexpectedly
+    | [global-setup] step "readiness" attempt 1 failed after 1 ms: Connection terminated unexpectedly; retrying in 20 ms
+    | [global-setup] postgres 127.0.0.1:44919 readiness retries=1; t+ms start=0 ready=35; failed at create owner role
+    => global-setup: step "create owner role" failed: Connection terminated unexpectedly
+    | [global-setup] step "readiness" attempt 1 failed after 2 ms: read ECONNRESET; retrying in 20 ms
+    | [global-setup] postgres 127.0.0.1:40453 readiness retries=1; t+ms start=0 ready=37; failed at create owner role
+    => global-setup: step "create owner role" failed: Connection terminated unexpectedly
+ ✓ test/integration/connection-drop.test.ts > global setup readiness > (G1) every connection dropped after the handshake: retried until the deadline, then rejected naming readiness 2374ms
+ ✓ test/integration/connection-drop.test.ts > global setup readiness > (G2) a connect-time FIN on the first attempt is retried once, visibly; the admin step is then never retried 58ms
+    | [global-setup] step "readiness" attempt 1 failed after 2 ms: the database system is starting up [57P03]; retrying in 20 ms
+    | [global-setup] postgres 127.0.0.1:33227 readiness retries=1; t+ms start=0 ready=35; failed at create owner role
+    => global-setup: step "create owner role" failed: Connection terminated unexpectedly
+    | [global-setup] postgres 127.0.0.1:37005 readiness retries=0; t+ms start=0; failed at readiness
+    => global-setup: step "readiness" failed: sorry, too many clients already [53300]
+ ✓ test/integration/connection-drop.test.ts > global setup readiness > (G2) a connect-time RST on the first attempt is retried once, visibly; the admin step is then never retried 55ms
+ ✓ test/integration/connection-drop.test.ts > global setup readiness > (G2) a 57P03 (starting up) on the first attempt is retried once, visibly; the admin step is then never retried 53ms
+ ✓ test/integration/connection-drop.test.ts > global setup readiness > (G3) a non-transient connect error (53300) is not retried: one attempt, no retry line 3ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  07:25:35
+   Duration  8.27s (tests 90%, import 5%, transform 4%)
+
