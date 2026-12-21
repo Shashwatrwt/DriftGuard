@@ -1,5 +1,16 @@
 import base from '@driftguard/eslint-config';
-import { sqlGuard } from '@driftguard/eslint-config/boundaries';
+import { dbBoundary, sqlGuard } from '@driftguard/eslint-config/boundaries';
+
+// Only packages/auth may import Better Auth (M2 spec §9, M2a-2). Every block below that replaces
+// `no-restricted-imports` must repeat this, because a later block's rule value replaces the earlier one.
+const betterAuthMessage = 'Only packages/auth may import Better Auth.';
+const betterAuthPaths = [
+  { name: 'better-auth', message: betterAuthMessage },
+  { name: 'auth', message: betterAuthMessage },
+];
+const betterAuthPatterns = [
+  { group: ['better-auth/*', '@better-auth/*'], message: betterAuthMessage },
+];
 
 const dbDrivers = [
   { name: 'pg', message: 'Unit tests must not touch a database (Docker-free test:unit).' },
@@ -16,9 +27,10 @@ const testcontainers = [
 export default [
   ...base,
   {
-    // packages/db IS the database layer: the app boundary (no pg / drizzle-orm) does not apply to it.
+    // packages/db IS the database layer: the app boundary (no pg / drizzle-orm) does not apply to it,
+    // but Better Auth is still refused.
     files: ['**/*.{ts,mjs}'],
-    rules: { 'no-restricted-imports': 'off', 'no-restricted-syntax': 'off' },
+    ...dbBoundary,
   },
   {
     // No session-level SQL state anywhere in shipped source; set_config only in the tenant module.
@@ -32,13 +44,21 @@ export default [
     rules: {
       'no-restricted-imports': [
         'error',
-        { paths: [...testcontainers, ...dbDrivers], patterns: ['drizzle-orm/*'] },
+        {
+          paths: [...testcontainers, ...dbDrivers, ...betterAuthPaths],
+          patterns: [{ group: ['drizzle-orm/*'] }, ...betterAuthPatterns],
+        },
       ],
     },
   },
   {
     // Shipped source may use the driver but never Testcontainers.
     files: ['src/**/*.ts'],
-    rules: { 'no-restricted-imports': ['error', { paths: testcontainers }] },
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [...testcontainers, ...betterAuthPaths], patterns: betterAuthPatterns },
+      ],
+    },
   },
 ];

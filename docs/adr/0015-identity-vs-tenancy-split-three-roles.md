@@ -87,3 +87,19 @@ session takeover. Users also belong to no single org, so identity cannot carry a
   generator's export identifiers when `modelName` is custom (source read, not run); case-sensitivity of
   `auth_users_email_unique` against Better Auth's email normalisation.
 - A column-level or table-level change to these grants needs a new forward-only migration, never an edit of 0006.
+
+## Update (M2a-2): the open items above, as measured
+
+Evidence: `docs/results/m2a2-probes.md` and `docs/results/m2a2-probes-run.txt`.
+
+- **U1 (UUIDv7):** confirmed for `auth_users`, `auth_accounts` and `auth_sessions` (id and user_id). The email flows
+  never write `auth_verifications` (tokens are JWTs); UUIDv7 there is proven only via the adapter's create-verification
+  path. Decision 1 stands; any spec wording that says sign-up writes all four tables is wrong.
+- **U8 (grants):** migration 0007 narrows UPDATE to column level on `auth_users` (`email_verified`, `updated_at`) and
+  `auth_sessions` (`expires_at`, `updated_at`). INSERT stays table-level: Drizzle lists every column in each INSERT, so
+  a column-level INSERT grant would equal the full column list and narrow nothing. UPDATE on `auth_accounts` and all
+  privileges on `auth_verifications` are unchanged and await an owner decision.
+- **modelName lookup:** the adapter finds the four tables by `modelName`; no warnings logged.
+- **Email case:** Better Auth lower-cases emails on sign-up and sign-in, so the application path is safe. The DB
+  constraint `auth_users_email_unique` is case-sensitive; a `lower(email)` unique index is not added (owner decision).
+- **Sign-up atomicity:** `transaction: true` on the adapter is required; the control run with `false` left an orphan user.

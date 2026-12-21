@@ -12,10 +12,36 @@ const DRIVER_MESSAGE =
  */
 const FORBIDDEN_SPECIFIER = '^(pg|pg-.*|drizzle-orm.*|@driftguard.db[^a-zA-Z0-9_-].*)$';
 
+const BETTER_AUTH_MESSAGE =
+  'Only packages/auth may import Better Auth (M2 spec §9, M2a-2): the rest of the repo sees the Principal ' +
+  'and the handler that @driftguard/auth exports.';
+
+/** `better-auth`, `better-auth/*`, `@better-auth/*` and the `auth` CLI package. `.` stands for a slash. */
+const BETTER_AUTH_SPECIFIER = '^(better-auth.*|@better-auth.*|auth)$';
+
+/** Better Auth is imported by packages/auth alone; every other package (db included) is refused. */
+const betterAuthRules = {
+  paths: [
+    { name: 'better-auth', message: BETTER_AUTH_MESSAGE },
+    { name: 'auth', message: BETTER_AUTH_MESSAGE },
+  ],
+  patterns: [{ group: ['better-auth/*', '@better-auth/*'], message: BETTER_AUTH_MESSAGE }],
+  syntax: [
+    {
+      selector: `ImportExpression[source.value=/${BETTER_AUTH_SPECIFIER}/]`,
+      message: BETTER_AUTH_MESSAGE,
+    },
+    {
+      selector: `CallExpression[callee.name='require'][arguments.0.value=/${BETTER_AUTH_SPECIFIER}/]`,
+      message: BETTER_AUTH_MESSAGE,
+    },
+  ],
+};
+
 /**
- * For everything except packages/db: forbids database drivers, the ORM, and any deep `@driftguard/db/*`
- * import (the package `exports` map already refuses them at runtime; this fails the lint first).
- * Covers static imports, re-exports, dynamic `import()` and `require()`.
+ * For everything except packages/db and packages/auth: forbids database drivers, the ORM, any deep
+ * `@driftguard/db/*` import (the package `exports` map already refuses them at runtime; this fails the lint
+ * first) and Better Auth. Covers static imports, re-exports, dynamic `import()` and `require()`.
  */
 export const appBoundary = {
   rules: {
@@ -25,9 +51,11 @@ export const appBoundary = {
         paths: [
           { name: 'pg', message: DRIVER_MESSAGE },
           { name: 'drizzle-orm', message: DRIVER_MESSAGE },
+          ...betterAuthRules.paths,
         ],
         patterns: [
           { group: ['pg-*', 'pg/*', 'drizzle-orm/*', '@driftguard/db/*'], message: DRIVER_MESSAGE },
+          ...betterAuthRules.patterns,
         ],
       },
     ],
@@ -39,6 +67,59 @@ export const appBoundary = {
       },
       {
         selector: `CallExpression[callee.name='require'][arguments.0.value=/${FORBIDDEN_SPECIFIER}/]`,
+        message: DRIVER_MESSAGE,
+      },
+      ...betterAuthRules.syntax,
+    ],
+  },
+};
+
+/**
+ * For packages/db only: the database layer may use the driver and the ORM, but never Better Auth (its schema
+ * is exported to packages/auth; nothing flows back).
+ */
+export const dbBoundary = {
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      { paths: betterAuthRules.paths, patterns: betterAuthRules.patterns },
+    ],
+    'no-restricted-syntax': ['error', ...betterAuthRules.syntax],
+  },
+};
+
+/**
+ * For packages/auth only: it owns the identity pool, so `pg` and `drizzle-orm` (and its `node-postgres`
+ * entry) are allowed, as are Better Auth and the single `@driftguard/db/auth-schema` subpath. Every other
+ * deep `@driftguard/db/*` import and the tenant-side drivers' siblings (`pg-*`) stay refused.
+ */
+export const authBoundary = {
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            // `pg-*` would also match the basename of `drizzle-orm/pg-core`, which packages/auth may import.
+            group: [
+              'pg-*',
+              '@driftguard/db/*',
+              '!@driftguard/db/auth-schema',
+              '!drizzle-orm/pg-core',
+            ],
+            message: DRIVER_MESSAGE,
+          },
+        ],
+      },
+    ],
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector: `ImportExpression[source.value=/^(pg-.*|@driftguard.db.(?!auth-schema$).*)$/]`,
+        message: DRIVER_MESSAGE,
+      },
+      {
+        selector: `CallExpression[callee.name='require'][arguments.0.value=/^(pg-.*|@driftguard.db.(?!auth-schema$).*)$/]`,
         message: DRIVER_MESSAGE,
       },
     ],
