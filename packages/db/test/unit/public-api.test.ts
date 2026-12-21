@@ -79,8 +79,8 @@ describe('@driftguard/db public surface', () => {
     expect(importers).toEqual(['auth-schema.ts']);
   });
 
-  it('types: Database offers withTenant and close only; repositories offer no raw handle', () => {
-    expectTypeOf<keyof Database>().toEqualTypeOf<'withTenant' | 'close'>();
+  it('types: Database offers withTenant, createOrgWithOwner (M2b-1) and close only; repositories offer no raw handle', () => {
+    expectTypeOf<keyof Database>().toEqualTypeOf<'withTenant' | 'createOrgWithOwner' | 'close'>();
     type Handles =
       'execute' | 'query' | 'transaction' | 'select' | 'insert' | '$client' | 'db' | 'tx' | 'pool';
     expectTypeOf<Extract<keyof TenantRepos[keyof TenantRepos], Handles>>().toEqualTypeOf<never>();

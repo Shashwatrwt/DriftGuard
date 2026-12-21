@@ -2,8 +2,10 @@ import { sql } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import snapshot from '../fixtures/privilege-matrix.json' with { type: 'json' };
+import m1Snapshot from '../fixtures/privilege-matrix.json' with { type: 'json' };
+import m2Snapshot from '../fixtures/privilege-matrix-m2.json' with { type: 'json' };
 import { ALL_TABLES, createTestDatabase, pgError, seedOrg, TABLES } from '../harness/index.js';
+import type { TableName } from '../harness/index.js';
 import type { SeedIds, TestDb } from '../harness/index.js';
 import { withTenant } from '../../src/tenant/with-tenant.js';
 
@@ -21,6 +23,17 @@ const TABLE_PRIVILEGES = [
   'TRIGGER',
   'MAINTAIN',
 ] as const;
+
+interface SnapshotRow {
+  tableLevel: string[];
+  updateColumns: string[];
+}
+/** Every tenant table: the nine from M1 spec §6 and the two from M2 spec §3.2 (M2b-1). */
+const snapshot: Record<TableName, SnapshotRow> = {
+  ...m1Snapshot,
+  memberships: m2Snapshot.driftguard_app_tenant.memberships,
+  audit_events: m2Snapshot.driftguard_app_tenant.audit_events,
+};
 
 let db: TestDb;
 let pool: pg.Pool;
@@ -136,6 +149,19 @@ describe('privilege matrix equals the committed snapshot (derived from spec §6)
         .filter((k) => !k.startsWith('_'))
         .sort(),
     ).toEqual([...TABLES].sort());
+  });
+
+  it('audit_events is INSERT/SELECT only: no UPDATE at table or column level, no DELETE, TRUNCATE (N24, spec §3.2)', async () => {
+    const { rows } = await pool.query<{ priv: string; can: boolean }>(
+      `SELECT p AS priv, has_table_privilege(current_user, 'public.audit_events'::regclass, p) AS can
+       FROM unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE']) AS p`,
+    );
+    expect(rows.filter((r) => r.can).map((r) => r.priv)).toEqual(['SELECT', 'INSERT']);
+    const columns = await pool.query<{ attname: string }>(
+      `SELECT a.attname FROM pg_attribute a WHERE a.attrelid = 'public.audit_events'::regclass AND a.attnum > 0
+         AND NOT a.attisdropped AND has_column_privilege(current_user, 'public.audit_events'::regclass, a.attnum, 'UPDATE')`,
+    );
+    expect(columns.rows).toEqual([]);
   });
 });
 

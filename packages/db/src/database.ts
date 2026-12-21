@@ -1,7 +1,9 @@
 import pg from 'pg';
 
+import { createOrgWithOwner } from './org/create-org-with-owner.js';
+import type { CreateOrgWithOwnerResult } from './org/create-org-with-owner.js';
 import { buildRepos } from './repo/build-repos.js';
-import type { TenantRepos } from './repo/types.js';
+import type { CreateOrgInput, TenantRepos } from './repo/types.js';
 import { withTenant as withTenantTx } from './tenant/with-tenant.js';
 
 export interface DatabaseOptions {
@@ -16,6 +18,12 @@ export interface Database {
    * (spec §6, ADR 0009).
    */
   withTenant<T>(orgId: string, fn: (repos: TenantRepos) => Promise<T>): Promise<T>;
+  /**
+   * Creates an org and its first owner (membership) plus the `org.created` and `member.added` audit events in one
+   * transaction. There is no id parameter: the org id is generated server-side (M2 spec §3.4, ADR 0016).
+   * Slug already taken: `ConflictError`.
+   */
+  createOrgWithOwner(userId: string, input: CreateOrgInput): Promise<CreateOrgWithOwnerResult>;
   close(): Promise<void>;
 }
 
@@ -23,6 +31,7 @@ export function createDatabase(connectionString: string, options: DatabaseOption
   const pool = new pg.Pool({ connectionString, max: options.maxConnections ?? 10 });
   return {
     withTenant: (orgId, fn) => withTenantTx(pool, orgId, (tx) => fn(buildRepos(tx, orgId))),
+    createOrgWithOwner: (userId, input) => createOrgWithOwner(pool, userId, input),
     close: () => pool.end(),
   };
 }

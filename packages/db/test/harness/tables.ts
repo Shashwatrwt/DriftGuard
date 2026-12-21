@@ -1,5 +1,8 @@
-/** The nine M1 tenant tables, in dependency order. A new tenant table must be added here (meta-tests enforce it). */
-export const TABLES = [
+/**
+ * The nine M1 tenant tables, in dependency order. `seedOrg` seeds exactly one row in each, and the M1 privilege
+ * snapshot is parsed from M1_SPEC.md, so tests that assert "one seeded row per table" iterate this list.
+ */
+export const M1_TABLES = [
   'orgs',
   'projects',
   'datasets',
@@ -11,7 +14,28 @@ export const TABLES = [
   'results',
 ] as const;
 
+/** The two M2b-1 tenant tables (M2 spec §3.3). `seedOrg` does not seed them: see seedUser/seedMember. */
+export const M2_TENANT_TABLES = ['memberships', 'audit_events'] as const;
+
+/** Every tenant table. A new tenant table must be added here (meta-tests enforce it). */
+export const TABLES = [...M1_TABLES, ...M2_TENANT_TABLES] as const;
+
 export type TableName = (typeof TABLES)[number];
+export type M1TableName = (typeof M1_TABLES)[number];
+
+/**
+ * Foreign keys from a TENANT table to a GLOBAL table (ADR 0016). M1 convention 2 says every tenant FK is composite
+ * with org_id first; auth_users has no org_id, so `memberships.user_id` is the one registered exemption (spec §3.1).
+ * Pinned exactly by tenant-meta.test.ts: any other tenant-to-global FK, or a changed action, fails.
+ */
+export const TENANT_GLOBAL_FKS: Readonly<Record<string, readonly string[]>> = {
+  memberships: ['user_id->auth_users(id) ON DELETE RESTRICT'],
+};
+
+/** Policies a tenant table carries IN ADDITION to `tenant_isolation`, by exact name. */
+export const TENANT_EXTRA_POLICIES: Readonly<Record<string, readonly string[]>> = {
+  memberships: ['first_owner_guard'],
+};
 
 export interface GlobalTable {
   /** Why this table has no org_id. Required: an exemption from tenancy is a decision, not a default. */

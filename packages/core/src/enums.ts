@@ -14,6 +14,13 @@ export const ERROR_KINDS = ['agent', 'infra'] as const;
 export const RESULT_STATUSES = ['ok', 'error'] as const;
 export const SCORER_KINDS = ['check'] as const;
 export const ON_INCONCLUSIVE = ['neutral', 'block'] as const;
+/** Org roles (M2 spec §3.3, §4.3), mirrored by `memberships_role_check`. The permission matrix is M2b-2. */
+export const ORG_ROLES = ['owner', 'admin', 'member', 'viewer'] as const;
+/**
+ * Audit actions (M2 spec §7), mirrored by `audit_events_action_check`. Only actions that some code emits are
+ * listed: M2b-1 emits these two; M2c adds its three with a forward-only migration (ADR 0016).
+ */
+export const AUDIT_ACTIONS = ['org.created', 'member.added'] as const;
 
 export type GateMode = (typeof GATE_MODES)[number];
 export type RunMode = (typeof RUN_MODES)[number];
@@ -24,6 +31,8 @@ export type ErrorKind = (typeof ERROR_KINDS)[number];
 export type ResultStatus = (typeof RESULT_STATUSES)[number];
 export type ScorerKind = (typeof SCORER_KINDS)[number];
 export type OnInconclusive = (typeof ON_INCONCLUSIVE)[number];
+export type OrgRole = (typeof ORG_ROLES)[number];
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
 export const gateModeSchema = z.enum(GATE_MODES);
 export const runModeSchema = z.enum(RUN_MODES);
@@ -34,3 +43,5 @@ export const errorKindSchema = z.enum(ERROR_KINDS);
 export const resultStatusSchema = z.enum(RESULT_STATUSES);
 export const scorerKindSchema = z.enum(SCORER_KINDS);
 export const onInconclusiveSchema = z.enum(ON_INCONCLUSIVE);
+export const orgRoleSchema = z.enum(ORG_ROLES);
+export const auditActionSchema = z.enum(AUDIT_ACTIONS);

@@ -7,6 +7,8 @@ import {
   GLOBAL_TABLE_NAMES,
   GLOBAL_TABLES,
   TABLES,
+  TENANT_EXTRA_POLICIES,
+  TENANT_GLOBAL_FKS,
 } from '../harness/index.js';
 import type { TestDb } from '../harness/index.js';
 
@@ -137,13 +139,30 @@ describe('tenant structure, from pg_catalog', () => {
     return rows;
   }
 
+  const fkText = (fk: Awaited<ReturnType<typeof foreignKeys>>[number]): string =>
+    `${fk.child_cols.join(',')}->${fk.parent}(${fk.parent_cols.join(',')}) ON DELETE ${DELETE_ACTION[fk.deltype] ?? fk.deltype}`;
+
+  it('the tenant-to-global foreign keys are exactly the registered exemptions (memberships.user_id, single column, RESTRICT)', async () => {
+    const toGlobal = (await foreignKeys()).filter(
+      (fk) => !GLOBAL_NAMES.includes(fk.child) && GLOBAL_NAMES.includes(fk.parent),
+    );
+    const found: Record<string, string[]> = {};
+    for (const fk of toGlobal) (found[fk.child] ??= []).push(fkText(fk));
+    const registered = Object.fromEntries(
+      Object.entries(TENANT_GLOBAL_FKS).map(([t, v]) => [t, [...v].sort()]),
+    );
+    for (const list of Object.values(found)) list.sort();
+    expect(found).toEqual(registered);
+    expect(registered).toEqual({ memberships: ['user_id->auth_users(id) ON DELETE RESTRICT'] });
+  });
+
   it('every tenant FK is ON DELETE RESTRICT; every one except to orgs is composite with org_id first on both sides', async () => {
     const tenant = (await foreignKeys()).filter((fk) => !GLOBAL_NAMES.includes(fk.child));
     expect(tenant.length).toBeGreaterThan(0);
     for (const fk of tenant) {
-      // A tenant table may not point at a global table under this rule; M2b registers its one exemption.
-      expect(GLOBAL_NAMES, `${fk.conname} parent`).not.toContain(fk.parent);
       expect(fk.deltype, `${fk.conname} ON DELETE`).toBe('r');
+      // The registered exemption (pinned above) has no org_id on the parent side.
+      if (GLOBAL_NAMES.includes(fk.parent)) continue;
       if (fk.parent === 'orgs') {
         expect(fk, fk.conname).toMatchObject({ child_cols: ['org_id'], parent_cols: ['id'] });
       } else {
@@ -182,20 +201,34 @@ describe('tenant structure, from pg_catalog', () => {
       if (GLOBAL_NAMES.includes(r.relname)) continue;
       expect(r, r.relname).toMatchObject({ relrowsecurity: true, relforcerowsecurity: true });
     }
-    const policies = await pool.query<{
+    const allPolicies = await pool.query<{
       tablename: string;
       policyname: string;
       cmd: string;
       qual: string | null;
       with_check: string | null;
+      permissive: string;
+      roles: string[];
     }>(
-      `SELECT tablename, policyname, cmd, qual, with_check FROM pg_policies
+      `SELECT tablename, policyname, cmd, qual, with_check, permissive, roles::text[] AS roles FROM pg_policies
        WHERE schemaname = 'public' AND tablename <> ALL ($1::text[])`,
       [GLOBAL_TABLE_NAMES],
     );
-    expect(policies.rows.map((p) => p.tablename).sort()).toEqual([...TABLES].sort());
+    // Every tenant table has tenant_isolation, and exactly the extra policies registered for it (and no others).
+    for (const table of TABLES) {
+      expect(
+        allPolicies.rows
+          .filter((p) => p.tablename === table)
+          .map((p) => p.policyname)
+          .sort(),
+        `${table} policies`,
+      ).toEqual(['tenant_isolation', ...(TENANT_EXTRA_POLICIES[table] ?? [])].sort());
+    }
+    expect([...new Set(allPolicies.rows.map((p) => p.tablename))].sort()).toEqual(
+      [...TABLES].sort(),
+    );
+    const policies = { rows: allPolicies.rows.filter((p) => p.policyname === 'tenant_isolation') };
     for (const p of policies.rows) {
-      expect(p.policyname, p.tablename).toBe('tenant_isolation');
       expect(p.cmd, p.tablename).toBe('ALL');
       const column = p.tablename === 'orgs' ? 'id' : 'org_id';
       for (const expr of [p.qual, p.with_check]) {
@@ -239,14 +272,43 @@ describe('tenant structure, from pg_catalog', () => {
     }
   });
 
-  it('app_current_org() is a STABLE SQL function returning uuid', async () => {
-    const { rows } = await pool.query<{ provolatile: string; lang: string; ret: string }>(
-      `SELECT provolatile, l.lanname AS lang, format_type(prorettype, NULL) AS ret
-       FROM pg_proc p JOIN pg_language l ON l.oid = p.prolang
-       WHERE proname = 'app_current_org' AND pronamespace = 'public'::regnamespace`,
+  it('first_owner_guard is RESTRICTIVE, INSERT-only, for driftguard_app, and carries all four conditions', async () => {
+    const { rows } = await pool.query<{
+      permissive: string;
+      cmd: string;
+      roles: string[];
+      qual: string | null;
+      with_check: string | null;
+    }>(
+      `SELECT permissive, cmd, roles::text[] AS roles, qual, with_check FROM pg_policies
+       WHERE schemaname = 'public' AND tablename = 'memberships' AND policyname = 'first_owner_guard'`,
     );
-    expect(rows).toEqual([{ provolatile: 's', lang: 'sql', ret: 'uuid' }]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      permissive: 'RESTRICTIVE',
+      cmd: 'INSERT',
+      roles: ['driftguard_app'],
+      qual: null,
+    });
+    const check = rows[0]?.with_check ?? '';
+    expect(check).toMatch(/role = 'owner'/);
+    expect(check).toMatch(/user_id = app_current_user\(\)/);
+    expect(check).toMatch(/created_at = now\(\)/);
+    expect(check).toMatch(/NOT \(?EXISTS/i);
   });
+
+  it.each(['app_current_org', 'app_current_user'])(
+    '%s() is a STABLE SQL function returning uuid',
+    async (name) => {
+      const { rows } = await pool.query<{ provolatile: string; lang: string; ret: string }>(
+        `SELECT provolatile, l.lanname AS lang, format_type(prorettype, NULL) AS ret
+         FROM pg_proc p JOIN pg_language l ON l.oid = p.prolang
+         WHERE proname = $1 AND pronamespace = 'public'::regnamespace`,
+        [name],
+      );
+      expect(rows).toEqual([{ provolatile: 's', lang: 'sql', ret: 'uuid' }]);
+    },
+  );
 });
 
 /**
