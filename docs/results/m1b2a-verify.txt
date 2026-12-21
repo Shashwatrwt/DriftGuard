@@ -138,3 +138,24 @@ All remaining hangs are bounded by Vitest testTimeout 30 s / hookTimeout 120 s.
    The backstop is 1.5 MiB of jsonb::text (migration 0003) plus an emulation checked against PostgreSQL by
    jsonb-text-parity.test.ts.
 5. The sabotage copies, their reports and the runner's JSON files were deleted after the runs.
+
+8. Correction (added 2026-12-21; the lines above are unchanged)
+----------------------------------------------------------------
+The container-start retry described in section 4.4 ("test/harness/global-setup.ts now starts the container with a
+30 s startup timeout and up to 3 attempts, writing '[global-setup] Postgres container start N/3 failed: ...'")
+never landed in test/harness/global-setup.ts. That file has only ever called start() once, with no startup
+timeout and no attempt loop. Evidence, all read-only commands run on 2026-12-21:
+  - `git log --branches --oneline -S "container start" -- packages/db/test/harness/global-setup.ts` printed nothing:
+    no commit on any local branch ever added that text to the file. `git log --all --oneline -S withStartupTimeout --
+    packages/db/test/harness/global-setup.ts` also printed nothing: no startup timeout was ever added either. The
+    file's history is 38bbe02, 992ca91, c251b76 (checked with those two -S searches only, not read line by line).
+  - `git log --all --oneline -S START_ATTEMPTS` lists only 89acfda and ed47afa (the benchmark harness commit);
+    the only current definition is `const START_ATTEMPTS = 3` in packages/db/bench/container.ts. The retry loop
+    that section 4.4 describes exists there, for the benchmark container, not in the test harness.
+  - The sentence in 4.4 "it did not fire in the 4 full runs recorded here" is therefore true for a different
+    reason than it implies: there was nothing in global setup to fire.
+What stands: the measurement in section 4.2 (2 of 60 unsabotaged audit.test.ts runs died in global setup with
+"Port 33100 not bound after 120000ms") is an observation and is not affected. Its cause is still not found, and
+no mitigation of it is in the suite. A separate local stash named "global-setup retry experiment" exists; it was
+not applied or opened for this correction. See docs/results/global-setup-verify.txt for the unrelated
+"Connection terminated unexpectedly" slice (fix/global-setup-readiness).

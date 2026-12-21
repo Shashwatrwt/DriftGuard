@@ -1,0 +1,182 @@
+# Source: NO_COLOR=1 pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/connection-drop.test.ts, run on the UNFIXED code (2026-12-21) (saved output of one failed integration run).
+# Transformations: ANSI colour codes removed; the home directory and the repository path replaced by <home> and <repo>. Nothing else changed.
+
+ RUN  v5.1.2 <repo>/packages/db
+
+ ❯ test/integration/connection-drop.test.ts (9 tests | 8 failed) 30611ms
+   ❯ bootstrap() and runMigrations() on a dropped connection (3)
+     × (B) bootstrap: a drop right after the handshake rejects naming the step, with the cause kept 257ms
+     × (M) runMigrations: a drop right after the handshake rejects naming "apply migrations" 165ms
+     × (M) runMigrations: a drop before drizzle BEGINs its transaction rejects naming "apply migrations" 30083ms
+   ❯ global setup readiness (5)
+     × (G1) every connection dropped after the handshake: retried until the deadline, then rejected naming readiness 18ms
+     × (G2) a connect-time FIN on the first attempt is retried once, visibly; the admin step is then never retried 11ms
+     × (G2) a connect-time RST on the first attempt is retried once, visibly; the admin step is then never retried 10ms
+     × (G2) a 57P03 (starting up) on the first attempt is retried once, visibly; the admin step is then never retried 9ms
+     × (G3) a non-transient connect error (53300) is not retried: one attempt, no retry line 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/connection-drop.test.ts > bootstrap() and runMigrations() on a dropped connection > (B) bootstrap: a drop right after the handshake rejects naming the step, with the cause kept
+AssertionError: expected 'Client has encountered a connection e…' to match /^bootstrap: step "begin" failed: Conn…/
+
+- Expected:
+/^bootstrap: step "begin" failed: Connection terminated unexpectedly/
+
++ Received:
+"Client has encountered a connection error and is not queryable"
+
+ ❯ test/integration/connection-drop.test.ts:121:38
+    119|
+    120|     expect(error).toBeInstanceOf(Error);
+    121|     expect((error as Error).message).toMatch(
+       |                                      ^
+    122|       /^bootstrap: step "begin" failed: Connection terminated unexpect…
+    123|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/integration/connection-drop.test.ts > bootstrap() and runMigrations() on a dropped connection > (M) runMigrations: a drop right after the handshake rejects naming "apply migrations"
+AssertionError: expected 'Failed query: CREATE SCHEMA IF NOT EX…' to match /^runMigrations: step "apply migration…/
+
+- Expected:
+/^runMigrations: step "apply migrations" failed: Connection terminated unexpectedly/
+
++ Received:
+"Failed query: CREATE SCHEMA IF NOT EXISTS \"drizzle\"
+params: "
+
+ ❯ test/integration/connection-drop.test.ts:148:38
+    146|
+    147|     expect(error).toBeInstanceOf(Error);
+    148|     expect((error as Error).message).toMatch(
+       |                                      ^
+    149|       /^runMigrations: step "apply migrations" failed: Connection term…
+    150|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/integration/connection-drop.test.ts > bootstrap() and runMigrations() on a dropped connection > (M) runMigrations: a drop before drizzle BEGINs its transaction rejects naming "apply migrations"
+TestTimeoutError: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ test/integration/connection-drop.test.ts:133:5
+    131|     // before BEGIN is derived from the calibration run (third from la…
+    132|     { name: 'before drizzle BEGINs its transaction', pick: (readyAt: n…
+    133|   ])('(M) runMigrations: a drop $name rejects naming "apply migrations…
+       |     ^
+    134|     const db = await createTestDatabase();
+    135|     databases.push(db);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/integration/connection-drop.test.ts > global setup readiness > (G1) every connection dropped after the handshake: retried until the deadline, then rejected naming readiness
+AssertionError: expected 'Connection terminated unexpectedly' to match /step "readiness"/
+
+- Expected:
+/step "readiness"/
+
++ Received:
+"Connection terminated unexpectedly"
+
+ ❯ test/integration/connection-drop.test.ts:174:38
+    172|     const retryLines = lines.filter((line) => line.includes('retrying'…
+    173|     expect(error).toBeInstanceOf(Error);
+    174|     expect((error as Error).message).toMatch(/step "readiness"/);
+       |                                      ^
+    175|     expect(retryLines.length).toBeGreaterThanOrEqual(1);
+    176|     // attempts = connections opened; the last attempt fails the deadl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/integration/connection-drop.test.ts > global setup readiness > (G2) a connect-time FIN on the first attempt is retried once, visibly; the admin step is then never retried
+ FAIL  test/integration/connection-drop.test.ts > global setup readiness > (G2) a connect-time RST on the first attempt is retried once, visibly; the admin step is then never retried
+ FAIL  test/integration/connection-drop.test.ts > global setup readiness > (G2) a 57P03 (starting up) on the first attempt is retried once, visibly; the admin step is then never retried
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ test/integration/connection-drop.test.ts:206:33
+    204|
+    205|       const retryLines = lines.filter((line) => line.includes('retryin…
+    206|       expect(retryLines.length).toBeGreaterThanOrEqual(1);
+       |                                 ^
+    207|       expect(retryLines[0]).toMatch(/step "readiness" attempt 1 failed…
+    208|       expect(retryLines[0]).toMatch(seen);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/integration/connection-drop.test.ts > global setup readiness > (G3) a non-transient connect error (53300) is not retried: one attempt, no retry line
+AssertionError: expected 'sorry, too many clients already' to match /step "readiness"/
+
+- Expected:
+/step "readiness"/
+
++ Received:
+"sorry, too many clients already"
+
+ ❯ test/integration/connection-drop.test.ts:232:38
+    230|
+    231|     expect(error).toBeInstanceOf(Error);
+    232|     expect((error as Error).message).toMatch(/step "readiness"/);
+       |                                      ^
+    233|     expect((error as Error).message).toMatch(/53300/);
+    234|     expect(lines.filter((line) => line.includes('retrying'))).toEqual(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 3 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Connection terminated unexpectedly
+ ❯ Connection.<anonymous> ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:204:73
+ ❯ Connection.wrapper node:events:639:12
+ ❯ Connection.emit node:events:514:20
+ ❯ Socket.<anonymous> ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/connection.js:64:12
+ ❯ Socket.emit node:events:514:20
+ ❯ TCP.<anonymous> node:net:362:12
+
+This error originated in "test/integration/connection-drop.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "(B) bootstrap: a drop right after the handshake rejects naming the step, with the cause kept". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Connection terminated unexpectedly
+ ❯ Connection.<anonymous> ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:204:73
+ ❯ Connection.wrapper node:events:639:12
+ ❯ Connection.emit node:events:514:20
+ ❯ Socket.<anonymous> ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/connection.js:64:12
+ ❯ Socket.emit node:events:514:20
+ ❯ TCP.<anonymous> node:net:362:12
+
+This error originated in "test/integration/connection-drop.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "(M) runMigrations: a drop before drizzle BEGINs its transaction rejects naming "apply migrations"". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Connection terminated unexpectedly
+ ❯ Connection.<anonymous> ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:204:73
+ ❯ Connection.wrapper node:events:639:12
+ ❯ Connection.emit node:events:514:20
+ ❯ Socket.<anonymous> ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/connection.js:64:12
+ ❯ Socket.emit node:events:514:20
+ ❯ TCP.<anonymous> node:net:362:12
+
+This error originated in "test/integration/connection-drop.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "(G1) every connection dropped after the handshake: retried until the deadline, then rejected naming readiness". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 1 passed (9)
+     Errors  3 errors
+   Start at  07:21:02
+   Duration  35.66s (tests 99%, import 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
