@@ -164,16 +164,17 @@ describe('privileges equal the committed snapshot (derived from M2 spec §3.2)',
   );
 
   it.each(GLOBAL_TABLE_NAMES)(
-    '%s, driftguard_auth: exactly the §3.2 privileges, table-level only',
+    '%s, driftguard_auth: exactly the snapshot privileges (table level, plus column-level UPDATE from migration 0007)',
     async (table) => {
-      const expected = [...snapshot.driftguard_auth[table].tableLevel].sort();
+      const row = snapshot.driftguard_auth[table];
+      const expected = [...row.tableLevel].sort();
+      const updateColumns = [...row.updateColumns].sort();
       const h = await held(authPool, table);
       expect(h.tableLevel, `${table} table-level`).toEqual(expected);
       for (const priv of COLUMN_PRIVILEGES) {
-        // A table-level grant implies every column; nothing finer is expected in M2a-1 (final lists: M2a-2, U8).
-        expect(h.effective(priv), `${table} ${priv} columns`).toEqual(
-          expected.includes(priv) ? h.all : [],
-        );
+        // A table-level grant implies every column. UPDATE may instead be granted per column (probe U8).
+        const want = expected.includes(priv) ? h.all : priv === 'UPDATE' ? updateColumns : [];
+        expect(h.effective(priv), `${table} ${priv} columns`).toEqual(want);
       }
     },
   );
@@ -307,16 +308,38 @@ describe('U8 (table level): what Better Auth needs works as driftguard_auth', ()
     }
   });
 
-  it('updates all four tables', async () => {
+  it('updates all four tables, through the columns the grants allow', async () => {
     const updates: [string, string, string][] = [
-      ['auth_users', 'email_verified = true', userId],
+      ['auth_users', 'email_verified = true, updated_at = now()', userId],
       ['auth_accounts', `scope = 'x'`, accountId],
-      ['auth_sessions', `user_agent = 'ua'`, sessionId],
+      ['auth_sessions', `expires_at = now() + interval '2 days', updated_at = now()`, sessionId],
       ['auth_verifications', `value = 'rotated'`, verificationId],
     ];
     for (const [table, set, id] of updates) {
       const r = await authPool.query(`UPDATE "${table}" SET ${set} WHERE id = $1`, [id]);
       expect(r.rowCount, table).toBe(1);
+    }
+  });
+
+  it('column-level UPDATE is enforced: users and sessions cannot be changed outside the granted columns (42501)', async () => {
+    const forbidden: [string, string][] = [
+      ['auth_users', `email = 'taken-over@example.test'`],
+      ['auth_users', `name = 'x'`],
+      ['auth_users', `id = id`],
+      ['auth_sessions', `token = 'stolen'`],
+      ['auth_sessions', `user_id = user_id`],
+      ['auth_sessions', `user_agent = 'ua'`],
+    ];
+    for (const [table, set] of forbidden) {
+      const error = await pgError(() => authPool.query(`UPDATE "${table}" SET ${set} WHERE false`));
+      expect(error?.code, `${table} SET ${set}`).toBe('42501');
+    }
+  });
+
+  it('SELECT ... FOR UPDATE still works on the narrowed tables (needs UPDATE on at least one column)', async () => {
+    for (const table of ['auth_users', 'auth_sessions']) {
+      const r = await authPool.query(`SELECT id FROM "${table}" WHERE false FOR UPDATE`);
+      expect(r.rowCount, table).toBe(0);
     }
   });
 

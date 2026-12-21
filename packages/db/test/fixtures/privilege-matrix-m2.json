@@ -1,18 +1,33 @@
 {
-  "_comment": "Hand-derived from docs/M2_SPEC.md section 3.2 as sequenced by section 9 (M2a-1 row). NOT generated from the database. tableLevel = privileges held on the whole table (all other privileges, and every column-level grant, must be absent). The two roles are listed per auth_* table; tenant tables are asserted as 'none for driftguard_auth' directly in the integration test.",
+  "_comment": "Hand-derived from docs/M2_SPEC.md section 3.2 as sequenced by section 9 (M2a-1 row) and narrowed by migration 0007 (M2a-2, probe U8, docs/results/m2a2-probes.md). NOT generated from the database. tableLevel = privileges held on the whole table; updateColumns = columns granted for UPDATE at column level (UPDATE is then NOT in tableLevel). Every other privilege, and every other column-level grant, must be absent. The two roles are listed per auth_* table; tenant tables are asserted as 'none for driftguard_auth' directly in the integration test.",
   "driftguard_auth": {
-    "auth_users": { "tableLevel": ["INSERT", "SELECT", "UPDATE"] },
-    "auth_sessions": { "tableLevel": ["DELETE", "INSERT", "SELECT", "UPDATE"] },
-    "auth_accounts": { "tableLevel": ["INSERT", "SELECT", "UPDATE"] },
-    "auth_verifications": { "tableLevel": ["DELETE", "INSERT", "SELECT", "UPDATE"] }
+    "auth_users": {
+      "tableLevel": ["INSERT", "SELECT"],
+      "updateColumns": ["email_verified", "updated_at"]
+    },
+    "auth_sessions": {
+      "tableLevel": ["DELETE", "INSERT", "SELECT"],
+      "updateColumns": ["expires_at", "updated_at"]
+    },
+    "auth_accounts": {
+      "tableLevel": ["INSERT", "SELECT", "UPDATE"],
+      "updateColumns": [],
+      "unchanged": "UPDATE was never issued by the six exposed endpoints (probe U8); left at table level, a spec 3.2 row, owner decision pending"
+    },
+    "auth_verifications": {
+      "tableLevel": ["DELETE", "INSERT", "SELECT", "UPDATE"],
+      "updateColumns": [],
+      "unchanged": "not touched by the six exposed endpoints (probes U1, U8); left at table level, a spec 3.2 row, owner decision pending"
+    }
   },
   "driftguard_app": {
     "auth_users": {
       "tableLevel": [],
+      "updateColumns": [],
       "deferred": "M2c: SELECT (id, name, email) plus the co-member policy (spec section 9, M2a-1 row says the app role gets no auth_* privilege yet)"
     },
-    "auth_sessions": { "tableLevel": [] },
-    "auth_accounts": { "tableLevel": [] },
-    "auth_verifications": { "tableLevel": [] }
+    "auth_sessions": { "tableLevel": [], "updateColumns": [] },
+    "auth_accounts": { "tableLevel": [], "updateColumns": [] },
+    "auth_verifications": { "tableLevel": [], "updateColumns": [] }
   }
 }
