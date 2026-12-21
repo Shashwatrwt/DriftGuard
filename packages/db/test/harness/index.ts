@@ -28,5 +28,12 @@ export type { AttemptStatusValue, RepoSeed } from './fixtures.js';
 export { insertRawRun } from './tamper.js';
 export type { RawRunSpec } from './tamper.js';
 export { waitForLockWaiters } from './wait.js';
+export {
+  cancelSessions,
+  terminateSessions,
+  waitForBlockedSessions,
+  withApplicationName,
+  withClusterBootstrapLock,
+} from './bootstrap-lock.js';
 export { openWorld } from './world.js';
 export type { World } from './world.js';

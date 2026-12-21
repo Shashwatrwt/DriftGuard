@@ -8,6 +8,7 @@ import { runAudit } from '../../src/audit/audit.js';
 import type { AuditViolation } from '../../src/audit/audit.js';
 import { runMigrations } from '../../src/migrate/migrate.js';
 import { APP_ROLE, AUTH_ROLE } from '../../src/roles.js';
+import { withApplicationName, withClusterBootstrapLock } from './bootstrap-lock.js';
 import type { PgHarness } from './types.js';
 
 export const OWNER_ROLE = 'driftguard_owner';
@@ -35,6 +36,11 @@ export interface TestDb {
   authUrl: string;
   /** Roles are cluster-wide; this runs bootstrap + migrations on an EMPTY database (migration test). */
   bootstrapAndMigrate(): Promise<void>;
+  /**
+   * Runs `bootstrap()` alone against this database. `serialise` asks for the cluster-wide bootstrap lock (see
+   * withClusterBootstrapLock); `applicationName` is put on the connection(s) so a test can find and wait on them.
+   */
+  bootstrap(options?: { serialise?: boolean; applicationName?: string }): Promise<void>;
   /**
    * FORCE behavioural test only (spec §14): gives ownership of every public table to a fresh
    * NOSUPERUSER NOBYPASSRLS login role and returns its URL. Done with the harness superuser; the role is
@@ -118,13 +124,11 @@ export async function createTestDatabase(options?: { template?: boolean }): Prom
     ownerUrl: urlFor(h, OWNER_ROLE, name),
     authUrl: urlFor(h, AUTH_ROLE, name),
     async bootstrapAndMigrate() {
-      await bootstrap({
-        adminUrl: urlFor(h, 'postgres', name),
-        appPassword: h.appPassword,
-        authPassword: h.authPassword,
-        migratingRole: OWNER_ROLE,
-      });
+      await runBootstrap({ serialise: true });
       await runMigrations(urlFor(h, OWNER_ROLE, name));
+    },
+    async bootstrap(options) {
+      await runBootstrap(options ?? {});
     },
     allowAuditViolations(reason) {
       if (reason.trim() === '') throw new Error('allowAuditViolations needs a non-empty reason');
@@ -164,6 +168,26 @@ export async function createTestDatabase(options?: { template?: boolean }): Prom
       if (failure !== undefined) throw failure;
     },
   };
+
+  async function runBootstrap(options: {
+    serialise?: boolean;
+    applicationName?: string;
+  }): Promise<void> {
+    const run = (): Promise<void> =>
+      bootstrap({
+        adminUrl: withApplicationName(urlFor(h, 'postgres', name), options.applicationName),
+        appPassword: h.appPassword,
+        authPassword: h.authPassword,
+        migratingRole: OWNER_ROLE,
+      });
+    // Roles are cluster-wide and bootstrap()'s own lock is per database: test files run in parallel, each with
+    // its own database, so they take turns here (docs/adr/0019-bootstrap-serialisation.md).
+    if (options.serialise === true) {
+      await withClusterBootstrapLock(h, run, options.applicationName);
+    } else {
+      await run();
+    }
+  }
 
   async function dropDatabase(): Promise<void> {
     const dropper = new pg.Client({ connectionString: urlFor(h, 'postgres', 'postgres') });
