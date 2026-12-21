@@ -1,0 +1,558 @@
+# test-stability A: why three unit tests exceed 5 s under a parallel `pnpm test`, and what was done
+Branch fix/test-stability. Machine: 4 CPUs (WSL2), Node v26.15.0, vitest v5.1.2. Every heavy command ran as
+`systemd-run --user --scope -q -p MemoryMax=2G -p MemorySwapMax=0 <command>`; docker-desktop with 2 long-lived containers
+was running throughout (plus 1 Postgres container per integration package while a run was in progress: 3 more).
+Raw console output was saved to a scratch directory and copied here with home paths replaced by <repo>/<home>.
+
+LOAD CONDITIONS PER RUN. "recorded" = the script printed loadavg, free memory, container count and the top processes
+just before the run. "not recorded" = I did not capture them before that run; the idle readings taken minutes earlier
+(loadavg 0.08 to 0.30, ~4.9 GB free, 2 containers, only the Claude Code session and docker-desktop busy) are the only
+evidence. Only the sections that say "recorded" can be compared on load.
+
+====================================================================================================
+1. Each test ALONE, 5 runs each (old = the committed t-memo.test.ts recreated temporarily as t-memo-old.test.ts; new = this branch). Conditions recorded before every run.
+====================================================================================================
+
+
+### stats src/distributions/t-memo-old.test.ts run 1/5  loadavg=1.27,3.46,2.34 freeMemMB=4926 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND | 50.0 52216 node-MainThread |  3.1 569804 MainThread |  1.1 259572 claude]
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 740ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 818ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 497ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 532ms
+Test Files  1 passed (1)
+Tests  4 passed (4)
+Duration  2.81s (tests 95%, import 2%, transform 2%)
+
+### stats src/distributions/t-memo-old.test.ts run 2/5  loadavg=1.25,3.42,2.33 freeMemMB=4844 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569804 MainThread |  1.1 256920 claude |  0.6 32784 docker-desktop-]
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 642ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 801ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 505ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 515ms
+Test Files  1 passed (1)
+Tests  4 passed (4)
+Duration  2.59s (tests 98%, import 2%, transform 1%)
+
+### stats src/distributions/t-memo-old.test.ts run 3/5  loadavg=1.25,3.42,2.33 freeMemMB=4782 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569804 MainThread |  1.1 256924 claude |  0.6 32844 docker-desktop-]
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 665ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 808ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 505ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 521ms
+Test Files  1 passed (1)
+Tests  4 passed (4)
+Duration  2.62s (tests 98%, import 2%, transform 1%)
+
+### stats src/distributions/t-memo-old.test.ts run 4/5  loadavg=1.23,3.38,2.32 freeMemMB=4725 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569804 MainThread |  1.1 256912 claude |  0.6 32892 docker-desktop-]
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 639ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 844ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 501ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 519ms
+Test Files  1 passed (1)
+Tests  4 passed (4)
+Duration  2.63s (tests 98%, import 2%, transform 1%)
+
+### stats src/distributions/t-memo-old.test.ts run 5/5  loadavg=1.23,3.38,2.32 freeMemMB=4760 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569812 MainThread |  1.1 257468 claude |  0.6 32892 docker-desktop-]
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 638ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 815ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 497ms
+✓ src/distributions/t-memo-old.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 510ms
+Test Files  1 passed (1)
+Tests  4 passed (4)
+Duration  2.59s (tests 98%, import 2%, transform 1%)
+
+### stats src/distributions/t-memo.test.ts run 1/5  loadavg=1.21,3.34,2.32 freeMemMB=4792 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569816 MainThread |  1.1 257500 claude |  0.6 32892 docker-desktop-]
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 274ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 270ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 248ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 259ms
+Test Files  1 passed (1)
+Tests  4 passed (4)
+Duration  1.21s (tests 92%, import 4%, transform 3%)
+
+### stats src/distributions/t-memo.test.ts run 2/5  loadavg=1.21,3.34,2.32 freeMemMB=4754 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569816 MainThread |  1.1 257504 claude |  0.6 32892 docker-desktop-]
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 291ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 281ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 250ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 258ms
+Test Files  1 passed (1)
+Tests  4 passed (4)
+Duration  1.21s (tests 95%, import 4%, transform 1%)
+
+### stats src/distributions/t-memo.test.ts run 3/5  loadavg=1.20,3.30,2.31 freeMemMB=4703 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569816 MainThread |  1.1 257504 claude |  0.6 32892 docker-desktop-]
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 274ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 278ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 249ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 262ms
+Test Files  1 passed (1)
+Tests  4 passed (4)
+Duration  1.20s (tests 94%, import 4%, transform 2%)
+
+### stats src/distributions/t-memo.test.ts run 4/5  loadavg=1.20,3.30,2.31 freeMemMB=4674 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569816 MainThread |  1.1 256980 claude |  0.6 32892 docker-desktop-]
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 275ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 271ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 249ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 260ms
+Test Files  1 passed (1)
+Tests  4 passed (4)
+Duration  1.18s (tests 95%, import 4%, transform 1%)
+
+### stats src/distributions/t-memo.test.ts run 5/5  loadavg=1.20,3.30,2.31 freeMemMB=4682 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569816 MainThread |  1.1 256464 claude |  0.6 32904 docker-desktop-]
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 279ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 267ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 253ms
+✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 260ms
+Test Files  1 passed (1)
+Tests  4 passed (4)
+Duration  1.19s (tests 95%, import 4%, transform 1%)
+
+### core src/schemas.test.ts run 1/5  loadavg=1.20,3.30,2.31 freeMemMB=4678 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569816 MainThread |  1.1 256468 claude |  0.6 32904 docker-desktop-]
+✓ src/schemas.test.ts > enums > match the values the spec and migration 0001 define 1ms
+✓ src/schemas.test.ts > enums > Zod enums accept exactly the listed values 0ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts ordinary JSON 1ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > rejects non-JSON values 0ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts nesting at the depth limit and rejects one level deeper (cleanly, no stack overflow) 5ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > rejects canonical JSON over the byte limit and accepts one at it 6ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > counts bytes, not characters 1ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 192ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > measures the jsonb text form too: small compact JSON with huge printed numbers is refused 10ms
+✓ src/schemas.test.ts > gatePolicySchema > defaults to schema_version 1 and neutral 1ms
+✓ src/schemas.test.ts > gatePolicySchema > accepts block and rejects unknown values and unknown keys (M5 fields do not exist yet) 0ms
+✓ src/schemas.test.ts > caseCheckSchema > defaults params to {} and requires name and kind 1ms
+✓ src/schemas.test.ts > tagsSchema > sorts and de-duplicates 0ms
+✓ src/schemas.test.ts > tagsSchema > rejects empty, oversized and too many tags 0ms
+✓ src/schemas.test.ts > agentConfigSchema > defaults params and tools; requires prompt and model; rejects unknown keys 1ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema rejects NUL in a value, a nested value and a key 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema rejects a lone surrogate in a value, a nested value and a key 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema still accepts hostile-but-legal text 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > tags, check specs and agent config reject NUL 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > tags, check specs and agent config reject a lone surrogate 0ms
+Test Files  1 passed (1)
+Tests  20 passed (20)
+Duration  356ms (tests 76%, import 12%, transform 11%, worker 1%)
+
+### core src/schemas.test.ts run 2/5  loadavg=1.18,3.27,2.30 freeMemMB=4756 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569816 MainThread |  1.1 256464 claude |  0.6 32908 docker-desktop-]
+✓ src/schemas.test.ts > enums > match the values the spec and migration 0001 define 1ms
+✓ src/schemas.test.ts > enums > Zod enums accept exactly the listed values 0ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts ordinary JSON 1ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > rejects non-JSON values 0ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts nesting at the depth limit and rejects one level deeper (cleanly, no stack overflow) 5ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > rejects canonical JSON over the byte limit and accepts one at it 6ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > counts bytes, not characters 1ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 162ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > measures the jsonb text form too: small compact JSON with huge printed numbers is refused 9ms
+✓ src/schemas.test.ts > gatePolicySchema > defaults to schema_version 1 and neutral 1ms
+✓ src/schemas.test.ts > gatePolicySchema > accepts block and rejects unknown values and unknown keys (M5 fields do not exist yet) 0ms
+✓ src/schemas.test.ts > caseCheckSchema > defaults params to {} and requires name and kind 1ms
+✓ src/schemas.test.ts > tagsSchema > sorts and de-duplicates 0ms
+✓ src/schemas.test.ts > tagsSchema > rejects empty, oversized and too many tags 0ms
+✓ src/schemas.test.ts > agentConfigSchema > defaults params and tools; requires prompt and model; rejects unknown keys 1ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema rejects NUL in a value, a nested value and a key 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema rejects a lone surrogate in a value, a nested value and a key 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema still accepts hostile-but-legal text 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > tags, check specs and agent config reject NUL 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > tags, check specs and agent config reject a lone surrogate 0ms
+Test Files  1 passed (1)
+Tests  20 passed (20)
+Duration  311ms (tests 79%, import 16%, transform 3%, worker 1%)
+
+### core src/schemas.test.ts run 3/5  loadavg=1.18,3.27,2.30 freeMemMB=4788 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569816 MainThread |  1.1 256464 claude |  0.6 32912 docker-desktop-]
+✓ src/schemas.test.ts > enums > match the values the spec and migration 0001 define 1ms
+✓ src/schemas.test.ts > enums > Zod enums accept exactly the listed values 0ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts ordinary JSON 1ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > rejects non-JSON values 0ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts nesting at the depth limit and rejects one level deeper (cleanly, no stack overflow) 6ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > rejects canonical JSON over the byte limit and accepts one at it 6ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > counts bytes, not characters 1ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 173ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > measures the jsonb text form too: small compact JSON with huge printed numbers is refused 9ms
+✓ src/schemas.test.ts > gatePolicySchema > defaults to schema_version 1 and neutral 1ms
+✓ src/schemas.test.ts > gatePolicySchema > accepts block and rejects unknown values and unknown keys (M5 fields do not exist yet) 0ms
+✓ src/schemas.test.ts > caseCheckSchema > defaults params to {} and requires name and kind 1ms
+✓ src/schemas.test.ts > tagsSchema > sorts and de-duplicates 0ms
+✓ src/schemas.test.ts > tagsSchema > rejects empty, oversized and too many tags 0ms
+✓ src/schemas.test.ts > agentConfigSchema > defaults params and tools; requires prompt and model; rejects unknown keys 1ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema rejects NUL in a value, a nested value and a key 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema rejects a lone surrogate in a value, a nested value and a key 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema still accepts hostile-but-legal text 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > tags, check specs and agent config reject NUL 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > tags, check specs and agent config reject a lone surrogate 0ms
+Test Files  1 passed (1)
+Tests  20 passed (20)
+Duration  315ms (tests 82%, import 14%, transform 3%, worker 1%)
+
+### core src/schemas.test.ts run 4/5  loadavg=1.18,3.27,2.30 freeMemMB=4684 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569816 MainThread |  1.1 256464 claude |  0.6 32912 docker-desktop-]
+✓ src/schemas.test.ts > enums > match the values the spec and migration 0001 define 1ms
+✓ src/schemas.test.ts > enums > Zod enums accept exactly the listed values 1ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts ordinary JSON 1ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > rejects non-JSON values 0ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts nesting at the depth limit and rejects one level deeper (cleanly, no stack overflow) 6ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > rejects canonical JSON over the byte limit and accepts one at it 6ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > counts bytes, not characters 1ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 179ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > measures the jsonb text form too: small compact JSON with huge printed numbers is refused 9ms
+✓ src/schemas.test.ts > gatePolicySchema > defaults to schema_version 1 and neutral 1ms
+✓ src/schemas.test.ts > gatePolicySchema > accepts block and rejects unknown values and unknown keys (M5 fields do not exist yet) 0ms
+✓ src/schemas.test.ts > caseCheckSchema > defaults params to {} and requires name and kind 1ms
+✓ src/schemas.test.ts > tagsSchema > sorts and de-duplicates 0ms
+✓ src/schemas.test.ts > tagsSchema > rejects empty, oversized and too many tags 0ms
+✓ src/schemas.test.ts > agentConfigSchema > defaults params and tools; requires prompt and model; rejects unknown keys 1ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema rejects NUL in a value, a nested value and a key 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema rejects a lone surrogate in a value, a nested value and a key 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema still accepts hostile-but-legal text 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > tags, check specs and agent config reject NUL 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > tags, check specs and agent config reject a lone surrogate 0ms
+Test Files  1 passed (1)
+Tests  20 passed (20)
+Duration  314ms (tests 82%, import 14%, transform 3%, worker 1%)
+
+### core src/schemas.test.ts run 5/5  loadavg=1.18,3.27,2.30 freeMemMB=4710 cpus=4 dockerContainers=2 top=[%CPU   RSS COMMAND |  3.1 569816 MainThread |  1.1 256464 claude |  0.6 32948 docker-desktop-]
+✓ src/schemas.test.ts > enums > match the values the spec and migration 0001 define 1ms
+✓ src/schemas.test.ts > enums > Zod enums accept exactly the listed values 0ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts ordinary JSON 1ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > rejects non-JSON values 0ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts nesting at the depth limit and rejects one level deeper (cleanly, no stack overflow) 5ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > rejects canonical JSON over the byte limit and accepts one at it 6ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > counts bytes, not characters 1ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 185ms
+✓ src/schemas.test.ts > boundedJsonSchema (untrusted jsonb input) > measures the jsonb text form too: small compact JSON with huge printed numbers is refused 10ms
+✓ src/schemas.test.ts > gatePolicySchema > defaults to schema_version 1 and neutral 1ms
+✓ src/schemas.test.ts > gatePolicySchema > accepts block and rejects unknown values and unknown keys (M5 fields do not exist yet) 0ms
+✓ src/schemas.test.ts > caseCheckSchema > defaults params to {} and requires name and kind 1ms
+✓ src/schemas.test.ts > tagsSchema > sorts and de-duplicates 0ms
+✓ src/schemas.test.ts > tagsSchema > rejects empty, oversized and too many tags 0ms
+✓ src/schemas.test.ts > agentConfigSchema > defaults params and tools; requires prompt and model; rejects unknown keys 1ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema rejects NUL in a value, a nested value and a key 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema rejects a lone surrogate in a value, a nested value and a key 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > boundedJsonSchema still accepts hostile-but-legal text 0ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > tags, check specs and agent config reject NUL 1ms
+✓ src/schemas.test.ts > well-formed text is enforced wherever a string can reach the database > tags, check specs and agent config reject a lone surrogate 0ms
+Test Files  1 passed (1)
+Tests  20 passed (20)
+Duration  326ms (tests 83%, import 13%, transform 3%, worker 1%)
+
+
+====================================================================================================
+2. Cost probe, built dist, no vitest: wall vs CPU vs GC for the exact workloads. IDLE machine (conditions in its header line).
+====================================================================================================
+
+# idle: node v26.15.0, load1=1.62 running/total=2/562
+idle r1 | core: 1 MiB zeros (boundedJsonSchema.safeParse) | wall 115 ms | cpu 156 ms | gc 0 ms | involuntary ctx switches 25 | maxRSS 243 MB | load1=1.62 running/total=1/562
+idle r1 | stats test1: 3600 casesNeeded | wall 620 ms | cpu 638 ms | gc 0 ms | involuntary ctx switches 11 | maxRSS 249 MB | load1=1.62 running/total=1/562
+idle r1 | stats test2: 3*MAX integer df | wall 772 ms | cpu 777 ms | gc 0 ms | involuntary ctx switches 4 | maxRSS 252 MB | load1=1.57 running/total=1/561
+idle r1 | stats test4: 2*MAX fractional df | wall 480 ms | cpu 481 ms | gc 0 ms | involuntary ctx switches 1 | maxRSS 254 MB | load1=1.57 running/total=1/561
+idle r2 | core: 1 MiB zeros (boundedJsonSchema.safeParse) | wall 120 ms | cpu 177 ms | gc 0 ms | involuntary ctx switches 17 | maxRSS 299 MB | load1=1.57 running/total=1/561
+idle r2 | stats test1: 3600 casesNeeded | wall 621 ms | cpu 628 ms | gc 0 ms | involuntary ctx switches 17 | maxRSS 299 MB | load1=1.57 running/total=1/561
+idle r2 | stats test2: 3*MAX integer df | wall 778 ms | cpu 783 ms | gc 0 ms | involuntary ctx switches 5 | maxRSS 299 MB | load1=1.57 running/total=1/561
+idle r2 | stats test4: 2*MAX fractional df | wall 481 ms | cpu 485 ms | gc 0 ms | involuntary ctx switches 1 | maxRSS 299 MB | load1=1.57 running/total=1/561
+idle r3 | core: 1 MiB zeros (boundedJsonSchema.safeParse) | wall 105 ms | cpu 146 ms | gc 0 ms | involuntary ctx switches 6 | maxRSS 363 MB | load1=1.57 running/total=1/561
+idle r3 | stats test1: 3600 casesNeeded | wall 616 ms | cpu 620 ms | gc 0 ms | involuntary ctx switches 11 | maxRSS 364 MB | load1=1.57 running/total=1/561
+idle r3 | stats test2: 3*MAX integer df | wall 768 ms | cpu 771 ms | gc 0 ms | involuntary ctx switches 4 | maxRSS 366 MB | load1=1.57 running/total=1/561
+idle r3 | stats test4: 2*MAX fractional df | wall 470 ms | cpu 472 ms | gc 0 ms | involuntary ctx switches 3 | maxRSS 367 MB | load1=1.52 running/total=1/561
+idle uncached tQuantile df=10: 48 us/call
+idle uncached tQuantile df=1000: 33 us/call
+idle uncached tQuantile df=8000: 31 us/call
+idle uncached tQuantile df=24000: 30 us/call
+
+
+====================================================================================================
+3. Cost probe while the full `pnpm test --force` ran at the same time (post-change code; the probe itself is an extra CPU-bound process). load1 and runnable/total threads are printed on every line.
+====================================================================================================
+
+# final-run4-probe-probe: node v26.15.0, load1=7.00 running/total=3/586
+final-run4-probe-probe r1 | core: 1 MiB zeros (boundedJsonSchema.safeParse) | wall 193 ms | cpu 233 ms | gc 0 ms | involuntary ctx switches 105 | maxRSS 241 MB | load1=7.00 running/total=5/616
+final-run4-probe-probe r1 | stats test1: 3600 casesNeeded | wall 972 ms | cpu 984 ms | gc 0 ms | involuntary ctx switches 92 | maxRSS 246 MB | load1=7.00 running/total=11/696
+final-run4-probe-probe r1 | stats test2: 3*MAX integer df | wall 1109 ms | cpu 1108 ms | gc 0 ms | involuntary ctx switches 34 | maxRSS 249 MB | load1=7.00 running/total=16/806
+final-run4-probe-probe r1 | stats test4: 2*MAX fractional df | wall 787 ms | cpu 768 ms | gc 0 ms | involuntary ctx switches 105 | maxRSS 251 MB | load1=7.00 running/total=19/807
+final-run4-probe-probe r2 | core: 1 MiB zeros (boundedJsonSchema.safeParse) | wall 186 ms | cpu 232 ms | gc 0 ms | involuntary ctx switches 44 | maxRSS 292 MB | load1=7.00 running/total=16/806
+final-run4-probe-probe r2 | stats test1: 3600 casesNeeded | wall 1151 ms | cpu 979 ms | gc 0 ms | involuntary ctx switches 1618 | maxRSS 292 MB | load1=7.80 running/total=18/812
+final-run4-probe-probe r2 | stats test2: 3*MAX integer df | wall 1468 ms | cpu 1187 ms | gc 0 ms | involuntary ctx switches 1988 | maxRSS 292 MB | load1=7.80 running/total=16/848
+final-run4-probe-probe r2 | stats test4: 2*MAX fractional df | wall 836 ms | cpu 722 ms | gc 0 ms | involuntary ctx switches 1088 | maxRSS 292 MB | load1=7.80 running/total=19/861
+final-run4-probe-probe r3 | core: 1 MiB zeros (boundedJsonSchema.safeParse) | wall 141 ms | cpu 147 ms | gc 0 ms | involuntary ctx switches 24 | maxRSS 371 MB | load1=7.80 running/total=18/861
+final-run4-probe-probe r3 | stats test1: 3600 casesNeeded | wall 1078 ms | cpu 1002 ms | gc 0 ms | involuntary ctx switches 1247 | maxRSS 373 MB | load1=7.80 running/total=23/888
+final-run4-probe-probe r3 | stats test2: 3*MAX integer df | wall 1775 ms | cpu 1282 ms | gc 0 ms | involuntary ctx switches 2496 | maxRSS 375 MB | load1=8.70 running/total=21/960
+final-run4-probe-probe r3 | stats test4: 2*MAX fractional df | wall 1223 ms | cpu 724 ms | gc 0 ms | involuntary ctx switches 1839 | maxRSS 376 MB | load1=8.70 running/total=16/901
+final-run4-probe-probe r4 | core: 1 MiB zeros (boundedJsonSchema.safeParse) | wall 344 ms | cpu 230 ms | gc 0 ms | involuntary ctx switches 916 | maxRSS 440 MB | load1=8.70 running/total=16/942
+final-run4-probe-probe r4 | stats test1: 3600 casesNeeded | wall 1110 ms | cpu 903 ms | gc 0 ms | involuntary ctx switches 570 | maxRSS 440 MB | load1=8.70 running/total=21/951
+final-run4-probe-probe r4 | stats test2: 3*MAX integer df | wall 1761 ms | cpu 1230 ms | gc 0 ms | involuntary ctx switches 832 | maxRSS 440 MB | load1=9.44 running/total=13/944
+final-run4-probe-probe r4 | stats test4: 2*MAX fractional df | wall 1197 ms | cpu 758 ms | gc 0 ms | involuntary ctx switches 1527 | maxRSS 440 MB | load1=9.44 running/total=28/1027
+final-run4-probe-probe r5 | core: 1 MiB zeros (boundedJsonSchema.safeParse) | wall 478 ms | cpu 277 ms | gc 0 ms | involuntary ctx switches 165 | maxRSS 440 MB | load1=9.44 running/total=23/977
+final-run4-probe-probe r5 | stats test1: 3600 casesNeeded | wall 1314 ms | cpu 946 ms | gc 0 ms | involuntary ctx switches 1554 | maxRSS 440 MB | load1=9.44 running/total=21/979
+final-run4-probe-probe r5 | stats test2: 3*MAX integer df | wall 1683 ms | cpu 1169 ms | gc 0 ms | involuntary ctx switches 1861 | maxRSS 440 MB | load1=9.44 running/total=20/996
+final-run4-probe-probe r5 | stats test4: 2*MAX fractional df | wall 771 ms | cpu 684 ms | gc 0 ms | involuntary ctx switches 628 | maxRSS 440 MB | load1=10.05 running/total=23/971
+final-run4-probe-probe uncached tQuantile df=10: 65 us/call
+final-run4-probe-probe uncached tQuantile df=1000: 47 us/call
+final-run4-probe-probe uncached tQuantile df=8000: 54 us/call
+final-run4-probe-probe uncached tQuantile df=24000: 97 us/call
+
+
+====================================================================================================
+4. BASELINE (unchanged code), default turbo concurrency. conditions: NOT recorded for runs 1 to 3 and the probe-load run (see header). vmstat 1 was recording during run 1 (below).
+====================================================================================================
+
+--- baseline run 1 (stdout of the command)
+@driftguard/core:test:unit:      ✓ accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 524ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many analyses with fractional df, as casesNeeded makes them 3225ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many distinct integer df 4978ms
+@driftguard/stats:test:unit:      ✓ a repeated call is served from the memo (no growth) and the bound never changes a value 1886ms
+@driftguard/stats:test:unit:      ✓ casesNeeded is unchanged by eviction 3940ms
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 962ms
+ Tasks:    11 successful, 11 total
+  Time:    37.406s 
+--- baseline run 2
+@driftguard/core:test:unit:      ✓ accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 338ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many analyses with fractional df, as casesNeeded makes them 2682ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many distinct integer df 3371ms
+@driftguard/stats:test:unit:      ✓ a repeated call is served from the memo (no growth) and the bound never changes a value 2078ms
+@driftguard/stats:test:unit:      ✓ casesNeeded is unchanged by eviction 1765ms
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 2061ms
+ Tasks:    11 successful, 11 total
+  Time:    36.582s 
+--- baseline run 3
+@driftguard/core:test:unit:      ✓ accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 541ms
+@driftguard/db:test:unit:      ✓ rejects: import { Pool } from 'pg'; 411ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many analyses with fractional df, as casesNeeded makes them 3187ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many distinct integer df 3893ms
+@driftguard/stats:test:unit:      ✓ a repeated call is served from the memo (no growth) and the bound never changes a value 2117ms
+@driftguard/stats:test:unit:      ✓ casesNeeded is unchanged by eviction 3710ms
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1545ms
+ Tasks:    11 successful, 11 total
+  Time:    37.172s 
+--- baseline run 4: same command, WITH the cost probe running at the same time (5 repetitions). It FAILED. Full log: test-stability-baseline-probe-load-run.txt
+@driftguard/core:test:unit:      ✓ accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 745ms
+@driftguard/db:test:unit:      ✓ rejects: import { Pool } from 'pg'; 395ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many analyses with fractional df, as casesNeeded makes them 4493ms
+@driftguard/stats:test:unit:      × stays within its bound over many distinct integer df 5966ms
+@driftguard/stats:test:unit:      ✓ a repeated call is served from the memo (no growth) and the bound never changes a value 3713ms
+@driftguard/stats:test:unit:      ✓ casesNeeded is unchanged by eviction 3746ms
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1105ms
+@driftguard/stats:test:unit:  FAIL  src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df
+@driftguard/stats:test:unit: TestTimeoutError: Test timed out in 5000ms.
+@driftguard/stats:test:unit:      22|   it('stays within its bound over many distinct integer df', () => {
+ Tasks:    8 successful, 11 total
+  Time:    37.509s 
+Failed:    @driftguard/stats#test:unit
+
+====================================================================================================
+5. vmstat 1 during baseline run 1 (first 42 samples; run 1 took 37 s). r = runnable threads, 4 CPUs; us+sy = CPU busy; id = idle
+====================================================================================================
+
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 0  0    520 1548748 238784 3334928    0    0   745  1115 1690    8  8  4 88  0  0  0
+ 0  0    520 1548668 238792 3335000    0    0     0    96 1574 2770  2  1 96  1  0  0
+22  0    520 1215540 238796 3335156    0    0   208    40 3956 19383 68 13 18  0  0  0
+25  0    520 1055372 238796 3335156    0    0    84    24 2118 17688 85 15  1  0  0  0
+23  0    520 995428 238888 3336168    0    0     4  1812 8806 34377 82 18  1  0  0  0
+28  0    520 823660 238972 3374680    0    0     0  1680 11330 37046 78 20  1  0  0  0
+22  1    520 689368 238992 3378304    0    0    52 39836 10906 32959 74 25  1  0  0  0
+35  0    520 493448 239296 3397288    0    0     0 17056 11382 34542 75 25  1  0  0  0
+23  0    520 380448 239380 3455744    0    0     0  5572 13159 38927 68 31  1  0  0  0
+27  0    520 298348 239404 3457808    0    0    36 40504 8246 23058 58 41  1  0  0  0
+23  0    520 245116 239484 3481876    0    0     0   492 12278 36279 75 24  1  0  0  0
+12  0    520 409112 239748 3548564    0    0    16 48952 10192 32933 78 20  1  0  0  0
+25  0    520 164424 240396 3568868    0    0    68 40316 10090 32509 82 16  0  1  0  0
+16  0    520  77192 240168 3555340    0    0     8 22820 11993 39600 76 23  1  0  0  0
+28  0    520  79760 239944 3422176    0    0  1276 51916 12258 36700 71 28  1  0  0  0
+19  0    520 117904 240020 3374032    0    0  2374 13824 12362 36107 78 22  1  0  0  0
+16  1    528 103200 239892 3357184    0    8  2988 36052 12703 38137 76 22  1  1  0  0
+11  0    528  89968 240356 3405012    0    0   300 21948 12287 38528 82 17  1  0  0  0
+15  0    528 186776 240616 3424348    0    0    80 20560 8415 24739 82 17  1  0  0  0
+14  0    528 363356 241168 3436792    0    0   244 43432 8055 25653 80 19  1  0  0  0
+ 8  0    528 218112 241572 3487684    0    0    76 53836 8437 22471 81 18  1  1  0  0
+10  0    528 179696 241984 3493392    0    0     0 33520 10345 28677 82 17  1  0  0  0
+ 9  0    528 348568 242716 3506888    0    0    60 57092 11644 31577 78 19  2  1  0  0
+ 6  0    528 533340 243728 3474124    0    0     0 51176 14994 42948 71 23  5  1  0  0
+ 6  0    528 349920 243952 3480532    0    0    20 21300 12022 34460 73 22  3  1  0  0
+14  0    528 290468 244632 3494728    0    0    24 35928 10880 30753 69 25  4  2  0  0
+ 8  0    528 456000 244852 3479424    0    0     0 20568 8469 25004 75 21  3  1  0  0
+13  0    528 491472 245116 3485520    0    0    76 28860 17368 48303 76 18  6  1  0  0
+ 8  0    528 384892 245184 3493540    0    0     0 11100 17684 53754 71 21  8  0  0  0
+13  0    528 462144 245516 3471700    0    0     0 21360 16278 45507 69 21  9  1  0  0
+ 7  0    528 527828 245780 3472948    0    0     0 44660 14835 37220 76 20  4  1  0  0
+11  0    528 450892 245956 3481576    0    0    32 21256 10152 33284 80 18  2  0  0  0
+ 8  0    528 555124 246416 3441104    0    0     0 45312 12665 37013 77 20  3  1  0  0
+20  1    528 1027760 246884 3374652    0    0   324 44960 14094 41138 68 24  7  1  0  0
+ 7  0    528 1005096 247748 3377264    0    0     0 42752 9702 28133 68 23  6  2  0  0
+12  0    528 1181340 248184 3409352    0    0     8 67160 12738 33457 65 23  7  4  0  0
+ 5  0    528 1150516 248676 3398528    0    0    16 45792 10627 29334 64 25  9  2  0  0
+ 1  0    528 1495604 249360 3253592    0    0  3532 40328 14111 30863 32 18 47  3  0  0
+ 1  0    528 1491532 249440 3253432    0    0     0  5468 6143 11967 27 14 58  1  0  0
+ 0  0    528 1920676 249668 3119432    0    0   116  2392 7867 16186  9  8 82  1  0  0
+
+====================================================================================================
+6. BASELINE with `--concurrency=4` (turbo runs 4 tasks at a time instead of 10; alternative root-cause fix, NOT applied: turbo.json untouched). conditions: not recorded.
+====================================================================================================
+
+--- concurrency=4 run 1
+@driftguard/core:test:unit:      ✓ accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 486ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many analyses with fractional df, as casesNeeded makes them 2696ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many distinct integer df 3335ms
+@driftguard/stats:test:unit:      ✓ a repeated call is served from the memo (no growth) and the bound never changes a value 2073ms
+@driftguard/stats:test:unit:      ✓ casesNeeded is unchanged by eviction 2314ms
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1513ms
+ Tasks:    11 successful, 11 total
+  Time:    37.989s 
+--- concurrency=4 run 2
+@driftguard/core:test:unit:      ✓ accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 507ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many analyses with fractional df, as casesNeeded makes them 2364ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many distinct integer df 3724ms
+@driftguard/stats:test:unit:      ✓ a repeated call is served from the memo (no growth) and the bound never changes a value 1375ms
+@driftguard/stats:test:unit:      ✓ casesNeeded is unchanged by eviction 1978ms
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1683ms
+ Tasks:    11 successful, 11 total
+  Time:    37.031s 
+--- concurrency=4 run 3
+@driftguard/core:test:unit:      ✓ accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 547ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many analyses with fractional df, as casesNeeded makes them 2216ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many distinct integer df 3760ms
+@driftguard/stats:test:unit:      ✓ a repeated call is served from the memo (no growth) and the bound never changes a value 1237ms
+@driftguard/stats:test:unit:      ✓ casesNeeded is unchanged by eviction 2000ms
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1549ms
+ Tasks:    11 successful, 11 total
+  Time:    38.635s 
+
+====================================================================================================
+7. AFTER the change (t-memo stops at the first eviction; explicit 11 s timeouts), default turbo concurrency, 3 runs + 1 run with the probe. Conditions RECORDED (header line of each; full logs: test-stability-run1.txt .. run4-probe.txt).
+====================================================================================================
+
+--- final-run1
+@driftguard/core:test:unit:      ✓ accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 697ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many analyses with fractional df, as casesNeeded makes them 1121ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many distinct integer df 904ms
+@driftguard/stats:test:unit:      ✓ a repeated call is served from the memo (no growth) and the bound never changes a value 1076ms
+@driftguard/stats:test:unit:      ✓ casesNeeded is unchanged by eviction 1494ms
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1790ms
+@driftguard/db:test:integration:    ✓ bootstrap under concurrency (3)
+@driftguard/db:test:integration:      ✓ (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 316ms
+@driftguard/db:test:integration:      ✓ (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 771ms
+@driftguard/db:test:integration:      ✓ (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 340ms
+ Tasks:    11 successful, 11 total
+  Time:    37.253s 
+--- final-run2
+@driftguard/core:test:unit:      ✓ accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 761ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many analyses with fractional df, as casesNeeded makes them 1202ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many distinct integer df 1034ms
+@driftguard/stats:test:unit:      ✓ a repeated call is served from the memo (no growth) and the bound never changes a value 563ms
+@driftguard/stats:test:unit:      ✓ casesNeeded is unchanged by eviction 635ms
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 2134ms
+@driftguard/db:test:integration:    ✓ bootstrap under concurrency (3)
+@driftguard/db:test:integration:      ✓ (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 663ms
+@driftguard/db:test:integration:      ✓ (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 689ms
+@driftguard/db:test:integration:      ✓ (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 567ms
+ Tasks:    11 successful, 11 total
+  Time:    37.821s 
+--- final-run3
+@driftguard/core:test:unit:      ✓ accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 580ms
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1686ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many analyses with fractional df, as casesNeeded makes them 1535ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many distinct integer df 1595ms
+@driftguard/stats:test:unit:      ✓ a repeated call is served from the memo (no growth) and the bound never changes a value 724ms
+@driftguard/stats:test:unit:      ✓ casesNeeded is unchanged by eviction 796ms
+@driftguard/db:test:integration:    ✓ bootstrap under concurrency (3)
+@driftguard/db:test:integration:      ✓ (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 385ms
+@driftguard/db:test:integration:      ✓ (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 513ms
+@driftguard/db:test:integration:      ✓ (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 679ms
+ Tasks:    11 successful, 11 total
+  Time:    36.456s 
+--- final-run4-probe
+@driftguard/core:test:unit:      ✓ accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 656ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many analyses with fractional df, as casesNeeded makes them 1924ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many distinct integer df 985ms
+@driftguard/stats:test:unit:      ✓ a repeated call is served from the memo (no growth) and the bound never changes a value 1452ms
+@driftguard/stats:test:unit:      ✓ casesNeeded is unchanged by eviction 2481ms
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1399ms
+@driftguard/db:test:integration:    ✓ bootstrap under concurrency (3)
+@driftguard/db:test:integration:      ✓ (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 398ms
+@driftguard/db:test:integration:      ✓ (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 793ms
+@driftguard/db:test:integration:      ✓ (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 994ms
+ Tasks:    11 successful, 11 total
+  Time:    40.726s 
+--- final-run5
+@driftguard/core:test:unit:      ✓ accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 764ms
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1898ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many analyses with fractional df, as casesNeeded makes them 2005ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many distinct integer df 888ms
+@driftguard/stats:test:unit:      ✓ a repeated call is served from the memo (no growth) and the bound never changes a value 823ms
+@driftguard/stats:test:unit:      ✓ casesNeeded is unchanged by eviction 895ms
+@driftguard/db:test:integration:    ✓ bootstrap under concurrency (3)
+@driftguard/db:test:integration:      ✓ (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 569ms
+@driftguard/db:test:integration:      ✓ (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 394ms
+@driftguard/db:test:integration:      ✓ (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 583ms
+ Tasks:    11 successful, 11 total
+  Time:    36.448s 
+
+====================================================================================================
+8. The M2b-1 failures that started this (docs/results/m2b1-verify-run1-core-timeout.txt, ...run2-stats-timeout.txt), for comparison
+====================================================================================================
+
+core 1 MiB test: 5377 ms (FAILED at 5000), 4153 ms in the second run (passed); alone 166 to 204 ms.
+stats t-memo, integer df: 9028 ms (FAILED); fractional df: 12384 ms (FAILED); alone 0.50 to 0.83 s. Whole-run wall time 80 s, against 37 s for every run above.
+
+====================================================================================================
+9. Findings
+====================================================================================================
+
+CAUSE. CPU contention, not more work per test. What supports it, and what does not:
+ - Alone, the slow tests are cheap: core 1 MiB test 162 to 204 ms; old t-memo tests 0.50 to 0.84 s each (section 1).
+ - vmstat during baseline run 1 (section 5): 22 to 35 runnable threads on 4 CPUs for about the first 15 s, CPU idle about 1%.
+   `pnpm test` starts 8 vitest processes at once (turbo's default concurrency is 10 and several tasks are builds), each
+   with one worker per test file ("9 workers spawned"), plus 3 Postgres containers.
+ - Cost probe (sections 2 and 3): GC time is 0 ms in every run; involuntary context switches go from 1 to 13 per workload idle
+   to 61 to 2,524 loaded; CPU time rises 1.0x to 1.8x while wall time rises 1.4x to 2.9x. So both effects are present: the same
+   work runs slower on shared cores (SMT, cache), and the process also waits for a CPU. I did not split the two. The work itself
+   does not grow, and memory is not the cause (maxRSS 243 to 416 MB, no GC).
+ - NOT SUPPORTED, plan assumption that an uncached tQuantile costs more at larger df: in the probe (one process, 200 uncached
+   calls per df) the cost was flat, 30 to 48 us per call idle and 46 to 65 us loaded, at df 10, 1,000, 8,000 and 24,000. The
+   per-call gap between old tests 2 and 4 in the M2b-1 run (366 vs 174 us) is therefore not explained by df. I did not isolate
+   its cause (the two tests ran at different moments of a loaded run).
+ - NOT EXPLAINED: the probe, a single process, saw at most 2.9x wall inflation; vitest saw 2x to 8x in the baseline runs and
+   11x to 28x in the M2b-1 runs (against the alone times of section 1). I did not isolate why (candidates: each vitest file runs in its own worker beside a main
+   thread, eight pools competing, the peak of the load falling inside the test). The contention model fits the direction and
+   the vmstat data; I have not shown it gives the magnitude.
+
+REPRODUCTION. Not by a plain run: 6 baseline runs (3 default, 3 --concurrency=4) all passed; the default ones had 22 ms of
+margin in the worst case (integer-df test 4978 ms of 5000). Adding ONE extra CPU-bound process (the probe) made the 4th
+baseline run fail: integer-df test 5966 ms > 5000 ms. The M2b-1 failures happened when a whole run took 80 s instead of 37 s,
+so the machine was slower then; why was not recorded.
+
+ALTERNATIVE ROOT-CAUSE FIX, `--concurrency=4` (not applied, turbo.json untouched). 3 runs: wall 37.0 to 38.6 s (default 36.6 to
+37.4 s: no faster), worst formerly slow test 3.76 s (margin 25%) against 4.98 s. It lowers the peak load but does not remove the
+dependence on machine load, and it caps every other task too. Its cost on a faster CI machine is unknown (not measured).
+
+DECISIONS.
+ - stats t-memo (4 tests): work the claim does not need was removed. Each test now stops at the first observed eviction
+   instead of filling the 8,192-entry memo 2 to 3 times. Alone: 0.50 to 0.84 s each (sum about 2.5 s) down to 0.25 to 0.29 s
+   each (sum about 1.05 s). The tests got stronger: the size is checked after every call, and a test fails if no eviction
+   happens (sabotage in test-stability-tmemo-sabotage.txt: a memo that never evicts fails all 4; an off-by-one bound, which
+   the old tests could not catch, fails the integer-df test). The claim of the integer-df test is the number of distinct
+   keys, not their size, so df only reaches ~8.2k in the fill; three large-df keys (10k, 20k, 24,576) keep the old range.
+ - core 1 MiB test: NOT reducible. It needs the exact boundary value (524,287 elements = MAX_JSON_BYTES - 1 compact bytes,
+   the worst jsonb-text ratio); a smaller value would stop proving "1 MiB is accepted". Explicit per-test timeout 11,000 ms
+   = ceil(2 x 5.377 s), twice the worst duration ever observed (M2b-1 run 1).
+ - t-memo: the same 11,000 ms, as insurance. It is EXTRAPOLATED, NOT MEASURED under that condition: the worst slowdown seen on
+   the OLD tests (18.6x: 12.4 s vs 0.67 s alone, M2b-1 run) applied to the new alone time (~0.28 s) = about 5.2 s; 2 x 5.2 s =
+   11 s. The machine has not been in that state since, so the post-change runs (worst 2.48 s, with the extra probe running) do
+   not test the extrapolation; they show the margin on the machine as it is today.
+ - No global testTimeout was changed.
+
+MEASURED MARGINS (ms; limit 5,000 for the old default, 11,000 for the new explicit timeouts).
+                                  core 1MiB | tmemo frac-df | tmemo int-df | tmemo repeat | tmemo casesNeeded | whole run
+ baseline default run 1               524   |     3225      |    4978      |    1886      |      3940         |  37.4 s
+ baseline default run 2               338   |     2682      |    3371      |    2078      |      1765         |  36.6 s
+ baseline default run 3               541   |     3187      |    3893      |    2117      |      3710         |  37.2 s
+ baseline default + probe (FAILED)    745   |     4493      |    5966 FAIL |    3713      |      3746         |  37.5 s
+ baseline --concurrency=4 run 1       486   |     2696      |    3335      |    2073      |      2314         |  38.0 s
+ baseline --concurrency=4 run 2       507   |     2364      |    3724      |    1375      |      1978         |  37.0 s
+ baseline --concurrency=4 run 3       547   |     2216      |    3760      |    1237      |      2000         |  38.6 s
+ AFTER default run 1                  697   |     1121      |     904      |    1076      |      1494         |  37.3 s
+ AFTER default run 2                  761   |     1202      |    1034      |     563      |       635         |  37.8 s
+ AFTER default run 3                  580   |     1535      |    1595      |     724      |       796         |  36.5 s
+ AFTER default + probe                656   |     1924      |     985      |    1452      |      2481         |  40.7 s
+ AFTER default run 5 (final tree)     764   |     2005      |     888      |     823      |       895         |  36.4 s
+ (whole-run times are turbo's "Time:" line; the baseline runs measured with the unchanged code, the AFTER runs with this branch.)
+ Worst AFTER duration 2,481 ms: 50% below the old 5 s limit, 77% below 11 s. These are 5 runs on one machine; they show the margin
+ on this machine today, not a guarantee on another one.
+
+SAME FAMILY, NOT CHANGED (CPU-bound tests under the 5 s default that did not fail). Observed here: stats analyze.test "150 seeded
+trials" 0.96 to 2.13 s across the 8 runs above (3.33 s in the M2b-1 run); db unit boundary-lint "rejects: import { Pool }" 0.40 s here
+(2.29 s in the M2b-1 run). They would be the next to fail on a slower machine; they were left alone because none failed.
+
