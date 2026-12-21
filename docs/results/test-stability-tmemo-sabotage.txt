@@ -1,0 +1,30 @@
+# test-stability A2: do the rewritten t-memo tests still bite? Each mutation was applied to packages/stats/src/distributions/t.ts, the tests run, and the file restored (git diff on t.ts is empty).
+
+====================================================================================================
+MUTATION 1: the memo never evicts (`if (quantileMemo.size >= 1e9) quantileMemo.clear()`). All 4 tests fail with a message naming what did not happen.
+====================================================================================================
+
+ × src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 662ms
+   → the memo was never emptied: it is not bounded, or the bound moved: expected null not to be null
+ × src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 826ms
+   → the memo was never emptied: it is not bounded, or the bound moved: expected null not to be null
+ × src/distributions/t-memo.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 491ms
+   → the entry was never pushed out: expected null not to be null
+ × src/distributions/t-memo.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 510ms
+   → the memo was never emptied between the two computations: expected null not to be null
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+
+====================================================================================================
+MUTATION 2: off by one (`size > T_QUANTILE_MEMO_MAX`, so the memo can hold MAX + 1). Caught by the integer-df test, which checks the size after every call. The fractional-df test (several keys per call) does not catch it. The OLD tests could not have caught it: their last size check, after 3 x 8192 inserts, lands at 8188 by arithmetic.
+====================================================================================================
+
+ ✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 278ms
+ × src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 278ms
+   → expected 8193 to be less than or equal to 8192
+ ✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 249ms
+ ✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 263ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)

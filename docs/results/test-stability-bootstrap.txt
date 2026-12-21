@@ -1,0 +1,206 @@
+# test-stability B: the `tuple concurrently updated` race in db bootstrap, reproduced and fixed
+Test file: packages/db/test/integration/bootstrap-concurrency.test.ts (3 cases, deterministic: no sleeps).
+Each stage was run 5 times with `systemd-run ... pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts <file>`.
+Stages 1 and 2 were produced by TEMPORARILY reverting the fix (markers TEMP-STAGE1/2, restored byte for byte, checked with cmp).
+
+Cases: (i) two RAW bootstrap() of the SAME database. (ii) two RAW bootstrap() of DIFFERENT databases (characterisation: must still collide).
+(iii) two bootstraps of DIFFERENT databases through the harness TestDb.bootstrap({ serialise: true }) = the migrations.test vs fk-index-policy.test case.
+
+====================================================================================================
+STAGE 1: no fix. Expected and observed: (i) FAILS, (ii) passes, (iii) FAILS. "+ b: rejected: tuple concurrently updated" is the assertion diff line.
+====================================================================================================
+
+## stage1-no-fix run 1/5 exit=1
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 208ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 212ms
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 190ms
+      Tests  2 failed | 1 passed (3)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
++   "b": "rejected: tuple concurrently updated",
++   "b": "rejected: tuple concurrently updated",
+  × "pnpm recursive exec" failed in <repo>/packages/db
+## stage1-no-fix run 2/5 exit=1
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 215ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 196ms
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 188ms
+      Tests  2 failed | 1 passed (3)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
++   "b": "rejected: tuple concurrently updated",
++   "b": "rejected: tuple concurrently updated",
+  × "pnpm recursive exec" failed in <repo>/packages/db
+## stage1-no-fix run 3/5 exit=1
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 215ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 203ms
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 188ms
+      Tests  2 failed | 1 passed (3)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
++   "b": "rejected: tuple concurrently updated",
++   "b": "rejected: tuple concurrently updated",
+  × "pnpm recursive exec" failed in <repo>/packages/db
+## stage1-no-fix run 4/5 exit=1
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 216ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 200ms
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 207ms
+      Tests  2 failed | 1 passed (3)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
++   "b": "rejected: tuple concurrently updated",
++   "b": "rejected: tuple concurrently updated",
+  × "pnpm recursive exec" failed in <repo>/packages/db
+## stage1-no-fix run 5/5 exit=1
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 211ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 217ms
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 182ms
+      Tests  2 failed | 1 passed (3)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
++   "b": "rejected: tuple concurrently updated",
++   "b": "rejected: tuple concurrently updated",
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+====================================================================================================
+STAGE 2: bootstrap() takes pg_advisory_xact_lock first (B2); harness lock still disabled. Expected and observed: (i) passes, (ii) passes, (iii) FAILS.
+====================================================================================================
+
+## stage2-bootstrap-lock-only run 1/5 exit=1
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 206ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 199ms
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 186ms
+      Tests  1 failed | 2 passed (3)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
++   "b": "rejected: tuple concurrently updated",
+  × "pnpm recursive exec" failed in <repo>/packages/db
+## stage2-bootstrap-lock-only run 2/5 exit=1
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 198ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 226ms
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 191ms
+      Tests  1 failed | 2 passed (3)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
++   "b": "rejected: tuple concurrently updated",
+  × "pnpm recursive exec" failed in <repo>/packages/db
+## stage2-bootstrap-lock-only run 3/5 exit=1
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 210ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 210ms
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 189ms
+      Tests  1 failed | 2 passed (3)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
++   "b": "rejected: tuple concurrently updated",
+  × "pnpm recursive exec" failed in <repo>/packages/db
+## stage2-bootstrap-lock-only run 4/5 exit=1
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 208ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 207ms
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 191ms
+      Tests  1 failed | 2 passed (3)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
++   "b": "rejected: tuple concurrently updated",
+  × "pnpm recursive exec" failed in <repo>/packages/db
+## stage2-bootstrap-lock-only run 5/5 exit=1
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 207ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 198ms
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 189ms
+      Tests  1 failed | 2 passed (3)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
++   "b": "rejected: tuple concurrently updated",
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+====================================================================================================
+STAGE 3: final code (B2 + harness lock). Expected and observed: all 3 pass.
+====================================================================================================
+
+## stage3-final-fix run 1/5 exit=0
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 203ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 205ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 192ms
+      Tests  3 passed (3)
+## stage3-final-fix run 2/5 exit=0
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 220ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 210ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 181ms
+      Tests  3 passed (3)
+## stage3-final-fix run 3/5 exit=0
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 204ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 193ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 179ms
+      Tests  3 passed (3)
+## stage3-final-fix run 4/5 exit=0
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 188ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 195ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 188ms
+      Tests  3 passed (3)
+## stage3-final-fix run 5/5 exit=0
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 188ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 203ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 181ms
+      Tests  3 passed (3)
+
+
+====================================================================================================
+Further runs of the final code, saved only as console output earlier in the session (not files): 5 + 8 + 20 more runs. 32 passed 3/3. ONE run (run 4 of the first 5) exited 1 with "Tests no tests" and its output was NOT captured (the runner filtered it); 28 later runs did not reproduce it. Cause UNKNOWN. "no tests" is what vitest prints when global setup fails (e.g. the Testcontainers Postgres container did not start), but that is a guess, not a finding.
+====================================================================================================
+
+
+====================================================================================================
+TEARDOWN CHECK (amendment 2): a deliberate failure injected after both bootstraps were blocked and the holder was still open (sabotage lines since removed)
+====================================================================================================
+
+First version of the teardown (terminate by application_name only): no hang, no wedged session, but node-postgres emitted an unhandled "Connection terminated unexpectedly" for each terminated bootstrap client:
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 5181ms
+   → SABOTAGE-TEMP: failed assertion with holder open and both bootstraps blocked
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 5206ms
+   → SABOTAGE-TEMP: failed assertion with holder open and both bootstraps blocked
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 5170ms
+   → SABOTAGE-TEMP: failed assertion with holder open and both bootstraps blocked
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+Vitest caught 5 unhandled errors during the test run.
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Duration  18.07s (tests 99%, import 1%)
+Final version (cancel by application_name first, terminate only what survives): only the injected failure is reported:
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 5194ms
+   → SABOTAGE-TEMP: failed assertion with holder open and both bootstraps blocked
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 5208ms
+   → SABOTAGE-TEMP: failed assertion with holder open and both bootstraps blocked
+ × test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 5185ms
+   → SABOTAGE-TEMP: failed assertion with holder open and both bootstraps blocked
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Duration  18.04s (tests 99%, import 1%)
+
+====================================================================================================
+Regression: migrations.test.ts (idempotency + default-privileges assertions at lines 82 to 105), fk-index-policy.test.ts and the new file, run together
+====================================================================================================
+
+
+ RUN  v5.1.2 <repo>/packages/db
+
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 351ms
+ ✓ test/integration/fk-index-policy.test.ts > FK-index policy (run_attempts, results) > every FK is covered by a valid, non-partial btree index led by the FK columns 20ms
+ ✓ test/integration/fk-index-policy.test.ts > FK-index policy (run_attempts, results) > the results(org_id, attempt_id) FK is covered by results_attempt_idx specifically 5ms
+ ✓ test/integration/migrations.test.ts > migrations > the owner role is not a superuser 11ms
+ ✓ test/integration/migrations.test.ts > migrations > apply from empty: the nine tenant and four auth tables exist and every committed migration is recorded 3ms
+ ✓ test/integration/migrations.test.ts > migrations > migration 0003: the three jsonb size CHECKs are validated and use the 1.5 MiB text limit 2ms
+ ✓ test/integration/migrations.test.ts > migrations > re-applying is a no-op 13ms
+ ✓ test/integration/migrations.test.ts > migrations > db:bootstrap is idempotent: running it again changes no role attribute (app and auth role) 65ms
+ ✓ test/integration/migrations.test.ts > migrations > db:bootstrap refuses an empty password for either login role, before connecting 1ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 231ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 183ms
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  06:14:57
+   Duration  3.21s (tests 74%, import 20%, transform 6%)
+
+
+
+====================================================================================================
+Source facts (PostgreSQL 17 REL_17_STABLE, read via raw.githubusercontent.com, quoted by a sub-agent; the AlterRole text was read up to the first ~40,000 of 79,481 characters and get_rolespec_tuple was NOT read)
+====================================================================================================
+
+lockfuncs.c: advisory tag layout "field1: MyDatabaseId ... ensures locks are local to each database";
+  #define SET_LOCKTAG_INT64(tag, key64) SET_LOCKTAG_ADVISORY(tag, MyDatabaseId, (uint32) ((key64) >> 32), (uint32) (key64), 1)
+  pg_advisory_xact_lock_int8: SET_LOCKTAG_INT64(tag, key); (void) LockAcquire(&tag, ExclusiveLock, false, false);
+user.c AlterRole: table_open(AuthIdRelationId, RowExclusiveLock) (relation lock); no LockSharedObject in its body; CatalogTupleUpdate(pg_authid_rel, &tuple->t_self, new_tuple);
+  (contrast: AlterRoleSet calls shdepLockAndCheckObject, DropRole calls LockSharedObject(AuthIdRelationId, roleid, 0, AccessExclusiveLock))
+heapam.c simple_heap_update: heap_update(..., true /* wait for commit */, ...); case TM_Updated: elog(ERROR, "tuple concurrently updated");
