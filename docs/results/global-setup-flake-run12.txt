@@ -1,0 +1,32 @@
+# Source: ~/bc-12-global-setup-flake.txt (saved output of one failed integration run).
+# Transformations: ANSI colour codes removed; the home directory and the repository path replaced by <home> and <repo>. Nothing else changed.
+
+ RUN  v5.1.2 <repo>/packages/db
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: Connection terminated unexpectedly
+ ❯ Connection.<anonymous> ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:204:73
+ ❯ Connection.wrapper node:events:639:12
+ ❯ Connection.emit node:events:514:20
+ ❯ Socket.<anonymous> ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/connection.js:64:12
+ ❯ Socket.emit node:events:514:20
+ ❯ TCP.<anonymous> node:net:362:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  no tests
+      Tests  no tests
+     Errors  1 error
+   Start at  06:36:20
+   Duration  1.80s
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
