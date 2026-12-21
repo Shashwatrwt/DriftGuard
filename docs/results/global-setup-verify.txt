@@ -1,0 +1,159 @@
+fix/global-setup-readiness: verification record (2026-12-21)
+===========================================================
+Scope: the integration test harness (global setup), the pg clients in bootstrap() and runMigrations(), their error
+handling, and the evidence files global-setup-*.txt. Paths shown as <repo>/<home>. Every number below is copied from
+the files named next to it. Nothing here is a claimed fix: see sections 6 and 7.
+
+1. The failure and what is NOT known
+------------------------------------
+Source: docs/results/global-setup-flake-run12.txt (sanitised copy of the saved log of one failed run). The run died in
+global setup, before any test file loaded: "Unhandled Error: Connection terminated unexpectedly" raised at
+pg/lib/client.js:204 from a socket close, "Test Files no tests", 1.80 s. Reported rate: 2 of ~50 runs of one file.
+The log has no step, no client and no port. It does not establish which of the 3 unprotected clients dropped
+(admin client, bootstrap() client, migration client), at which step, or why the socket closed. The cause is not found.
+What the pg source (read, not run) does establish: an UNHANDLED error with this message needs a client that was
+already connected and had no 'error' listener; before connect the error goes to the connect callback.
+
+2. What changed
+---------------
+a. src/pg-steps.ts (new, internal): StepError and createStepGuard(scope). A guard listens for the client's 'error'
+   event, remembers the first connection error and rejects the running step with
+   `<scope>: step "<name>" failed: <message> [code]`, original error kept as `cause`. A statement error the server
+   reported (severity ERROR) passes through unchanged; connection-level errors and FATAL/PANIC are wrapped. The
+   loser of the race gets a no-op catch so it cannot become an unhandled rejection.
+b. bootstrap(): 'error' listener, named steps, ROLLBACK is best effort and skipped once the connection is dead (it
+   used to replace the real error with "not queryable").
+c. runMigrations(): 'error' listener, steps "connect" and "apply migrations". DEVIATION from the plan, found while
+   building the reproduction: it used a one-connection Pool, and drizzle's pool transaction never releases the
+   checked-out client when `begin` fails, so pool.end() waited forever (test M, before: timed out at 30000 ms). It
+   now uses one pg.Client, which drizzle supports. Same connection count (1).
+   Versions this was found on: drizzle-orm 0.45.4 (catalog pin ~0.45.4), pg 8.23.1 (catalog ^8.23.1), pg-pool
+   3.14.0, Node v26.15.0. Basis, so the claim is not stronger than the evidence: (1) read in
+   drizzle-orm/node-postgres/session.js (transaction(), ~lines 180-195): for a Pool, `await tx.execute(sql`begin`)`
+   is outside the try block whose finally calls `session.client.release()`, so a failing `begin` skips the release;
+   (2) read in pg-pool/index.js (_pulseQueue, ~lines 133-143): end() resolves only when `_clients` is empty, and a
+   checked-out client stays in it until released; (3) observed: with the Pool, the "before BEGIN" case hung until the
+   30 s test timeout (global-setup-proxy-before.txt). I did NOT instrument pool.end() to show it was the waiter,
+   so (3) is consistent with (1)+(2) rather than a direct observation of the wait. Another drizzle or pg-pool
+   version may behave differently; re-check before relying on it.
+d. test/harness/readiness.ts: connect + SELECT 1, retrying ONLY ECONNRESET, the exact message "Connection terminated
+   unexpectedly" and SQLSTATE 57P03; 15 s hard deadline (default), backoff 50 ms doubling to 1 s; every retry logged
+   (step, error, attempt, elapsed ms); at the deadline it throws a StepError naming "readiness" with the last error
+   as cause. MITIGATION of a symptom whose cause is unknown.
+e. test/harness/prepare-cluster.ts (new): everything global setup does after the container exists; global-setup.ts is
+   a thin wrapper. Only readiness is retried. CREATE ROLE / CREATE DATABASE / bootstrap / migrate run once (CREATE
+   ROLE is not idempotent). One summary line per run, success or failure, no credentials:
+   `[global-setup] postgres <host>:<port> readiness retries=N; t+ms start=.. ready=.. roles=.. bootstrap=.. migrate=..`
+   plus `; failed at <step>` on failure.
+f. test/harness/drop-proxy.ts + test/integration/connection-drop.test.ts (9 tests): a byte-count TCP proxy in front
+   of the container global setup already starts. No extra container, no sleeps. No test forwards cluster-writing
+   SQL (documented in both files).
+
+3. Deterministic reproduction (the proof of mechanism)
+------------------------------------------------------
+Before the fix: docs/results/global-setup-proxy-before.txt. 8 of 9 tests fail, 3 unhandled errors, exit 1:
+  - B (bootstrap dropped after the handshake): the real error is masked as "Client has encountered a connection
+    error and is not queryable", plus an unhandled "Connection terminated unexpectedly" (the bc-12 signature).
+  - M (runMigrations): one case rejects with "Failed query: CREATE SCHEMA ..." naming no step; the other hangs
+    until the 30 s test timeout, with an unhandled error.
+  - G1/G2/G3: no retries, no step names.
+  - P (proxy self-check) passes: equal handshake boundaries on two calibrations, and a drop at T forwards exactly T.
+After the fix: docs/results/global-setup-proxy-after.txt. 9 of 9 pass, no "Unhandled Errors" section:
+  - connect-time FIN, RST and a synthetic 57P03 on attempt 1 are retried once, each with a logged line
+    ("step "readiness" attempt 1 failed after N ms: ...; retrying in 20 ms"); the admin step that follows then
+    fails ONCE, naming "create owner role" (3 connections in total: the admin step is never retried);
+  - a drop after every handshake is retried until the deadline (7 retry lines, 8 attempts, 2358 ms) and rejects with
+    `global-setup: step "readiness" failed: gave up after 8 attempt(s) ...`;
+  - a synthetic 53300 (too many clients) is NOT retried: 1 connection, no retry line;
+  - bootstrap rejects `bootstrap: step "begin" failed: Connection terminated unexpectedly`; runMigrations rejects
+    `runMigrations: step "apply migrations" failed: ...` for a drop right after the handshake and for a drop
+    derived from the calibration run as "before BEGIN" (no hard-coded round-trip count);
+  - no logged line or rejection message contains a password or "postgres://" (asserted in G1, G2, G3).
+Assertions are load-insensitive: exact byte counts and connection indexes, but only "at least one retry line" and
+"retry lines = attempts - 1" for counts that depend on timing; deadline 3 s, per-test timeout 20 s.
+Teardown check (amendment 5): bootstrap-concurrency.test.ts with a temporary failure injected while the holder
+was open and both bootstraps were blocked (the technique of test-stability-bootstrap.txt): only the 3 injected
+failures were reported and there was NO "Unhandled Errors" section. The injected line was removed afterwards
+(git status shows the file unmodified).
+
+4. Gates
+--------
+pnpm format:check: pass. pnpm lint: pass (after fixing two of my own errors: unbound-method and
+no-unnecessary-condition in pg-steps.ts, dot-notation in the new test). pnpm typecheck: pass.
+Full parallel `pnpm test --force`, under systemd-run MemoryMax=2G MemorySwapMax=0:
+  run 1  FAILED in @driftguard/stats (analyze.test.ts "150 seeded trials ... Test timed out in 5000ms", 5270 ms);
+         turbo aborted, so db integration did not complete in this run. Evidence: global-setup-full-run1.txt.
+  runs 2-4 used `--continue` (an addition to the planned command) so one package's failure cannot hide another's.
+  run 2  stats FAILED (same test, 6905 ms); every other package passed; db integration 32 files / 575 tests.
+  run 3  stats FAILED (same test, 5505 ms); every other package passed; db integration 32 files / 575 tests.
+  run 4  all 11 tasks passed (stats 148 tests, db integration 32 files / 575 tests, api integration 39, auth 15).
+So the full suite was green in 1 of 4 parallel runs. The stats failure is a 5 s default timeout that fires only
+under the parallel 2 GB load: `pnpm --filter @driftguard/stats test:unit` alone passed (12 files, 148 tests, 26.2 s),
+and it passed in run 4. @driftguard/stats depends only on @driftguard/core, which this slice does not touch, so the
+slice cannot have caused it; whether it predates the slice on this machine was NOT measured (no clean-tree run).
+It is the same class as the load timeouts in test-stability-timeouts.txt but a different test; it is out of scope
+here and unfixed.
+Every global setup in runs 1-4 printed `readiness retries=0`: 12 summary lines (db, auth, api x 4 runs).
+
+4.1 Which stats test timed out, and under what conditions (added 2026-12-21 at the owner's request)
+The same single test in runs 1, 2 and 3, and no other stats test:
+  packages/stats/src/analyze.test.ts > invariants > "whenever every difference is >= 0 no method fails, over 150
+  seeded trials (hi >= mean >= 0 > -delta)"; limit 5000 ms (the Vitest default; the file sets no longer timeout)
+    run 1: 5270 ms   run 2: 6905 ms   run 3: 5505 ms   (run 4: passed, so no timeout; duration not extracted)
+  Whole @driftguard/stats task while running in parallel: 78.68 s (run 1), 91.19 s (run 2), 92.65 s (run 3); the
+  same package alone: 26.21 s.
+Did the 80-run loop overlap any full run? No. Timestamps (UTC, 2026-12-21; file modification times of the saved
+outputs and Vitest's own "Start at" lines):
+    run 1  vitest start 07:27:38, output closed 07:28:59
+    run 2  vitest start 07:29:14, output closed 07:30:53
+    stats alone  start 07:36:16 (26 s)
+    run 3  vitest start 07:36:48, output closed 07:38:27
+    run 4  output closed 07:40:14
+    loop   first run finished 07:40:38, last (run 80) finished 07:50:42
+Every job I launched started after the previous one had finished (checked by the background-task completion
+notifications and the times above); the loop started after run 4 ended. So the loop did not distort the full runs.
+What this does NOT show: that the machine was quiet. I did not measure host load, and I cannot see other processes
+(other terminals or editor sessions, other containers) outside my own jobs. A full `pnpm test` is by design a parallel,
+CPU-heavy run inside a 2 GB cgroup; the stats timeout is exactly what that load produces (3 of 4 runs), so the full-run
+evidence was taken under that load, not under quiet conditions.
+
+5. Loop of one small integration file
+-------------------------------------
+docs/results/global-setup-loop.txt: bootstrap-concurrency.test.ts, 80 sequential back-to-back runs (a fresh
+container and global setup each time). 0 of 80 runs failed, 0 unhandled errors, 0 "not bound", and the summed
+"readiness retries=" is 0: all 80 runs print an explicit retries=0.
+
+6. What the numbers can and cannot say
+--------------------------------------
+- Rule of three: 0 failures in N = 80 runs only bounds the true rate below about 3/80 = 3.75% (95% upper bound).
+  That does not exclude a 4% rate. If the true rate were 4%, P(0 failures in 80) = 0.96^80 = about 3.8%, which is
+  weak evidence that the rate during this loop was lower than 4%, but it says nothing about WHY: the reported 2/50
+  is itself uncertain (its 95% interval is wide), and the original loop's machine load is unknown.
+- The mitigation never fired in 92 global setups (80 loop + 12 in the full runs). So these runs give no evidence
+  that the retry works in the real world, and none that it is needed. An absence of failures with 0 retries is
+  what a rare, load-dependent, or already-gone event looks like, as well as what a working mitigation does not look like.
+- The proof of mechanism is the proxy test (section 3): it shows what the code does when the drop happens. It does
+  not show that bc-12 was a connect-time drop; if bc-12 was a mid-step drop, the retry would not have helped and the
+  attribution (step names, the summary line) is what would have identified it.
+- Real-world confirmation can only come from the retry counts: `grep "readiness retries="` over future runs. A
+  nonzero count with a later green run is a retry that mattered; a "failed at <step>" line names the culprit.
+
+7. Not established
+------------------
+- Which client/step dropped in bc-12, and why the socket closed (Docker on WSL2, the server, the proxy-less path).
+- That the readiness retry would have caught bc-12.
+- Any change in the failure rate.
+- Whether the stats timeout (section 4) predates this slice on this machine.
+- The "Port not bound" symptom (2/60 in m1b2a-verify.txt section 4.2) is a different failure inside testcontainers
+  start(); it was not touched here and no mitigation of it exists (see the correction in m1b2a-verify.txt
+  section 8). It did not occur in the 92 setups above. A separate slice is justified only if it recurs.
+- The ~14 other pg Client/Pool sites in the harness and tests still have no 'error' listener (out of scope).
+
+8. Sunset criterion
+-------------------
+If the summed "readiness retries=" stays 0 across the next several weeks of normal runs (suggested: at least 4
+weeks, and the owner should choose the number), REMOVE the readiness retry (harness/readiness.ts, its use in
+prepare-cluster.ts and the G1/G2/G3 tests) and KEEP the attribution (pg-steps.ts, the 'error' listeners, the step
+names, the summary line, tests B and M). Rationale: a retry that never fires is complexity that can mask a real
+fault; attribution costs nothing when it is quiet and is what turns the next failure into a diagnosis. If the
+count is nonzero, keep it, and read the logged errors to decide whether the retried error class is the right one.
