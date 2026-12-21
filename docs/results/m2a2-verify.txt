@@ -1,0 +1,27 @@
+M2a-2 verify, commits A and B (branch m2a-2-auth-instance), run 2026-12-20.
+All commands run under: systemd-run --user --scope -q -p MemoryMax=2G -p MemorySwapMax=0
+
+pnpm format:check   -> "All matched files use Prettier code style!"
+pnpm lint           -> turbo: 6 successful, 6 total
+pnpm typecheck      -> turbo: 6 successful, 6 total
+pnpm test (run 1)   -> FAILED: @driftguard/stats t-memo.test.ts "stays within its bound over many analyses with
+                       fractional df" hit the 5000 ms default timeout while the auth and db Testcontainers suites
+                       ran in parallel. packages/stats is not touched by this milestone.
+pnpm --filter @driftguard/stats test:unit (alone) -> 12 files, 148 tests passed (11.9 s)
+pnpm test (run 2)   -> turbo: 8 successful, 8 total
+    core    test:unit        8 files,  89 tests passed
+    stats   test:unit       12 files, 148 tests passed
+    db      test:unit        8 files, 149 tests passed
+    db      test:integration 27 files, 496 tests passed
+    auth    test:unit        4 files,  22 tests passed
+    auth    test:integration 4 files,  12 tests passed
+
+Known flake (not fixed here, not in scope): the t-memo test is timing-sensitive under CPU load (run 1 failed, run 2
+and the isolated run passed, same code).
+
+Earlier in the session (outputs seen, not re-run after the last doc-only edits):
+  db:check -> "history consistent, generate produces no diff"
+  lint gate proofs: temporary files importing better-auth in core, better-auth/node in db, and
+  @driftguard/db/src/schema/index.js in auth each failed lint with no-restricted-imports; files deleted.
+  drift sabotage: adding additionalFields to the auth options made the drift test fail; reverted.
+  atomicity control: transaction:false left 1 orphan user row; transaction:true leaves 0.

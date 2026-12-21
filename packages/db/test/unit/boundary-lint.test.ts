@@ -1,4 +1,9 @@
-import { appBoundary, sqlGuard } from '@driftguard/eslint-config/boundaries';
+import {
+  appBoundary,
+  authBoundary,
+  dbBoundary,
+  sqlGuard,
+} from '@driftguard/eslint-config/boundaries';
 import { Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
@@ -44,6 +49,77 @@ describe('app boundary: apps may import repositories only', () => {
     "import express from 'express';",
   ])('allows: %s', (code) => {
     expect(app(code)).toEqual([]);
+  });
+});
+
+const BETTER_AUTH_IMPORTS = [
+  "import { betterAuth } from 'better-auth';",
+  "import { toNodeHandler } from 'better-auth/node';",
+  "import { drizzleAdapter } from 'better-auth/adapters/drizzle';",
+  "import { createAuthEndpoint } from '@better-auth/core/api';",
+  "export { betterAuth } from 'better-auth';",
+  "const m = await import('better-auth');",
+  "const m = await import('@better-auth/core');",
+  "const b = require('better-auth/node');",
+  "import auth from 'auth';",
+];
+
+describe('Better Auth is importable by packages/auth only (M2 spec §9, M2a-2)', () => {
+  it.each(BETTER_AUTH_IMPORTS)('apps and other packages reject: %s', (code) => {
+    expect(app(code).length).toBeGreaterThan(0);
+  });
+
+  it.each(BETTER_AUTH_IMPORTS)('packages/db rejects: %s', (code) => {
+    expect(lint(code, 'packages/db/src/x.js', dbBoundary).length).toBeGreaterThan(0);
+  });
+
+  it.each(BETTER_AUTH_IMPORTS)('packages/auth allows: %s', (code) => {
+    expect(lint(code, 'packages/auth/src/x.js', authBoundary)).toEqual([]);
+  });
+
+  it('does not reject the workspace package @driftguard/auth, nor look-alike names', () => {
+    expect(app("import { createAuth } from '@driftguard/auth';")).toEqual([]);
+    expect(app("import x from 'authority';")).toEqual([]);
+    expect(app("import x from 'better-authish';")).toEqual([]);
+  });
+});
+
+describe('db boundary: the database layer may use the driver and ORM', () => {
+  it.each([
+    "import pg from 'pg';",
+    "import { sql } from 'drizzle-orm';",
+    "import { pgTable } from 'drizzle-orm/pg-core';",
+  ])('allows: %s', (code) => {
+    expect(lint(code, 'packages/db/src/x.js', dbBoundary)).toEqual([]);
+  });
+});
+
+describe('auth boundary: packages/auth owns the identity pool, and nothing else of the database layer', () => {
+  const auth = (code: string): string[] => lint(code, 'packages/auth/src/x.js', authBoundary);
+
+  it.each([
+    "import pg from 'pg';",
+    "import { Pool } from 'pg';",
+    "import { drizzle } from 'drizzle-orm/node-postgres';",
+    "import { pgTable } from 'drizzle-orm/pg-core';",
+    "import * as schema from '@driftguard/db/auth-schema';",
+    "const m = await import('@driftguard/db/auth-schema');",
+    "import { createDatabase } from '@driftguard/db';",
+  ])('allows: %s', (code) => {
+    expect(auth(code)).toEqual([]);
+  });
+
+  it.each([
+    "import { runs } from '@driftguard/db/schema';",
+    "import { runs } from '@driftguard/db/src/schema/index.js';",
+    "import { runs } from '@driftguard/db/dist/schema/index.js';",
+    "import x from '@driftguard/db/auth-schema-extra';",
+    "export { x } from '@driftguard/db/dist/auth-schema.js';",
+    "const m = await import('@driftguard/db/schema');",
+    "const m = require('@driftguard/db/src/index.js');",
+    "import Pool from 'pg-pool';",
+  ])('rejects: %s', (code) => {
+    expect(auth(code).length).toBeGreaterThan(0);
   });
 });
 

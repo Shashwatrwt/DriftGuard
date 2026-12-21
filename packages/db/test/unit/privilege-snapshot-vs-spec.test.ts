@@ -85,7 +85,22 @@ const AUTH_TABLES = ['auth_users', 'auth_sessions', 'auth_accounts', 'auth_verif
 
 interface M2Row {
   tableLevel: string[];
+  /** Columns granted UPDATE at column level; UPDATE is then absent from `tableLevel` (migration 0007, probe U8). */
+  updateColumns: string[];
   deferred?: string;
+  unchanged?: string;
+}
+
+/**
+ * The privilege KINDS a snapshot row holds: table-level ones, plus UPDATE when it is granted per column.
+ * Spec §3.2 names kinds ("SELECT, INSERT, UPDATE") and leaves the exact column lists to M2a (U8), so a
+ * column-level UPDATE still satisfies the cell that says UPDATE.
+ */
+function privilegeKinds(row: M2Row | undefined): string[] {
+  if (row === undefined) return [];
+  return [
+    ...new Set([...row.tableLevel, ...(row.updateColumns.length > 0 ? ['UPDATE'] : [])]),
+  ].sort();
 }
 const m2Auth: Record<string, M2Row> = m2Snapshot.driftguard_auth;
 const m2App: Record<string, M2Row> = m2Snapshot.driftguard_app;
@@ -134,8 +149,23 @@ describe('privilege snapshot vs. M2 spec §3.2', () => {
     for (const table of AUTH_TABLES) {
       const row = matrix.get(table);
       expect(row, table).toBeDefined();
-      expect(m2Auth[table]?.tableLevel, table).toEqual(tableLevelPrivileges(row?.auth ?? ''));
+      expect(privilegeKinds(m2Auth[table]), table).toEqual(tableLevelPrivileges(row?.auth ?? ''));
     }
+  });
+
+  it('column-level UPDATE appears only where table-level UPDATE was revoked (users, sessions), and is never empty-and-table-level at once', () => {
+    for (const table of AUTH_TABLES) {
+      const row = m2Auth[table];
+      if (row === undefined) throw new Error(`no snapshot row for ${table}`);
+      if (row.updateColumns.length > 0) {
+        expect(row.tableLevel, `${table} has column-level UPDATE`).not.toContain('UPDATE');
+      }
+    }
+    expect(
+      Object.keys(m2Auth)
+        .filter((t) => (m2Auth[t]?.updateColumns.length ?? 0) > 0)
+        .sort(),
+    ).toEqual(['auth_sessions', 'auth_users']);
   });
 
   it('the auth role has no privilege on any M1 tenant table (spec row "M1 tables")', () => {
