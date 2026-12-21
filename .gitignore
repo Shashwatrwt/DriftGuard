@@ -9,5 +9,7 @@ coverage/
 !.env.example
 *.log
 .DS_Store
+# schema-drift test scratch (packages/auth): `auth generate` output, removed after each run
+.drift-tmp/
 # local recordings that may contain real LLM outputs (M3+): keep out until reviewed
 .recordings-local/

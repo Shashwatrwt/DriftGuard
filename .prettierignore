@@ -4,3 +4,4 @@ coverage
 .turbo
 docs/results
 .claude
+.drift-tmp
