@@ -3,6 +3,14 @@ export type { TestDb } from './test-db.js';
 export { countAllRows } from './owner-read.js';
 export { rawAppTx } from './app-tx.js';
 export type { AppTxContext } from './app-tx.js';
+export {
+  freshId,
+  removeMembershipByUrl,
+  seedMemberByUrl,
+  setRoleByUrl,
+  snapshotByUrl,
+} from './owner-url.js';
+export type { MemberRole } from './owner-url.js';
 export { copyRow, newId, pgError, seedMember, seedOrg, seedUser, snapshotAll } from './seed.js';
 export type { PgErrorInfo, SeedIds } from './seed.js';
 export {

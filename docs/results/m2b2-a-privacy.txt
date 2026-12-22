@@ -1,0 +1,22 @@
+Privacy grep for docs/results/m2b2-a-* (this file excluded) and docs/adr/0017-*.md, run 2026-12-22 after sanitising
+(repo path -> <repo>, home directory -> <home>). The patterns are described, not quoted, so this file cannot match its own check.
+
+grep 1: absolute home-directory paths; the local account name; the university mail domain; mail-address locals made of 8 digits.
+  files: m2b2-a-red.txt m2b2-a-green.txt m2b2-a-sabotage-run.txt m2b2-a-sabotage.md m2b2-a-probes.md m2b2-a-verify.txt
+         m2b2-a-verify-run1-auth-port-timeout.txt
+  result: no output (exit 1, no match)
+
+grep 2: database URLs with an inline password; BETTER_AUTH_SECRET assignments; dgt_ API-token strings of 10+ characters;
+        JWT-shaped strings (eyJ...); session_token= cookie names. Case-insensitive.
+  same files
+  result: no output (exit 1, no match)
+
+grep 3: the grep 1 patterns plus inline-password database URLs.
+  file: docs/adr/0017-with-member-and-route-registry.md
+  result: no output (exit 1, no match)
+
+Re-run after the S8, S9 and P-A2 additions (all evidence files regenerated from the final code): same result for all three greps, and for this
+file itself (0 matches per file, counted with grep -c).
+
+Limit: a pattern grep proves the absence of these patterns, not of every possible personal datum. The test output contains only fixture
+names (for example "a-owner"), random hex ids and container-assigned ports.

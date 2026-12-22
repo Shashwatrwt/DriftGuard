@@ -16,6 +16,17 @@ export class NotFoundError extends RepoError {
   }
 }
 
+/**
+ * The caller is a member of the org but their role does not hold the action (M2 spec §4.1 step 4). Carries the
+ * action name only: never the role, the org or any row, so the message is safe to log.
+ */
+export class ForbiddenError extends RepoError {
+  readonly code = 'forbidden';
+  constructor(readonly action: string) {
+    super(`not permitted: ${action}`);
+  }
+}
+
 /** A unique constraint rejected the write (SQLSTATE 23505). */
 export class ConflictError extends RepoError {
   readonly code = 'conflict';
