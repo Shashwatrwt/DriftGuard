@@ -1,0 +1,1651 @@
+######## sabotage run: see m2b2-a-sabotage.md for the order S1 core, S1 db, S2 .. S7, S8 package typecheck, S8 repo typecheck, S9 ########
+
+ RUN  v5.1.2 <repo>/packages/core
+
+ ❯ src/permissions.test.ts (57 tests | 21 failed) 12ms
+   ❯ permission matrix against a hand-written oracle (N03, unit) (55)
+     × org:create: can() agrees with the oracle for every role 3ms
+     × me:read: can() agrees with the oracle for every role 0ms
+     × org:update: can() agrees with the oracle for every role 0ms
+     × project:create: can() agrees with the oracle for every role 0ms
+     × project:update: can() agrees with the oracle for every role 0ms
+     × member:role_change: can() agrees with the oracle for every role 0ms
+     × member:remove: can() agrees with the oracle for every role 0ms
+     × member:invite: can() agrees with the oracle for every role 0ms
+     × invitation:revoke: can() agrees with the oracle for every role 0ms
+     × audit:read: can() agrees with the oracle for every role 0ms
+     × dataset:write: can() agrees with the oracle for every role 0ms
+     × agent:write: can() agrees with the oracle for every role 0ms
+     × run:create: can() agrees with the oracle for every role 0ms
+     × run:cancel: can() agrees with the oracle for every role 0ms
+     × token:create: can() agrees with the oracle for every role 0ms
+     × token:read: can() agrees with the oracle for every role 0ms
+     × token:revoke: can() agrees with the oracle for every role 0ms
+     × self-scoped actions are denied to every org role 0ms
+     × deny by default at runtime: an unknown action, or a prototype key, is denied to every role 0ms
+     × an unknown role is denied every action 0ms
+     × viewer holds no write action (read-only status, spec §4.5) 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:create: can() agrees with the oracle for every role
+AssertionError: owner x org:create: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > me:read: can() agrees with the oracle for every role
+AssertionError: owner x me:read: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:update: can() agrees with the oracle for every role
+AssertionError: member x org:update: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:create: can() agrees with the oracle for every role
+AssertionError: member x project:create: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:update: can() agrees with the oracle for every role
+AssertionError: member x project:update: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:role_change: can() agrees with the oracle for every role
+AssertionError: member x member:role_change: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:remove: can() agrees with the oracle for every role
+AssertionError: member x member:remove: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:invite: can() agrees with the oracle for every role
+AssertionError: member x member:invite: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > invitation:revoke: can() agrees with the oracle for every role
+AssertionError: member x invitation:revoke: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > audit:read: can() agrees with the oracle for every role
+AssertionError: member x audit:read: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > dataset:write: can() agrees with the oracle for every role
+AssertionError: viewer x dataset:write: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > agent:write: can() agrees with the oracle for every role
+AssertionError: viewer x agent:write: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:create: can() agrees with the oracle for every role
+AssertionError: viewer x run:create: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:cancel: can() agrees with the oracle for every role
+AssertionError: viewer x run:cancel: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:create: can() agrees with the oracle for every role
+AssertionError: member x token:create: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:read: can() agrees with the oracle for every role
+AssertionError: member x token:read: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:revoke: can() agrees with the oracle for every role
+AssertionError: member x token:revoke: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > self-scoped actions are denied to every org role
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:72:90
+     70|
+     71|   it('self-scoped actions are denied to every org role', () => {
+     72|     for (const action of SELF_ACTIONS) for (const role of ALL) expect(…
+       |                                                                                          ^
+     73|   });
+     74|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > deny by default at runtime: an unknown action, or a prototype key, is denied to every role
+AssertionError: owner x "nope:nope": expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:78:82
+     76|     for (const role of ALL) {
+     77|       for (const bogus of ['nope:nope', '', '__proto__', 'constructor'…
+     78|         expect(can(role, bogus as Action), `${role} x ${JSON.stringify…
+       |                                                                                  ^
+     79|       }
+     80|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > an unknown role is denied every action
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:84:79
+     82|
+     83|   it('an unknown role is denied every action', () => {
+     84|     for (const action of ACTIONS) expect(can('superuser' as OrgRole, a…
+       |                                                                               ^
+     85|   });
+     86|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/21]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > viewer holds no write action (read-only status, spec §4.5)
+AssertionError: org:create: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:90:47
+     88|     for (const action of ACTIONS) {
+     89|       if (!action.endsWith(':read') && action !== 'member:leave') {
+     90|         expect(can('viewer', action), action).toBe(false);
+       |                                               ^
+     91|       }
+     92|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/21]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  21 failed | 36 passed (57)
+   Start at  05:34:38
+   Duration  142ms (import 48%, transform 31%, tests 17%, worker 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/core
+
+######## sabotage run: see m2b2-a-sabotage.md for the order S1 core, S1 db, S2 .. S7, S8 package typecheck, S8 repo typecheck, S9 ########
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32773 readiness retries=0; t+ms start=1846 ready=1865 roles=1896 bootstrap=1921 migrate=2036
+ ❯ test/integration/with-member.test.ts (24 tests | 10 failed) 402ms
+   ❯ authorisation happens before fn (I2, T2 at the DB door) (10)
+     × org:update: denied roles get ForbiddenError, fn is not run, nothing is written 12ms
+     × project:create: denied roles get ForbiddenError, fn is not run, nothing is written 15ms
+     × project:update: denied roles get ForbiddenError, fn is not run, nothing is written 11ms
+     × dataset:write: denied roles get ForbiddenError, fn is not run, nothing is written 9ms
+     × run:create: denied roles get ForbiddenError, fn is not run, nothing is written 9ms
+     × token:create: denied roles get ForbiddenError, fn is not run, nothing is written 7ms
+     × member:remove: denied roles get ForbiddenError, fn is not run, nothing is written 7ms
+   ❯ I1 / N07 (DB level): authorisation is re-read on every call, never cached (3)
+     × demotion admin -> viewer: the next write is ForbiddenError, the next read still passes 5ms
+     × promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in) 3ms
+   ❯ N25: withMember leaves no tenant or user behind on the pooled connection (2)
+     × after success, after fn throwing, after ForbiddenError, after NotFoundError: same connection, clean 11ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > org:update: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x org:update: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:create: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x project:create: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:update: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x project:update: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > dataset:write: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: viewer x dataset:write: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > run:create: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: viewer x run:create: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > token:create: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x token:create: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > member:remove: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x member:remove: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > demotion admin -> viewer: the next write is ForbiddenError, the next read still passes
+AssertionError: promise resolved "'ok'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ok"
+
+ ❯ test/integration/with-member.test.ts:225:40
+    223|       [orgA.orgId, user],
+    224|     );
+    225|     await expect(act('project:update')).rejects.toBeInstanceOf(Forbidd…
+       |                                        ^
+    226|     expect(await act('project:read')).toBe('ok');
+    227|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in)
+AssertionError: promise resolved "'ok'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ok"
+
+ ❯ test/integration/with-member.test.ts:236:26
+    234|         Promise.resolve('ok'),
+    235|       );
+    236|     await expect(write()).rejects.toBeInstanceOf(ForbiddenError);
+       |                          ^
+    237|     await owner.query(
+    238|       "UPDATE memberships SET role = 'admin' WHERE org_id = $1 AND use…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > N25: withMember leaves no tenant or user behind on the pooled connection > after success, after fn throwing, after ForbiddenError, after NotFoundError: same connection, clean
+AssertionError: promise resolved "1" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+1
+
+ ❯ test/integration/with-member.test.ts:315:8
+    313|       await expect(
+    314|         withMember(single, input(users.viewer, orgA.orgId, 'project:up…
+    315|       ).rejects.toBeInstanceOf(ForbiddenError);
+       |        ^
+    316|       await expectClean('forbidden');
+    317|       await expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 14 passed (24)
+   Start at  05:34:44
+   Duration  2.94s (tests 75%, import 18%, transform 7%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+######## sabotage run: see m2b2-a-sabotage.md for the order S1 core, S1 db, S2 .. S7, S8 package typecheck, S8 repo typecheck, S9 ########
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32774 readiness retries=0; t+ms start=1537 ready=1553 roles=1583 bootstrap=1607 migrate=1715
+ ❯ test/integration/with-member.test.ts (24 tests | 10 failed) 391ms
+   ❯ authorisation happens before fn (I2, T2 at the DB door) (10)
+     × org:update: denied roles get ForbiddenError, fn is not run, nothing is written 11ms
+     × project:create: denied roles get ForbiddenError, fn is not run, nothing is written 8ms
+     × project:update: denied roles get ForbiddenError, fn is not run, nothing is written 8ms
+     × dataset:write: denied roles get ForbiddenError, fn is not run, nothing is written 8ms
+     × run:create: denied roles get ForbiddenError, fn is not run, nothing is written 8ms
+     × token:create: denied roles get ForbiddenError, fn is not run, nothing is written 7ms
+     × member:remove: denied roles get ForbiddenError, fn is not run, nothing is written 10ms
+   ❯ I1 / N07 (DB level): authorisation is re-read on every call, never cached (3)
+     × demotion admin -> viewer: the next write is ForbiddenError, the next read still passes 5ms
+     × promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in) 3ms
+   ❯ N25: withMember leaves no tenant or user behind on the pooled connection (2)
+     × after success, after fn throwing, after ForbiddenError, after NotFoundError: same connection, clean 11ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > org:update: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x org:update: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:create: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x project:create: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:update: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x project:update: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > dataset:write: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: viewer x dataset:write: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > run:create: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: viewer x run:create: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > token:create: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x token:create: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > member:remove: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x member:remove: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > demotion admin -> viewer: the next write is ForbiddenError, the next read still passes
+AssertionError: promise resolved "'ok'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ok"
+
+ ❯ test/integration/with-member.test.ts:225:40
+    223|       [orgA.orgId, user],
+    224|     );
+    225|     await expect(act('project:update')).rejects.toBeInstanceOf(Forbidd…
+       |                                        ^
+    226|     expect(await act('project:read')).toBe('ok');
+    227|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in)
+AssertionError: promise resolved "'ok'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ok"
+
+ ❯ test/integration/with-member.test.ts:236:26
+    234|         Promise.resolve('ok'),
+    235|       );
+    236|     await expect(write()).rejects.toBeInstanceOf(ForbiddenError);
+       |                          ^
+    237|     await owner.query(
+    238|       "UPDATE memberships SET role = 'admin' WHERE org_id = $1 AND use…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  test/integration/with-member.test.ts > N25: withMember leaves no tenant or user behind on the pooled connection > after success, after fn throwing, after ForbiddenError, after NotFoundError: same connection, clean
+AssertionError: promise resolved "1" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+1
+
+ ❯ test/integration/with-member.test.ts:315:8
+    313|       await expect(
+    314|         withMember(single, input(users.viewer, orgA.orgId, 'project:up…
+    315|       ).rejects.toBeInstanceOf(ForbiddenError);
+       |        ^
+    316|       await expectClean('forbidden');
+    317|       await expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 14 passed (24)
+   Start at  05:34:54
+   Duration  2.57s (tests 74%, import 17%, transform 8%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+######## sabotage run: see m2b2-a-sabotage.md for the order S1 core, S1 db, S2 .. S7, S8 package typecheck, S8 repo typecheck, S9 ########
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32776 readiness retries=0; t+ms start=1710 ready=1724 roles=1756 bootstrap=1780 migrate=1878
+ ❯ test/integration/with-member.test.ts (24 tests | 3 failed) 448ms
+   ❯ I3: the tenant is the one of a verified membership (T1) (6)
+     × a removed member (removed_at set) cannot enter 8ms
+   ❯ I1 / N07 (DB level): authorisation is re-read on every call, never cached (3)
+     × removal takes effect on the very next call 7ms
+     × promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in) 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a removed member (removed_at set) cannot enter
+AssertionError: promise resolved "1" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+1
+
+ ❯ test/integration/with-member.test.ts:150:6
+    148|         Promise.resolve(1),
+    149|       ),
+    150|     ).rejects.toBeInstanceOf(NotFoundError);
+       |      ^
+    151|   });
+    152|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > removal takes effect on the very next call
+AssertionError: promise resolved "'ok'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ok"
+
+ ❯ test/integration/with-member.test.ts:212:25
+    210|       [orgA.orgId, user],
+    211|     );
+    212|     await expect(call()).rejects.toBeInstanceOf(NotFoundError);
+       |                         ^
+    213|   });
+    214|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in)
+AssertionError: promise resolved "'ok'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ok"
+
+ ❯ test/integration/with-member.test.ts:246:26
+    244|       [orgA.orgId, user],
+    245|     );
+    246|     await expect(write()).rejects.toBeInstanceOf(NotFoundError);
+       |                          ^
+    247|     await seedMember(owner, orgA.orgId, user, 'owner');
+    248|     expect(await write()).toBe('ok');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 21 passed (24)
+   Start at  05:35:08
+   Duration  2.79s (tests 76%, import 17%, transform 7%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+######## sabotage run: see m2b2-a-sabotage.md for the order S1 core, S1 db, S2 .. S7, S8 package typecheck, S8 repo typecheck, S9 ########
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32777 readiness retries=0; t+ms start=1505 ready=1519 roles=1548 bootstrap=1578 migrate=1689
+ ❯ test/integration/with-member.test.ts (24 tests | 7 failed) 438ms
+   ❯ I3: the tenant is the one of a verified membership (T1) (6)
+     × a member of org A entering org B: NotFoundError, fn never runs, no repositories are even built 5ms
+     × a non-member of an existing org and anyone in an unknown org get the same error (T10) 3ms
+     × P-A1: a valid user id with no auth_users row is simply "no membership" 2ms
+     × a removed member (removed_at set) cannot enter 9ms
+   ❯ I1 / N07 (DB level): authorisation is re-read on every call, never cached (3)
+     × removal takes effect on the very next call 6ms
+     × promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in) 5ms
+   ❯ N25: withMember leaves no tenant or user behind on the pooled connection (2)
+     × after success, after fn throwing, after ForbiddenError, after NotFoundError: same connection, clean 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a member of org A entering org B: NotFoundError, fn never runs, no repositories are even built
+AssertionError: promise resolved "'ran'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ran"
+
+ ❯ test/integration/with-member.test.ts:105:6
+    103|     await expect(
+    104|       api.withMember({ userId: users.owner, orgId: orgB.orgId, action:…
+    105|     ).rejects.toBeInstanceOf(NotFoundError);
+       |      ^
+    106|     expect(probe.fn).not.toHaveBeenCalled();
+    107|     expect(buildRepos).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a non-member of an existing org and anyone in an unknown org get the same error (T10)
+AssertionError: expected 1 to be an instance of NotFoundError
+ ❯ test/integration/with-member.test.ts:121:23
+    119|       )
+    120|       .catch((e: unknown) => e);
+    121|     expect(nonMember).toBeInstanceOf(NotFoundError);
+       |                       ^
+    122|     expect(unknownOrg).toBeInstanceOf(NotFoundError);
+    123|     expect((nonMember as NotFoundError).message).toBe((unknownOrg as N…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > P-A1: a valid user id with no auth_users row is simply "no membership"
+AssertionError: promise resolved "1" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+1
+
+ ❯ test/integration/with-member.test.ts:140:6
+    138|         Promise.resolve(1),
+    139|       ),
+    140|     ).rejects.toBeInstanceOf(NotFoundError);
+       |      ^
+    141|   });
+    142|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a removed member (removed_at set) cannot enter
+AssertionError: promise resolved "1" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+1
+
+ ❯ test/integration/with-member.test.ts:150:6
+    148|         Promise.resolve(1),
+    149|       ),
+    150|     ).rejects.toBeInstanceOf(NotFoundError);
+       |      ^
+    151|   });
+    152|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > removal takes effect on the very next call
+AssertionError: promise resolved "'ok'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ok"
+
+ ❯ test/integration/with-member.test.ts:212:25
+    210|       [orgA.orgId, user],
+    211|     );
+    212|     await expect(call()).rejects.toBeInstanceOf(NotFoundError);
+       |                         ^
+    213|   });
+    214|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in)
+AssertionError: promise resolved "'ok'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ok"
+
+ ❯ test/integration/with-member.test.ts:246:26
+    244|       [orgA.orgId, user],
+    245|     );
+    246|     await expect(write()).rejects.toBeInstanceOf(NotFoundError);
+       |                          ^
+    247|     await seedMember(owner, orgA.orgId, user, 'owner');
+    248|     expect(await write()).toBe('ok');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/integration/with-member.test.ts > N25: withMember leaves no tenant or user behind on the pooled connection > after success, after fn throwing, after ForbiddenError, after NotFoundError: same connection, clean
+AssertionError: promise resolved "1" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+1
+
+ ❯ test/integration/with-member.test.ts:319:8
+    317|       await expect(
+    318|         withMember(single, input(users.owner, orgB.orgId, 'org:read'),…
+    319|       ).rejects.toBeInstanceOf(NotFoundError);
+       |        ^
+    320|       await expectClean('not found');
+    321|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 17 passed (24)
+   Start at  05:35:16
+   Duration  2.60s (tests 75%, import 15%, transform 10%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+######## sabotage run: see m2b2-a-sabotage.md for the order S1 core, S1 db, S2 .. S7, S8 package typecheck, S8 repo typecheck, S9 ########
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32778 readiness retries=0; t+ms start=1438 ready=1452 roles=1479 bootstrap=1505 migrate=1613
+ ❯ test/integration/with-member.test.ts (24 tests | 3 failed) 450ms
+   ❯ I1 / N07 (DB level): authorisation is re-read on every call, never cached (3)
+     × removal takes effect on the very next call 10ms
+     × demotion admin -> viewer: the next write is ForbiddenError, the next read still passes 5ms
+     × promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in) 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > removal takes effect on the very next call
+AssertionError: promise resolved "'ok'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ok"
+
+ ❯ test/integration/with-member.test.ts:212:25
+    210|       [orgA.orgId, user],
+    211|     );
+    212|     await expect(call()).rejects.toBeInstanceOf(NotFoundError);
+       |                         ^
+    213|   });
+    214|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > demotion admin -> viewer: the next write is ForbiddenError, the next read still passes
+AssertionError: promise resolved "'ok'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ok"
+
+ ❯ test/integration/with-member.test.ts:225:40
+    223|       [orgA.orgId, user],
+    224|     );
+    225|     await expect(act('project:update')).rejects.toBeInstanceOf(Forbidd…
+       |                                        ^
+    226|     expect(await act('project:read')).toBe('ok');
+    227|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in)
+Error: not permitted: project:create
+ ❯ src/tenant/with-member.ts:59:35
+     57|     const role: OrgRole = cached ?? orgRoleSchema.parse(found?.role);
+     58|     ROLE_CACHE.set(key, role);
+     59|     if (!can(role, action)) throw new ForbiddenError(action);
+       |                                   ^
+     60|     return fn(buildRepos(tx, orgId), { role, actor: `user:${userId}`, …
+     61|   });
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/with-member.test.ts:241:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 21 passed (24)
+   Start at  05:35:24
+   Duration  2.53s (tests 75%, import 16%, transform 9%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+######## sabotage run: see m2b2-a-sabotage.md for the order S1 core, S1 db, S2 .. S7, S8 package typecheck, S8 repo typecheck, S9 ########
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32779 readiness retries=0; t+ms start=1531 ready=1545 roles=1576 bootstrap=1601 migrate=1712
+ ❯ test/integration/with-member.test.ts (24 tests | 1 failed) 448ms
+   ❯ I3: the tenant is the one of a verified membership (T1) (6)
+     × a malformed org id is NotFoundError, not a TypeError 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a malformed org id is NotFoundError, not a TypeError
+AssertionError: expected TypeError: orgId must be a UUID to be an instance of NotFoundError
+ ❯ test/integration/with-member.test.ts:131:8
+    129|       await expect(
+    130|         api.withMember({ userId: users.owner, orgId, action: 'org:read…
+    131|       ).rejects.toBeInstanceOf(NotFoundError);
+       |        ^
+    132|     }
+    133|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 23 passed (24)
+   Start at  05:35:31
+   Duration  2.64s (tests 72%, import 20%, transform 8%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+######## sabotage run: see m2b2-a-sabotage.md for the order S1 core, S1 db, S2 .. S7, S8 package typecheck, S8 repo typecheck, S9 ########
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32780 readiness retries=0; t+ms start=1443 ready=1457 roles=1482 bootstrap=1507 migrate=1606
+ ❯ test/integration/with-member.test.ts (24 tests | 1 failed) 448ms
+   ❯ I3: the tenant is the one of a verified membership (T1) (6)
+     × a member of org A entering org B: NotFoundError, fn never runs, no repositories are even built 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a member of org A entering org B: NotFoundError, fn never runs, no repositories are even built
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      NodePgTransaction {
+        "$cache": Object {
+          "invalidate": [Function invalidate],
+        },
+        "$with": [Function $with],
+        "_": Object {
+          "fullSchema": Object {},
+          "schema": undefined,
+          "session": NodePgSession {
+            "cache": NoopCache {},
+            "client": Client {
+              "_Promise": [Function Promise],
+              "_activeQuery": null,
+              "_connected": true,
+              "_connecting": false,
+              "_connectionCallback": null,
+              "_connectionError": false,
+              "_connectionTimeoutMillis": 0,
+              "_ended": false,
+              "_ending": false,
+              "_events": [Object],
+              "_eventsCount": 1,
+              "_maxListeners": undefined,
+              "_poolUseCount": 2,
+              "_queryQueue": [Array],
+              "_queryable": true,
+              "_sentQueryQueue": [Array],
+              "_txStatus": "I",
+              "_types": [TypeOverrides],
+              "binary": false,
+              "connection": [Connection],
+              "connectionParameters": [ConnectionParameters],
+              "database": "t_21bf572a6ba2",
+              "enableChannelBinding": false,
+              "hasExecuted": true,
+              "host": "localhost",
+              "pipeline": false,
+              "port": 32780,
+              "processID": 236,
+              "readyForQuery": true,
+              "release": [Function anonymous],
+              "replication": undefined,
+              "saslSession": null,
+              "scramMaxIterations": 100000,
+              "secretKey": 515292202,
+              "ssl": false,
+              "sslNegotiation": "postgres",
+              "user": "driftguard_app",
+              Symbol(shapeMode): false,
+              Symbol(kCapture): false,
+            },
+            "dialect": PgDialect {
+              "casing": [CasingCache],
+            },
+            "logger": NoopLogger {},
+            "options": Object {
+              "cache": undefined,
+              "logger": undefined,
+            },
+            "schema": undefined,
+          },
+          "tableNamesMap": Object {},
+        },
+        "authToken": undefined,
+        "dialect": PgDialect {
+          "casing": CasingCache {
+            "cache": Object {},
+            "cachedTables": Object {},
+            "convert": [Function noopCase],
+          },
+        },
+        "nestedIndex": 0,
+        "query": Object {},
+        "schema": undefined,
+        "session": NodePgSession {
+          "cache": NoopCache {},
+          "client": Client {
+            "_Promise": [Function Promise],
+            "_activeQuery": null,
+            "_connected": true,
+            "_connecting": false,
+            "_connectionCallback": null,
+            "_connectionError": false,
+            "_connectionTimeoutMillis": 0,
+            "_ended": false,
+            "_ending": false,
+            "_events": Object {
+              "error": [Function idleListener],
+            },
+            "_eventsCount": 1,
+            "_maxListeners": undefined,
+            "_poolUseCount": 2,
+            "_queryQueue": Array [],
+            "_queryable": true,
+            "_sentQueryQueue": Array [],
+            "_txStatus": "I",
+            "_types": TypeOverrides {
+              "_types": [Object],
+              "binary": [Object],
+              "text": [Object],
+            },
+            "binary": false,
+            "connection": Connection {
+              "_connecting": true,
+              "_emitMessage": false,
+              "_ending": false,
+              "_events": [Object],
+              "_eventsCount": 23,
+              "_keepAlive": false,
+              "_keepAliveInitialDelayMillis": 0,
+              "_maxListeners": undefined,
+              "parsedStatements": [Object],
+              "ssl": false,
+              "sslNegotiation": "postgres",
+              "stream": [Socket],
+              "submittedNamedStatements": [Object],
+              Symbol(shapeMode): false,
+              Symbol(kCapture): false,
+            },
+            "connectionParameters": ConnectionParameters {
+              "application_name": undefined,
+              "binary": false,
+              "client_encoding": "",
+              "connect_timeout": 0,
+              "database": "t_21bf572a6ba2",
+              "fallback_application_name": undefined,
+              "host": "localhost",
+              "idle_in_transaction_session_timeout": false,
+              "isDomainSocket": false,
+              "lock_timeout": false,
+              "options": undefined,
+              "port": 32780,
+              "query_timeout": false,
+              "replication": undefined,
+              "ssl": false,
+              "sslnegotiation": undefined,
+              "statement_timeout": false,
+              "user": "driftguard_app",
+            },
+            "database": "t_21bf572a6ba2",
+            "enableChannelBinding": false,
+            "hasExecuted": true,
+            "host": "localhost",
+            "pipeline": false,
+            "port": 32780,
+            "processID": 236,
+            "readyForQuery": true,
+            "release": [Function anonymous],
+            "replication": undefined,
+            "saslSession": null,
+            "scramMaxIterations": 100000,
+            "secretKey": 515292202,
+            "ssl": false,
+            "sslNegotiation": "postgres",
+            "user": "driftguard_app",
+            Symbol(shapeMode): false,
+            Symbol(kCapture): false,
+          },
+          "dialect": PgDialect {
+            "casing": CasingCache {
+              "cache": [Object],
+              "cachedTables": [Object],
+              "convert": [Function noopCase],
+            },
+          },
+          "logger": NoopLogger {},
+          "options": Object {
+            "cache": undefined,
+            "logger": undefined,
+          },
+          "schema": undefined,
+        },
+      },
+      "01a29c3f-90b2-7294-a51d-8b25a4b20af4",
+    ]
+
+
+Number of calls: 1
+
+ ❯ test/integration/with-member.test.ts:107:28
+    105|     ).rejects.toBeInstanceOf(NotFoundError);
+    106|     expect(probe.fn).not.toHaveBeenCalled();
+    107|     expect(buildRepos).not.toHaveBeenCalled();
+       |                            ^
+    108|   });
+    109|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 23 passed (24)
+   Start at  05:35:39
+   Duration  2.53s (tests 74%, import 18%, transform 8%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+######## sabotage run: see m2b2-a-sabotage.md for the order S1 core, S1 db, S2 .. S7, S8 package typecheck, S8 repo typecheck, S9 ########
+$ tsc --noEmit
+src/permissions.ts(56,14): error TS2741: Property '"token:revoke"' is missing in type '{ 'org:create': readonly ("owner" | "admin" | "member" | "viewer")[]; 'me:read': readonly ("owner" | "admin" | "member" | "viewer")[]; 'org:read': readonly ("owner" | "admin" | "member" | "viewer")[]; 'org:update': readonly ("owner" | "admin" | "member" | "viewer")[]; ... 18 more ...; 'token:read': readonly ("owner"...' but required in type 'Readonly<Record<"org:create" | "me:read" | "org:read" | "org:update" | "project:read" | "project:create" | "project:update" | "member:read" | "member:role_change" | "member:remove" | ... 13 more ... | "token:revoke", readonly ("owner" | ... 2 more ... | "viewer")[]>>'.
+[ELIFECYCLE] Command failed with exit code 2.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/core
+
+######## sabotage run: see m2b2-a-sabotage.md for the order S1 core, S1 db, S2 .. S7, S8 package typecheck, S8 repo typecheck, S9 ########
+$ turbo run typecheck
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/api, @driftguard/auth, @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/stats, @driftguard/tsconfig
+   • Running typecheck in 7 packages
+   • Remote caching disabled
+
+@driftguard/core:typecheck: cache miss, executing 8d5d6e7bef5fc988
+@driftguard/core:build: cache miss, executing 99c1ba5520c1ac5d
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/core:typecheck: $ tsc --noEmit
+@driftguard/core:build: src/permissions.ts(56,14): error TS2741: Property '"token:revoke"' is missing in type '{ 'org:create': readonly ("owner" | "admin" | "member" | "viewer")[]; 'me:read': readonly ("owner" | "admin" | "member" | "viewer")[]; 'org:read': readonly ("owner" | "admin" | "member" | "viewer")[]; 'org:update': readonly ("owner" | "admin" | "member" | "viewer")[]; ... 18 more ...; 'token:read': readonly ("owner"...' but required in type 'Readonly<Record<"org:create" | "me:read" | "org:read" | "org:update" | "project:read" | "project:create" | "project:update" | "member:read" | "member:role_change" | "member:remove" | ... 13 more ... | "token:revoke", readonly ("owner" | ... 2 more ... | "viewer")[]>>'.
+@driftguard/core:build: [ELIFECYCLE] Command failed with exit code 2.
+@driftguard/core#build:  ERROR  command (<repo>/packages/core) <home>/.nvm/versions/node/v26.15.0/bin/pnpm run build exited (2)
+
+ Tasks:    0 successful, 2 total
+Cached:    0 cached, 2 total
+  Time:    973ms 
+Failed:    @driftguard/core#build
+
+ ERROR  run failed: command  exited (2)
+[ELIFECYCLE] Command failed with exit code 2.
+######## sabotage run: see m2b2-a-sabotage.md for the order S1 core, S1 db, S2 .. S7, S8 package typecheck, S8 repo typecheck, S9 ########
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32795 readiness retries=0; t+ms start=1528 ready=1542 roles=1573 bootstrap=1598 migrate=1713
+ ❯ test/integration/with-member.test.ts (27 tests | 2 failed) 533ms
+   ❯ I3: the tenant is the one of a verified membership (T1) (6)
+     × a member of org A entering org B: NotFoundError, fn never runs, no repositories are even built 7ms
+   ❯ P-A2: nothing but the membership row is read before the caller is verified (3)
+     × a member of A entering B (app.org_id = B): the membership read is the only statement on any table, and it ends in NotFoundError 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a member of org A entering org B: NotFoundError, fn never runs, no repositories are even built
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      NodePgTransaction {
+        "$cache": Object {
+          "invalidate": [Function invalidate],
+        },
+        "$with": [Function $with],
+        "_": Object {
+          "fullSchema": Object {},
+          "schema": undefined,
+          "session": NodePgSession {
+            "cache": NoopCache {},
+            "client": Client {
+              "_Promise": [Function Promise],
+              "_activeQuery": null,
+              "_connected": true,
+              "_connecting": false,
+              "_connectionCallback": null,
+              "_connectionError": false,
+              "_connectionTimeoutMillis": 0,
+              "_ended": false,
+              "_ending": false,
+              "_events": [Object],
+              "_eventsCount": 1,
+              "_maxListeners": undefined,
+              "_poolUseCount": 2,
+              "_queryQueue": [Array],
+              "_queryable": true,
+              "_sentQueryQueue": [Array],
+              "_txStatus": "I",
+              "_types": [TypeOverrides],
+              "binary": false,
+              "connection": [Connection],
+              "connectionParameters": [ConnectionParameters],
+              "database": "t_3833b9a461c6",
+              "enableChannelBinding": false,
+              "hasExecuted": true,
+              "host": "localhost",
+              "pipeline": false,
+              "port": 32795,
+              "processID": 240,
+              "readyForQuery": true,
+              "release": [Function anonymous],
+              "replication": undefined,
+              "saslSession": null,
+              "scramMaxIterations": 100000,
+              "secretKey": -522557949,
+              "ssl": false,
+              "sslNegotiation": "postgres",
+              "user": "driftguard_app",
+              Symbol(shapeMode): false,
+              Symbol(kCapture): false,
+            },
+            "dialect": PgDialect {
+              "casing": [CasingCache],
+            },
+            "logger": NoopLogger {},
+            "options": Object {
+              "cache": undefined,
+              "logger": undefined,
+            },
+            "schema": undefined,
+          },
+          "tableNamesMap": Object {},
+        },
+        "authToken": undefined,
+        "dialect": PgDialect {
+          "casing": CasingCache {
+            "cache": Object {},
+            "cachedTables": Object {},
+            "convert": [Function noopCase],
+          },
+        },
+        "nestedIndex": 0,
+        "query": Object {},
+        "schema": undefined,
+        "session": NodePgSession {
+          "cache": NoopCache {},
+          "client": Client {
+            "_Promise": [Function Promise],
+            "_activeQuery": null,
+            "_connected": true,
+            "_connecting": false,
+            "_connectionCallback": null,
+            "_connectionError": false,
+            "_connectionTimeoutMillis": 0,
+            "_ended": false,
+            "_ending": false,
+            "_events": Object {
+              "error": [Function idleListener],
+            },
+            "_eventsCount": 1,
+            "_maxListeners": undefined,
+            "_poolUseCount": 2,
+            "_queryQueue": Array [],
+            "_queryable": true,
+            "_sentQueryQueue": Array [],
+            "_txStatus": "I",
+            "_types": TypeOverrides {
+              "_types": [Object],
+              "binary": [Object],
+              "text": [Object],
+            },
+            "binary": false,
+            "connection": Connection {
+              "_connecting": true,
+              "_emitMessage": false,
+              "_ending": false,
+              "_events": [Object],
+              "_eventsCount": 23,
+              "_keepAlive": false,
+              "_keepAliveInitialDelayMillis": 0,
+              "_maxListeners": undefined,
+              "parsedStatements": [Object],
+              "ssl": false,
+              "sslNegotiation": "postgres",
+              "stream": [Socket],
+              "submittedNamedStatements": [Object],
+              Symbol(shapeMode): false,
+              Symbol(kCapture): false,
+            },
+            "connectionParameters": ConnectionParameters {
+              "application_name": undefined,
+              "binary": false,
+              "client_encoding": "",
+              "connect_timeout": 0,
+              "database": "t_3833b9a461c6",
+              "fallback_application_name": undefined,
+              "host": "localhost",
+              "idle_in_transaction_session_timeout": false,
+              "isDomainSocket": false,
+              "lock_timeout": false,
+              "options": undefined,
+              "port": 32795,
+              "query_timeout": false,
+              "replication": undefined,
+              "ssl": false,
+              "sslnegotiation": undefined,
+              "statement_timeout": false,
+              "user": "driftguard_app",
+            },
+            "database": "t_3833b9a461c6",
+            "enableChannelBinding": false,
+            "hasExecuted": true,
+            "host": "localhost",
+            "pipeline": false,
+            "port": 32795,
+            "processID": 240,
+            "readyForQuery": true,
+            "release": [Function anonymous],
+            "replication": undefined,
+            "saslSession": null,
+            "scramMaxIterations": 100000,
+            "secretKey": -522557949,
+            "ssl": false,
+            "sslNegotiation": "postgres",
+            "user": "driftguard_app",
+            Symbol(shapeMode): false,
+            Symbol(kCapture): false,
+          },
+          "dialect": PgDialect {
+            "casing": CasingCache {
+              "cache": [Object],
+              "cachedTables": [Object],
+              "convert": [Function noopCase],
+            },
+          },
+          "logger": NoopLogger {},
+          "options": Object {
+            "cache": undefined,
+            "logger": undefined,
+          },
+          "schema": undefined,
+        },
+      },
+      "01a29c5c-f6f2-7624-885b-8f147cb19116",
+    ]
+
+
+Number of calls: 1
+
+ ❯ test/integration/with-member.test.ts:107:28
+    105|     ).rejects.toBeInstanceOf(NotFoundError);
+    106|     expect(probe.fn).not.toHaveBeenCalled();
+    107|     expect(buildRepos).not.toHaveBeenCalled();
+       |                            ^
+    108|   });
+    109|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/with-member.test.ts > P-A2: nothing but the membership row is read before the caller is verified > a member of A entering B (app.org_id = B): the membership read is the only statement on any table, and it ends in NotFoundError
+AssertionError: begin | select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true) | select "id", "slug", "name", "created_at" from "orgs" where "orgs"."id" = $1 limit $2 | select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3 | rollback: expected [ …(2) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ test/integration/with-member.test.ts:248:50
+    246|
+    247|       const tables = touchedTables(rec.statements);
+    248|       expect(tables, rec.statements.join(' | ')).toHaveLength(1);
+       |                                                  ^
+    249|       expect(tables[0]).toMatch(/from "memberships"/);
+    250|       for (const other of TENANT_TABLES_OTHER_THAN_MEMBERSHIPS) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 25 passed (27)
+   Start at  06:07:45
+   Duration  2.73s (tests 79%, import 13%, transform 7%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+

@@ -1,0 +1,932 @@
+######## run (core, then db), fail-open skeleton ########
+
+ RUN  v5.1.2 <repo>/packages/core
+
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > totality: the oracle and ACTIONS name exactly the same actions 2ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > is not vacuous: the oracle denies something and allows something 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:create: can() agrees with the oracle for every role 3ms
+   → owner x org:create: expected true to be false // Object.is equality
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > me:read: can() agrees with the oracle for every role 0ms
+   → owner x me:read: expected true to be false // Object.is equality
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:read: can() agrees with the oracle for every role 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:update: can() agrees with the oracle for every role 0ms
+   → member x org:update: expected true to be false // Object.is equality
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:read: can() agrees with the oracle for every role 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:create: can() agrees with the oracle for every role 0ms
+   → member x project:create: expected true to be false // Object.is equality
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:update: can() agrees with the oracle for every role 0ms
+   → member x project:update: expected true to be false // Object.is equality
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:read: can() agrees with the oracle for every role 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:role_change: can() agrees with the oracle for every role 0ms
+   → member x member:role_change: expected true to be false // Object.is equality
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:remove: can() agrees with the oracle for every role 0ms
+   → member x member:remove: expected true to be false // Object.is equality
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:leave: can() agrees with the oracle for every role 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:invite: can() agrees with the oracle for every role 0ms
+   → member x member:invite: expected true to be false // Object.is equality
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > invitation:revoke: can() agrees with the oracle for every role 0ms
+   → member x invitation:revoke: expected true to be false // Object.is equality
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > audit:read: can() agrees with the oracle for every role 0ms
+   → member x audit:read: expected true to be false // Object.is equality
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > dataset:read: can() agrees with the oracle for every role 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > dataset:write: can() agrees with the oracle for every role 0ms
+   → viewer x dataset:write: expected true to be false // Object.is equality
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > agent:read: can() agrees with the oracle for every role 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > agent:write: can() agrees with the oracle for every role 0ms
+   → viewer x agent:write: expected true to be false // Object.is equality
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:read: can() agrees with the oracle for every role 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:create: can() agrees with the oracle for every role 0ms
+   → viewer x run:create: expected true to be false // Object.is equality
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:cancel: can() agrees with the oracle for every role 0ms
+   → viewer x run:cancel: expected true to be false // Object.is equality
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:create: can() agrees with the oracle for every role 0ms
+   → member x token:create: expected true to be false // Object.is equality
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:read: can() agrees with the oracle for every role 0ms
+   → member x token:read: expected true to be false // Object.is equality
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:revoke: can() agrees with the oracle for every role 0ms
+   → member x token:revoke: expected true to be false // Object.is equality
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:create: PERMISSIONS lists exactly the oracle roles 1ms
+   → expected [ Array(4) ] to deeply equal []
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > me:read: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal []
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:read: PERMISSIONS lists exactly the oracle roles 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:update: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'owner' ]
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:read: PERMISSIONS lists exactly the oracle roles 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:create: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'owner' ]
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:update: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'owner' ]
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:read: PERMISSIONS lists exactly the oracle roles 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:role_change: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'owner' ]
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:remove: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'owner' ]
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:leave: PERMISSIONS lists exactly the oracle roles 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:invite: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'owner' ]
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > invitation:revoke: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'owner' ]
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > audit:read: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'owner' ]
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > dataset:read: PERMISSIONS lists exactly the oracle roles 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > dataset:write: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'member', 'owner' ]
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > agent:read: PERMISSIONS lists exactly the oracle roles 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > agent:write: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'member', 'owner' ]
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:read: PERMISSIONS lists exactly the oracle roles 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:create: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'member', 'owner' ]
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:cancel: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'member', 'owner' ]
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:create: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'owner' ]
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:read: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'owner' ]
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:revoke: PERMISSIONS lists exactly the oracle roles 0ms
+   → expected [ Array(4) ] to deeply equal [ 'admin', 'owner' ]
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > ALL in the oracle is the role enum (a new role must be added to the oracle on purpose) 0ms
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > self-scoped actions are denied to every org role 0ms
+   → expected true to be false // Object.is equality
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > deny by default at runtime: an unknown action, or a prototype key, is denied to every role 0ms
+   → owner x "nope:nope": expected true to be false // Object.is equality
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > an unknown role is denied every action 0ms
+   → expected true to be false // Object.is equality
+ × src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > viewer holds no write action (read-only status, spec §4.5) 0ms
+   → org:create: expected true to be false // Object.is equality
+ ✓ src/permissions.test.ts > types > PERMISSIONS has a row for every Action (the compiler enforces totality) 0ms
+ ✓ src/permissions.test.ts > types > OrgAction excludes exactly the self-scoped actions 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 38 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:create: can() agrees with the oracle for every role
+AssertionError: owner x org:create: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > me:read: can() agrees with the oracle for every role
+AssertionError: owner x me:read: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:update: can() agrees with the oracle for every role
+AssertionError: member x org:update: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:create: can() agrees with the oracle for every role
+AssertionError: member x project:create: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:update: can() agrees with the oracle for every role
+AssertionError: member x project:update: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:role_change: can() agrees with the oracle for every role
+AssertionError: member x member:role_change: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:remove: can() agrees with the oracle for every role
+AssertionError: member x member:remove: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:invite: can() agrees with the oracle for every role
+AssertionError: member x member:invite: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > invitation:revoke: can() agrees with the oracle for every role
+AssertionError: member x invitation:revoke: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > audit:read: can() agrees with the oracle for every role
+AssertionError: member x audit:read: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > dataset:write: can() agrees with the oracle for every role
+AssertionError: viewer x dataset:write: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > agent:write: can() agrees with the oracle for every role
+AssertionError: viewer x agent:write: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:create: can() agrees with the oracle for every role
+AssertionError: viewer x run:create: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:cancel: can() agrees with the oracle for every role
+AssertionError: viewer x run:cancel: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:create: can() agrees with the oracle for every role
+AssertionError: member x token:create: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:read: can() agrees with the oracle for every role
+AssertionError: member x token:read: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:revoke: can() agrees with the oracle for every role
+AssertionError: member x token:revoke: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:create: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > me:read: PERMISSIONS lists exactly the oracle roles
+AssertionError: expected [ Array(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "admin",
++   "member",
++   "owner",
++   "viewer",
++ ]
+
+ ❯ src/permissions.test.ts:64:53
+     62|
+     63|   it.each(ACTIONS)('%s: PERMISSIONS lists exactly the oracle roles', (…
+     64|     expect([...(PERMISSIONS[action] ?? [])].sort()).toEqual([...(ORACL…
+       |                                                     ^
+     65|   });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:update: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:create: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:update: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:role_change: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:remove: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:invite: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > invitation:revoke: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > audit:read: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:create: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:read: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:revoke: PERMISSIONS lists exactly the oracle roles
+AssertionError: expected [ Array(4) ] to deeply equal [ 'admin', 'owner' ]
+
+- Expected
++ Received
+
+  [
+    "admin",
++   "member",
+    "owner",
++   "viewer",
+  ]
+
+ ❯ src/permissions.test.ts:64:53
+     62|
+     63|   it.each(ACTIONS)('%s: PERMISSIONS lists exactly the oracle roles', (…
+     64|     expect([...(PERMISSIONS[action] ?? [])].sort()).toEqual([...(ORACL…
+       |                                                     ^
+     65|   });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > dataset:write: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > agent:write: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:create: PERMISSIONS lists exactly the oracle roles
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:cancel: PERMISSIONS lists exactly the oracle roles
+AssertionError: expected [ Array(4) ] to deeply equal [ 'admin', 'member', 'owner' ]
+
+- Expected
++ Received
+
+  [
+    "admin",
+    "member",
+    "owner",
++   "viewer",
+  ]
+
+ ❯ src/permissions.test.ts:64:53
+     62|
+     63|   it.each(ACTIONS)('%s: PERMISSIONS lists exactly the oracle roles', (…
+     64|     expect([...(PERMISSIONS[action] ?? [])].sort()).toEqual([...(ORACL…
+       |                                                     ^
+     65|   });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > self-scoped actions are denied to every org role
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:72:90
+     70|
+     71|   it('self-scoped actions are denied to every org role', () => {
+     72|     for (const action of SELF_ACTIONS) for (const role of ALL) expect(…
+       |                                                                                          ^
+     73|   });
+     74|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > deny by default at runtime: an unknown action, or a prototype key, is denied to every role
+AssertionError: owner x "nope:nope": expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:78:82
+     76|     for (const role of ALL) {
+     77|       for (const bogus of ['nope:nope', '', '__proto__', 'constructor'…
+     78|         expect(can(role, bogus as Action), `${role} x ${JSON.stringify…
+       |                                                                                  ^
+     79|       }
+     80|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > an unknown role is denied every action
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:84:79
+     82|
+     83|   it('an unknown role is denied every action', () => {
+     84|     for (const action of ACTIONS) expect(can('superuser' as OrgRole, a…
+       |                                                                               ^
+     85|   });
+     86|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/24]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > viewer holds no write action (read-only status, spec §4.5)
+AssertionError: org:create: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:90:47
+     88|     for (const action of ACTIONS) {
+     89|       if (!action.endsWith(':read') && action !== 'member:leave') {
+     90|         expect(can('viewer', action), action).toBe(false);
+       |                                               ^
+     91|       }
+     92|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/24]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  38 failed | 19 passed (57)
+   Start at  05:33:47
+   Duration  138ms (import 56%, tests 31%, transform 9%, worker 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/core
+
+######## run (core, then db), fail-open skeleton ########
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32769 readiness retries=0; t+ms start=2125 ready=2140 roles=2173 bootstrap=2202 migrate=2309
+ × test/integration/with-member.test.ts > positive control: a legitimate member gets in > runs fn with repositories bound to the path org and the role read from the database 12ms
+   → expected { role: 'owner', …(2) } to deeply equal { role: 'admin', …(2) }
+ × test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a member of org A entering org B: NotFoundError, fn never runs, no repositories are even built 2ms
+   → promise resolved "'ran'" instead of rejecting
+ × test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a non-member of an existing org and anyone in an unknown org get the same error (T10) 2ms
+   → expected 1 to be an instance of NotFoundError
+ × test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a malformed org id is NotFoundError, not a TypeError 1ms
+   → expected TypeError: orgId must be a UUID to be an instance of NotFoundError
+ × test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > P-A1: a valid user id with no auth_users row is simply "no membership" 1ms
+   → promise resolved "1" instead of rejecting
+ × test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a removed member (removed_at set) cannot enter 4ms
+   → promise resolved "1" instead of rejecting
+ ✓ test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > repositories are bound to the verified org: the other org is not reachable from inside 8ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > the table is not vacuous: every probed action allows some role, and every write action denies some role 0ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > org:read: denied roles get ForbiddenError, fn is not run, nothing is written 21ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:read: denied roles get ForbiddenError, fn is not run, nothing is written 12ms
+ × test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > org:update: denied roles get ForbiddenError, fn is not run, nothing is written 8ms
+   → member x org:update: expected 'allowed' to be an instance of ForbiddenError
+ × test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:create: denied roles get ForbiddenError, fn is not run, nothing is written 7ms
+   → member x project:create: expected 'allowed' to be an instance of ForbiddenError
+ × test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:update: denied roles get ForbiddenError, fn is not run, nothing is written 7ms
+   → member x project:update: expected 'allowed' to be an instance of ForbiddenError
+ × test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > dataset:write: denied roles get ForbiddenError, fn is not run, nothing is written 6ms
+   → viewer x dataset:write: expected 'allowed' to be an instance of ForbiddenError
+ × test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > run:create: denied roles get ForbiddenError, fn is not run, nothing is written 7ms
+   → viewer x run:create: expected 'allowed' to be an instance of ForbiddenError
+ × test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > token:create: denied roles get ForbiddenError, fn is not run, nothing is written 6ms
+   → member x token:create: expected 'allowed' to be an instance of ForbiddenError
+ × test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > member:remove: denied roles get ForbiddenError, fn is not run, nothing is written 8ms
+   → member x member:remove: expected 'allowed' to be an instance of ForbiddenError
+ × test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > removal takes effect on the very next call 5ms
+   → promise resolved "'ok'" instead of rejecting
+ × test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > demotion admin -> viewer: the next write is ForbiddenError, the next read still passes 4ms
+   → promise resolved "'ok'" instead of rejecting
+ × test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in) 3ms
+   → promise resolved "'ok'" instead of rejecting
+ ✓ test/integration/with-member.test.ts > the callback offers no membership write (hand-off: first_owner_guard is INSERT-only) > types: MemberContext is read-only facts, and the repositories have no membership repository 0ms
+ ✓ test/integration/with-member.test.ts > the callback offers no membership write (hand-off: first_owner_guard is INSERT-only) > runtime: neither the repositories nor the context expose anything about members 1ms
+ × test/integration/with-member.test.ts > N25: withMember leaves no tenant or user behind on the pooled connection > after success, after fn throwing, after ForbiddenError, after NotFoundError: same connection, clean 10ms
+   → promise resolved "1" instead of rejecting
+ ✓ test/integration/with-member.test.ts > N25: withMember leaves no tenant or user behind on the pooled connection > overlapping calls for (A, member of A) and (B, member of B) only ever see their own org 38ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/with-member.test.ts > positive control: a legitimate member gets in > runs fn with repositories bound to the path org and the role read from the database
+AssertionError: expected { role: 'owner', …(2) } to deeply equal { role: 'admin', …(2) }
+
+- Expected
++ Received
+
+  {
+    "actor": "user:01a29c3d-ea4c-76f9-905a-28970df95eb0",
+-   "role": "admin",
++   "role": "owner",
+    "userId": "01a29c3d-ea4c-76f9-905a-28970df95eb0",
+  }
+
+ ❯ test/integration/with-member.test.ts:91:25
+     89|     );
+     90|     expect(seen.org?.id).toBe(orgA.orgId);
+     91|     expect(seen.member).toEqual({
+       |                         ^
+     92|       role: 'admin',
+     93|       actor: `user:${users.admin}`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a member of org A entering org B: NotFoundError, fn never runs, no repositories are even built
+AssertionError: promise resolved "'ran'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ran"
+
+ ❯ test/integration/with-member.test.ts:105:6
+    103|     await expect(
+    104|       api.withMember({ userId: users.owner, orgId: orgB.orgId, action:…
+    105|     ).rejects.toBeInstanceOf(NotFoundError);
+       |      ^
+    106|     expect(probe.fn).not.toHaveBeenCalled();
+    107|     expect(buildRepos).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a non-member of an existing org and anyone in an unknown org get the same error (T10)
+AssertionError: expected 1 to be an instance of NotFoundError
+ ❯ test/integration/with-member.test.ts:121:23
+    119|       )
+    120|       .catch((e: unknown) => e);
+    121|     expect(nonMember).toBeInstanceOf(NotFoundError);
+       |                       ^
+    122|     expect(unknownOrg).toBeInstanceOf(NotFoundError);
+    123|     expect((nonMember as NotFoundError).message).toBe((unknownOrg as N…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a malformed org id is NotFoundError, not a TypeError
+AssertionError: expected TypeError: orgId must be a UUID to be an instance of NotFoundError
+ ❯ test/integration/with-member.test.ts:131:8
+    129|       await expect(
+    130|         api.withMember({ userId: users.owner, orgId, action: 'org:read…
+    131|       ).rejects.toBeInstanceOf(NotFoundError);
+       |        ^
+    132|     }
+    133|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > P-A1: a valid user id with no auth_users row is simply "no membership"
+AssertionError: promise resolved "1" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+1
+
+ ❯ test/integration/with-member.test.ts:140:6
+    138|         Promise.resolve(1),
+    139|       ),
+    140|     ).rejects.toBeInstanceOf(NotFoundError);
+       |      ^
+    141|   });
+    142|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a removed member (removed_at set) cannot enter
+AssertionError: promise resolved "1" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+1
+
+ ❯ test/integration/with-member.test.ts:150:6
+    148|         Promise.resolve(1),
+    149|       ),
+    150|     ).rejects.toBeInstanceOf(NotFoundError);
+       |      ^
+    151|   });
+    152|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > org:update: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x org:update: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:create: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x project:create: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:update: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x project:update: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > dataset:write: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: viewer x dataset:write: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > run:create: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: viewer x run:create: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > token:create: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x token:create: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > member:remove: denied roles get ForbiddenError, fn is not run, nothing is written
+AssertionError: member x member:remove: expected 'allowed' to be an instance of ForbiddenError
+ ❯ test/integration/with-member.test.ts:189:48
+    187|         expect(probe.fn).toHaveBeenCalledTimes(1);
+    188|       } else {
+    189|         expect(outcome, `${role} x ${action}`).toBeInstanceOf(Forbidde…
+       |                                                ^
+    190|         expect((outcome as ForbiddenError).action).toBe(action);
+    191|         expect(probe.fn, `${role} x ${action}`).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > removal takes effect on the very next call
+AssertionError: promise resolved "'ok'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ok"
+
+ ❯ test/integration/with-member.test.ts:212:25
+    210|       [orgA.orgId, user],
+    211|     );
+    212|     await expect(call()).rejects.toBeInstanceOf(NotFoundError);
+       |                         ^
+    213|   });
+    214|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > demotion admin -> viewer: the next write is ForbiddenError, the next read still passes
+AssertionError: promise resolved "'ok'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ok"
+
+ ❯ test/integration/with-member.test.ts:225:40
+    223|       [orgA.orgId, user],
+    224|     );
+    225|     await expect(act('project:update')).rejects.toBeInstanceOf(Forbidd…
+       |                                        ^
+    226|     expect(await act('project:read')).toBe('ok');
+    227|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in)
+AssertionError: promise resolved "'ok'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"ok"
+
+ ❯ test/integration/with-member.test.ts:236:26
+    234|         Promise.resolve('ok'),
+    235|       );
+    236|     await expect(write()).rejects.toBeInstanceOf(ForbiddenError);
+       |                          ^
+    237|     await owner.query(
+    238|       "UPDATE memberships SET role = 'admin' WHERE org_id = $1 AND use…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯
+
+ FAIL  test/integration/with-member.test.ts > N25: withMember leaves no tenant or user behind on the pooled connection > after success, after fn throwing, after ForbiddenError, after NotFoundError: same connection, clean
+AssertionError: promise resolved "1" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+1
+
+ ❯ test/integration/with-member.test.ts:315:8
+    313|       await expect(
+    314|         withMember(single, input(users.viewer, orgA.orgId, 'project:up…
+    315|       ).rejects.toBeInstanceOf(ForbiddenError);
+       |        ^
+    316|       await expectClean('forbidden');
+    317|       await expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/17]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  17 failed | 7 passed (24)
+   Start at  05:33:49
+   Duration  3.50s (tests 65%, import 18%, transform 17%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
