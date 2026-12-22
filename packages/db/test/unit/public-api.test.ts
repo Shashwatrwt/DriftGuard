@@ -16,6 +16,7 @@ describe('@driftguard/db public surface', () => {
         'ConflictError',
         'ConstraintViolationError',
         'EmptyManifestError',
+        'ForbiddenError',
         'IdempotencyConflictError',
         'IllegalTransitionError',
         'ManifestInvariantError',
@@ -79,8 +80,14 @@ describe('@driftguard/db public surface', () => {
     expect(importers).toEqual(['auth-schema.ts']);
   });
 
-  it('types: Database offers withTenant, createOrgWithOwner (M2b-1) and close only; repositories offer no raw handle', () => {
-    expectTypeOf<keyof Database>().toEqualTypeOf<'withTenant' | 'createOrgWithOwner' | 'close'>();
+  it('does not export withTenantUser (M2b-2a): set_config stays confined to with-tenant.ts and the only door is withMember', () => {
+    expect(Object.keys(api).filter((k) => /withTenant|withMember|tenantUser/i.test(k))).toEqual([]);
+  });
+
+  it('types: Database offers withTenant, withMember (M2b-2a), createOrgWithOwner (M2b-1) and close only; repositories offer no raw handle', () => {
+    expectTypeOf<keyof Database>().toEqualTypeOf<
+      'withTenant' | 'withMember' | 'createOrgWithOwner' | 'close'
+    >();
     type Handles =
       'execute' | 'query' | 'transaction' | 'select' | 'insert' | '$client' | 'db' | 'tx' | 'pool';
     expectTypeOf<Extract<keyof TenantRepos[keyof TenantRepos], Handles>>().toEqualTypeOf<never>();
