@@ -147,18 +147,33 @@ describe('invariants', () => {
     }
   });
 
-  it('whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ)', () => {
-    for (let trial = 0; trial < 150; trial++) {
-      const n = 20 + (trial % 41);
-      const d = randomDifferences(n, seedHex(trial + 20), 0, 0.5, trial % 3 === 0 ? 0.9 : 0.2);
-      const input = fromDifferences(d, 0.01 + (trial % 5) * 0.02);
-      for (const method of ['b1', 'bca'] as const) {
-        const r = runInterval(input, { method });
-        expect(r.unguarded.outcome).not.toBe('fail');
-        expect(r.outcome).not.toBe('fail');
+  /**
+   * Explicit per-test timeout (not the 5 s default, and no global change). CPU-bound: 150 trials x 2 methods, 95% of
+   * it the BCa bootstrap (B = 4000, 23.2 M draws), about 0.39 s alone. T = ceil(2 x worst duration seen under load)
+   * to a whole second = ceil(2 x 6.905 s) = 14 s. The worst seen was 6905 ms in a local parallel `pnpm test` in the
+   * slow state (3 of 4 such runs exceeded 5 s: 5270, 6905, 5505 ms); one GitHub CI run took 6195 ms (user-reported).
+   * That is about 18x the alone time; 14 s is 36x. The slow state itself is unexplained, and 2x is a heuristic from
+   * five slow-state observations, not a guarantee. The 150 trials are the claim and are not reduced.
+   * Evidence: docs/results/stats-timeout-baseline.txt.
+   */
+  const SEEDED_TRIALS_TIMEOUT_MS = 14_000;
+
+  it(
+    'whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ)',
+    () => {
+      for (let trial = 0; trial < 150; trial++) {
+        const n = 20 + (trial % 41);
+        const d = randomDifferences(n, seedHex(trial + 20), 0, 0.5, trial % 3 === 0 ? 0.9 : 0.2);
+        const input = fromDifferences(d, 0.01 + (trial % 5) * 0.02);
+        for (const method of ['b1', 'bca'] as const) {
+          const r = runInterval(input, { method });
+          expect(r.unguarded.outcome).not.toBe('fail');
+          expect(r.outcome).not.toBe('fail');
+        }
       }
-    }
-  });
+    },
+    SEEDED_TRIALS_TIMEOUT_MS,
+  );
 
   it('is monotone in δ (a pass stays a pass for a larger margin; a fail stays a fail for a smaller one)', () => {
     for (const shift of [0.0, -0.05, -0.15, -0.3]) {

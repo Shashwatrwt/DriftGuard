@@ -1,0 +1,1556 @@
+stats-timeout-baseline: the 150-trials test on unchanged code, alone and in 12 interleaved full runs; the slow state; timeouts per stats file
+Branch fix/stats-analyze-timeout. Unchanged code = HEAD = main 8405044. Every number below is copied from the saved logs or computed
+from them by a scratch script (<scratch>/extract.mjs); nothing is estimated unless it says so.
+
+HOST CONDITIONS DURING THE MEASUREMENT (from the owner, Windows side; I cannot observe them):
+  plugged in: yes; power mode: Best performance; other heavy apps running: browsers, Docker Desktop.
+  The owner states the earlier slow runs (about 04:51 UTC and 07:27-07:40 UTC, i.e. 10:20 and 12:57-13:10 local) had the same
+  conditions. So power mode and app load do not explain the slow state; the slow state is recorded as UNEXPLAINED.
+  Machine: 4 CPUs (WSL2), Node v26.15.0, vitest v5.1.2, turbo 2.11.14. Every heavy job ran as
+  systemd-run --user --scope -q -p MemoryMax=2G -p MemorySwapMax=0 <command>. Home paths are replaced by <repo>/<home>.
+
+0. FAILURE CLASSIFICATION AND THE NATURE OF THE EVIDENCE
+  Failures are classified by package from the "FAIL"/"ERROR" lines (extract.mjs); a global-setup connection drop would show as a
+  "[global-setup] ... failed at <step>" line or an unhandled error in a db/auth/api integration task, and is NOT a stats failure.
+  In these 12 runs there was NO failure of any kind (every task passed). All 36 global setups printed
+  readiness retries=0 (nonzero: 0). The failure being investigated (a stats test timeout) did NOT reproduce here: the
+  machine never entered the slow state (see section 5).
+
+1. PROTOCOL (the owner's, with four accepted amendments)
+  - 5 alone runs: the single test, vitest run src/analyze.test.ts -t "150 seeded trials" --reporter=verbose.
+  - 12 full runs INTERLEAVED D1 C1 D2 C2 ... D6 C6, strictly one job at a time. D = NO_COLOR=1 pnpm test --force --continue
+    (turbo default concurrency); C = the same plus --concurrency=4. --continue so a failure cannot cut a run short.
+  - Before every full run: the single test alone once ("cal ms"), then the conditions are recorded; PSI (/proc/pressure/cpu) and
+    steal (/proc/stat) are read before and after the full run ("PSIcpu ms" = growth of the "some" CPU stall total, "steal" = jiffies).
+  - Inside the full run's scope: memory.peak, memory.events, cpu.stat, cpu.pressure, memory.pressure of the scope itself.
+  - vmstat -t 1 during alone-1, D1 and C1. Runs were back to back, so each started with the PREVIOUS run's load still in the
+    1-minute load average (see the uptime lines); calibration followed within seconds and was unaffected (376-443 ms).
+  - Before alone-1: load average 0.37, 2 containers (the compose services driftguard-postgres-1 and driftguard-redis-1), only the
+    Claude Code session and docker-desktop busy. During a full run 3 more Postgres containers exist (one per integration package).
+
+2. ALONE RUNS (conditions blocks and results)
+--- alone-1
+=== alone-1 mode=alone ===
+--- conditions before calibration
+date_utc=2026-12-21T08:47:16Z
+uptime= 08:47:16 up  5:14,  2 users,  load average: 0.37, 0.32, 0.39
+free_mb=total=7796 used=2990 free=1831 avail=4806
+docker_containers=2
+psi_cpu=some avg10=0.35 avg60=0.28 avg300=0.17 total=1219889251
+psi_mem=some avg10=0.00 avg60=0.00 avg300=0.00 total=3672959|full avg10=0.00 avg60=0.00 avg300=0.00 total=1190965|
+psi_io=some avg10=0.00 avg60=0.00 avg300=0.00 total=66079948|full avg10=0.00 avg60=0.00 avg300=0.00 total=38585977|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 526020 MainThread
+ 1.5 217684 claude
+ 1.2 30752 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154396 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- JOB START 2026-12-21T08:47:16Z  cmd: pnpm --filter @driftguard/stats exec vitest run src/analyze.test.ts -t 150 seeded trials --reporter=verbose
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 898ms
+   Duration  1.30s (tests 83%, import 12%, transform 4%, worker 1%)
+## inner: exit=0 wall_s=2.183715888
+## memory.peak=171880448
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 2470978 user_usec 1947773 system_usec 523205 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=18498|full avg10=0.00 avg60=0.00 avg300=0.00 total=2259|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=0|full avg10=0.00 avg60=0.00 avg300=0.00 total=0|
+--- JOB END 2026-12-21T08:47:18Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:47:18Z
+uptime= 08:47:18 up  5:14,  2 users,  load average: 0.37, 0.32, 0.39
+free_mb=total=7796 used=2974 free=1845 avail=4821
+docker_containers=2
+psi_cpu=some avg10=0.83 avg60=0.37 avg300=0.19 total=1219939207
+psi_mem=some avg10=0.00 avg60=0.00 avg300=0.00 total=3672959|full avg10=0.00 avg60=0.00 avg300=0.00 total=1190965|
+psi_io=some avg10=0.00 avg60=0.00 avg300=0.00 total=66083200|full avg10=0.00 avg60=0.00 avg300=0.00 total=38589160|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 526076 MainThread
+ 1.5 217764 claude
+ 1.2 31116 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154396 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- alone-2
+=== alone-2 mode=alone ===
+--- conditions before calibration
+date_utc=2026-12-21T08:48:12Z
+uptime= 08:48:12 up  5:15,  2 users,  load average: 0.15, 0.26, 0.37
+free_mb=total=7796 used=3000 free=1819 avail=4795
+docker_containers=2
+psi_cpu=some avg10=0.00 avg60=0.16 avg300=0.16 total=1220050933
+psi_mem=some avg10=0.00 avg60=0.00 avg300=0.00 total=3672959|full avg10=0.00 avg60=0.00 avg300=0.00 total=1190965|
+psi_io=some avg10=0.00 avg60=0.00 avg300=0.00 total=66091504|full avg10=0.00 avg60=0.00 avg300=0.00 total=38596412|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 528072 MainThread
+ 1.4 214812 claude
+ 1.2 31544 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154396 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- JOB START 2026-12-21T08:48:12Z  cmd: pnpm --filter @driftguard/stats exec vitest run src/analyze.test.ts -t 150 seeded trials --reporter=verbose
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 386ms
+   Duration  528ms (tests 85%, import 10%, transform 4%, worker 1%)
+## inner: exit=0 wall_s=.803989998
+## memory.peak=172191744
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 978034 user_usec 844666 system_usec 133368 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=13655|full avg10=0.00 avg60=0.00 avg300=0.00 total=3127|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=0|full avg10=0.00 avg60=0.00 avg300=0.00 total=0|
+--- JOB END 2026-12-21T08:48:13Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:48:13Z
+uptime= 08:48:13 up  5:15,  2 users,  load average: 0.15, 0.26, 0.37
+free_mb=total=7796 used=2998 free=1821 avail=4797
+docker_containers=2
+psi_cpu=some avg10=0.18 avg60=0.19 avg300=0.17 total=1220072476
+psi_mem=some avg10=0.00 avg60=0.00 avg300=0.00 total=3672959|full avg10=0.00 avg60=0.00 avg300=0.00 total=1190965|
+psi_io=some avg10=0.00 avg60=0.00 avg300=0.00 total=66092458|full avg10=0.00 avg60=0.00 avg300=0.00 total=38597340|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 528072 MainThread
+ 1.4 214612 claude
+ 1.2 31880 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154396 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- alone-3
+=== alone-3 mode=alone ===
+--- conditions before calibration
+date_utc=2026-12-21T08:48:17Z
+uptime= 08:48:17 up  5:15,  2 users,  load average: 0.13, 0.26, 0.36
+free_mb=total=7796 used=3001 free=1819 avail=4795
+docker_containers=2
+psi_cpu=some avg10=0.12 avg60=0.17 avg300=0.16 total=1220084032
+psi_mem=some avg10=0.00 avg60=0.00 avg300=0.00 total=3672959|full avg10=0.00 avg60=0.00 avg300=0.00 total=1190965|
+psi_io=some avg10=0.00 avg60=0.00 avg300=0.00 total=66093350|full avg10=0.00 avg60=0.00 avg300=0.00 total=38598191|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 528108 MainThread
+ 1.4 215604 claude
+ 1.2 32056 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154404 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- JOB START 2026-12-21T08:48:17Z  cmd: pnpm --filter @driftguard/stats exec vitest run src/analyze.test.ts -t 150 seeded trials --reporter=verbose
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 382ms
+   Duration  518ms (tests 85%, import 10%, transform 4%, worker 1%)
+## inner: exit=0 wall_s=.789387115
+## memory.peak=172199936
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 964444 user_usec 834539 system_usec 129904 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=8044|full avg10=0.00 avg60=0.00 avg300=0.00 total=1015|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=0|full avg10=0.00 avg60=0.00 avg300=0.00 total=0|
+--- JOB END 2026-12-21T08:48:17Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:48:17Z
+uptime= 08:48:17 up  5:15,  2 users,  load average: 0.13, 0.26, 0.36
+free_mb=total=7796 used=3039 free=1780 avail=4756
+docker_containers=2
+psi_cpu=some avg10=0.12 avg60=0.17 avg300=0.16 total=1220103599
+psi_mem=some avg10=0.00 avg60=0.00 avg300=0.00 total=3672959|full avg10=0.00 avg60=0.00 avg300=0.00 total=1190965|
+psi_io=some avg10=0.00 avg60=0.00 avg300=0.00 total=66093911|full avg10=0.00 avg60=0.00 avg300=0.00 total=38598734|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 528108 MainThread
+ 1.4 215456 claude
+ 1.2 32292 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154404 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- alone-4
+=== alone-4 mode=alone ===
+--- conditions before calibration
+date_utc=2026-12-21T08:48:21Z
+uptime= 08:48:21 up  5:16,  2 users,  load average: 0.12, 0.25, 0.36
+free_mb=total=7796 used=3042 free=1777 avail=4753
+docker_containers=2
+psi_cpu=some avg10=0.23 avg60=0.19 avg300=0.17 total=1220114216
+psi_mem=some avg10=0.00 avg60=0.00 avg300=0.00 total=3672959|full avg10=0.00 avg60=0.00 avg300=0.00 total=1190965|
+psi_io=some avg10=0.00 avg60=0.00 avg300=0.00 total=66094546|full avg10=0.00 avg60=0.00 avg300=0.00 total=38599133|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 528120 MainThread
+ 1.4 216504 claude
+ 1.2 32396 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154404 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- JOB START 2026-12-21T08:48:22Z  cmd: pnpm --filter @driftguard/stats exec vitest run src/analyze.test.ts -t 150 seeded trials --reporter=verbose
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 387ms
+   Duration  521ms (tests 86%, import 10%, transform 4%)
+## inner: exit=0 wall_s=.790657662
+## memory.peak=172699648
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 970882 user_usec 854536 system_usec 116345 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=15475|full avg10=0.00 avg60=0.00 avg300=0.00 total=1865|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=0|full avg10=0.00 avg60=0.00 avg300=0.00 total=0|
+--- JOB END 2026-12-21T08:48:22Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:48:22Z
+uptime= 08:48:22 up  5:16,  2 users,  load average: 0.12, 0.25, 0.36
+free_mb=total=7796 used=3082 free=1738 avail=4714
+docker_containers=2
+psi_cpu=some avg10=0.23 avg60=0.19 avg300=0.17 total=1220139139
+psi_mem=some avg10=0.00 avg60=0.00 avg300=0.00 total=3672959|full avg10=0.00 avg60=0.00 avg300=0.00 total=1190965|
+psi_io=some avg10=0.00 avg60=0.00 avg300=0.00 total=66095574|full avg10=0.00 avg60=0.00 avg300=0.00 total=38600132|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 528120 MainThread
+ 1.4 215336 claude
+ 1.2 32624 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154404 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- alone-5
+=== alone-5 mode=alone ===
+--- conditions before calibration
+date_utc=2026-12-21T08:48:27Z
+uptime= 08:48:27 up  5:16,  2 users,  load average: 0.19, 0.27, 0.36
+free_mb=total=7796 used=3076 free=1743 avail=4719
+docker_containers=2
+psi_cpu=some avg10=0.24 avg60=0.20 avg300=0.17 total=1220153346
+psi_mem=some avg10=0.00 avg60=0.00 avg300=0.00 total=3672959|full avg10=0.00 avg60=0.00 avg300=0.00 total=1190965|
+psi_io=some avg10=0.00 avg60=0.00 avg300=0.00 total=66108803|full avg10=0.00 avg60=0.00 avg300=0.00 total=38612760|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 528128 MainThread
+ 1.5 216152 claude
+ 1.2 32768 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- JOB START 2026-12-21T08:48:27Z  cmd: pnpm --filter @driftguard/stats exec vitest run src/analyze.test.ts -t 150 seeded trials --reporter=verbose
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 387ms
+   Duration  523ms (tests 86%, import 10%, transform 4%)
+## inner: exit=0 wall_s=.770738731
+## memory.peak=174047232
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 947580 user_usec 822580 system_usec 124999 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=12539|full avg10=0.00 avg60=0.00 avg300=0.00 total=2415|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=0|full avg10=0.00 avg60=0.00 avg300=0.00 total=0|
+--- JOB END 2026-12-21T08:48:28Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:48:28Z
+uptime= 08:48:28 up  5:16,  2 users,  load average: 0.19, 0.27, 0.36
+free_mb=total=7796 used=3097 free=1722 avail=4699
+docker_containers=2
+psi_cpu=some avg10=0.24 avg60=0.20 avg300=0.17 total=1220172147
+psi_mem=some avg10=0.00 avg60=0.00 avg300=0.00 total=3672959|full avg10=0.00 avg60=0.00 avg300=0.00 total=1190965|
+psi_io=some avg10=0.00 avg60=0.00 avg300=0.00 total=66109905|full avg10=0.00 avg60=0.00 avg300=0.00 total=38613790|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 528608 MainThread
+ 1.5 210804 claude
+ 1.2 32840 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+
+3. THE 12 FULL RUNS
+run   cal ms test ms turbo s stats s  wall s  tasks exit  failed pkg readiness retries      peakMB  PSIcpu ms steal
+D1       385    2911    38.1    30.4    38.2  11/11    0  -          db=0 auth=0 api=0        1591      25649     0
+C1       391    1825    38.9    28.6    39.0  11/11    0  -          db=0 auth=0 api=0        1376      23430     0
+D2       390    1364    37.0    30.9    37.1  11/11    0  -          db=0 auth=0 api=0        1613      24957     0
+C2       404    1505    37.6    29.1    37.7  11/11    0  -          db=0 auth=0 api=0        1473      22831     0
+D3       415    1708    36.8    30.4    36.9  11/11    0  -          db=0 auth=0 api=0        1537      23955     0
+C3       386    1824    36.3    27.5    36.4  11/11    0  -          db=0 auth=0 api=0        1358      23445     0
+D4       385    2924    37.0    29.5    37.1  11/11    0  -          db=0 auth=0 api=0        1593      24977     0
+C4       389    1477    36.4    26.6    36.5  11/11    0  -          db=0 auth=0 api=0        1318      23609     0
+D5       443    1362    36.9    30.3    37.0  11/11    0  -          db=0 auth=0 api=0        1545      24091     0
+C5       380    1203    38.5    28.4    38.6  11/11    0  -          db=0 auth=0 api=0        1307      25420     0
+D6       382    1303    37.4    29.6    37.5  11/11    0  -          db=0 auth=0 api=0        1517      25081     0
+C6       376    1543    37.1    27.8    37.2  11/11    0  -          db=0 auth=0 api=0        1368      23937     0
+  cal ms = the single test alone just before the full run; test ms = the test inside the full run; turbo s = turbo "Time:";
+  stats s = the stats task's vitest Duration; wall s = the job's wall time; PSIcpu ms = growth of /proc/pressure/cpu "some" total.
+  Other stats tests/files over 2 s in each full run (file-level lines and slow tests as vitest printed them):
+    D1: src/distributions/t-memo.test.ts=4595ms; src/analyze.test.ts=4271ms; sim/sim.test.ts=18724ms; reproduces its golden fingerprint inline, and the harness ch=18339ms; sim/stages.test.ts=29812ms; an interrupted run continues without redoing finished cells =18098ms; survives a truncated last line in the partial file (a crash =9123ms; refuses to resume with a different cell list or different co=2460ms
+    C1: src/distributions/t-memo.test.ts=4081ms; src/analyze.test.ts=2568ms; sim/sim.test.ts=16279ms; reproduces its golden fingerprint inline, and the harness ch=15981ms; sim/stages.test.ts=28032ms; an interrupted run continues without redoing finished cells =15515ms; survives a truncated last line in the partial file (a crash =9599ms; refuses to resume with a different cell list or different co=2777ms
+    D2: src/distributions/t-memo.test.ts=4541ms; src/analyze.test.ts=2610ms; sim/sim.test.ts=19451ms; reproduces its golden fingerprint inline, and the harness ch=18829ms; sim/stages.test.ts=30396ms; an interrupted run continues without redoing finished cells =19092ms; survives a truncated last line in the partial file (a crash =8588ms; refuses to resume with a different cell list or different co=2585ms
+    C2: src/distributions/t-memo.test.ts=4662ms; src/analyze.test.ts=2104ms; sim/sim.test.ts=15289ms; reproduces its golden fingerprint inline, and the harness ch=15005ms; sim/stages.test.ts=28453ms; an interrupted run continues without redoing finished cells =15988ms; survives a truncated last line in the partial file (a crash =9913ms; refuses to resume with a different cell list or different co=2413ms
+    D3: src/distributions/t-memo.test.ts=4100ms; src/analyze.test.ts=2773ms; sim/sim.test.ts=17809ms; reproduces its golden fingerprint inline, and the harness ch=17343ms; sim/stages.test.ts=29778ms; an interrupted run continues without redoing finished cells =17919ms; survives a truncated last line in the partial file (a crash =9241ms; refuses to resume with a different cell list or different co=2465ms
+    C3: src/distributions/t-memo.test.ts=3232ms; src/analyze.test.ts=2441ms; sim/sim.test.ts=15738ms; reproduces its golden fingerprint inline, and the harness ch=15223ms; sim/stages.test.ts=26905ms; an interrupted run continues without redoing finished cells =14676ms; survives a truncated last line in the partial file (a crash =9229ms; refuses to resume with a different cell list or different co=2766ms
+    D4: src/distributions/t-memo.test.ts=3906ms; src/analyze.test.ts=4029ms; sim/sim.test.ts=17603ms; reproduces its golden fingerprint inline, and the harness ch=17212ms; sim/stages.test.ts=28791ms; an interrupted run continues without redoing finished cells =17325ms; survives a truncated last line in the partial file (a crash =8748ms; refuses to resume with a different cell list or different co=2484ms
+    C4: src/analyze.test.ts=2120ms; src/distributions/t-memo.test.ts=3120ms; sim/sim.test.ts=15205ms; reproduces its golden fingerprint inline, and the harness ch=14870ms; sim/stages.test.ts=26055ms; an interrupted run continues without redoing finished cells =14556ms; survives a truncated last line in the partial file (a crash =8840ms; refuses to resume with a different cell list or different co=2539ms
+    D5: src/distributions/t-memo.test.ts=5290ms; src/analyze.test.ts=2043ms; sim/sim.test.ts=17710ms; reproduces its golden fingerprint inline, and the harness ch=17358ms; sim/stages.test.ts=29513ms; an interrupted run continues without redoing finished cells =17576ms; survives a truncated last line in the partial file (a crash =9716ms; refuses to resume with a different cell list or different co=2095ms
+    C5: src/distributions/t-memo.test.ts=3840ms; sim/sim.test.ts=15397ms; reproduces its golden fingerprint inline, and the harness ch=14987ms; sim/stages.test.ts=27888ms; an interrupted run continues without redoing finished cells =15018ms; survives a truncated last line in the partial file (a crash =9836ms; refuses to resume with a different cell list or different co=2894ms
+    D6: src/distributions/t-memo.test.ts=5916ms; casesNeeded is unchanged by eviction=2131ms; src/analyze.test.ts=2085ms; sim/sim.test.ts=18984ms; reproduces its golden fingerprint inline, and the harness ch=18622ms; sim/stages.test.ts=29256ms; an interrupted run continues without redoing finished cells =17682ms; survives a truncated last line in the partial file (a crash =9106ms; refuses to resume with a different cell list or different co=2361ms
+    C6: src/distributions/t-memo.test.ts=4140ms; src/analyze.test.ts=2208ms; sim/sim.test.ts=15441ms; reproduces its golden fingerprint inline, and the harness ch=15004ms; sim/stages.test.ts=27153ms; an interrupted run continues without redoing finished cells =14372ms; survives a truncated last line in the partial file (a crash =9751ms; refuses to resume with a different cell list or different co=2860ms
+  The mid-rank test (methods.test.ts) in the same runs, ms: D1 960, C1 411, D2 825, C2 537, D3 410, C3 498, D4 1038, C4 477, D5 <300 (not printed), C5 <300 (not printed), D6 525, C6 668
+
+4. ARMS COMPARED (n = 6 each; too few for any significance claim)
+  D (default concurrency):
+    test ms: min 1303, median 1536, mean 1929, max 2924
+    turbo wall s: min 36.82, median 36.98, mean 37.19, max 38.07
+    stats task s: min 29.50, median 30.36, mean 30.19, max 30.90
+    calibration ms: min 382, median 388, mean 400, max 443
+  C (--concurrency=4):
+    test ms: min 1203, median 1524, mean 1563, max 1825
+    turbo wall s: min 36.29, median 37.36, mean 37.47, max 38.90
+    stats task s: min 26.56, median 28.11, mean 27.98, max 29.05
+    calibration ms: min 376, median 388, mean 388, max 404
+  Failures: D 0 of 6, C 0 of 6. The failure did not reproduce in either arm, so these runs say nothing about whether --concurrency=4
+  prevents it. The test's median is the same (1536 vs 1524 ms); the worst differs (2924 vs 1825 ms) but the ranges overlap and n is 6.
+  Wall-time cost of C: +0.29 s on the mean (ranges overlap).
+  vmstat (first run of each arm):
+    alone-1: samples 3; runnable r: mean 1.7, max 3, samples with r >= 8: 0; us 15.3 sy 7.7 id 76.3 wa 0.0 st 0.0 (max st 0)
+    D1:      samples 39; runnable r: mean 13.6, max 31, samples with r >= 8: 29; us 69.7 sy 21.7 id 8.1 wa 0.5 st 0.0 (max st 0)
+    C1:      samples 39; runnable r: mean 12.0, max 34, samples with r >= 8: 32; us 66.2 sy 20.3 id 12.9 wa 0.7 st 0.0 (max st 0)
+  steal (vmstat st and /proc/stat) was 0 in every sample of every run. WSL2 may not report steal at all, so 0 is NOT evidence that
+  the host was not involved.
+
+5. THE SLOW STATE (earlier today) VERSUS THE FAST STATE: UNEXPLAINED
+  Facts, from existing evidence files (not re-measured):
+    fast state (whole pnpm test 36.4-40.7 s, stats task about 30.6 s): this test 0.96-2.13 s in the 12 durations listed in test-stability-timeouts.txt.
+    slow state (whole run 80-100 s, stats task 78.3-92.7 s): this test 3.33 s (m2b1-verify-run2-stats-timeout.txt), 5270, 6905, 5505 ms
+    (timeouts) and 3039 ms (passed) (global-setup-full-run1..4.txt; stats task 78.68, 91.19, 92.65, 88.71 s).
+    In the slow state every package slowed by about 2.5x, not only stats (auth integration 25.7 s -> 61.7-62.6 s, api integration
+    25.8 s -> 69.0-75.6 s, db integration 33.3 s -> 89.1-92.1 s), which fits a machine-wide cause better than a stats-specific one.
+  This session (2026-12-21, about 08:45-09:30 UTC): the machine was in the FAST state in all 12 baseline runs (turbo 36.3-38.9 s)
+  and the 3 verification runs; the slow state never occurred. The test took 1203-2924 ms in the baseline full runs.
+  Does steal time or CPU pressure point to the host/VM rather than our code? The data cannot say: calibration was never slow
+  (376-443 ms against 382-387 ms alone), steal was 0 everywhere (and may not be reported by WSL2), and PSI cpu stall growth was
+  22.8-25.6 s per run in both arms with nothing to compare against a slow run. No load conditions were recorded for the slow runs.
+  The owner reports the same host conditions (plugged in, Best performance, browsers and Docker Desktop) for the slow runs, so
+  those do not explain it. CONCLUSION: the cause of the slow state is UNEXPLAINED. Two ratios must not be mixed: slow vs fast
+  state for the whole package is about 3x (78-93 s vs about 30 s); the test's slow-state duration against its 0.385 s ALONE time
+  is 13.7x-17.9x (5.27-6.91 s), and 3.1x-7.6x in the fast-state full runs here.
+
+6. USER-REPORTED CI LINES (NOT MACHINE-RECORDED HERE; reported by the owner, not verified from a log in this repository)
+  GitHub CI, run started 08:28:52 UTC, stats task 47.45 s (about 1.5x this machine's fast-state 30 s):
+    analyze.test.ts "150 seeded trials":  6195 ms (above 5 s: failed once; passed on re-run)
+    methods.test.ts "uses mid-rank ties for z0": 2647 ms
+    t-memo.test.ts, the 4 tests: 565-1077 ms
+
+7. TIMEOUT IN EFFECT AND WORST DURATION SEEN, PER STATS TEST FILE (before this change)
+  packages/stats/vitest.config.ts sets no testTimeout, so the default is 5000 ms per test. Worst = the largest value found in the
+  saved logs of full runs (docs/results global-setup-full-run1..4, test-stability-run1..5, m2b1-verify*, m2a3-verify and the
+  runs above; the pre-fix t-memo of M2b-1 and test-stability-baseline-* is excluded). "file" = vitest's file-level line.
+    file                         timeout in effect                       worst file ms   worst single test ms (source)
+    analyze.test.ts              5000 default; 14,000 for the 150 trials  9703          150 trials 6905 (global-setup run 2); next 681 ("above the validated range"), every other 411 or less
+    methods.test.ts              5000 default; 9,000 for mid-rank         5266          mid-rank 4117 (global-setup run 4; 82% of 5000)
+    t-memo.test.ts (4 tests)     11,000 explicit each                    15796         5234 (global-setup run 2; 48% of 11,000)
+    multiplicity.test.ts         5000 default                             811           (no single test printed)
+    sim/mcar-regression.test.ts  5000 default                             480           395
+    public-api.test.ts           5000 default                             311           (no single test printed)
+    rng.test.ts                  5000 default                             297           (none printed)
+    power.test.ts                5000 default                             223           (none printed)
+    distributions.test.ts        5000 default                              98           (none printed)
+    sim/analysis.test.ts         5000 default                              86           (none printed)
+    sim/sim.test.ts              120,000 explicit (smoke tier)          60030          58,839 (global-setup run 3; 49% of 120,000)
+    sim/stages.test.ts           120,000 explicit (3 resumable tests)   90708          54,744 / 31,865 / 8,076 (global-setup runs 3 and 2)
+  The sim smoke test has the thinnest explicit margin: 120,000 / 58,839 = 2.04x. Slow-state values there are not reduced by this change.
+
+8. STATS TESTS ABOVE ABOUT 1.5 s ALONE, AND WHAT THE SLOW STATE DOES TO THEM (alone = sequential package runs, stats-timeout-cost.txt section 5)
+    test                                    alone ms   3x estimate   worst seen (ratio)         timeout
+    sim smoke "golden fingerprint"           4433       13.3 s        58.8 s (13.3x, run 3)       120 s
+    stages "interrupted run continues"       4382       13.1 s        54.7 s (12.5x, run 3)       120 s
+    stages "truncated last line"             4303       12.9 s        31.9 s (7.4x, run 2)        120 s
+    stages "refuses to resume" (1.2 s)       1219        3.7 s         8.1 s (6.6x, run 2)        120 s
+  At the 17.9x ratio seen for the 150-trials test the three largest would be about 79 s, 78 s and 77 s: still under 120 s. These are
+  extrapolations, not measurements. No stats test in the 5 s default group takes 1.5 s alone; the next candidates there are those
+  that were already close in the slow state: methods mid-rank (130 ms alone, 4117 ms seen = 31.7x) and, far behind, "above the
+  validated range" (31 ms alone, 681 ms seen).
+
+9. THE TIMEOUTS CHOSEN (rule: T = ceil(2 x worst duration seen under load), to a whole second, as in test-stability-timeouts.txt)
+  analyze.test.ts 150 trials: 2 x 6.905 = 13.81 s -> 14,000 ms. 36x the alone time (0.385 s). Worst observed under load 6905 ms
+    (local slow state, 5 slow-state observations: 3.04, 3.33, 5.27, 5.51, 6.91 s) and 6195 ms on CI (user-reported).
+  methods.test.ts mid-rank: 2 x 4.117 = 8.23 s -> 9,000 ms. 69x the alone time (0.13 s). It rests on TWO observations: 4117 ms (local
+    slow state, global-setup run 4) and 2647 ms (CI, user-reported). Other values seen: 1171, 1530, 2006 ms (slow-state runs 1-3).
+  Neither number is a guarantee: 2x is a heuristic from few observations on one machine plus one CI run.
+  Rejected: fewer trials or a smaller B (changes the claim); a global testTimeout (owner's constraint); --concurrency=4 (no evidence it
+  prevents the failure: 0/6 vs 0/6 with the failure absent in both, +0.3 s wall, would need a script or CI change; test-stability-
+  timeouts.txt section 6 also found it no faster); a package-level testTimeout (loosens about 135 tests that take under 40 ms alone and
+  rests on one test's evidence). Revisit the package-level option if a third stats test flakes.
+
+10. NOT ESTABLISHED
+  - Why the slow state occurs, and whether it is the host/VM, WSL2, Docker Desktop or our code. Not reproduced in 15 full runs.
+  - Whether --concurrency=4 would help in the slow state.
+  - The CI numbers (user-reported).
+  - Anything about a different machine: all local numbers come from one 4-CPU WSL2 machine.
+
+APPENDIX: per-run excerpts of the raw logs (conditions before calibration, calibration, conditions before the full run, key lines, cgroup counters, conditions after)
+
+--- D1
+=== D1 mode=full ===
+--- conditions before calibration
+date_utc=2026-12-21T08:48:36Z
+uptime= 08:48:36 up  5:16,  2 users,  load average: 0.16, 0.26, 0.36
+free_mb=total=7796 used=3086 free=1732 avail=4710
+docker_containers=2
+psi_cpu=some avg10=0.21 avg60=0.21 avg300=0.17 total=1220197085
+psi_mem=some avg10=0.00 avg60=0.00 avg300=0.00 total=3672959|full avg10=0.00 avg60=0.00 avg300=0.00 total=1190965|
+psi_io=some avg10=0.00 avg60=0.00 avg300=0.00 total=66116365|full avg10=0.00 avg60=0.00 avg300=0.00 total=38619774|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 528624 MainThread
+ 1.5 214768 claude
+ 1.2 32928 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- CALIBRATION (the single test alone, right before the full run)
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 385ms
+   Duration  514ms (tests 86%, import 10%, transform 4%, worker 1%)
+## inner: exit=0 wall_s=.780769521
+## memory.peak=172023808
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 964869 user_usec 828746 system_usec 136122 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=14246|full avg10=0.00 avg60=0.00 avg300=0.00 total=2404|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=0|full avg10=0.00 avg60=0.00 avg300=0.00 total=0|
+--- conditions before full run
+date_utc=2026-12-21T08:48:37Z
+uptime= 08:48:37 up  5:16,  2 users,  load average: 0.16, 0.26, 0.36
+free_mb=total=7796 used=3010 free=1808 avail=4786
+docker_containers=2
+psi_cpu=some avg10=0.17 avg60=0.20 avg300=0.17 total=1220220488
+psi_mem=some avg10=0.00 avg60=0.00 avg300=0.00 total=3672959|full avg10=0.00 avg60=0.00 avg300=0.00 total=1190965|
+psi_io=some avg10=0.00 avg60=0.00 avg300=0.00 total=66119960|full avg10=0.00 avg60=0.00 avg300=0.00 total=38623267|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 528628 MainThread
+ 1.5 212868 claude
+ 1.2 32684 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- JOB START 2026-12-21T08:48:37Z  cmd: env NO_COLOR=1 pnpm test --force --continue
+@driftguard/db:test:integration: [global-setup] postgres localhost:33152 readiness retries=0; t+ms start=3887 ready=3967 roles=4057 bootstrap=4266 migrate=5008
+@driftguard/stats:test:unit:      ✓ uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 960ms
+@driftguard/auth:test:integration: [global-setup] postgres localhost:33153 readiness retries=0; t+ms start=4209 ready=4287 roles=4376 bootstrap=4463 migrate=4886
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 2911ms
+@driftguard/api:test:integration: [global-setup] postgres localhost:33154 readiness retries=0; t+ms start=3595 ready=3658 roles=3755 bootstrap=3848 migrate=4292
+@driftguard/stats:test:unit:  Test Files  12 passed (12)
+@driftguard/stats:test:unit:       Tests  148 passed (148)
+@driftguard/stats:test:unit:    Start at  08:48:39
+@driftguard/stats:test:unit:    Duration  30.38s (tests 94%, import 5%)
+ Tasks:    11 successful, 11 total
+  Time:    38.066s 
+## inner: exit=0 wall_s=38.164788926
+## memory.peak=1668534272
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 93740592 user_usec 80917530 system_usec 12823061 nice_usec 0 
+## cpu.pressure=some avg10=36.03 avg60=24.18 avg300=6.63 total=21130822|full avg10=14.68 avg60=9.32 avg300=2.51 total=8081424|
+## memory.pressure=some avg10=0.09 avg60=0.11 avg300=0.02 total=145117|full avg10=0.00 avg60=0.00 avg300=0.00 total=22843|
+--- JOB END 2026-12-21T08:49:15Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:49:15Z
+uptime= 08:49:15 up  5:16,  2 users,  load average: 5.91, 1.88, 0.91
+free_mb=total=7796 used=2989 free=1964 avail=4807
+docker_containers=3
+psi_cpu=some avg10=51.02 avg60=30.26 avg300=8.26 total=1245869955
+psi_mem=some avg10=0.14 avg60=0.15 avg300=0.04 total=3872219|full avg10=0.00 avg60=0.00 avg300=0.00 total=1224674|
+psi_io=some avg10=2.21 avg60=0.97 avg300=0.25 total=67093322|full avg10=0.59 avg60=0.12 avg300=0.02 total=38822535|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 529480 MainThread
+ 1.4 213948 claude
+ 1.2 33220 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+
+--- C1
+=== C1 mode=full-c4 ===
+--- conditions before calibration
+date_utc=2026-12-21T08:49:31Z
+uptime= 08:49:31 up  5:17,  2 users,  load average: 4.60, 1.79, 0.90
+free_mb=total=7796 used=2961 free=1992 avail=4834
+docker_containers=2
+psi_cpu=some avg10=10.35 avg60=23.21 avg300=7.82 total=1245940217
+psi_mem=some avg10=0.02 avg60=0.11 avg300=0.03 total=3872232|full avg10=0.00 avg60=0.00 avg300=0.00 total=1224683|
+psi_io=some avg10=0.44 avg60=0.74 avg300=0.23 total=67107171|full avg10=0.12 avg60=0.09 avg300=0.02 total=38835878|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 534140 MainThread
+ 1.4 214996 claude
+ 1.2 33220 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- CALIBRATION (the single test alone, right before the full run)
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 391ms
+   Duration  538ms (tests 84%, import 11%, transform 4%)
+## inner: exit=0 wall_s=.821453683
+## memory.peak=181506048
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 1003573 user_usec 873699 system_usec 129874 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=9960|full avg10=0.00 avg60=0.00 avg300=0.00 total=1431|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=3801|full avg10=0.00 avg60=0.00 avg300=0.00 total=3801|
+--- conditions before full run
+date_utc=2026-12-21T08:49:32Z
+uptime= 08:49:32 up  5:17,  2 users,  load average: 4.60, 1.79, 0.90
+free_mb=total=7796 used=3003 free=1941 avail=4792
+docker_containers=2
+psi_cpu=some avg10=10.35 avg60=23.21 avg300=7.82 total=1245960413
+psi_mem=some avg10=0.02 avg60=0.11 avg300=0.03 total=3876156|full avg10=0.00 avg60=0.00 avg300=0.00 total=1228608|
+psi_io=some avg10=0.44 avg60=0.74 avg300=0.23 total=67112331|full avg10=0.12 avg60=0.09 avg300=0.02 total=38840997|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 534164 MainThread
+ 1.4 214928 claude
+ 1.2 33268 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- JOB START 2026-12-21T08:49:32Z  cmd: env NO_COLOR=1 pnpm test --force --continue --concurrency=4
+@driftguard/db:test:integration: [global-setup] postgres localhost:33156 readiness retries=0; t+ms start=3981 ready=4077 roles=4184 bootstrap=4299 migrate=4821
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1825ms
+@driftguard/stats:test:unit:      ✓ uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 411ms
+@driftguard/auth:test:integration: [global-setup] postgres localhost:33157 readiness retries=0; t+ms start=3467 ready=3529 roles=3659 bootstrap=3794 migrate=4173
+@driftguard/api:test:integration: [global-setup] postgres localhost:33158 readiness retries=0; t+ms start=2635 ready=2679 roles=2749 bootstrap=2789 migrate=3116
+@driftguard/stats:test:unit:  Test Files  12 passed (12)
+@driftguard/stats:test:unit:       Tests  148 passed (148)
+@driftguard/stats:test:unit:    Start at  08:49:34
+@driftguard/stats:test:unit:    Duration  28.58s (tests 95%, import 5%)
+ Tasks:    11 successful, 11 total
+  Time:    38.897s 
+## inner: exit=0 wall_s=38.998861106
+## memory.peak=1442471936
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 90835905 user_usec 79143287 system_usec 11692618 nice_usec 0 
+## cpu.pressure=some avg10=28.76 avg60=21.15 avg300=5.84 total=18651225|full avg10=11.08 avg60=7.27 avg300=1.95 total=6367104|
+## memory.pressure=some avg10=0.01 avg60=0.03 avg300=0.00 total=69801|full avg10=0.00 avg60=0.00 avg300=0.00 total=12277|
+--- JOB END 2026-12-21T08:50:11Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:50:11Z
+uptime= 08:50:11 up  5:17,  2 users,  load average: 6.20, 2.60, 1.21
+free_mb=total=7796 used=3168 free=1755 avail=4628
+docker_containers=3
+psi_cpu=some avg10=38.81 avg60=38.79 avg300=14.18 total=1269390057
+psi_mem=some avg10=0.00 avg60=0.07 avg300=0.03 total=3950779|full avg10=0.00 avg60=0.00 avg300=0.00 total=1242940|
+psi_io=some avg10=1.51 avg60=1.15 avg300=0.40 total=67964451|full avg10=0.58 avg60=0.22 avg300=0.05 total=39130541|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 542136 MainThread
+ 1.3 211384 claude
+ 1.2 33164 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81396 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+
+--- D2
+=== D2 mode=full ===
+--- conditions before calibration
+date_utc=2026-12-21T08:50:46Z
+uptime= 08:50:46 up  5:18,  2 users,  load average: 3.52, 2.33, 1.17
+free_mb=total=7796 used=3133 free=1790 avail=4662
+docker_containers=2
+psi_cpu=some avg10=1.31 avg60=22.07 avg300=12.63 total=1269489539
+psi_mem=some avg10=0.00 avg60=0.04 avg300=0.02 total=3950779|full avg10=0.00 avg60=0.00 avg300=0.00 total=1242940|
+psi_io=some avg10=0.04 avg60=0.65 avg300=0.35 total=67981799|full avg10=0.01 avg60=0.12 avg300=0.04 total=39147118|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 543088 MainThread
+ 1.3 213948 claude
+ 1.2 33164 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- CALIBRATION (the single test alone, right before the full run)
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 390ms
+   Duration  529ms (tests 86%, import 10%, transform 4%)
+## inner: exit=0 wall_s=.791171596
+## memory.peak=174436352
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 971567 user_usec 852684 system_usec 118883 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=17401|full avg10=0.00 avg60=0.00 avg300=0.00 total=1858|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=0|full avg10=0.00 avg60=0.00 avg300=0.00 total=0|
+--- conditions before full run
+date_utc=2026-12-21T08:50:47Z
+uptime= 08:50:47 up  5:18,  2 users,  load average: 3.52, 2.33, 1.17
+free_mb=total=7796 used=3155 free=1769 avail=4641
+docker_containers=2
+psi_cpu=some avg10=1.25 avg60=21.38 avg300=12.55 total=1269512798
+psi_mem=some avg10=0.00 avg60=0.03 avg300=0.02 total=3950779|full avg10=0.00 avg60=0.00 avg300=0.00 total=1242940|
+psi_io=some avg10=0.04 avg60=0.63 avg300=0.35 total=67982691|full avg10=0.01 avg60=0.11 avg300=0.04 total=39147930|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 543088 MainThread
+ 1.3 212492 claude
+ 1.2 33164 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- JOB START 2026-12-21T08:50:47Z  cmd: env NO_COLOR=1 pnpm test --force --continue
+@driftguard/db:test:integration: [global-setup] postgres localhost:33160 readiness retries=0; t+ms start=3219 ready=3263 roles=3319 bootstrap=3375 migrate=3628
+@driftguard/auth:test:integration: [global-setup] postgres localhost:33161 readiness retries=0; t+ms start=3848 ready=3944 roles=4003 bootstrap=4084 migrate=4610
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1364ms
+@driftguard/stats:test:unit:      ✓ uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 825ms
+@driftguard/api:test:integration: [global-setup] postgres localhost:33162 readiness retries=0; t+ms start=4871 ready=4920 roles=5000 bootstrap=5278 migrate=5698
+@driftguard/stats:test:unit:  Test Files  12 passed (12)
+@driftguard/stats:test:unit:       Tests  148 passed (148)
+@driftguard/stats:test:unit:    Start at  08:50:49
+@driftguard/stats:test:unit:    Duration  30.90s (tests 93%, import 6%, transform 1%)
+ Tasks:    11 successful, 11 total
+  Time:    36.978s 
+## inner: exit=0 wall_s=37.069705406
+## memory.peak=1690963968
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 90513817 user_usec 79427173 system_usec 11086643 nice_usec 0 
+## cpu.pressure=some avg10=41.19 avg60=24.52 avg300=6.57 total=20767707|full avg10=16.64 avg60=9.30 avg300=2.45 total=7839713|
+## memory.pressure=some avg10=0.01 avg60=0.02 avg300=0.00 total=77818|full avg10=0.00 avg60=0.00 avg300=0.00 total=17173|
+--- JOB END 2026-12-21T08:51:24Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:51:24Z
+uptime= 08:51:24 up  5:19,  2 users,  load average: 8.27, 3.70, 1.68
+free_mb=total=7796 used=3216 free=1754 avail=4579
+docker_containers=3
+psi_cpu=some avg10=56.12 avg60=41.79 avg300=19.01 total=1294469619
+psi_mem=some avg10=0.08 avg60=0.10 avg300=0.04 total=4076201|full avg10=0.00 avg60=0.00 avg300=0.00 total=1271132|
+psi_io=some avg10=2.17 avg60=1.23 avg300=0.53 total=68845587|full avg10=0.65 avg60=0.24 avg300=0.08 total=39388194|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 546824 MainThread
+ 1.2 212104 claude
+ 1.2 33396 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+
+--- C2
+=== C2 mode=full-c4 ===
+--- conditions before calibration
+date_utc=2026-12-21T08:51:29Z
+uptime= 08:51:29 up  5:19,  2 users,  load average: 7.60, 3.64, 1.67
+free_mb=total=7796 used=3206 free=1765 avail=4590
+docker_containers=3
+psi_cpu=some avg10=38.07 avg60=39.20 avg300=18.77 total=1294492046
+psi_mem=some avg10=0.05 avg60=0.10 avg300=0.04 total=4076201|full avg10=0.00 avg60=0.00 avg300=0.00 total=1271132|
+psi_io=some avg10=1.45 avg60=1.15 avg300=0.53 total=68849962|full avg10=0.43 avg60=0.22 avg300=0.08 total=39391988|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 547496 MainThread
+ 1.2 213856 claude
+ 1.2 33396 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- CALIBRATION (the single test alone, right before the full run)
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 404ms
+   Duration  542ms (tests 86%, import 10%, transform 4%, worker 1%)
+## inner: exit=0 wall_s=.806338176
+## memory.peak=179445760
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 986089 user_usec 891588 system_usec 94500 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=17197|full avg10=0.00 avg60=0.00 avg300=0.00 total=2408|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=4166|full avg10=0.00 avg60=0.00 avg300=0.00 total=4166|
+--- conditions before full run
+date_utc=2026-12-21T08:51:30Z
+uptime= 08:51:30 up  5:19,  2 users,  load average: 7.07, 3.60, 1.66
+free_mb=total=7796 used=3224 free=1740 avail=4572
+docker_containers=3
+psi_cpu=some avg10=31.17 avg60=37.91 avg300=18.64 total=1294521994
+psi_mem=some avg10=0.04 avg60=0.09 avg300=0.04 total=4080756|full avg10=0.00 avg60=0.00 avg300=0.00 total=1275589|
+psi_io=some avg10=1.19 avg60=1.11 avg300=0.52 total=68855230|full avg10=0.35 avg60=0.21 avg300=0.08 total=39397046|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 551032 MainThread
+ 1.2 213648 claude
+ 1.2 33044 docker-desktop-
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- JOB START 2026-12-21T08:51:30Z  cmd: env NO_COLOR=1 pnpm test --force --continue --concurrency=4
+@driftguard/db:test:integration: [global-setup] postgres localhost:33163 readiness retries=0; t+ms start=2810 ready=2842 roles=2891 bootstrap=2925 migrate=3370
+@driftguard/auth:test:integration: [global-setup] postgres localhost:33165 readiness retries=0; t+ms start=3344 ready=3405 roles=3479 bootstrap=3788 migrate=4019
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1505ms
+@driftguard/stats:test:unit:      ✓ uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 537ms
+@driftguard/api:test:integration: [global-setup] postgres localhost:33166 readiness retries=0; t+ms start=2563 ready=2602 roles=2655 bootstrap=2787 migrate=3000
+@driftguard/stats:test:unit:  Test Files  12 passed (12)
+@driftguard/stats:test:unit:       Tests  148 passed (148)
+@driftguard/stats:test:unit:    Start at  08:51:32
+@driftguard/stats:test:unit:    Duration  29.05s (tests 94%, import 5%)
+ Tasks:    11 successful, 11 total
+  Time:    37.633s 
+## inner: exit=0 wall_s=37.725366601
+## memory.peak=1544761344
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 88598359 user_usec 78164239 system_usec 10434120 nice_usec 0 
+## cpu.pressure=some avg10=31.73 avg60=21.16 avg300=5.73 total=18201919|full avg10=12.30 avg60=7.61 avg300=2.02 total=6521164|
+## memory.pressure=some avg10=0.04 avg60=0.07 avg300=0.02 total=109595|full avg10=0.00 avg60=0.00 avg300=0.00 total=18376|
+--- JOB END 2026-12-21T08:52:08Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:52:08Z
+uptime= 08:52:08 up  5:19,  2 users,  load average: 9.23, 4.56, 2.06
+free_mb=total=7796 used=3141 free=1792 avail=4655
+docker_containers=3
+psi_cpu=some avg10=40.16 avg60=46.69 avg300=23.57 total=1317352946
+psi_mem=some avg10=0.03 avg60=0.12 avg300=0.06 total=4191610|full avg10=0.00 avg60=0.00 avg300=0.00 total=1289644|
+psi_io=some avg10=1.72 avg60=1.44 avg300=0.68 total=69729710|full avg10=0.50 avg60=0.26 avg300=0.10 total=39650909|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 554076 MainThread
+ 1.2 33064 docker-desktop-
+ 1.2 212764 claude
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+
+--- D3
+=== D3 mode=full ===
+--- conditions before calibration
+date_utc=2026-12-21T08:52:28Z
+uptime= 08:52:28 up  5:20,  2 users,  load average: 6.67, 4.28, 2.02
+free_mb=total=7796 used=3143 free=1790 avail=4652
+docker_containers=2
+psi_cpu=some avg10=5.61 avg60=33.58 avg300=22.03 total=1317418401
+psi_mem=some avg10=0.00 avg60=0.08 avg300=0.05 total=4191610|full avg10=0.00 avg60=0.00 avg300=0.00 total=1289644|
+psi_io=some avg10=0.23 avg60=1.03 avg300=0.63 total=69745830|full avg10=0.06 avg60=0.18 avg300=0.09 total=39666059|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 554680 MainThread
+ 1.2 33180 docker-desktop-
+ 1.2 216220 claude
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- CALIBRATION (the single test alone, right before the full run)
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 415ms
+   Duration  585ms (tests 83%, import 12%, transform 4%, worker 1%)
+## inner: exit=0 wall_s=.882392815
+## memory.peak=173895680
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 1094123 user_usec 913081 system_usec 181041 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=9777|full avg10=0.00 avg60=0.00 avg300=0.00 total=1120|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=0|full avg10=0.00 avg60=0.00 avg300=0.00 total=0|
+--- conditions before full run
+date_utc=2026-12-21T08:52:29Z
+uptime= 08:52:29 up  5:20,  2 users,  load average: 6.67, 4.28, 2.02
+free_mb=total=7796 used=3186 free=1747 avail=4609
+docker_containers=2
+psi_cpu=some avg10=4.77 avg60=32.51 avg300=21.88 total=1317435337
+psi_mem=some avg10=0.00 avg60=0.08 avg300=0.05 total=4191610|full avg10=0.00 avg60=0.00 avg300=0.00 total=1289644|
+psi_io=some avg10=0.19 avg60=1.00 avg300=0.63 total=69746293|full avg10=0.05 avg60=0.17 avg300=0.08 total=39666485|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 554680 MainThread
+ 1.2 33184 docker-desktop-
+ 1.2 216076 claude
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- JOB START 2026-12-21T08:52:29Z  cmd: env NO_COLOR=1 pnpm test --force --continue
+@driftguard/db:test:integration: [global-setup] postgres localhost:33168 readiness retries=0; t+ms start=3238 ready=3391 roles=3539 bootstrap=3695 migrate=4222
+@driftguard/auth:test:integration: [global-setup] postgres localhost:33169 readiness retries=0; t+ms start=2994 ready=3071 roles=3135 bootstrap=3264 migrate=3452
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1708ms
+@driftguard/stats:test:unit:      ✓ uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 410ms
+@driftguard/api:test:integration: [global-setup] postgres localhost:33170 readiness retries=0; t+ms start=5077 ready=5189 roles=5371 bootstrap=5445 migrate=5795
+@driftguard/stats:test:unit:  Test Files  12 passed (12)
+@driftguard/stats:test:unit:       Tests  148 passed (148)
+@driftguard/stats:test:unit:    Start at  08:52:31
+@driftguard/stats:test:unit:    Duration  30.38s (tests 93%, import 7%)
+ Tasks:    11 successful, 11 total
+  Time:    36.819s 
+## inner: exit=0 wall_s=36.916842951
+## memory.peak=1611218944
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 90385836 user_usec 79368212 system_usec 11017623 nice_usec 0 
+## cpu.pressure=some avg10=36.55 avg60=22.83 avg300=6.16 total=19515557|full avg10=14.83 avg60=8.50 avg300=2.24 total=7161853|
+## memory.pressure=some avg10=0.01 avg60=0.02 avg300=0.00 total=54901|full avg10=0.00 avg60=0.00 avg300=0.00 total=8533|
+--- JOB END 2026-12-21T08:53:06Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:53:06Z
+uptime= 08:53:06 up  5:20,  2 users,  load average: 9.30, 5.32, 2.47
+free_mb=total=7796 used=3100 free=1875 avail=4696
+docker_containers=3
+psi_cpu=some avg10=51.94 avg60=46.56 avg300=26.93 total=1341389969
+psi_mem=some avg10=0.05 avg60=0.11 avg300=0.06 total=4294910|full avg10=0.00 avg60=0.00 avg300=0.00 total=1304687|
+psi_io=some avg10=2.38 avg60=1.45 avg300=0.78 total=70633191|full avg10=0.73 avg60=0.27 avg300=0.11 total=39935767|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 553896 MainThread
+ 1.2 33260 docker-desktop-
+ 1.2 214020 claude
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+
+--- C3
+=== C3 mode=full-c4 ===
+--- conditions before calibration
+date_utc=2026-12-21T08:54:50Z
+uptime= 08:54:50 up  5:22,  2 users,  load average: 1.77, 3.81, 2.22
+free_mb=total=7796 used=3045 free=1929 avail=4751
+docker_containers=2
+psi_cpu=some avg10=0.00 avg60=8.27 avg300=18.86 total=1341611189
+psi_mem=some avg10=0.00 avg60=0.01 avg300=0.04 total=4295140|full avg10=0.00 avg60=0.00 avg300=0.00 total=1304917|
+psi_io=some avg10=0.00 avg60=0.25 avg300=0.54 total=70667432|full avg10=0.00 avg60=0.04 avg300=0.06 total=39967872|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 554008 MainThread
+ 1.2 33260 docker-desktop-
+ 1.1 215480 claude
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- CALIBRATION (the single test alone, right before the full run)
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 386ms
+   Duration  519ms (tests 86%, import 10%, transform 4%)
+## inner: exit=0 wall_s=.797486045
+## memory.peak=176009216
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 963156 user_usec 827227 system_usec 135929 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=13391|full avg10=0.00 avg60=0.00 avg300=0.00 total=2054|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=7829|full avg10=0.00 avg60=0.00 avg300=0.00 total=7829|
+--- conditions before full run
+date_utc=2026-12-21T08:54:50Z
+uptime= 08:54:50 up  5:22,  2 users,  load average: 1.71, 3.77, 2.21
+free_mb=total=7796 used=3070 free=1899 avail=4726
+docker_containers=2
+psi_cpu=some avg10=0.00 avg60=8.27 avg300=18.86 total=1341633779
+psi_mem=some avg10=0.00 avg60=0.01 avg300=0.04 total=4302323|full avg10=0.00 avg60=0.00 avg300=0.00 total=1312056|
+psi_io=some avg10=0.00 avg60=0.25 avg300=0.54 total=70675267|full avg10=0.00 avg60=0.04 avg300=0.06 total=39975448|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 554008 MainThread
+ 1.2 33260 docker-desktop-
+ 1.1 215524 claude
+ 0.4 807452 MainThread
+ 0.2 154412 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- JOB START 2026-12-21T08:54:50Z  cmd: env NO_COLOR=1 pnpm test --force --continue --concurrency=4
+@driftguard/db:test:integration: [global-setup] postgres localhost:33172 readiness retries=0; t+ms start=3470 ready=3567 roles=3685 bootstrap=3875 migrate=4660
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1824ms
+@driftguard/auth:test:integration: [global-setup] postgres localhost:33173 readiness retries=0; t+ms start=3597 ready=3642 roles=3743 bootstrap=3821 migrate=4297
+@driftguard/stats:test:unit:      ✓ uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 498ms
+@driftguard/api:test:integration: [global-setup] postgres localhost:33174 readiness retries=0; t+ms start=3271 ready=3307 roles=3377 bootstrap=3464 migrate=3703
+@driftguard/stats:test:unit:  Test Files  12 passed (12)
+@driftguard/stats:test:unit:       Tests  148 passed (148)
+@driftguard/stats:test:unit:    Start at  08:54:52
+@driftguard/stats:test:unit:    Duration  27.46s (tests 95%, import 4%, transform 1%)
+ Tasks:    11 successful, 11 total
+  Time:    36.293s 
+## inner: exit=0 wall_s=36.389915126
+## memory.peak=1424048128
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 89802010 user_usec 78875724 system_usec 10926285 nice_usec 0 
+## cpu.pressure=some avg10=39.27 avg60=21.90 avg300=5.81 total=18390014|full avg10=15.25 avg60=8.60 avg300=2.27 total=7276523|
+## memory.pressure=some avg10=0.02 avg60=0.03 avg300=0.00 total=79400|full avg10=0.00 avg60=0.00 avg300=0.00 total=7949|
+--- JOB END 2026-12-21T08:55:27Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:55:27Z
+uptime= 08:55:27 up  5:23,  2 users,  load average: 6.15, 4.67, 2.57
+free_mb=total=7796 used=3161 free=1782 avail=4635
+docker_containers=3
+psi_cpu=some avg10=57.32 avg60=33.24 avg300=24.14 total=1365079178
+psi_mem=some avg10=0.02 avg60=0.04 avg300=0.04 total=4386209|full avg10=0.00 avg60=0.00 avg300=0.00 total=1319789|
+psi_io=some avg10=2.12 avg60=0.96 avg300=0.68 total=71492025|full avg10=0.44 avg60=0.11 avg300=0.08 total=40194492|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 554292 MainThread
+ 1.2 33016 docker-desktop-
+ 1.0 214620 claude
+ 0.4 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+
+--- D4
+=== D4 mode=full ===
+--- conditions before calibration
+date_utc=2026-12-21T08:55:30Z
+uptime= 08:55:30 up  5:23,  2 users,  load average: 6.15, 4.67, 2.57
+free_mb=total=7796 used=3155 free=1788 avail=4641
+docker_containers=3
+psi_cpu=some avg10=39.03 avg60=31.23 avg300=23.83 total=1365097299
+psi_mem=some avg10=0.01 avg60=0.04 avg300=0.04 total=4386209|full avg10=0.00 avg60=0.00 avg300=0.00 total=1319789|
+psi_io=some avg10=1.42 avg60=0.90 avg300=0.67 total=71495410|full avg10=0.29 avg60=0.10 avg300=0.07 total=40197664|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 554440 MainThread
+ 1.2 33016 docker-desktop-
+ 1.0 217072 claude
+ 0.4 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99392 MainThread
+--- CALIBRATION (the single test alone, right before the full run)
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 385ms
+   Duration  522ms (tests 86%, import 10%, transform 4%, worker 1%)
+## inner: exit=0 wall_s=.824531691
+## memory.peak=175693824
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 1023635 user_usec 841831 system_usec 181804 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=10852|full avg10=0.00 avg60=0.00 avg300=0.00 total=1117|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=0|full avg10=0.00 avg60=0.00 avg300=0.00 total=0|
+--- conditions before full run
+date_utc=2026-12-21T08:55:31Z
+uptime= 08:55:31 up  5:23,  2 users,  load average: 5.81, 4.63, 2.57
+free_mb=total=7796 used=3181 free=1761 avail=4614
+docker_containers=3
+psi_cpu=some avg10=39.03 avg60=31.23 avg300=23.83 total=1365115941
+psi_mem=some avg10=0.01 avg60=0.04 avg300=0.04 total=4386209|full avg10=0.00 avg60=0.00 avg300=0.00 total=1319789|
+psi_io=some avg10=1.42 avg60=0.90 avg300=0.67 total=71497423|full avg10=0.29 avg60=0.10 avg300=0.07 total=40199596|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 554440 MainThread
+ 1.2 33016 docker-desktop-
+ 1.0 216948 claude
+ 0.4 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99396 MainThread
+--- JOB START 2026-12-21T08:55:31Z  cmd: env NO_COLOR=1 pnpm test --force --continue
+@driftguard/db:test:integration: [global-setup] postgres localhost:33175 readiness retries=0; t+ms start=2965 ready=3076 roles=3174 bootstrap=3226 migrate=3531
+@driftguard/auth:test:integration: [global-setup] postgres localhost:33177 readiness retries=0; t+ms start=2954 ready=3022 roles=3115 bootstrap=3373 migrate=3792
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 2924ms
+@driftguard/stats:test:unit:      ✓ uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 1038ms
+@driftguard/api:test:integration: [global-setup] postgres localhost:33178 readiness retries=0; t+ms start=4954 ready=5002 roles=5081 bootstrap=5213 migrate=5805
+@driftguard/stats:test:unit:  Test Files  12 passed (12)
+@driftguard/stats:test:unit:       Tests  148 passed (148)
+@driftguard/stats:test:unit:    Start at  08:55:32
+@driftguard/stats:test:unit:    Duration  29.50s (tests 94%, import 6%)
+ Tasks:    11 successful, 11 total
+  Time:    36.976s 
+## inner: exit=0 wall_s=37.071761737
+## memory.peak=1670512640
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 91744081 user_usec 80400669 system_usec 11343412 nice_usec 0 
+## cpu.pressure=some avg10=39.96 avg60=23.91 avg300=6.42 total=20373639|full avg10=16.91 avg60=9.15 avg300=2.40 total=7690561|
+## memory.pressure=some avg10=0.13 avg60=0.13 avg300=0.03 total=151136|full avg10=0.00 avg60=0.00 avg300=0.00 total=18819|
+--- JOB END 2026-12-21T08:56:08Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:56:08Z
+uptime= 08:56:08 up  5:23,  2 users,  load average: 10.32, 6.02, 3.12
+free_mb=total=7796 used=3068 free=1905 avail=4727
+docker_containers=3
+psi_cpu=some avg10=52.65 avg60=46.29 avg300=28.84 total=1390092690
+psi_mem=some avg10=0.16 avg60=0.20 avg300=0.08 total=4594858|full avg10=0.00 avg60=0.00 avg300=0.00 total=1340362|
+psi_io=some avg10=2.41 avg60=1.45 avg300=0.83 total=72413573|full avg10=0.65 avg60=0.20 avg300=0.09 total=40424230|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 553444 MainThread
+ 1.2 33292 docker-desktop-
+ 1.0 215108 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99408 MainThread
+
+--- C4
+=== C4 mode=full-c4 ===
+--- conditions before calibration
+date_utc=2026-12-21T08:56:11Z
+uptime= 08:56:11 up  5:23,  2 users,  load average: 9.49, 5.92, 3.11
+free_mb=total=7796 used=3068 free=1905 avail=4727
+docker_containers=3
+psi_cpu=some avg10=43.47 avg60=44.84 avg300=28.66 total=1390113522
+psi_mem=some avg10=0.13 avg60=0.19 avg300=0.08 total=4594858|full avg10=0.00 avg60=0.00 avg300=0.00 total=1340362|
+psi_io=some avg10=1.97 avg60=1.40 avg300=0.82 total=72416615|full avg10=0.53 avg60=0.20 avg300=0.09 total=40427153|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 553168 MainThread
+ 1.2 33296 docker-desktop-
+ 1.0 216808 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99408 MainThread
+--- CALIBRATION (the single test alone, right before the full run)
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 389ms
+   Duration  525ms (tests 86%, import 10%, transform 4%, worker 1%)
+## inner: exit=0 wall_s=.825718634
+## memory.peak=181960704
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 991067 user_usec 866666 system_usec 124401 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=12954|full avg10=0.00 avg60=0.00 avg300=0.00 total=1808|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=4794|full avg10=0.00 avg60=0.00 avg300=0.00 total=4390|
+--- conditions before full run
+date_utc=2026-12-21T08:56:12Z
+uptime= 08:56:12 up  5:23,  2 users,  load average: 9.49, 5.92, 3.11
+free_mb=total=7796 used=3028 free=1939 avail=4768
+docker_containers=3
+psi_cpu=some avg10=35.78 avg60=43.41 avg300=28.47 total=1390139571
+psi_mem=some avg10=0.11 avg60=0.18 avg300=0.08 total=4599494|full avg10=0.00 avg60=0.00 avg300=0.00 total=1344319|
+psi_io=some avg10=1.61 avg60=1.35 avg300=0.82 total=72421452|full avg10=0.43 avg60=0.19 avg300=0.09 total=40431896|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 553428 MainThread
+ 1.2 33296 docker-desktop-
+ 1.0 216616 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99408 MainThread
+--- JOB START 2026-12-21T08:56:12Z  cmd: env NO_COLOR=1 pnpm test --force --continue --concurrency=4
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1477ms
+@driftguard/db:test:integration: [global-setup] postgres localhost:33179 readiness retries=0; t+ms start=2669 ready=2711 roles=2757 bootstrap=2797 migrate=3054
+@driftguard/stats:test:unit:      ✓ uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 477ms
+@driftguard/auth:test:integration: [global-setup] postgres localhost:33180 readiness retries=0; t+ms start=3560 ready=3685 roles=3851 bootstrap=3920 migrate=4204
+@driftguard/api:test:integration: [global-setup] postgres localhost:33181 readiness retries=0; t+ms start=4275 ready=4294 roles=4357 bootstrap=4402 migrate=4680
+@driftguard/stats:test:unit:  Test Files  12 passed (12)
+@driftguard/stats:test:unit:       Tests  148 passed (148)
+@driftguard/stats:test:unit:    Start at  08:56:14
+@driftguard/stats:test:unit:    Duration  26.56s (tests 95%, import 5%)
+ Tasks:    11 successful, 11 total
+  Time:    36.411s 
+## inner: exit=0 wall_s=36.500144384
+## memory.peak=1381617664
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 89517881 user_usec 79099133 system_usec 10418747 nice_usec 0 
+## cpu.pressure=some avg10=38.80 avg60=21.75 avg300=5.78 total=18325710|full avg10=13.95 avg60=7.63 avg300=1.99 total=6394539|
+## memory.pressure=some avg10=0.03 avg60=0.07 avg300=0.02 total=112426|full avg10=0.00 avg60=0.00 avg300=0.00 total=5867|
+--- JOB END 2026-12-21T08:56:49Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:56:49Z
+uptime= 08:56:49 up  5:24,  2 users,  load average: 9.91, 6.47, 3.40
+free_mb=total=7796 used=3153 free=1795 avail=4643
+docker_containers=3
+psi_cpu=some avg10=56.05 avg60=52.51 avg300=32.67 total=1413748670
+psi_mem=some avg10=0.04 avg60=0.18 avg300=0.09 total=4714366|full avg10=0.00 avg60=0.00 avg300=0.00 total=1350321|
+psi_io=some avg10=1.88 avg60=1.52 avg300=0.92 total=73233220|full avg10=0.27 avg60=0.18 avg300=0.10 total=40690630|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 556116 MainThread
+ 1.2 33212 docker-desktop-
+ 1.0 215308 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99424 MainThread
+
+--- D5
+=== D5 mode=full ===
+--- conditions before calibration
+date_utc=2026-12-21T08:56:51Z
+uptime= 08:56:51 up  5:24,  2 users,  load average: 9.11, 6.37, 3.38
+free_mb=total=7796 used=3149 free=1799 avail=4646
+docker_containers=3
+psi_cpu=some avg10=46.44 avg60=50.89 avg300=32.46 total=1413763673
+psi_mem=some avg10=0.03 avg60=0.17 avg300=0.09 total=4714366|full avg10=0.00 avg60=0.00 avg300=0.00 total=1350321|
+psi_io=some avg10=1.54 avg60=1.47 avg300=0.91 total=73233638|full avg10=0.22 avg60=0.18 avg300=0.09 total=40690837|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 555880 MainThread
+ 1.2 33212 docker-desktop-
+ 1.0 217964 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99424 MainThread
+--- CALIBRATION (the single test alone, right before the full run)
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 443ms
+   Duration  577ms (tests 87%, import 9%, transform 3%)
+## inner: exit=0 wall_s=.867665259
+## memory.peak=170766336
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 1045428 user_usec 937693 system_usec 107735 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=9340|full avg10=0.00 avg60=0.00 avg300=0.00 total=2542|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=0|full avg10=0.00 avg60=0.00 avg300=0.00 total=0|
+--- conditions before full run
+date_utc=2026-12-21T08:56:52Z
+uptime= 08:56:52 up  5:24,  2 users,  load average: 9.11, 6.37, 3.38
+free_mb=total=7796 used=3193 free=1755 avail=4602
+docker_containers=3
+psi_cpu=some avg10=38.02 avg60=49.23 avg300=32.24 total=1413779978
+psi_mem=some avg10=0.03 avg60=0.17 avg300=0.09 total=4714366|full avg10=0.00 avg60=0.00 avg300=0.00 total=1350321|
+psi_io=some avg10=1.26 avg60=1.42 avg300=0.91 total=73234446|full avg10=0.18 avg60=0.17 avg300=0.09 total=40691612|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 555880 MainThread
+ 1.2 33212 docker-desktop-
+ 1.0 218132 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99424 MainThread
+--- JOB START 2026-12-21T08:56:52Z  cmd: env NO_COLOR=1 pnpm test --force --continue
+@driftguard/db:test:integration: [global-setup] postgres localhost:33182 readiness retries=0; t+ms start=2739 ready=2772 roles=2842 bootstrap=2901 migrate=3181
+@driftguard/auth:test:integration: [global-setup] postgres localhost:33183 readiness retries=0; t+ms start=2951 ready=2992 roles=3086 bootstrap=3169 migrate=3467
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1362ms
+@driftguard/api:test:integration: [global-setup] postgres localhost:33184 readiness retries=0; t+ms start=4764 ready=4839 roles=5014 bootstrap=5071 migrate=5467
+@driftguard/stats:test:unit:  Test Files  12 passed (12)
+@driftguard/stats:test:unit:       Tests  148 passed (148)
+@driftguard/stats:test:unit:    Start at  08:56:54
+@driftguard/stats:test:unit:    Duration  30.34s (tests 95%, import 4%)
+ Tasks:    11 successful, 11 total
+  Time:    36.903s 
+## inner: exit=0 wall_s=37.039520597
+## memory.peak=1620238336
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 90354307 user_usec 79333940 system_usec 11020367 nice_usec 0 
+## cpu.pressure=some avg10=36.66 avg60=23.11 avg300=6.24 total=19817806|full avg10=15.07 avg60=8.73 avg300=2.31 total=7382276|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=15956|full avg10=0.00 avg60=0.00 avg300=0.00 total=4461|
+--- JOB END 2026-12-21T08:57:30Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:57:30Z
+uptime= 08:57:30 up  5:25,  2 users,  load average: 10.28, 7.02, 3.72
+free_mb=total=7796 used=3303 free=1666 avail=4492
+docker_containers=3
+psi_cpu=some avg10=55.00 avg60=56.03 avg300=36.12 total=1437871042
+psi_mem=some avg10=0.00 avg60=0.09 avg300=0.07 total=4744436|full avg10=0.00 avg60=0.00 avg300=0.00 total=1357280|
+psi_io=some avg10=2.97 avg60=1.74 avg300=1.04 total=74140522|full avg10=1.06 avg60=0.31 avg300=0.13 total=40969081|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 556028 MainThread
+ 1.2 33284 docker-desktop-
+ 1.0 215828 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99424 MainThread
+
+--- C5
+=== C5 mode=full-c4 ===
+--- conditions before calibration
+date_utc=2026-12-21T08:57:44Z
+uptime= 08:57:44 up  5:25,  2 users,  load average: 8.00, 6.68, 3.66
+free_mb=total=7796 used=3276 free=1694 avail=4520
+docker_containers=2
+psi_cpu=some avg10=11.29 avg60=43.04 avg300=34.22 total=1437927592
+psi_mem=some avg10=0.00 avg60=0.06 avg300=0.07 total=4744465|full avg10=0.00 avg60=0.00 avg300=0.00 total=1357309|
+psi_io=some avg10=0.60 avg60=1.33 avg300=0.98 total=74153216|full avg10=0.21 avg60=0.24 avg300=0.12 total=40980655|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 555700 MainThread
+ 1.2 33328 docker-desktop-
+ 1.0 218628 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99424 MainThread
+--- CALIBRATION (the single test alone, right before the full run)
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 380ms
+   Duration  518ms (tests 85%, import 11%, transform 4%, worker 1%)
+## inner: exit=0 wall_s=.802707701
+## memory.peak=173809664
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 972775 user_usec 821022 system_usec 151753 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=18560|full avg10=0.00 avg60=0.00 avg300=0.00 total=1672|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=2950|full avg10=0.00 avg60=0.00 avg300=0.00 total=2950|
+--- conditions before full run
+date_utc=2026-12-21T08:57:45Z
+uptime= 08:57:45 up  5:25,  2 users,  load average: 8.00, 6.68, 3.66
+free_mb=total=7796 used=3269 free=1700 avail=4527
+docker_containers=2
+psi_cpu=some avg10=11.29 avg60=43.04 avg300=34.22 total=1437962420
+psi_mem=some avg10=0.00 avg60=0.06 avg300=0.07 total=4747373|full avg10=0.00 avg60=0.00 avg300=0.00 total=1360140|
+psi_io=some avg10=0.60 avg60=1.33 avg300=0.98 total=74157267|full avg10=0.21 avg60=0.24 avg300=0.12 total=40984569|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 555700 MainThread
+ 1.2 33328 docker-desktop-
+ 1.0 218592 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99424 MainThread
+--- JOB START 2026-12-21T08:57:45Z  cmd: env NO_COLOR=1 pnpm test --force --continue --concurrency=4
+@driftguard/db:test:integration: [global-setup] postgres localhost:33186 readiness retries=0; t+ms start=3634 ready=3704 roles=3767 bootstrap=3824 migrate=4185
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1203ms
+@driftguard/auth:test:integration: [global-setup] postgres localhost:33187 readiness retries=0; t+ms start=3417 ready=3453 roles=3778 bootstrap=3849 migrate=4534
+@driftguard/api:test:integration: [global-setup] postgres localhost:33188 readiness retries=0; t+ms start=3920 ready=3965 roles=4095 bootstrap=4192 migrate=4543
+@driftguard/stats:test:unit:  Test Files  12 passed (12)
+@driftguard/stats:test:unit:       Tests  148 passed (148)
+@driftguard/stats:test:unit:    Start at  08:57:46
+@driftguard/stats:test:unit:    Duration  28.45s (tests 95%, import 4%)
+ Tasks:    11 successful, 11 total
+  Time:    38.517s 
+## inner: exit=0 wall_s=38.618035846
+## memory.peak=1370451968
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 93401351 user_usec 81297075 system_usec 12104275 nice_usec 0 
+## cpu.pressure=some avg10=42.32 avg60=22.90 avg300=6.11 total=19326838|full avg10=15.97 avg60=8.35 avg300=2.19 total=6979303|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=7439|full avg10=0.00 avg60=0.00 avg300=0.00 total=1360|
+--- JOB END 2026-12-21T08:58:24Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:58:24Z
+uptime= 08:58:24 up  5:26,  2 users,  load average: 9.40, 7.24, 3.98
+free_mb=total=7796 used=3172 free=1785 avail=4623
+docker_containers=3
+psi_cpu=some avg10=63.16 avg60=53.70 avg300=38.09 total=1463381985
+psi_mem=some avg10=0.00 avg60=0.03 avg300=0.06 total=4754686|full avg10=0.00 avg60=0.00 avg300=0.00 total=1361452|
+psi_io=some avg10=2.31 avg60=1.71 avg300=1.11 total=75161323|full avg10=0.56 avg60=0.29 avg300=0.14 total=41274979|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 555892 MainThread
+ 1.2 33284 docker-desktop-
+ 0.9 217312 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99424 MainThread
+
+--- D6
+=== D6 mode=full ===
+--- conditions before calibration
+date_utc=2026-12-21T08:58:37Z
+uptime= 08:58:37 up  5:26,  2 users,  load average: 7.32, 6.89, 3.91
+free_mb=total=7796 used=3154 free=1804 avail=4642
+docker_containers=2
+psi_cpu=some avg10=15.97 avg60=42.73 avg300=36.35 total=1463424314
+psi_mem=some avg10=0.00 avg60=0.02 avg300=0.05 total=4754686|full avg10=0.00 avg60=0.00 avg300=0.00 total=1361452|
+psi_io=some avg10=0.57 avg60=1.35 avg300=1.06 total=75175238|full avg10=0.13 avg60=0.23 avg300=0.13 total=41288435|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 555976 MainThread
+ 1.2 33284 docker-desktop-
+ 0.9 215844 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99424 MainThread
+--- CALIBRATION (the single test alone, right before the full run)
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 382ms
+   Duration  532ms (tests 84%, import 11%, transform 4%)
+## inner: exit=0 wall_s=.800722932
+## memory.peak=174530560
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 978972 user_usec 830761 system_usec 148211 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=14295|full avg10=0.00 avg60=0.00 avg300=0.00 total=2499|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=0|full avg10=0.00 avg60=0.00 avg300=0.00 total=0|
+--- conditions before full run
+date_utc=2026-12-21T08:58:38Z
+uptime= 08:58:38 up  5:26,  2 users,  load average: 7.32, 6.89, 3.91
+free_mb=total=7796 used=3175 free=1783 avail=4620
+docker_containers=2
+psi_cpu=some avg10=13.07 avg60=41.33 avg300=36.10 total=1463450461
+psi_mem=some avg10=0.00 avg60=0.02 avg300=0.05 total=4754686|full avg10=0.00 avg60=0.00 avg300=0.00 total=1361452|
+psi_io=some avg10=0.46 avg60=1.31 avg300=1.05 total=75176615|full avg10=0.11 avg60=0.22 avg300=0.13 total=41289763|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 555556 MainThread
+ 1.2 33316 docker-desktop-
+ 0.9 215684 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99424 MainThread
+--- JOB START 2026-12-21T08:58:38Z  cmd: env NO_COLOR=1 pnpm test --force --continue
+@driftguard/db:test:integration: [global-setup] postgres localhost:33190 readiness retries=0; t+ms start=2896 ready=2930 roles=2976 bootstrap=3031 migrate=3242
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1303ms
+@driftguard/auth:test:integration: [global-setup] postgres localhost:33191 readiness retries=0; t+ms start=3859 ready=3938 roles=4113 bootstrap=4226 migrate=4746
+@driftguard/stats:test:unit:      ✓ uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 525ms
+@driftguard/api:test:integration: [global-setup] postgres localhost:33192 readiness retries=0; t+ms start=4329 ready=4358 roles=4394 bootstrap=4494 migrate=4694
+@driftguard/stats:test:unit:  Test Files  12 passed (12)
+@driftguard/stats:test:unit:       Tests  148 passed (148)
+@driftguard/stats:test:unit:    Start at  08:58:40
+@driftguard/stats:test:unit:    Duration  29.62s (tests 96%, import 4%)
+ Tasks:    11 successful, 11 total
+  Time:    37.372s 
+## inner: exit=0 wall_s=37.461491442
+## memory.peak=1590300672
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 91744628 user_usec 80818114 system_usec 10926513 nice_usec 0 
+## cpu.pressure=some avg10=40.46 avg60=24.01 avg300=6.45 total=20466318|full avg10=15.79 avg60=8.71 avg300=2.29 total=7350491|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=36565|full avg10=0.00 avg60=0.00 avg300=0.00 total=11114|
+--- JOB END 2026-12-21T08:59:16Z rc=0
+--- conditions after
+date_utc=2026-12-21T08:59:16Z
+uptime= 08:59:16 up  5:26,  2 users,  load average: 8.98, 7.45, 4.23
+free_mb=total=7796 used=3197 free=1781 avail=4599
+docker_containers=3
+psi_cpu=some avg10=49.34 avg60=51.50 avg300=39.64 total=1488531082
+psi_mem=some avg10=0.01 avg60=0.03 avg300=0.05 total=4825797|full avg10=0.00 avg60=0.00 avg300=0.00 total=1375063|
+psi_io=some avg10=2.20 avg60=1.54 avg300=1.13 total=76013458|full avg10=0.80 avg60=0.32 avg300=0.16 total=41580603|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 556188 MainThread
+ 1.2 33364 docker-desktop-
+ 0.9 213784 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99424 MainThread
+
+--- C6
+=== C6 mode=full-c4 ===
+--- conditions before calibration
+date_utc=2026-12-21T08:59:23Z
+uptime= 08:59:23 up  5:27,  2 users,  load average: 8.50, 7.37, 4.22
+free_mb=total=7796 used=3156 free=1821 avail=4639
+docker_containers=3
+psi_cpu=some avg10=27.09 avg60=46.60 avg300=38.83 total=1488552349
+psi_mem=some avg10=0.00 avg60=0.02 avg300=0.05 total=4825797|full avg10=0.00 avg60=0.00 avg300=0.00 total=1375063|
+psi_io=some avg10=1.20 avg60=1.39 avg300=1.11 total=76020206|full avg10=0.44 avg60=0.29 avg300=0.16 total=41586803|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 556088 MainThread
+ 1.2 33380 docker-desktop-
+ 0.9 215576 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99424 MainThread
+--- CALIBRATION (the single test alone, right before the full run)
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 376ms
+   Duration  515ms (tests 85%, import 11%, transform 4%, worker 1%)
+## inner: exit=0 wall_s=.792572954
+## memory.peak=175517696
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 962022 user_usec 846580 system_usec 115442 nice_usec 0 
+## cpu.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=9543|full avg10=0.00 avg60=0.00 avg300=0.00 total=1188|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=6596|full avg10=0.00 avg60=0.00 avg300=0.00 total=6596|
+--- conditions before full run
+date_utc=2026-12-21T08:59:24Z
+uptime= 08:59:24 up  5:27,  2 users,  load average: 8.50, 7.37, 4.22
+free_mb=total=7796 used=3148 free=1827 avail=4648
+docker_containers=3
+psi_cpu=some avg10=27.09 avg60=46.60 avg300=38.83 total=1488572295
+psi_mem=some avg10=0.00 avg60=0.02 avg300=0.05 total=4831889|full avg10=0.00 avg60=0.00 avg300=0.00 total=1381035|
+psi_io=some avg10=1.20 avg60=1.39 avg300=1.11 total=76026726|full avg10=0.44 avg60=0.29 avg300=0.16 total=41593214|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 556088 MainThread
+ 1.2 33184 docker-desktop-
+ 0.9 214124 claude
+ 0.3 807452 MainThread
+ 0.2 154428 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99424 MainThread
+--- JOB START 2026-12-21T08:59:24Z  cmd: env NO_COLOR=1 pnpm test --force --continue --concurrency=4
+@driftguard/db:test:integration: [global-setup] postgres localhost:33194 readiness retries=0; t+ms start=3277 ready=3321 roles=3405 bootstrap=3545 migrate=4060
+@driftguard/auth:test:integration: [global-setup] postgres localhost:33195 readiness retries=0; t+ms start=3580 ready=3641 roles=3710 bootstrap=3772 migrate=4107
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1543ms
+@driftguard/stats:test:unit:      ✓ uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 668ms
+@driftguard/api:test:integration: [global-setup] postgres localhost:33196 readiness retries=0; t+ms start=3681 ready=3713 roles=3759 bootstrap=3811 migrate=4137
+@driftguard/stats:test:unit:  Test Files  12 passed (12)
+@driftguard/stats:test:unit:       Tests  148 passed (148)
+@driftguard/stats:test:unit:    Start at  08:59:25
+@driftguard/stats:test:unit:    Duration  27.77s (tests 95%, import 5%)
+ Tasks:    11 successful, 11 total
+  Time:    37.086s 
+## inner: exit=0 wall_s=37.175149572
+## memory.peak=1434271744
+## memory.events=low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+## cpu.stat=usage_usec 90396317 user_usec 79583092 system_usec 10813225 nice_usec 0 
+## cpu.pressure=some avg10=40.33 avg60=22.38 avg300=5.94 total=18810077|full avg10=15.45 avg60=8.51 avg300=2.23 total=7138903|
+## memory.pressure=some avg10=0.00 avg60=0.00 avg300=0.00 total=62919|full avg10=0.00 avg60=0.00 avg300=0.00 total=16027|
+--- JOB END 2026-12-21T09:00:01Z rc=0
+--- conditions after
+date_utc=2026-12-21T09:00:01Z
+uptime= 09:00:01 up  5:27,  2 users,  load average: 12.03, 8.49, 4.74
+free_mb=total=7796 used=3246 free=1721 avail=4549
+docker_containers=3
+psi_cpu=some avg10=52.65 avg60=53.49 avg300=41.68 total=1512509030
+psi_mem=some avg10=0.00 avg60=0.01 avg300=0.04 total=4905647|full avg10=0.00 avg60=0.00 avg300=0.00 total=1390680|
+psi_io=some avg10=1.53 avg60=1.49 avg300=1.17 total=76864404|full avg10=0.28 avg60=0.24 avg300=0.15 total=41819153|
+steal_cumulative_jiffies=0
+top8:
+%CPU   RSS COMMAND
+ 2.9 569068 MainThread
+ 1.2 33196 docker-desktop-
+ 0.9 214328 claude
+ 0.3 807452 MainThread
+ 0.2 154436 MainThread
+ 0.1 81464 MainThread
+ 0.0 65096 MainThread
+ 0.0 99424 MainThread
+
+APPENDIX: vmstat -t 1, alone-1
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu------- -----timestamp-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu                 UTC
+ 1  0   1004 1875400 597880 2726392    0    0   298  2793 2525   13  9  5 86  0  0  0 2026-12-21 08:47:16
+ 1  0   1004 1797356 597908 2726444    0    0     4   196 2698 5107 17 10 72  0  0  0 2026-12-21 08:47:17
+ 3  0   1004 1774420 597908 2726444    0    0     0   452 3155 5052 20  8 71  0  0  0 2026-12-21 08:47:18
+
+APPENDIX: vmstat -t 1, D1 (default concurrency)
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu------- -----timestamp-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu                 UTC
+ 1  0   1004 1844168 599752 2726620    0    0   297  2781 2521   13  9  5 86  0  0  0 2026-12-21 08:48:37
+12  0   1004 1390888 599752 2728352    0    0  1772     0 3699 13943 60 19 21  0  0  0 2026-12-21 08:48:38
+14  0   1004 1205312 599752 2728352    0    0    24    60 2426 15298 74 23  3  0  0  0 2026-12-21 08:48:39
+13  0   1004 971340 599752 2728352    0    0   144     0 2068 16815 85 14  1  0  0  0 2026-12-21 08:48:40
+13  0   1004 1008576 599840 2731816    0    0   140  2860 11230 36572 83 16  1  0  0  0 2026-12-21 08:48:41
+26  1   1004 829004 599864 2772684    0    0     4   892 11662 38003 79 21  0  0  0  0 2026-12-21 08:48:42
+27  0   1004 646124 599868 2771900    0    0   128 39852 12004 32647 77 23  0  0  0  0 2026-12-21 08:48:43
+21  0   1004 516276 600036 2793344    0    0     0 15292 14645 43941 70 30  0  0  0  0 2026-12-21 08:48:44
+31  0   1004 400400 600080 2850104    0    0   212  5236 9030 27645 68 31  1  0  0  0 2026-12-21 08:48:45
+18  0   1004 463740 600136 2851900    0    0   316 39928 13693 41570 74 25  1  1  0  0 2026-12-21 08:48:46
+16  1   1004 388244 600308 2915480    0    0  3904 39772 11119 33073 73 26  2  0  0  0 2026-12-21 08:48:47
+28  0   1004 110932 600504 3000412    0    0    68 67360 11533 34401 77 22  1  0  0  0 2026-12-21 08:48:48
+24  0   1004 254328 600764 3002176    0    0    52  7208 6957 22908 75 24  1  1  0  0 2026-12-21 08:48:49
+20  0   1004  84220 600304 3029292    0    0     0 37668 13312 40520 75 24  0  0  0  0 2026-12-21 08:48:50
+24  0   1008 161892 599336 3049480    0    4  4116 38416 11737 35832 78 22  0  0  0  0 2026-12-21 08:48:51
+20  0   1032 146692 597804 3055348    0   24  2696 59132 14524 40765 73 26  1  0  0  0 2026-12-21 08:48:52
+16  0   1032 113172 590608 3019012    0    0  4800 33616 10705 31386 77 23  0  0  0  0 2026-12-21 08:48:53
+18  0   1032 333796 584960 2921860    0    0  5568 12452 8772 27439 77 22  1  0  0  0 2026-12-21 08:48:54
+10  0   1032 293540 585152 2945192    0    0   208 51656 7910 22806 82 17  1  0  0  0 2026-12-21 08:48:55
+12  0   1032 316372 585628 2934040    0    0   856 25376 7306 21289 76 23  0  0  0  0 2026-12-21 08:48:56
+10  0   1032 212856 585764 2947556    0    0   344 34760 8366 23597 84 15  1  0  0  0 2026-12-21 08:48:57
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu------- -----timestamp-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu                 UTC
+10  0   1032 139840 586132 2951720    0    0   144 27644 11261 32074 80 18  2  0  0  0 2026-12-21 08:48:58
+ 6  0   1032 262104 586532 2945080    0    0    72 41656 10318 26198 78 19  2  1  0  0 2026-12-21 08:48:59
+14  0   1032 604952 586812 2933452    0    0    24 24512 10310 31590 71 25  4  0  0  0 2026-12-21 08:49:00
+ 7  0   1032 312704 587016 2948068    0    0     0 37204 11587 34642 76 21  3  0  0  0 2026-12-21 08:49:01
+ 5  0   1032 199760 587208 2963044    0    0   148 36588 10776 30405 72 22  4  1  0  0 2026-12-21 08:49:02
+ 6  0   1032 512968 587472 2936656    0    0    80 17980 13592 40160 75 19  5  1  0  0 2026-12-21 08:49:03
+11  0   1032 578424 587496 2942572    0    0     8 17668 12634 41546 71 22  6  1  0  0 2026-12-21 08:49:04
+ 6  0   1032 479944 587888 2948324    0    0    16 50816 14616 41421 69 23  7  1  0  0 2026-12-21 08:49:05
+11  0   1032 495888 588048 2943236    0    0    12  7252 13720 40838 65 26  9  0  0  0 2026-12-21 08:49:06
+10  0   1032 422812 588204 2937692    0    0    36 20892 11917 36860 76 18  6  0  0  0 2026-12-21 08:49:07
+ 8  0   1032 570188 588388 2930840    0    0    36 13428 13659 39706 77 17  5  1  0  0 2026-12-21 08:49:08
+23  1   1032 707404 588540 2863052    0    0    88 54412 15629 43134 66 24  9  1  0  0 2026-12-21 08:49:09
+ 9  0   1032 1075516 588728 2856336    0    0    84 34052 12349 34801 62 27 10  1  0  0 2026-12-21 08:49:10
+17  0   1032 1058316 588984 2877780    0    0    68 49872 11483 32356 67 23  9  1  0  0 2026-12-21 08:49:11
+ 7  0   1032 1156272 589256 2869784    0    0    52 68036 12205 32579 51 31 14  3  0  0 2026-12-21 08:49:12
+ 6  0   1032 1028844 589580 2885264    0    0    56 95692 14943 39977 60 24 13  3  0  0 2026-12-21 08:49:13
+ 1  1   1032 1233700 589908 2796008    0    0    16 61440 13287 31976 51 22 26  2  0  0 2026-12-21 08:49:14
+ 0  0   1032 1653552 590064 2671148    0    0    16 11792 11474 23746 25 14 60  1  0  0 2026-12-21 08:49:15
+
+APPENDIX: vmstat -t 1, C1 (--concurrency=4)
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu------- -----timestamp-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu                 UTC
+ 1  0   1032 1999788 590248 2606428    0    0   298  2835 2538   13  9  5 86  0  0  0 2026-12-21 08:49:32
+ 8  0   1032 1440884 590292 2609528    0    0  3192     0 3777 17967 58 19 23  0  0  0 2026-12-21 08:49:33
+15  0   1032 1353176 590292 2609528    0    0    36    60 2235 14537 80 16  4  0  0  0 2026-12-21 08:49:34
+12  0   1032 1053436 590300 2609520    0    0   252     0 3205 14434 82 17  1  0  0  0 2026-12-21 08:49:35
+15  0   1032 1119748 590364 2612412    0    0  2300  1724 8283 29508 85 13  2  0  0  0 2026-12-21 08:49:36
+14  0   1032 948280 590424 2651556    0    0  1416  1924 12442 39054 75 21  4  1  0  0 2026-12-21 08:49:37
+25  0   1032 841252 590428 2657088    0    0   220 39848 10277 31425 81 19  1  0  0  0 2026-12-21 08:49:38
+34  0   1032 736876 590552 2669144    0    0  3824 16844 15985 49351 70 27  3  1  0  0 2026-12-21 08:49:39
+10  0   1032 705172 590628 2745640    0    0  1916  5604 13725 40552 80 19  1  0  0  0 2026-12-21 08:49:40
+22  0   1032 787264 590752 2775992    0    0    16 52960 13117 38825 78 20  2  0  0  0 2026-12-21 08:49:41
+12  0   1032 681032 590872 2857684    0    0     8 58284 9707 32777 84 15  1  0  0  0 2026-12-21 08:49:42
+25  0   1032 535436 591052 2883724    0    0     0 36632 9787 26110 72 26  1  1  0  0 2026-12-21 08:49:43
+18  0   1032 352300 591224 2915436    0    0     0 30484 7266 21701 75 23  2  1  0  0 2026-12-21 08:49:44
+10  0   1032 365908 591364 2932168    0    0     0 26024 7035 21124 82 17  1  0  0  0 2026-12-21 08:49:45
+11  1   1032 259468 591424 2940600    0    0     4 21420 7344 24334 78 21  1  1  0  0 2026-12-21 08:49:46
+15  0   1032 234580 591548 2910584    0    0     4 20776 6351 19695 79 19  1  1  0  0 2026-12-21 08:49:47
+12  0   1032 226180 591688 2914680    0    0    12 15624 6896 21609 81 18  1  0  0  0 2026-12-21 08:49:48
+ 9  0   1032 246336 592096 2928056    0    0     4 39576 9296 26112 79 18  2  0  0  0 2026-12-21 08:49:49
+10  0   1032 231728 592276 2931808    0    0     0 20932 9919 29093 79 19  1  0  0  0 2026-12-21 08:49:50
+12  0   1032 376432 592452 2919624    0    0    36 26392 8508 25904 78 16  5  1  0  0 2026-12-21 08:49:51
+13  0   1032 425896 592616 2959940    0    0     0 39180 19490 55538 64 28  7  1  0  0 2026-12-21 08:49:52
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu------- -----timestamp-----
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu                 UTC
+16  0   1032 518324 593040 2968764    0    0     0 88676 20421 56628 64 31  3  1  0  0 2026-12-21 08:49:53
+13  0   1032 428980 593416 2995844    0    0     0 42700 14559 43223 62 29  8  1  0  0 2026-12-21 08:49:54
+13  0   1032 404988 593688 3018732    0    0     0 62052 10974 32338 70 21  8  1  0  0 2026-12-21 08:49:55
+15  0   1032 334216 593752 3025196    0    0     0 14512 14231 41469 76 17  7  0  0  0 2026-12-21 08:49:56
+14  0   1032 369716 594196 3026728    0    0     0 32424 15017 43529 73 23  4  1  0  0 2026-12-21 08:49:57
+ 7  0   1032 184604 594224 3034936    0    0     0 15396 10147 29263 75 21  5  0  0  0 2026-12-21 08:49:58
+ 9  0   1032 421328 594320 3026944    0    0     0 19816 13415 42106 70 23  6  1  0  0 2026-12-21 08:49:59
+11  0   1032 375988 594484 3033852    0    0     0 34932 12654 37080 74 21  4  1  0  0 2026-12-21 08:50:00
+10  1   1032 388580 594792 3026208    0    0     0 52296 13902 37674 65 26  8  2  0  0 2026-12-21 08:50:01
+11  0   1032 356876 595008 3035104    0    0     0 55672 12145 33631 69 22  8  1  0  0 2026-12-21 08:50:02
+13  1   1032 983700 595364 2927036    0    0     0 62128 19796 52250 54 28 16  2  0  0 2026-12-21 08:50:03
+ 4  0   1032 1000984 596124 2926712    0    0     0 58800 15450 40414 56 26 15  3  0  0 2026-12-21 08:50:04
+ 7  0   1032 957580 596324 2915136    0    0     0 22816 8919 26636 65 26  9  1  0  0 2026-12-21 08:50:05
+10  0   1032 1025640 596712 2915832    0    0     0 53372 12799 31680 55 28 15  2  0  0 2026-12-21 08:50:06
+ 8  0   1032 1375064 597088 2740252    0    0   804 45988 15116 34916 36 18 44  2  0  0 2026-12-21 08:50:07
+ 1  0   1032 1433168 597172 2751268    0    0     0 10964 7744 15315 19 10 70  0  0  0 2026-12-21 08:50:08
+ 2  0   1032 1374716 597348 2757180    0    0     0 29028 8635 16201 23 15 60  1  0  0 2026-12-21 08:50:09
+ 1  0   1032 1317776 597428 2757224    0    0     0  5696 7427 14249 25 12 63  0  0  0 2026-12-21 08:50:10
