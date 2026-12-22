@@ -106,15 +106,29 @@ describe('M1: BCa bootstrap', () => {
     expect(Math.abs(fit.lo - oracle.bcaSkew.scipyLo)).toBeLessThan(0.05 * se);
     expect(Math.abs(fit.hi - oracle.bcaSkew.scipyHi)).toBeLessThan(0.05 * se);
   });
-  it('uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one', () => {
-    const ties = f64(oracle.bcaTies.d);
-    const t = bcaFit(ties, 400_000, SEED, 0.05);
-    expect(Math.abs(t.z0 - oracle.bcaTies.z0)).toBeLessThan(0.01);
-    expect(Math.abs(t.z0 - oracle.bcaTies.z0StrictRank)).toBeGreaterThan(0.05);
-    expect(t.a).toBeCloseTo(oracle.bcaTies.a, 12);
-    expect(Math.abs(t.lo - oracle.bcaTies.lo)).toBeLessThan(0.05 * oracle.bcaTies.se);
-    expect(Math.abs(t.hi - oracle.bcaTies.hi)).toBeLessThan(0.05 * oracle.bcaTies.se);
-  });
+  /**
+   * Explicit per-test timeout (not the 5 s default, and no global change). CPU-bound: one 400,000-resample BCa fit,
+   * about 0.13 s alone. Same rule as the other explicit timeouts: T = ceil(2 x worst duration seen under load) to a
+   * whole second = ceil(2 x 4.117 s) = 9 s. It rests on TWO observations, not a distribution: 4117 ms in a local
+   * parallel `pnpm test` in the slow state (global-setup-full-run4.txt; 82% of the old 5 s limit, about 32x the alone
+   * time) and 2647 ms on GitHub CI (user-reported, not machine-recorded). The slow state itself is unexplained.
+   * Evidence: docs/results/stats-timeout-baseline.txt.
+   */
+  const MID_RANK_TIMEOUT_MS = 9_000;
+
+  it(
+    'uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one',
+    () => {
+      const ties = f64(oracle.bcaTies.d);
+      const t = bcaFit(ties, 400_000, SEED, 0.05);
+      expect(Math.abs(t.z0 - oracle.bcaTies.z0)).toBeLessThan(0.01);
+      expect(Math.abs(t.z0 - oracle.bcaTies.z0StrictRank)).toBeGreaterThan(0.05);
+      expect(t.a).toBeCloseTo(oracle.bcaTies.a, 12);
+      expect(Math.abs(t.lo - oracle.bcaTies.lo)).toBeLessThan(0.05 * oracle.bcaTies.se);
+      expect(Math.abs(t.hi - oracle.bcaTies.hi)).toBeLessThan(0.05 * oracle.bcaTies.se);
+    },
+    MID_RANK_TIMEOUT_MS,
+  );
   it('is a pure function of (data, B, seed)', () => {
     const a = bcaFit(skew, 2000, SEED, 0.05);
     const b = bcaFit(skew, 2000, SEED, 0.05);
