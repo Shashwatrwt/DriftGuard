@@ -3,6 +3,8 @@ export { err, ok, unwrap } from './result.js';
 export type { Err, Ok, Result } from './result.js';
 export { actorOf } from './principal.js';
 export type { Principal, UserPrincipal } from './principal.js';
+export { ACTIONS, PERMISSIONS, SELF_ACTIONS, can } from './permissions.js';
+export type { Action, OrgAction, SelfAction } from './permissions.js';
 export { canonicalJson } from './canonical-json.js';
 export * from './enums.js';
 export { AUDIT_DETAILS } from './audit-details.js';

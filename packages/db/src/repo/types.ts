@@ -7,6 +7,7 @@ import type {
   GatePolicy,
   JsonValue,
   OnInconclusive,
+  OrgRole,
   ResultStatus,
   RunMode,
   RunStatus,
@@ -305,6 +306,18 @@ export interface ScoreRepo {
 export interface ResultRepo {
   insert(input: InsertResultInput): Promise<Result>;
   listByAttempt(attemptId: string): Promise<Result[]>;
+}
+
+/**
+ * What `withMember` tells its callback about the verified caller (M2 spec §4.1 step 4). Read-only facts: there is
+ * deliberately no method that writes a membership here (role changes arrive with the M2c repository, ADR 0017).
+ */
+export interface MemberContext {
+  /** The caller's role as read from `memberships` in THIS transaction (I1). */
+  readonly role: OrgRole;
+  /** `user:<uuid>`, the actor string for audit rows and `created_by`. */
+  readonly actor: string;
+  readonly userId: string;
 }
 
 /** What a `withTenant` callback receives. No raw client, transaction or schema is reachable from here. */
