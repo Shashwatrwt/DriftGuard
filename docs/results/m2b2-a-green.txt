@@ -1,0 +1,105 @@
+######## run (core, then db incl. P-A2), real implementation ########
+
+ RUN  v5.1.2 <repo>/packages/core
+
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > totality: the oracle and ACTIONS name exactly the same actions 1ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > is not vacuous: the oracle denies something and allows something 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:create: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > me:read: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:read: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:update: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:read: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:create: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:update: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:read: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:role_change: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:remove: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:leave: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:invite: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > invitation:revoke: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > audit:read: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > dataset:read: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > dataset:write: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > agent:read: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > agent:write: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:read: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:create: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:cancel: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:create: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:read: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:revoke: can() agrees with the oracle for every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:create: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > me:read: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:read: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:update: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:read: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:create: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > project:update: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:read: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:role_change: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:remove: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:leave: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > member:invite: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > invitation:revoke: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > audit:read: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > dataset:read: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > dataset:write: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > agent:read: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > agent:write: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:read: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:create: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > run:cancel: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:create: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:read: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > token:revoke: PERMISSIONS lists exactly the oracle roles 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > ALL in the oracle is the role enum (a new role must be added to the oracle on purpose) 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > self-scoped actions are denied to every org role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > deny by default at runtime: an unknown action, or a prototype key, is denied to every role 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > an unknown role is denied every action 0ms
+ ✓ src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > viewer holds no write action (read-only status, spec §4.5) 0ms
+ ✓ src/permissions.test.ts > types > PERMISSIONS has a row for every Action (the compiler enforces totality) 0ms
+ ✓ src/permissions.test.ts > types > OrgAction excludes exactly the self-scoped actions 0ms
+
+ Test Files  1 passed (1)
+      Tests  57 passed (57)
+   Start at  05:34:17
+   Duration  131ms (import 53%, transform 33%, tests 10%, worker 3%)
+
+######## run (core, then db incl. P-A2), real implementation ########
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32794 readiness retries=0; t+ms start=1892 ready=1908 roles=1943 bootstrap=1970 migrate=2078
+ ✓ test/integration/with-member.test.ts > positive control: a legitimate member gets in > runs fn with repositories bound to the path org and the role read from the database 11ms
+ ✓ test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a member of org A entering org B: NotFoundError, fn never runs, no repositories are even built 2ms
+ ✓ test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a non-member of an existing org and anyone in an unknown org get the same error (T10) 3ms
+ ✓ test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a malformed org id is NotFoundError, not a TypeError 1ms
+ ✓ test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > P-A1: a valid user id with no auth_users row is simply "no membership" 2ms
+ ✓ test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a removed member (removed_at set) cannot enter 4ms
+ ✓ test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > repositories are bound to the verified org: the other org is not reachable from inside 8ms
+ ✓ test/integration/with-member.test.ts > P-A2: nothing but the membership row is read before the caller is verified > control: org B really holds tenant data (owner-role row counts), and the recorder sees reads when access is granted 10ms
+ ✓ test/integration/with-member.test.ts > P-A2: nothing but the membership row is read before the caller is verified > a member of A entering B (app.org_id = B): the membership read is the only statement on any table, and it ends in NotFoundError 8ms
+ ✓ test/integration/with-member.test.ts > P-A2: nothing but the membership row is read before the caller is verified > the membership read itself, under app.org_id = B as the app role, returns 0 rows although the owner role counts B rows 8ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > the table is not vacuous: every probed action allows some role, and every write action denies some role 0ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > org:read: denied roles get ForbiddenError, fn is not run, nothing is written 21ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:read: denied roles get ForbiddenError, fn is not run, nothing is written 15ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > org:update: denied roles get ForbiddenError, fn is not run, nothing is written 14ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:create: denied roles get ForbiddenError, fn is not run, nothing is written 13ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:update: denied roles get ForbiddenError, fn is not run, nothing is written 14ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > dataset:write: denied roles get ForbiddenError, fn is not run, nothing is written 13ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > run:create: denied roles get ForbiddenError, fn is not run, nothing is written 13ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > token:create: denied roles get ForbiddenError, fn is not run, nothing is written 14ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > member:remove: denied roles get ForbiddenError, fn is not run, nothing is written 14ms
+ ✓ test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > removal takes effect on the very next call 6ms
+ ✓ test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > demotion admin -> viewer: the next write is ForbiddenError, the next read still passes 10ms
+ ✓ test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in) 8ms
+ ✓ test/integration/with-member.test.ts > the callback offers no membership write (hand-off: first_owner_guard is INSERT-only) > types: MemberContext is read-only facts, and the repositories have no membership repository 0ms
+ ✓ test/integration/with-member.test.ts > the callback offers no membership write (hand-off: first_owner_guard is INSERT-only) > runtime: neither the repositories nor the context expose anything about members 2ms
+ ✓ test/integration/with-member.test.ts > N25: withMember leaves no tenant or user behind on the pooled connection > after success, after fn throwing, after ForbiddenError, after NotFoundError: same connection, clean 14ms
+ ✓ test/integration/with-member.test.ts > N25: withMember leaves no tenant or user behind on the pooled connection > overlapping calls for (A, member of A) and (B, member of B) only ever see their own org 46ms
+
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+   Start at  06:07:35
+   Duration  3.16s (tests 72%, import 16%, transform 11%)
+

@@ -3,10 +3,12 @@
 export { createDatabase } from './database.js';
 export type { Database, DatabaseOptions } from './database.js';
 export type { CreateOrgWithOwnerResult } from './org/create-org-with-owner.js';
+export type { WithMemberInput } from './tenant/with-member.js';
 export {
   ConflictError,
   ConstraintViolationError,
   EmptyManifestError,
+  ForbiddenError,
   IdempotencyConflictError,
   IllegalTransitionError,
   ManifestInvariantError,
