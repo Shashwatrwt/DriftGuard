@@ -1,0 +1,73 @@
+stats-timeout-cost: what analyze.test.ts "whenever every difference is >= 0 no method fails, over 150 seeded trials" does and costs
+Branch fix/stats-analyze-timeout, HEAD = main = 8405044 when measured (2026-12-21). Evidence for docs/results/stats-timeout-baseline.txt.
+
+HOST CONDITIONS DURING THE MEASUREMENT (from the owner, Windows side; I cannot observe them):
+  plugged in: yes; power mode: Best performance; other heavy apps running: browsers, Docker Desktop.
+  The owner states the earlier slow runs (about 04:51 UTC and 07:27-07:40 UTC, i.e. 10:20 and 12:57-13:10 local) had the same
+  conditions. So power mode and app load do not explain the slow state; the slow state is recorded as UNEXPLAINED.
+  Machine: 4 CPUs (WSL2), Node v26.15.0, vitest v5.1.2, turbo 2.11.14. Every heavy job ran as
+  systemd-run --user --scope -q -p MemoryMax=2G -p MemorySwapMax=0 <command>. Home paths are replaced by <repo>/<home>.
+
+1. WHAT ONE TRIAL DOES (read from packages/stats/src/analyze.test.ts, analyze.ts, methods/bootstrap-bca.ts, power.ts; not measured)
+  n = 20 + trial%41 (20..60) differences, all >= 0, zero share 0.9 on every 3rd trial and 0.2 otherwise; delta = 0.01..0.09.
+  Two analyzeInternal calls per trial (b1 and bca; nMin = 1, so Class B, Tango does not apply): 300 calls in all.
+  b1 = prepare (Zod) + pairedT + powerGuidance. bca = prepare + SHA-256 seed + bcaFit with B = DEFAULT_B = 4000 (n x 4000 xoshiro
+  draws per trial) + sort + jackknife + bcaPFail + powerGuidance.
+
+2. COST PROBE (no vitest; the same 150-trial loop, 4 repetitions, idle machine; probe source in the scratch dir, not committed)
+   Each repetition also re-runs the parts separately (prepare, seed, bcaFit, ...), so "loop incl. data gen" is larger than the
+   analyzeInternal columns. The first repetition includes JIT warm-up.
+# probe: node v26.15.0, B=4000, 150 trials x 2 methods = 300 analyzeInternal calls, 4 repetitions (first is warm-up, reported separately)
+rep 1: loop incl. data gen  1498 ms (cpu user+sys 1669 ms) | analyzeInternal b1   323 bca   585 | parts: prepare    13 seed    13 bcaFit   539 bcaPFail     1 pairedT     7 powerGuidance     6 (extra re-run of parts) | bootstrap draws 23244000
+rep 2: loop incl. data gen   968 ms (cpu user+sys 997 ms) | analyzeInternal b1    19 bca   476 | parts: prepare     8 seed    12 bcaFit   441 bcaPFail     0 pairedT     1 powerGuidance     3 (extra re-run of parts) | bootstrap draws 23244000
+rep 3: loop incl. data gen   962 ms (cpu user+sys 978 ms) | analyzeInternal b1    12 bca   467 | parts: prepare     9 seed    10 bcaFit   448 bcaPFail     0 pairedT     1 powerGuidance     3 (extra re-run of parts) | bootstrap draws 23244000
+rep 4: loop incl. data gen   947 ms (cpu user+sys 959 ms) | analyzeInternal b1    13 bca   471 | parts: prepare     7 seed     9 bcaFit   437 bcaPFail     1 pairedT     1 powerGuidance     3 (extra re-run of parts) | bootstrap draws 23244000
+last rep, share of the 300 analyzeInternal calls: b1 2.7%, bca 97.3%; per trial 3.22 ms; bcaFit alone is 92.8% of bca calls; powerGuidance (x1) 0.7% of a bca call
+
+   Reading: the b1 calls are about 3% of the analyzeInternal time and the BCa bootstrap (bcaFit) is about 95% of a bca call.
+   The 23.2 M draws cost about 19 ns each (about 450 ms / 23.2 M). powerGuidance is under 1% of a bca call.
+
+3. WORK THE CLAIM DOES NOT NEED
+  None that can be removed without changing the claim. The loop makes no duplicate calls. The ways to cut work all change it:
+  fewer trials (forbidden by the owner); a smaller B through InternalOptions.B (tests a B that analyze() does not use);
+  calling bcaFit/pairedT directly (skips the guards and the public path); skipping powerGuidance/bcaPFail (production code, out
+  of scope, and under 1%). Decision: no test-work reduction.
+
+4. ALONE, WITH VITEST (the single test, 5 runs; conditions in stats-timeout-baseline.txt section 2)
+   test duration ms: 898, 386, 382, 387, 387   (run 1 is the cold first run; the next four are 382-387 ms)
+
+5. EVERY STATS TEST ALONE: the package run one file at a time (vitest run --no-file-parallelism --reporter=verbose), twice.
+   Only tests of 100 ms or more are listed; every other stats test took under 40 ms. The first run started about a minute after a
+   full run (load average carried over; see the uptime line).
+--- pkg-alone-1
+uptime= 09:00:45 up  5:28,  2 users,  load average: 6.32, 7.45, 4.54
+psi_cpu=some avg10=0.65 avg60=25.76 avg300=35.85 total=1512623223
+ ✓ sim/stages.test.ts > resumable stage runs > an interrupted run continues without redoing finished cells and ends with the same digest 4354ms
+ ✓ sim/stages.test.ts > resumable stage runs > survives a truncated last line in the partial file (a crash mid-write) 4255ms
+ ✓ sim/stages.test.ts > resumable stage runs > refuses to resume with a different cell list or different code, unless forced 1210ms
+ ✓ sim/sim.test.ts > smoke tier (breakage guard; it validates nothing statistically) > reproduces its golden fingerprint inline, and the harness checks hold 4344ms
+ ✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 282ms
+ ✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 273ms
+ ✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 253ms
+ ✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 262ms
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 371ms
+ ✓ src/methods/methods.test.ts > M1: BCa bootstrap > uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 128ms
+   Duration  17.51s (tests 96%, import 3%)
+## inner: exit=0 wall_s=17.770406331
+## memory.peak=244162560
+--- pkg-alone-2
+uptime= 09:01:07 up  5:28,  2 users,  load average: 4.43, 6.92, 4.44
+psi_cpu=some avg10=0.39 avg60=17.95 avg300=33.26 total=1512742813
+ ✓ sim/stages.test.ts > resumable stage runs > an interrupted run continues without redoing finished cells and ends with the same digest 4382ms
+ ✓ sim/stages.test.ts > resumable stage runs > survives a truncated last line in the partial file (a crash mid-write) 4303ms
+ ✓ sim/stages.test.ts > resumable stage runs > refuses to resume with a different cell list or different code, unless forced 1219ms
+ ✓ sim/sim.test.ts > smoke tier (breakage guard; it validates nothing statistically) > reproduces its golden fingerprint inline, and the harness checks hold 4433ms
+ ✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many analyses with fractional df, as casesNeeded makes them 284ms
+ ✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > stays within its bound over many distinct integer df 270ms
+ ✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > a repeated call is served from the memo (no growth) and the bound never changes a value 254ms
+ ✓ src/distributions/t-memo.test.ts > t-quantile memo is bounded > casesNeeded is unchanged by eviction 265ms
+ ✓ src/analyze.test.ts > invariants > whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 367ms
+ ✓ src/methods/methods.test.ts > M1: BCa bootstrap > uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 130ms
+   Duration  17.67s (tests 96%, import 3%)
+## inner: exit=0 wall_s=17.978597853
+## memory.peak=247365632
