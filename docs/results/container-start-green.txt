@@ -1,0 +1,30 @@
+container-start-green.txt: GREEN phase (fix/container-start-retry)
+==================================================================
+Date: 2026-12-22. Same command as container-start-red.txt, against the real start-retry.ts
+(sha256 66b5177d9be038e0...368346be, abbreviated: first 16 and last 8 hex digits; the final, Prettier-formatted file).
+Result: 37 of 37 passed. Section A is the run on that file; section B is the same command after the sabotage in
+container-start-sabotage.txt was reverted (hash identical), to show the revert is complete.
+
+A. green on the final file
+--------------------------
+
+ RUN  v5.1.2 <repo>/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  37 passed (37)
+   Start at  07:17:52
+   Duration  242ms (transform 66%, tests 15%, import 14%, worker 4%)
+
+
+B. green again after reverting the sabotage
+-------------------------------------------
+
+ RUN  v5.1.2 <repo>/packages/db
+
+
+ Test Files  1 passed (1)
+      Tests  37 passed (37)
+   Start at  07:18:00
+   Duration  176ms (import 35%, tests 33%, transform 19%, worker 12%)
+
