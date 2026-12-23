@@ -1,0 +1,45 @@
+container-start-probe.txt: two probes against real Docker (fix/container-start-retry)
+=======================================================================================
+Date: 2026-12-22. Docker server 29.10.1. Both are one-off scratch scripts (not committed); outputs are verbatim.
+
+Probe 1: does the label lookup used by cleanup() see a container that is NOT running?
+-------------------------------------------------------------------------------------
+Why: "no container from the failed attempt remains" is only meaningful if the lookup can see created or exited
+containers. Method: `docker create --label driftguard.test.start-attempt=probe-created postgres:17-alpine`, then
+testcontainers' fetchByLabel(label, value, { status: [created, restarting, running, removing, paused, exited, dead] }).
+  state `created` : with status list: true | no status filter: true
+  state `exited`  : (container started once, Postgres exited at once with no password) with status list: true
+The probe container was removed afterwards (`docker rm`). So the lookup sees both states.
+
+Probe 2: five forced retries (attempt 1 given a 1 ms startup timeout, attempts=3, 30 s for later attempts)
+-----------------------------------------------------------------------------------------------------------
+What it shows: (a) the kind that a 1 ms timeout produces is always "health-check" (5 of 5), so the forced test
+exercises that message only; the host-port message was seen in the wild (loop run 02 in container-start-loop.txt);
+(b) in all 5, "leftover container: none": Testcontainers' own cleanup had already removed the failed container, so
+cleanup() found nothing to remove. The remove branch of cleanup() is therefore exercised separately by test C2
+(it starts a container and calls cleanup() on it), not by C1.
+Each probe line reads: attempts used; the retry log line; whether a container labelled for attempt 1 was found (it
+was not); whether the final container was found while running (it was: the positive control); and whether it was
+found after stop() (it was not).
+--------------------------------------------------------------------------------
+
+probe 1: attempts=2
+  [global-setup] container start attempt 1/3 failed after 890 ms [health-check timeout]: Health check not healthy after 1ms; leftover container: none; retrying
+  attempt-1 container left: false; final container found: true
+  final container after stop: false
+probe 2: attempts=2
+  [global-setup] container start attempt 1/3 failed after 775 ms [health-check timeout]: Health check not healthy after 1ms; leftover container: none; retrying
+  attempt-1 container left: false; final container found: true
+  final container after stop: false
+probe 3: attempts=2
+  [global-setup] container start attempt 1/3 failed after 703 ms [health-check timeout]: Health check not healthy after 1ms; leftover container: none; retrying
+  attempt-1 container left: false; final container found: true
+  final container after stop: false
+probe 4: attempts=2
+  [global-setup] container start attempt 1/3 failed after 674 ms [health-check timeout]: Health check not healthy after 1ms; leftover container: none; retrying
+  attempt-1 container left: false; final container found: true
+  final container after stop: false
+probe 5: attempts=2
+  [global-setup] container start attempt 1/3 failed after 782 ms [health-check timeout]: Health check not healthy after 1ms; leftover container: none; retrying
+  attempt-1 container left: false; final container found: true
+  final container after stop: false

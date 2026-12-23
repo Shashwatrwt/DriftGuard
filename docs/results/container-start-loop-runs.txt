@@ -1,0 +1,445 @@
+container-start-loop-runs.txt: the 40 raw outputs behind container-start-loop.txt (sanitised)
+=============================================================================================
+Run i starts at its first "RUN" line and ends at its own "exit=<code>" line (appended by the driver script).
+
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32841 start attempts=1 readiness retries=0; t+ms start=5067 ready=5107 roles=5167 bootstrap=5249 migrate=5489
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:25:02
+   Duration  7.77s (tests 80%, import 14%, transform 6%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] container start attempt 1/3 failed after 30915 ms [host-port timeout]: Port 32842 not bound after 30000ms; leftover container: none; retrying
+[global-setup] postgres localhost:32843 start attempts=2 readiness retries=0; t+ms start=34442 ready=34475 roles=34531 bootstrap=34584 migrate=34839
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:25:11
+   Duration  37.13s (tests 82%, import 14%, transform 4%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32844 start attempts=1 readiness retries=0; t+ms start=3632 ready=3660 roles=3713 bootstrap=3763 migrate=4029
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:25:49
+   Duration  6.25s (tests 82%, import 13%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32845 start attempts=1 readiness retries=0; t+ms start=3753 ready=3790 roles=3860 bootstrap=3924 migrate=4189
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:25:56
+   Duration  6.63s (tests 83%, import 12%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32846 start attempts=1 readiness retries=0; t+ms start=3634 ready=3669 roles=3729 bootstrap=3782 migrate=4082
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:26:04
+   Duration  6.30s (tests 82%, import 13%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32847 start attempts=1 readiness retries=0; t+ms start=3957 ready=4000 roles=4069 bootstrap=4133 migrate=4438
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:26:11
+   Duration  6.90s (tests 73%, import 18%, transform 8%, worker 1%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32848 start attempts=1 readiness retries=0; t+ms start=3788 ready=3821 roles=3887 bootstrap=3941 migrate=4227
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:26:19
+   Duration  6.48s (tests 81%, import 14%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32849 start attempts=1 readiness retries=0; t+ms start=3677 ready=3708 roles=3763 bootstrap=3815 migrate=4088
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:26:26
+   Duration  6.32s (tests 82%, import 13%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32850 start attempts=1 readiness retries=0; t+ms start=3675 ready=3712 roles=3784 bootstrap=3837 migrate=4128
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:26:34
+   Duration  6.39s (tests 81%, import 14%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32851 start attempts=1 readiness retries=0; t+ms start=4476 ready=4505 roles=4560 bootstrap=4611 migrate=4916
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:26:41
+   Duration  7.48s (tests 81%, import 13%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32852 start attempts=1 readiness retries=0; t+ms start=3742 ready=3772 roles=3827 bootstrap=3879 migrate=4157
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:26:50
+   Duration  6.40s (tests 81%, import 14%, transform 4%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32853 start attempts=1 readiness retries=0; t+ms start=3841 ready=3870 roles=3923 bootstrap=3979 migrate=4250
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:26:57
+   Duration  6.55s (tests 81%, import 14%, transform 6%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32854 start attempts=1 readiness retries=0; t+ms start=3716 ready=3745 roles=3801 bootstrap=3865 migrate=4144
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:27:05
+   Duration  6.45s (tests 80%, import 14%, transform 5%, worker 1%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32855 start attempts=1 readiness retries=0; t+ms start=3773 ready=3803 roles=3868 bootstrap=3931 migrate=4192
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:27:12
+   Duration  6.42s (tests 79%, import 16%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32857 start attempts=1 readiness retries=0; t+ms start=3772 ready=3803 roles=3860 bootstrap=3911 migrate=4210
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:27:19
+   Duration  6.45s (tests 82%, import 13%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32858 start attempts=1 readiness retries=0; t+ms start=3601 ready=3630 roles=3683 bootstrap=3736 migrate=4013
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:27:27
+   Duration  6.58s (tests 83%, import 12%, transform 4%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32859 start attempts=1 readiness retries=0; t+ms start=3751 ready=3788 roles=3851 bootstrap=3903 migrate=4161
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:27:34
+   Duration  6.41s (tests 80%, import 15%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32860 start attempts=1 readiness retries=0; t+ms start=3594 ready=3623 roles=3676 bootstrap=3731 migrate=4006
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:27:42
+   Duration  6.25s (tests 82%, import 14%, transform 4%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32861 start attempts=1 readiness retries=0; t+ms start=3717 ready=3747 roles=3802 bootstrap=3853 migrate=4125
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:27:49
+   Duration  6.35s (tests 81%, import 13%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32862 start attempts=1 readiness retries=0; t+ms start=3735 ready=3773 roles=3826 bootstrap=3877 migrate=4154
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:27:56
+   Duration  6.39s (tests 81%, import 13%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32863 start attempts=1 readiness retries=0; t+ms start=3698 ready=3729 roles=3785 bootstrap=3838 migrate=4108
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:28:04
+   Duration  6.34s (tests 81%, import 13%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32864 start attempts=1 readiness retries=0; t+ms start=3783 ready=3831 roles=3901 bootstrap=3951 migrate=4226
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:28:11
+   Duration  6.45s (tests 81%, import 14%, transform 4%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32865 start attempts=1 readiness retries=0; t+ms start=3770 ready=3800 roles=3858 bootstrap=3911 migrate=4178
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:28:18
+   Duration  6.42s (tests 81%, import 14%, transform 4%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32866 start attempts=1 readiness retries=0; t+ms start=3577 ready=3604 roles=3657 bootstrap=3708 migrate=3987
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:28:26
+   Duration  6.26s (tests 79%, import 15%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32867 start attempts=1 readiness retries=0; t+ms start=3644 ready=3673 roles=3727 bootstrap=3779 migrate=4060
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:28:33
+   Duration  6.29s (tests 81%, import 14%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32868 start attempts=1 readiness retries=0; t+ms start=4227 ready=4269 roles=4334 bootstrap=4400 migrate=4753
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:28:40
+   Duration  7.45s (tests 78%, import 16%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32869 start attempts=1 readiness retries=0; t+ms start=4897 ready=4926 roles=4977 bootstrap=5028 migrate=5293
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:28:49
+   Duration  7.71s (tests 81%, import 14%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32870 start attempts=1 readiness retries=0; t+ms start=3760 ready=3795 roles=3856 bootstrap=3907 migrate=4206
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:28:58
+   Duration  6.42s (tests 81%, import 14%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32871 start attempts=1 readiness retries=0; t+ms start=3903 ready=3932 roles=3987 bootstrap=4040 migrate=4306
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:29:05
+   Duration  6.56s (tests 81%, import 13%, transform 6%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32872 start attempts=1 readiness retries=0; t+ms start=4369 ready=4430 roles=4509 bootstrap=4597 migrate=4981
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:29:13
+   Duration  7.25s (tests 82%, import 13%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32873 start attempts=1 readiness retries=0; t+ms start=3794 ready=3832 roles=3896 bootstrap=3947 migrate=4217
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:29:21
+   Duration  6.47s (tests 81%, import 14%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32875 start attempts=1 readiness retries=0; t+ms start=3680 ready=3711 roles=3773 bootstrap=3835 migrate=4116
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:29:28
+   Duration  6.30s (tests 82%, import 13%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32876 start attempts=1 readiness retries=0; t+ms start=3716 ready=3744 roles=3797 bootstrap=3847 migrate=4129
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:29:36
+   Duration  6.30s (tests 81%, import 14%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32877 start attempts=1 readiness retries=0; t+ms start=3935 ready=3965 roles=4016 bootstrap=4070 migrate=4342
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:29:43
+   Duration  6.59s (tests 81%, import 14%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32878 start attempts=1 readiness retries=0; t+ms start=3652 ready=3680 roles=3732 bootstrap=3784 migrate=4057
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:29:50
+   Duration  6.23s (tests 81%, import 14%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32879 start attempts=1 readiness retries=0; t+ms start=3646 ready=3674 roles=3726 bootstrap=3778 migrate=4052
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:29:58
+   Duration  6.38s (tests 79%, import 15%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32880 start attempts=1 readiness retries=0; t+ms start=3892 ready=3921 roles=3974 bootstrap=4025 migrate=4289
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:30:05
+   Duration  6.49s (tests 81%, import 13%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32881 start attempts=1 readiness retries=0; t+ms start=4630 ready=4660 roles=4714 bootstrap=4767 migrate=5063
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:30:12
+   Duration  7.35s (tests 81%, import 14%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32882 start attempts=1 readiness retries=0; t+ms start=3683 ready=3712 roles=3768 bootstrap=3822 migrate=4095
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:30:21
+   Duration  6.29s (tests 82%, import 14%, transform 5%)
+
+exit=0
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32883 start attempts=1 readiness retries=0; t+ms start=3657 ready=3707 roles=3783 bootstrap=3886 migrate=4274
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  07:30:28
+   Duration  6.52s (tests 80%, import 15%, transform 5%)
+
+exit=0

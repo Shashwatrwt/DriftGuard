@@ -1,0 +1,166 @@
+container-start-verify.txt: retry of the Testcontainers Postgres start (fix/container-start-retry)
+==================================================================================================
+Date: 2026-12-22. Branch fix/container-start-retry, tree uncommitted. Host: WSL2, 4 CPUs, 7796 MiB, Docker 29.10.1,
+Node v26.15.0. Owner-stated host conditions (plugged in, "Best performance", browsers and Docker Desktop open) were
+NOT verified by me; what I measured is in container-start-full-runs.txt.
+
+THIS IS A MITIGATION, NOT A FIX. The cause of "Port N not bound after Nms" is not known. The change makes one
+symptom cheaper (about 35 s instead of a failed run after 2 minutes) by starting a fresh container; it does not
+explain or prevent the symptom.
+
+1. What changed
+---------------
+  new  packages/db/test/harness/start-retry.ts         the mechanism: classifyStartError, startWithRetry (no Docker)
+  new  packages/db/test/harness/postgres-container.ts   the Docker side: 30 s x 3 attempts, labels, cleanup lookup
+  mod  packages/db/test/harness/global-setup.ts         calls startPostgres(); the ONE start site for db, auth, api
+  mod  packages/db/test/harness/prepare-cluster.ts      summary line gains `start attempts=N` ("-" when not given)
+  new  packages/db/test/unit/start-retry.test.ts        37 tests, fake start function and fake clock
+  new  packages/db/test/integration/container-start.test.ts   C1, C2 against real Docker (own containers)
+  new  docs/results/container-start-*.txt               this evidence
+No production code, schema, spec, CLAUDE.md, PROJECT_PLAN.md, turbo.json, .env or dependency change. No commit. The
+stash "global-setup retry experiment" was only read (git stash show -p), never applied, popped or dropped; it is
+still stash@{0}. packages/db/bench/container.ts has a similar loop (retries ANY error, 60 s); not touched.
+
+VALUES, AS FINALLY COMMITTED-TO-BE: START_TIMEOUT_MS = 40_000 and START_ATTEMPTS = 2 (owner decision, section 7 and
+11). The FIRST derivation was 30 s x 3 (container-start-measure.txt section 2, kept). The three full runs and the
+40-run loop in sections 2, 5 and 6 were ALL taken with 30 s x 3; the one full run with 40 s x 2 is section 11. The unit
+tests do not depend on either pair (they pass their own options), and C1/C2 use their own explicit values.
+
+Behaviour: only three startup-timeout messages are retried (host port, internal port, health check; matched by
+anchored regex on Error.message). The log says which one matched. Every other error (daemon unreachable, image
+pull, "Health check failed: unhealthy") fails at once; on attempt 1 it is rethrown as the same object. When retrying
+stops for any other reason, an AggregateError carries every attempt's error (and a cleanup error) in .errors, and its
+message lists them. Between attempts the failed container is looked up by label in any state and stopped and removed
+if present; if that cleanup throws, retrying stops (a leak cannot be ruled out). See container-start-measure.txt for
+the derivations (30 s x 3 first, 40 s x 2 now) and what Testcontainers does on its own.
+
+2. Gates (2026-12-22, on the final files)
+-----------------------------------------
+  pnpm format:check   only PROJECT_PLAN.md is reported (instructed to ignore); my 4 new files were formatted with
+                      Prettier first (it reported them once, before formatting)
+  pnpm lint           pass (8 tasks); it found 2 problems in my first unit test, fixed: one deliberate non-Error
+                      rejection (an eslint-disable with a reason) and one `Error | undefined` index
+  pnpm typecheck      pass (8 tasks)
+  3 x NO_COLOR=1 pnpm test --force   3 of 3 exit 0, 11 of 11 tasks each: container-start-full-runs.txt
+  loop, 40 runs       40 of 40 exit 0: container-start-loop.txt, container-start-loop-runs.txt
+
+3. Tests bite: red, green, sabotage (unit, no Docker)
+----------------------------------------------------
+  red        37 of 37 fail against a stub                          container-start-red.txt
+  green      37 of 37 pass, file sha256 66b5177d...46be            container-start-green.txt
+  sabotage   loop capped at 1 attempt: 6 fail, 31 pass; reverted,
+             hash identical, 37 of 37 pass again                   container-start-sabotage.txt
+Plan said 4 tests would fail (U1, U2, U4, U8); 6 did (U2b and U6 also need a second attempt). The 31 that still
+pass do not need one (first-try success, non-retryable, failing cleanup, option validation, classifier).
+
+4. Real Docker
+--------------
+  C1  its OWN container (fresh password, own label), attempts 3, attempt 1 forced to a 1 ms timeout. Asserts
+      attempts >= 2; attempt 1's error classifies as a timeout kind and ends "after 1ms"; the retry log line
+      names the kind; POSITIVE CONTROL: the lookup finds the final container while it runs; the lookup finds no
+      container from any failed attempt; SELECT 1 works on the final server; the final container is removed in
+      `finally`. Passed in all three full runs and standalone.
+  C2  (not in the approved plan; added after a probe found C1 cannot reach this): starts a container and calls
+      cleanup() on it: it must return "removed", the container must then be gone, and a second call must say "none".
+      Drop it if you do not want it; nothing else depends on it.
+  Probe (container-start-probe.txt): the label lookup sees created and exited containers; 5 forced retries all
+  produced the HEALTH-CHECK kind, and in all 5 Testcontainers had already removed the failed container, so
+  cleanup() reported "none". So C1 covers the health-check message and the lookup; C2 covers the remove branch;
+  the host-port message was only seen in the wild (section 5) and is covered by the unit test and the classifier.
+
+5. The retry fired in the wild, once
+------------------------------------
+Loop run 02 (container-start-loop.txt):
+  attempt 1/3 failed after 30915 ms [host-port timeout]: Port 32842 not bound after 30000ms; leftover container: none
+  -> attempt 2 started on a fresh port (32843), `start attempts=2`, start=34442 ms, 3 of 3 tests passed.
+That is the known symptom, on the known mechanism, absorbed by the retry. The run cost 34 s; the earlier occurrences
+cost 121 to 122 s and failed the run.
+
+6. Statistics, stated plainly
+-----------------------------
+  - Global setups with a container start, after the change: 40 (loop) + 9 (3 full runs x db, auth, api) = 49. Retries
+    fired in 1. Point estimate 1/49 = 2.0%; exact (Clopper-Pearson) 95% interval 0.05% to 10.9%. For the loop alone,
+    1/40 = 2.5%, interval 0.06% to 13.2%.
+  - Earlier: 2 of 60 (3.3%) in m1b2a, and 1 in the M2b-2a full run. These are consistent with each other and with
+    this run (if the true rate were 3.3%, P(no event in 40) = 26%), so they give NO evidence that the rate changed
+    in either direction. The retry changes what an event costs, not how often it happens.
+  - The rule of three (0 events in N bounds the rate below about 3/N) applies only to the event-free subsets and says
+    little: 0 retries in 9 full-run setups bounds the rate below about 33%.
+  - Proof of mechanism: the 37 unit tests and C1/C2. Real-world confirmation: the `start attempts=` counts, and so
+    far there is one retry that mattered (section 5), n = 1.
+
+7. A finding that argues for a second look at the 30 s
+-----------------------------------------------------
+The timeout was derived (container-start-measure.txt) from a worst successful start of 12745 ms. Two later starts
+exceeded it: 18250 ms (full run 2, api) and 13279 ms (full run 3, api). `start=` includes work outside the wait, so the
+wait itself was shorter, but 18.25 s is 61% of 30 s. Applying the SAME rule to 18250 ms gives 2 x 18.25 = 36.5 -> 40 s,
+and then 3 x 40 s = 120 s is not below 120 s, so the rule would allow only 2 attempts. I did not change the numbers
+myself; I put the choice to the owner. DECISION (owner, 2026-12-22): apply the same rule to the new worst start, so
+START_TIMEOUT_MS = 40_000 and START_ATTEMPTS = 2. Updated: the rule comment in postgres-container.ts,
+container-start-measure.txt (section 6; the first derivation is kept in section 2), and this file. Cost, stated:
+only one retry instead of two, and a start that needs 40 to 120 s used to pass and now fails.
+Also unknown: whether a start that failed at 30 s (run 02, attempt 1) would have come up at 40 s or 60 s. The three
+earlier failures never recovered within 120 s, which suggests the stuck state does not clear on its own, but run 02
+alone cannot confirm it.
+
+8. Not established
+------------------
+  - The root cause of the unbound port (Docker on WSL2, port publishing, Docker Desktop, load): unknown.
+  - That the retry lowers the rate of failed runs: one event is no basis for a rate; the benefit shown is the cost of
+    an event (about 35 s versus a failed run after 2 minutes), for that single event.
+  - That an in-process retry works as well as the manual re-run did (a new process): shown once, n = 1.
+  - The tail of start times beyond 18 s, and whether failures are independent of each other and of load.
+  - That the three messages cover every variant: a Testcontainers upgrade could reword them, in which case the
+    retry stops matching and silently does nothing; C1 is there to notice that (health-check message only).
+  - Host conditions: owner-stated, not verified by me.
+  - The same symptom in packages/db/bench/container.ts, which is unchanged.
+
+9. Sunset criterion
+-------------------
+Keep the `start attempts=` and `start=` fields and review them. If `start attempts=` is 1 in every global setup
+over at least 4 weeks of normal runs AND at least 100 recorded setups (the owner chooses the numbers; 0 events in 100
+bounds the rate below about 3%), REMOVE the retry (start-retry.ts, postgres-container.ts's retry use, the unit tests,
+C1 and C2) and keep the attempt count and timings. Rationale: a retry that never fires is complexity that can mask a
+real fault. If it fires again, KEEP it and read the logged kind and times; if the kind is ever not host-port, check
+that the retry class is still the right one. Because the retry has already fired once (section 5), the 4-week count
+starts from the commit of this change, not from before.
+RESOLUTION (owner decision, 2026-12-22): `attempts > 1` HAS been observed once (loop run 02, taken with 30 s x 3, host-port
+timeout, recovered by attempt 2). The sunset criterion therefore resolves toward KEEPING the retry: the condition
+for removal (attempts = 1 in every setup over the window) is not met at present, and the single event is evidence the
+retried failure class is the right one. The criterion stays as the way to revisit this: count only setups after the
+commit, and remove the retry only if they show attempts = 1 throughout the window above.
+
+11. Re-run with 40 s x 2 (owner decision; container-start-rerun-40x2.txt)
+---------------------------------------------------------------------------
+After changing START_TIMEOUT_MS to 40_000 and START_ATTEMPTS to 2: format:check (only PROJECT_PLAN.md), lint and
+typecheck pass; start-retry unit tests 37 of 37; container-start integration tests (C1, C2) 2 of 2; ONE full
+`NO_COLOR=1 pnpm test --force` exit 0, 11 of 11 tasks, 1m51.689s, all three setups `start attempts=1`; leak check clean.
+New worst single start: 19117 ms (api, in that run). Same rule: 2 x 19.1 = 38.2 s -> 40 s, k = 2: the values stand.
+What this does NOT show:
+  - Nothing in this re-run retried, so the production pair (40 s x 2) has never been seen to recover a start. The
+    only real recovery (loop run 02) used 30 s x 3. The mechanism is proven for any attempts value by the unit
+    tests (they pass their own options) and C1 runs a real forced retry, but C1 uses attempts = 3 and a 1 ms first
+    timeout, not the production constants. No test forces a failure under exactly 40 s x 2.
+  - One full run is one sample. It took 1m51.689s, 16 to 21 s longer than the three earlier runs; I did not sample load
+    before it, so I cannot say whether the host was busier.
+  - The margin at the worst sample is 19.1 s of 40 s (48%); the earlier margin was 18.25 s of 30 s (61%). Neither is a
+    bound on the tail of start times.
+The loop run 02 event also settles one open point: a real host-port timeout (30 s x 3 run) matched the anchored
+host-port regex ("Port 32842 not bound after 30000ms"), so that message text is confirmed in a live run, not only
+from reading the library source.
+
+12. Privacy check
+-----------------
+All container-start-*.txt files were passed through a sanitiser (repo and home paths to <repo>/<home>, hex strings of
+24 or more characters to <hex>, ANSI codes removed) and then checked with
+  grep -nE '/home/|postgres://|password|[0-9a-f]{24,}' docs/results/container-start-*.txt
+Result (re-run after the 40 s x 2 change, over all 10 container-start-*.txt files): 13 matching lines before this
+section's own text, none of them a path, a connection URL or a hex string:
+  - 8 lines in container-start-full-runs.txt and 2 in container-start-rerun-40x2.txt: the word "password" inside names
+    of existing tests ("wrong password", "password hashes", "may be a password"); no value of any kind.
+  - 1 line in container-start-probe.txt: the prose "exited at once with no password".
+  - 1 line in this file (C1 "fresh password"): prose; the test's password is a random value never written anywhere.
+  - 1 line in this file: the grep pattern itself (it contains "/home/" and "password").
+No match for "/home/" other than that pattern, none for "postgres://", none for 24 or more hex digits. A re-run of
+the grep after this paragraph was added will report this paragraph's own lines too, for the same reasons.
+Ports and the loopback host name (localhost:32842 and so on) are left in: they are ephemeral and carry no secret.
