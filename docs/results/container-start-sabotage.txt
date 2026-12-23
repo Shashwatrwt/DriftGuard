@@ -1,0 +1,149 @@
+container-start-sabotage.txt: one sabotage, "retry disabled" (fix/container-start-retry)
+=========================================================================================
+Date: 2026-12-22. Purpose: show the unit tests bite. The one-line change below makes startWithRetry try once only.
+
+  --- start-retry.ts (final)            +++ start-retry.ts (sabotaged)
+  93c93
+  <   for (let n = 1; n <= attempts; n++) {
+  ---
+  >   for (let n = 1; n <= 1; n++) {
+
+sha256 before the sabotage: 66b5177d9be038e0...368346be   (abbreviated: first 16 and last 8 hex digits)
+sha256 after the revert   : 66b5177d9be038e0...368346be   (identical; the full 64-digit values matched in the shell)
+(The same sabotage was also run once on the file before Prettier reformatted it: the same 6 tests failed.)
+
+Result: 6 failed, 31 passed (37).
+  FAILED: U1 (retried once, success on attempt 2), U2 (cleanup before the next start), U2b (cleanup verdict in the
+          log line), U4 (3 starts, 3 cleanups, AggregateError of all errors), U6 (every attempt gets the timeout:
+          needs 3 attempts), U8 (retryable then non-retryable: needs attempt 2)
+  STILL PASSING: U1b (first-try success), U3 (non-retryable not retried), U5 (failing cleanup stops retrying),
+          U6b (option validation), U7 (classifier). These do not need a second attempt, so they are expected to pass:
+          the sabotage removes the retry, not the classifier or the single-attempt path.
+Plan said U1, U2, U4, U8 would fail; U2b and U6 also fail because they too need more than one attempt.
+Raw output of the sabotaged run follows (paths sanitised).
+--------------------------------------------------------------------------------
+
+
+ RUN  v5.1.2 <repo>/packages/db
+
+ ❯ test/unit/start-retry.test.ts (37 tests | 6 failed) 24ms
+   ❯ startWithRetry (20)
+     × (U1) a port-not-bound failure on attempt 1, then success: retried once and logged with the matched kind 5ms
+     × (U2) a failed attempt is cleaned up before the next one starts 1ms
+     × (U2b) the cleanup verdict is in the log line 1ms
+     × (U4) every attempt fails: 3 starts, 3 cleanups, an AggregateError holding every error in order 5ms
+     × (U6) every attempt gets the configured timeout and the attempt count 0ms
+     × (U8) a retryable failure followed by a non-retryable one stops at attempt 2 with both errors 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U1) a port-not-bound failure on attempt 1, then success: retried once and logged with the matched kind
+Error: Port 32784 not bound after 30000ms
+ ❯ result.attempts test/unit/start-retry.test.ts:67:43
+     65|         seen.push(a);
+     66|         clock.advance(30_000);
+     67|         return a.n === 1 ? Promise.reject(new Error(HOST_PORT)) : Prom…
+       |                                           ^
+     68|       },
+     69|       {
+ ❯ startWithRetry test/harness/start-retry.ts:97:29
+ ❯ test/unit/start-retry.test.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U2) a failed attempt is cleaned up before the next one starts
+Error: Health check not healthy after 30000ms
+ ❯ attempts test/unit/start-retry.test.ts:107:43
+    105|       (a) => {
+    106|         events.push(`start ${String(a.n)}`);
+    107|         return a.n === 1 ? Promise.reject(new Error(HEALTH)) : Promise…
+       |                                           ^
+    108|       },
+    109|       {
+ ❯ startWithRetry test/harness/start-retry.ts:97:29
+ ❯ test/unit/start-retry.test.ts:104:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U2b) the cleanup verdict is in the log line
+Error: Port 32784 not bound after 30000ms
+ ❯ attempts test/unit/start-retry.test.ts:125:42
+    123|     const lines: string[] = [];
+    124|     await startWithRetry(
+    125|       (a) => (a.n === 1 ? Promise.reject(new Error(HOST_PORT)) : Promi…
+       |                                          ^
+    126|       {
+    127|         attempts: 2,
+ ❯ startWithRetry test/harness/start-retry.ts:97:29
+ ❯ test/unit/start-retry.test.ts:124:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U4) every attempt fails: 3 starts, 3 cleanups, an AggregateError holding every error in order
+AssertionError: expected [ 'start 1', 'cleanup 1' ] to deeply equal [ 'start 1', 'cleanup 1', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "start 1",
+    "cleanup 1",
+-   "start 2",
+-   "cleanup 2",
+-   "start 3",
+-   "cleanup 3",
+  ]
+
+ ❯ test/unit/start-retry.test.ts:197:20
+    195|     ).catch((e: unknown) => e);
+    196|
+    197|     expect(events).toEqual([
+       |                    ^
+    198|       'start 1',
+    199|       'cleanup 1',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U6) every attempt gets the configured timeout and the attempt count
+Error: Port 32784 not bound after 30000ms
+ ❯ attempts test/unit/start-retry.test.ts:261:41
+    259|       (a) => {
+    260|         seen.push(a);
+    261|         return a.n < 3 ? Promise.reject(new Error(HOST_PORT)) : Promis…
+       |                                         ^
+    262|       },
+    263|       {
+ ❯ startWithRetry test/harness/start-retry.ts:97:29
+ ❯ test/unit/start-retry.test.ts:258:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U8) a retryable failure followed by a non-retryable one stops at attempt 2 with both errors
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ test/unit/start-retry.test.ts:322:20
+    320|       },
+    321|     ).catch((e: unknown) => e);
+    322|     expect(starts).toBe(2);
+       |                    ^
+    323|     // Only the retryable attempt is cleaned up by this layer; the non…
+    324|     expect(events).toEqual(['cleanup 1']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 31 passed (37)
+   Start at  07:17:56
+   Duration  258ms (transform 52%, tests 27%, import 16%, worker 5%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+

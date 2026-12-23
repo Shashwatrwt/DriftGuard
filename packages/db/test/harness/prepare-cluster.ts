@@ -16,6 +16,8 @@ export interface PrepareOptions {
   log?: (line: string) => void;
   /** Time origin (Date.now()) for the step timestamps in the summary line; defaults to the call time. */
   originMs?: number;
+  /** How many tries the container start took (1 = no retry). Shown in the summary; "-" when not given. */
+  startAttempts?: number;
 }
 
 /**
@@ -98,7 +100,7 @@ export async function prepareCluster(
         ? ''
         : `; failed at ${failure instanceof StepError ? failure.step : current}`;
     log(
-      `[global-setup] postgres ${full.host}:${String(full.port)} readiness retries=${String(retries)}; t+ms ${marks.join(' ')}${failedAt}`,
+      `[global-setup] postgres ${full.host}:${String(full.port)} start attempts=${options.startAttempts === undefined ? '-' : String(options.startAttempts)} readiness retries=${String(retries)}; t+ms ${marks.join(' ')}${failedAt}`,
     );
   }
 }

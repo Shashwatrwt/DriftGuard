@@ -1,0 +1,352 @@
+container-start-red.txt: RED phase of the unit tests (fix/container-start-retry)
+================================================================================
+Date: 2026-12-22. Command (packages/db):
+  NO_COLOR=1 pnpm --filter @driftguard/db exec vitest run --config vitest.unit.config.ts test/unit/start-retry.test.ts
+State of the tree: test/unit/start-retry.test.ts as committed-to-be; test/harness/start-retry.ts was a STUB holding
+only the types, with classifyStartError and startWithRetry both throwing "not implemented yet".
+Result: 37 of 37 tests failed, every one for the stub's reason or an assertion on its absent behaviour (the first
+two lines of each failure below). The stub is gone; `grep -rn "not implemented" packages/db/test` now finds nothing.
+Raw output follows (paths sanitised).
+--------------------------------------------------------------------------------
+
+
+ RUN  v5.1.2 <repo>/packages/db
+
+ ❯ test/unit/start-retry.test.ts (37 tests | 37 failed) 30ms
+   ❯ classifyStartError (U7) (17)
+     × Port 32784 not bound after 30000ms -> host-port 6ms
+     × Port 1 not bound after 1ms -> host-port 1ms
+     × Port 5432/tcp not bound after 30000ms -> internal-port 0ms
+     × Port 5432/udp not bound after 120000ms -> internal-port 0ms
+     × Health check not healthy after 30000ms -> health-check 1ms
+     × is not retryable: "Health check failed: unhealthy" 0ms
+     × is not retryable: "connect ENOENT /var/run/docker.sock" 0ms
+     × is not retryable: "(HTTP code 404) no such container - No such image: postgres:17-alpine" 0ms
+     × is not retryable: "Port 32784 not bound after 30000ms (and more text)" 0ms
+     × is not retryable: "prefix Port 32784 not bound after 30000ms" 0ms
+     × is not retryable: "Port abc not bound after 30000ms" 0ms
+     × is not retryable: "Port 32784 not bound after 30000" 0ms
+     × is not retryable: "Port 32784 not bound after 30000ms\nsecond line" 0ms
+     × is not retryable: "health check not healthy after 30000ms" 0ms
+     × is not retryable: "Composite wait strategy not successful after 30000ms" 0ms
+     × is not retryable: "" 0ms
+     × only Error instances are classified, never a bare string or object 0ms
+   ❯ startWithRetry (20)
+     × (U1) a port-not-bound failure on attempt 1, then success: retried once and logged with the matched kind 0ms
+     × (U1b) first-try success: attempts 1, no cleanup, no log 0ms
+     × (U2) a failed attempt is cleaned up before the next one starts 0ms
+     × (U2b) the cleanup verdict is in the log line 0ms
+     × (U3) socket unreachable on attempt 1 is not retried: one call, no cleanup, no log, the same object rethrown 5ms
+     × (U3) image pull failure on attempt 1 is not retried: one call, no cleanup, no log, the same object rethrown 1ms
+     × (U3) unhealthy on attempt 1 is not retried: one call, no cleanup, no log, the same object rethrown 1ms
+     × (U3) a non-Error value on attempt 1 is not retried: one call, no cleanup, no log, the same object rethrown 1ms
+     × (U4) every attempt fails: 3 starts, 3 cleanups, an AggregateError holding every error in order 2ms
+     × (U5) a failing cleanup stops the retries and is part of the aggregate 1ms
+     × (U6) every attempt gets the configured timeout and the attempt count 2ms
+     × (U6b) invalid options attempts=0 timeoutMs=30000 throw RangeError and start nothing 1ms
+     × (U6b) invalid options attempts=-1 timeoutMs=30000 throw RangeError and start nothing 0ms
+     × (U6b) invalid options attempts=1.5 timeoutMs=30000 throw RangeError and start nothing 0ms
+     × (U6b) invalid options attempts=NaN timeoutMs=30000 throw RangeError and start nothing 0ms
+     × (U6b) invalid options attempts=3 timeoutMs=0 throw RangeError and start nothing 0ms
+     × (U6b) invalid options attempts=3 timeoutMs=-5 throw RangeError and start nothing 0ms
+     × (U6b) invalid options attempts=3 timeoutMs=NaN throw RangeError and start nothing 0ms
+     × (U6b) invalid options attempts=3 timeoutMs=Infinity throw RangeError and start nothing 0ms
+     × (U8) a retryable failure followed by a non-retryable one stops at attempt 2 with both errors 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 37 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > Port 32784 not bound after 30000ms -> host-port
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > Port 1 not bound after 1ms -> host-port
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > Port 5432/tcp not bound after 30000ms -> internal-port
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > Port 5432/udp not bound after 120000ms -> internal-port
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > Health check not healthy after 30000ms -> health-check
+Error: not implemented yet
+ ❯ classifyStartError test/harness/start-retry.ts:20:9
+     18|
+     19| export function classifyStartError(_error: unknown): StartTimeoutKind …
+     20|   throw new Error('not implemented yet');
+       |         ^
+     21| }
+     22|
+ ❯ test/unit/start-retry.test.ts:31:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > is not retryable: "Health check failed: unhealthy"
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > is not retryable: "connect ENOENT /var/run/docker.sock"
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > is not retryable: "(HTTP code 404) no such container - No such image: postgres:17-alpine"
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > is not retryable: "Port 32784 not bound after 30000ms (and more text)"
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > is not retryable: "prefix Port 32784 not bound after 30000ms"
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > is not retryable: "Port abc not bound after 30000ms"
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > is not retryable: "Port 32784 not bound after 30000"
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > is not retryable: "Port 32784 not bound after 30000ms\nsecond line"
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > is not retryable: "health check not healthy after 30000ms"
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > is not retryable: "Composite wait strategy not successful after 30000ms"
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > is not retryable: ""
+Error: not implemented yet
+ ❯ classifyStartError test/harness/start-retry.ts:20:9
+     18|
+     19| export function classifyStartError(_error: unknown): StartTimeoutKind …
+     20|   throw new Error('not implemented yet');
+       |         ^
+     21| }
+     22|
+ ❯ test/unit/start-retry.test.ts:47:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > classifyStartError (U7) > only Error instances are classified, never a bare string or object
+Error: not implemented yet
+ ❯ classifyStartError test/harness/start-retry.ts:20:9
+     18|
+     19| export function classifyStartError(_error: unknown): StartTimeoutKind …
+     20|   throw new Error('not implemented yet');
+       |         ^
+     21| }
+     22|
+ ❯ test/unit/start-retry.test.ts:51:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U1) a port-not-bound failure on attempt 1, then success: retried once and logged with the matched kind
+Error: not implemented yet
+ ❯ startWithRetry test/harness/start-retry.ts:27:25
+     25|   _options: StartRetryOptions,
+     26| ): Promise<{ value: T; attempts: number }> {
+     27|   return Promise.reject(new Error('not implemented yet'));
+       |                         ^
+     28| }
+     29|
+ ❯ test/unit/start-retry.test.ts:63:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U1b) first-try success: attempts 1, no cleanup, no log
+Error: not implemented yet
+ ❯ startWithRetry test/harness/start-retry.ts:27:25
+     25|   _options: StartRetryOptions,
+     26| ): Promise<{ value: T; attempts: number }> {
+     27|   return Promise.reject(new Error('not implemented yet'));
+       |                         ^
+     28| }
+     29|
+ ❯ test/unit/start-retry.test.ts:88:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U2) a failed attempt is cleaned up before the next one starts
+Error: not implemented yet
+ ❯ startWithRetry test/harness/start-retry.ts:27:25
+     25|   _options: StartRetryOptions,
+     26| ): Promise<{ value: T; attempts: number }> {
+     27|   return Promise.reject(new Error('not implemented yet'));
+       |                         ^
+     28| }
+     29|
+ ❯ test/unit/start-retry.test.ts:104:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U2b) the cleanup verdict is in the log line
+Error: not implemented yet
+ ❯ startWithRetry test/harness/start-retry.ts:27:25
+     25|   _options: StartRetryOptions,
+     26| ): Promise<{ value: T; attempts: number }> {
+     27|   return Promise.reject(new Error('not implemented yet'));
+       |                         ^
+     28| }
+     29|
+ ❯ test/unit/start-retry.test.ts:124:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U3) socket unreachable on attempt 1 is not retried: one call, no cleanup, no log, the same object rethrown
+AssertionError: expected Error: not implemented yet to be Error: connect ENOENT /var/run/docker.sock // Object.is equality
+
+- Expected
++ Received
+
+  Error {
+-   "message": "connect ENOENT /var/run/docker.sock",
++   "message": "not implemented yet",
+  }
+
+ ❯ test/unit/start-retry.test.ts:162:22
+    160|         },
+    161|       ).catch((e: unknown) => e);
+    162|       expect(caught).toBe(failure);
+       |                      ^
+    163|       expect(starts).toBe(1);
+    164|       expect(cleanups).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U3) image pull failure on attempt 1 is not retried: one call, no cleanup, no log, the same object rethrown
+AssertionError: expected Error: not implemented yet to be Error: (HTTP code 404) no such container … // Object.is equality
+
+- Expected
++ Received
+
+  Error {
+-   "message": "(HTTP code 404) no such container - No such image",
++   "message": "not implemented yet",
+  }
+
+ ❯ test/unit/start-retry.test.ts:162:22
+    160|         },
+    161|       ).catch((e: unknown) => e);
+    162|       expect(caught).toBe(failure);
+       |                      ^
+    163|       expect(starts).toBe(1);
+    164|       expect(cleanups).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U3) unhealthy on attempt 1 is not retried: one call, no cleanup, no log, the same object rethrown
+AssertionError: expected Error: not implemented yet to be Error: Health check failed: unhealthy // Object.is equality
+
+- Expected
++ Received
+
+  Error {
+-   "message": "Health check failed: unhealthy",
++   "message": "not implemented yet",
+  }
+
+ ❯ test/unit/start-retry.test.ts:162:22
+    160|         },
+    161|       ).catch((e: unknown) => e);
+    162|       expect(caught).toBe(failure);
+       |                      ^
+    163|       expect(starts).toBe(1);
+    164|       expect(cleanups).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U3) a non-Error value on attempt 1 is not retried: one call, no cleanup, no log, the same object rethrown
+AssertionError: expected Error: not implemented yet to be 'boom' // Object.is equality
+
+- Expected:
+"boom"
+
++ Received:
+Error {
+  "message": "not implemented yet",
+}
+
+ ❯ test/unit/start-retry.test.ts:162:22
+    160|         },
+    161|       ).catch((e: unknown) => e);
+    162|       expect(caught).toBe(failure);
+       |                      ^
+    163|       expect(starts).toBe(1);
+    164|       expect(cleanups).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U4) every attempt fails: 3 starts, 3 cleanups, an AggregateError holding every error in order
+AssertionError: expected [] to deeply equal [ 'start 1', 'cleanup 1', …(4) ]
+
+- Expected
++ Received
+
+- [
+-   "start 1",
+-   "cleanup 1",
+-   "start 2",
+-   "cleanup 2",
+-   "start 3",
+-   "cleanup 3",
+- ]
++ []
+
+ ❯ test/unit/start-retry.test.ts:195:20
+    193|     ).catch((e: unknown) => e);
+    194|
+    195|     expect(events).toEqual(['start 1', 'cleanup 1', 'start 2', 'cleanu…
+       |                    ^
+    196|     expect(caught).toBeInstanceOf(AggregateError);
+    197|     const aggregate = caught as AggregateError;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U5) a failing cleanup stops the retries and is part of the aggregate
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/unit/start-retry.test.ts:235:20
+    233|       },
+    234|     ).catch((e: unknown) => e);
+    235|     expect(starts).toBe(1);
+       |                    ^
+    236|     expect(caught).toBeInstanceOf(AggregateError);
+    237|     const aggregate = caught as AggregateError;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U6) every attempt gets the configured timeout and the attempt count
+Error: not implemented yet
+ ❯ startWithRetry test/harness/start-retry.ts:27:25
+     25|   _options: StartRetryOptions,
+     26| ): Promise<{ value: T; attempts: number }> {
+     27|   return Promise.reject(new Error('not implemented yet'));
+       |                         ^
+     28| }
+     29|
+ ❯ test/unit/start-retry.test.ts:249:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U6b) invalid options attempts=0 timeoutMs=30000 throw RangeError and start nothing
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U6b) invalid options attempts=-1 timeoutMs=30000 throw RangeError and start nothing
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U6b) invalid options attempts=1.5 timeoutMs=30000 throw RangeError and start nothing
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U6b) invalid options attempts=NaN timeoutMs=30000 throw RangeError and start nothing
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U6b) invalid options attempts=3 timeoutMs=0 throw RangeError and start nothing
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U6b) invalid options attempts=3 timeoutMs=-5 throw RangeError and start nothing
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U6b) invalid options attempts=3 timeoutMs=NaN throw RangeError and start nothing
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U6b) invalid options attempts=3 timeoutMs=Infinity throw RangeError and start nothing
+AssertionError: expected Error: not implemented yet to be an instance of RangeError
+ ❯ test/unit/start-retry.test.ts:281:20
+    279|       { attempts, timeoutMs, log: () => undefined },
+    280|     ).catch((e: unknown) => e);
+    281|     expect(caught).toBeInstanceOf(RangeError);
+       |                    ^
+    282|     expect(starts).toBe(0);
+    283|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  test/unit/start-retry.test.ts > startWithRetry > (U8) a retryable failure followed by a non-retryable one stops at attempt 2 with both errors
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ test/unit/start-retry.test.ts:305:20
+    303|       },
+    304|     ).catch((e: unknown) => e);
+    305|     expect(starts).toBe(2);
+       |                    ^
+    306|     // Only the retryable attempt is cleaned up by this layer; the non…
+    307|     expect(events).toEqual(['cleanup 1']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  37 failed (37)
+   Start at  07:13:02
+   Duration  219ms (tests 53%, import 26%, transform 14%, worker 8%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+

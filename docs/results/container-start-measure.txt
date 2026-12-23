@@ -1,0 +1,100 @@
+container-start-measure.txt: where the 30 s timeout and 3 attempts come from (fix/container-start-retry)
+================================================================================================
+Every number below comes from a command run on 2026-12-22 over files already in docs/results, or from reading the
+Testcontainers 12.2.2 source in node_modules (read-only). Nothing here is a new benchmark.
+
+1. Normal container start time (n = 75)
+----------------------------------------
+Source: the `t+ms start=<ms>` field of the global-setup summary line, in every docs/results/*.txt. `start` is the time
+from just before `start()` to the start of prepareCluster, so it covers the WHOLE start() call (image check, Ryuk,
+create, start, inspect, wait). It therefore OVERSTATES the wait phase that the per-attempt timeout bounds.
+80 lines were found. 5 carry start=0 (global-setup-proxy-after.txt: connection-drop.test.ts calls prepareCluster
+directly, with no container) and are excluded, leaving n = 75.
+
+    file                                         n   min    median   max   (ms)
+    global-setup-full-run1.txt                   3   7631   7734     10224
+    global-setup-full-run2.txt                   3   8364   9025     9999
+    global-setup-full-run3.txt                   3   8152   9289     11754
+    global-setup-full-run4.txt                   3   6937   7190     12745
+    global-setup-proxy-after.txt                 1   3672   3672     3672
+    m2b2-a-green.txt                             1   1892   1892     1892
+    m2b2-a-red.txt                               1   2125   2125     2125
+    m2b2-a-sabotage-run.txt                      8   1438   1528     1846
+    m2b2-a-verify-run1-auth-port-timeout.txt     1   1859   1859     1859   (db's setup in that run; see note c)
+    m2b2-a-verify.txt                            6   1549   1884     4638
+    stats-timeout-baseline.txt                  36   2563   3470     5077
+    stats-timeout-verify.txt                     9   2702   3387     4755
+    ALL                                         75   1438   3467     12745   p90 = 8152, p95 = 9999
+
+Notes: (a) the samples are not independent (36 come from one loop, and the 12 in global-setup-full-run1..4 were taken
+under a full parallel `pnpm test`, which is why they are the slow ones); (b) the worst value, 12745 ms, is
+global-setup-full-run4.txt, three containers starting at once; (c) the line in
+m2b2-a-verify-run1-auth-port-timeout.txt with start=1859 (its line 38) was printed by @driftguard/db, whose
+integration run passed (33 files, 599 tests). The @driftguard/auth setup that timed out (port 32784, line 201) printed
+no summary, because it died inside start() before prepareCluster ran.
+
+Failure side: all 3 failures on record (m1b2a-verify.txt section 4.2, twice; m2b2-a-verify-run1-auth-port-timeout.txt,
+once) ran to the full 120 000 ms cap with "Port N not bound after 120000ms". The data therefore show two groups:
+successful starts up to 12.7 s, and failed starts that never recovered within 120 s. There is no observation between.
+
+2. The rule (stated, not guessed) - FIRST DERIVATION, kept for the record; superseded by section 6
+---------------------------------------------------------------------------------------------------
+    timeoutMs = 2 x (worst successful start seen), rounded up to the next 5 s
+              = 2 x 12 745 ms = 25 490 ms -> 30 000 ms
+    attempts  = largest k with k x timeoutMs < 120 000 ms (what one stuck start costs today)
+              = 3   (3 x 30 s = 90 s of waiting, plus create/inspect overhead per attempt)
+So a start that fails on every try gives up no later than the single 120 s wait does now.
+Trade-off, stated plainly: a start that genuinely needs 30 to 120 s used to pass and would now fail. None of the 75
+samples came near 30 s (max 12.7 s) but 75 correlated samples do not bound the tail tightly.
+
+3. What Testcontainers 12.2.2 does when the wait fails (read from node_modules/.pnpm/testcontainers@12.2.2_*/build)
+---------------------------------------------------------------------------------------------------------------------
+- @testcontainers/postgresql sets Wait.forAll([Wait.forHealthCheck(), Wait.forListeningPorts()]) and
+  withStartupTimeout(120_000) in its constructor (postgresql-container.js lines 39-40). The composite hands the
+  timeout to each child that has not set its own (composite-wait-strategy.js, withStartupTimeout).
+- generic-container.js startContainer() calls waitForContainer(); wait-for-container.js catches a failed wait, then
+  `client.container.stop(container, { timeout: 0 })` and `client.container.remove(container, { removeVolumes: true })`,
+  logs a failure of either to the `testcontainers` debug logger only, and rethrows the original error. So a failed
+  WAIT does stop and remove the container, best effort and silently. A failure BEFORE the wait (create, start,
+  inspect) is not cleaned up there; the Ryuk reaper removes it when the session ends.
+- The timeout errors are plain Error objects with no code, so a retry can only recognise them by message:
+    host port       "Port <hostPort> not bound after <n>ms"        host-port-wait-strategy.js waitForPort
+    internal port   "Port <n>/tcp not bound after <n>ms"           same function, internal-port pass
+    health check    "Health check not healthy after <n>ms"         health-check-wait-strategy.js
+  "Health check failed: unhealthy" is a real answer from the server, not a timeout, and is not retried.
+- Consequence: matching on message text couples the retry to this library version. test/integration/container-start.test.ts
+  (C1) fails if an upgrade rewords these, because the forced timeout would no longer be classified.
+
+4. Which errors are retried
+---------------------------
+Only the three messages above (anchored regexes, Error instances only). Everything else fails fast: Docker daemon
+unreachable, image pull failure, "Health check failed: unhealthy", a non-Error value. A non-retryable error on the
+FIRST attempt is rethrown as the same object, so behaviour there is unchanged from a plain start().
+
+5. Sites
+--------
+There is one start site in the integration harness: packages/db/test/harness/global-setup.ts. db, auth and api all
+point their vitest globalSetup at it (packages/db/vitest.integration.config.ts, packages/auth/..., apps/api/...).
+packages/db/bench/container.ts is a separate site (benchmark, retries ANY error, 60 s) and is not changed here.
+
+6. Revised derivation (owner decision, 2026-12-22): 40 s x 2 attempts
+----------------------------------------------------------------------
+Trigger: the three full runs taken AFTER the first derivation (container-start-full-runs.txt) produced starts above
+the old maximum of 12745 ms: 18250 ms (run 2, api) and 13279 ms (run 3, api). The new worst observed successful start
+is 18250 ms. Nothing else in the table of section 1 changed (the other 7 new full-run values, and the 39 ordinary loop
+starts of 3577 to 5067 ms, are all below 12745 ms; the retried start in loop run 02, 34442 ms, is two attempts added
+together and is not a single successful start, so it is not a sample of normal start time).
+The SAME rule as section 2, applied to the new worst:
+    timeoutMs = 2 x 18 250 ms = 36 500 ms, rounded up to the next 5 s -> 40 000 ms
+    attempts  = largest k with k x 40 000 < 120 000 -> k = 2   (3 x 40 s = 120 s is not below 120 s)
+So the harness now uses START_TIMEOUT_MS = 40_000 and START_ATTEMPTS = 2. A start that fails on every try still gives
+up no later than the single 120 s wait did (2 x 40 s = 80 s of waiting, plus create/inspect overhead per attempt).
+What changed in the trade-off: a start that really needs 40 to 120 s used to pass and now fails (before: 30 to 120 s);
+and only one retry is available instead of two. Neither is evidenced as a problem: no successful single start in the 123
+recorded (75 earlier + 9 full-run + 39 ordinary loop starts) exceeded 18.25 s, and the failed starts on record (3 earlier, plus run 02's attempt 1) all sat at the
+timeout, but that is a sample, not a bound on the tail.
+Provenance of what has been run with which values: the 3 full runs and the 40-run loop in container-start-full-runs.txt,
+container-start-loop.txt and container-start-loop-runs.txt were ALL taken with 30 s x 3. The run with 40 s x 2 is
+recorded in container-start-verify.txt section 11.
+Also learned from loop run 02 (taken with 30 s x 3): a real host-port timeout, "Port 32842 not bound after 30000ms",
+was matched by the anchored host-port regex in a live run, which confirms the message text assumed in section 3.
