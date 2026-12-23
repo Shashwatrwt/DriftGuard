@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 
-import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import type { TestProject } from 'vitest/node';
 
+import { startPostgres } from './postgres-container.js';
 import { prepareCluster } from './prepare-cluster.js';
 import type { PgHarness } from './types.js';
 
@@ -21,13 +21,11 @@ export default async function setup(project: TestProject): Promise<() => Promise
   };
 
   const originMs = Date.now();
-  const container = await new PostgreSqlContainer('postgres:17-alpine')
-    .withUsername('postgres')
-    .withPassword(harness.superPassword)
-    .start();
+  // MITIGATION: retries only a startup timeout ("Port N not bound after Nms"); see start-retry.ts.
+  const { value: container, attempts: startAttempts } = await startPostgres(harness.superPassword);
   const full: PgHarness = { ...harness, host: container.getHost(), port: container.getPort() };
 
-  await prepareCluster(full, { originMs });
+  await prepareCluster(full, { originMs, startAttempts });
 
   project.provide('pgHarness', full);
   return async () => {
