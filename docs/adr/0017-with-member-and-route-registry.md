@@ -142,6 +142,7 @@ audit?, params?, run }`. There is **no `public` scope**: M2 has no unauthenticat
     snapshots (N01, N03, N17, path variants) cover live sessions and now include `auth_sessions`. Cookie cache is off (I1); its own refresh branch
     ignores `disableRefresh`, so enabling it later would reopen a (cookie-only) refresh path that this flag does not cover.
     Consequence: a client that never calls GET /api/auth/get-session now has an absolute 7-day session, because only that endpoint sends a renewed cookie. M6: the web app must call get-session (or Better Auth's useSession) so the cookie slides. M7: the CLI/Action should authenticate with API tokens, not a stored session cookie.
+
 ### Planned for M2b-2b-3 and 2c (written here so the ADR carries the whole slice; amended when built)
 
 12. **Owner decisions for this slice.** Audit actions `org.updated`, `project.created`, `project.updated` plus a forward-only migration (2c, with the
