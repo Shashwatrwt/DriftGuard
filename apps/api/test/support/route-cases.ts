@@ -9,13 +9,15 @@ import type { Stack } from './stack.js';
 
 /**
  * Owner-role snapshot (row count + md5 of every row) of every tenant table plus the identity tables a read could
- * disturb. `auth_sessions` is NOT in the list: see probe P-B3 (`docs/results/m2b2-b-2-probes.md`).
+ * disturb. `auth_sessions` is in the list for LIVE sessions (our routes no longer slide them: probe P-B3, ADR 0017
+ * item 19); a suite that sends an EXPIRED cookie would delete that row and must not use this snapshot.
  */
 export const SNAPSHOT_TABLES: readonly string[] = [
   ...TABLES,
   'auth_users',
   'auth_accounts',
   'auth_verifications',
+  'auth_sessions',
 ];
 
 export const snapshot = (stack: Stack) => snapshotByUrl(stack.db.ownerUrl, SNAPSHOT_TABLES);

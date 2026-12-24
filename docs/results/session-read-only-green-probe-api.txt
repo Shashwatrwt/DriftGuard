@@ -1,0 +1,110 @@
+hook-time {"file":"p-b3-session-sliding.test.ts","step":"openStack","ms":106}
+hook-time {"file":"p-b3-session-sliding.test.ts","step":"openActors","ms":1017}
+P-B3.fresh {"meChanged":false,"orgChanged":false,"meSetCookies":[0,0],"orgSetCookies":[0,0]}
+P-B3.control-get-session {"status":200,"changed":true,"expiresBefore":"2026-12-29 06:17:31.593385+00","expiresAfter":"2026-12-31 06:17:31.621+00","setCookies":1}
+P-B3.aged {"route":"GET /api/me","changed":false,"statuses":[200,200],"expiresBefore":"2026-12-29 06:17:31.650007+00","expiresAfter":"2026-12-29 06:17:31.650007+00","updatedBefore":"2026-12-24 06:17:31.365+00","updatedAfter":"2026-12-24 06:17:31.365+00","ourResponseSetCookies":[0,0]}
+P-B3.aged {"route":"GET /api/orgs/:orgId","changed":false,"statuses":[200,200],"expiresBefore":"2026-12-29 06:17:31.724719+00","expiresAfter":"2026-12-29 06:17:31.724719+00","updatedBefore":"2026-12-24 06:17:31.186+00","updatedAfter":"2026-12-24 06:17:31.186+00","ourResponseSetCookies":[0,0]}
+P-B3.expired {"route":"GET /api/me","noCookieStatus":401,"expiredStatus":401,"expiredSetCookies":0,"rowsBefore":2,"rowsAfter":1}
+P-B3.expired {"route":"GET /api/orgs/:orgId","noCookieStatus":401,"expiredStatus":401,"expiredSetCookies":0,"rowsBefore":2,"rowsAfter":1}
+hook-time {"file":"n17-path-only-org.test.ts","step":"openStack","ms":86}
+hook-time {"file":"n17-path-only-org.test.ts","step":"openActors","ms":970}
+hook-time {"file":"n01-cross-tenant.test.ts","step":"openStack","ms":83}
+hook-time {"file":"n01-cross-tenant.test.ts","step":"openActors","ms":998}
+hook-time {"file":"path-variants.test.ts","step":"openStack","ms":89}
+hook-time {"file":"path-variants.test.ts","step":"openActors","ms":990}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"GET /api/me","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"GET /api/me","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+hook-time {"file":"n03-matrix-http.test.ts","step":"openStack","ms":89}
+hook-time {"file":"n03-matrix-http.test.ts","step":"openActors","ms":1082}

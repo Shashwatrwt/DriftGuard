@@ -1,0 +1,35 @@
+
+ RUN  v5.1.2 <repo>/packages/auth
+
+[global-setup] postgres localhost:32835 start attempts=1 readiness retries=0; t+ms start=3832 ready=3860 roles=3915 bootstrap=3967 migrate=4221
+ ❯ test/integration/resolve-principal-read-only.test.ts (4 tests | 1 failed) 1846ms
+   ❯ resolvePrincipal on a live session writes nothing (3)
+     × control: Better Auth's own getSession on an aged session DOES slide (sliding is not disabled globally) 255ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/resolve-principal-read-only.test.ts > resolvePrincipal on a live session writes nothing > control: Better Auth's own getSession on an aged session DOES slide (sliding is not disabled globally)
+AssertionError: the control did not slide: aging does not trigger a refresh: expected [ { …(4) } ] to not deeply equal [ { …(4) } ]
+
+Compared values have no visual difference.
+
+ ❯ test/integration/resolve-principal-read-only.test.ts:129:86
+    127|     });
+    128|     expect(own, 'the control session must authenticate').not.toBeNull(…
+    129|     expect(after, 'the control did not slide: aging does not trigger a…
+       |                                                                                      ^
+    130|       before,
+    131|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  06:19:17
+   Duration  7.28s (tests 78%, import 18%, transform 4%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/auth
+

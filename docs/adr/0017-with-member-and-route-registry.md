@@ -126,8 +126,22 @@ audit?, params?, run }`. There is **no `public` scope**: M2 has no unauthenticat
     `session.disableSessionRefresh` make `getSession` read-only, and the session still authenticates. Spec I5 ("no route of ours is exempt") is therefore
     not true of the session table as worded. Rewording it, or disabling the refresh and losing the sliding expiry of spec §5.1, is the owner's decision
     (amendment A4, proposed, not written here). The N01 snapshot leaves `auth_sessions` out for this reason.
+    **Resolved by item 19** (the owner chose to fix the code; the snapshots now include `auth_sessions`).
 18. **P-B5 finding**: unknown org and non-member org (and a malformed id, and an unknown sub-path) answer with the same status, the same body and the same
     headers apart from `x-request-id`, `date` and `etag`; the ETag differs only because Express derives it from a body that contains the request id.
+19. **Our routes do not slide the session (fix of the P-B3 finding; branch `fix/session-read-only`; evidence `docs/results/session-read-only-*`).**
+    `resolvePrincipal` calls `getSession` with the per-call query `disableRefresh`, so spec I5 stays true for our routes on a live session, fresh or
+    past `updateAge`; the session still authenticates. The global `session.disableSessionRefresh` is **not** set, because Better Auth's own
+    `GET /api/auth/get-session` must still slide (the one documented exception to I5, with `verify-email`). Reasoning: the database expiry slid while
+    our responses carried no `Set-Cookie`, so the cookie lifetime never changed and the write only extended the window of a copied cookie. Clients that
+    only call our API and never `get-session` therefore get an absolute lifetime of `expiresIn` (7 d from sign-in); a client that calls `get-session`
+    renews it. Rejected: rewording I5 (it would have excused a write that gives the user nothing), and the global option (it would silently end
+    sliding for the endpoint that does deliver a renewed cookie). **A write remains and is pinned by a test, not hidden:** a cookie whose session has
+    already expired makes `getSession` delete that dead row (`disableRefresh` is checked after that branch in 1.7.31). It deletes only the presented
+    row and the response is indistinguishable from no cookie (same 401 and body, no `Set-Cookie`). It concerns dead sessions only, so the no-writes
+    snapshots (N01, N03, N17, path variants) cover live sessions and now include `auth_sessions`. Cookie cache is off (I1); its own refresh branch
+    ignores `disableRefresh`, so enabling it later would reopen a (cookie-only) refresh path that this flag does not cover.
+    Consequence: a client that never calls GET /api/auth/get-session now has an absolute 7-day session, because only that endpoint sends a renewed cookie. M6: the web app must call get-session (or Better Auth's useSession) so the cookie slides. M7: the CLI/Action should authenticate with API tokens, not a stored session cookie.
 
 ### Planned for M2b-2b-3 and 2c (written here so the ADR carries the whole slice; amended when built)
 
@@ -191,8 +205,8 @@ Not established as of M2b-2b-2 (`docs/results/m2b2-b-2-*`):
 - **Mixed-id on a real project route.** It was exercised only through the test-only probe routes. Sabotage S5a shows which layer carries it: with the
   repository's `org_id` filter removed the test still passes (RLS holds); it fails only when RLS is also disabled (S5b).
 - **The removed-member case and body-borne org ids** (N07, N17 body variant) need member routes and a real body schema: 2c.
-- **N01, N03, N17 and the path variants use fresh sessions.** A session past `updateAge` writes `auth_sessions` from our GET routes (P-B3), and the no-writes
-  snapshot excludes that table. Whether the browser keeps a cookie whose database expiry has slid was not tested (no browser).
+- **N01, N03, N17 and the path variants use fresh sessions.** Superseded by item 19: our routes no longer slide a session, and the snapshots include
+  `auth_sessions`. Still not tested: any browser behaviour of the session cookie (no browser was used).
 - **The N15 header comparison masks `x-request-id`, `date` and `etag`.** A difference hidden in one of those three would not be seen. Timing equality is not asserted.
 - **The sabotage S2 proof is assertion-level for N01 and N03 only**; N15 failed in actor setup under it.
 - **Upper-case ids and doubled slashes** in paths were not tried.

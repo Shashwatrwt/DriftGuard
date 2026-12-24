@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32836 start attempts=1 readiness retries=0; t+ms start=3015 ready=3047 roles=3112 bootstrap=3167 migrate=3416
+ ❯ test/integration/p-b3-session-sliding.test.ts (6 tests | 3 failed) 2588ms
+   ❯ P-B3: session sliding from our GET routes (4)
+     × control: Better Auth's own get-session DOES slide an aged session (so the aging helper works) 53ms
+     × aged session (expiry 5 d ahead, past updateAge): GET /api/me leaves the row untouched and still authenticates 68ms
+     × aged session (expiry 5 d ahead, past updateAge): GET /api/orgs/:orgId leaves the row untouched and still authenticates 78ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/p-b3-session-sliding.test.ts > P-B3: session sliding from our GET routes > control: Better Auth's own get-session DOES slide an aged session (so the aging helper works)
+AssertionError: the control did not slide: the aged-session setup does not trigger a refresh: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/integration/p-b3-session-sliding.test.ts:109:7
+    107|       result.changed,
+    108|       'the control did not slide: the aged-session setup does not trig…
+    109|     ).toBe(true);
+       |       ^
+    110|   });
+    111|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/p-b3-session-sliding.test.ts > P-B3: session sliding from our GET routes > aged session (expiry 5 d ahead, past updateAge): GET /api/me leaves the row untouched and still authenticates
+ FAIL  test/integration/p-b3-session-sliding.test.ts > P-B3: session sliding from our GET routes > aged session (expiry 5 d ahead, past updateAge): GET /api/orgs/:orgId leaves the row untouched and still authenticates
+AssertionError: control: get-session did not slide this aged session, so the result above proves nothing: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/integration/p-b3-session-sliding.test.ts:141:9
+    139|         control.changed,
+    140|         'control: get-session did not slide this aged session, so the …
+    141|       ).toBe(true);
+       |         ^
+    142|     });
+    143|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed (6)
+   Start at  06:19:25
+   Duration  7.40s (tests 78%, import 17%, transform 5%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+

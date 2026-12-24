@@ -1,0 +1,10 @@
+fix/session-read-only privacy grep over docs/results/session-read-only-* (every other file of the slice), after sanitising with
+sed -E -e 's#/home/[^/ ]+/DriftGuard#<repo>#g' -e 's#/home/[^/ ]+#<home>#g'
+(the sed was the only edit to the raw files; the probe-log files and the notes had no paths).
+
+grep -n -i -E "/home/|shashwat|postgres://|password"
+  hits, each inspected:
+  session-read-only-verify-default.txt:310  test title "driftguard_app cannot read session tokens, password hashes or verification values, ...": a title, no value
+  session-read-only-verify-default.txt:332  test title "unknown email, wrong password (verified) and wrong password (unverified) look identical": a title, no value
+  session-read-only-verify-default.txt:333  test title "the verification check comes AFTER the password check ...": a title, no value
+  No path, user name, connection string, cookie, token or e-mail address appears. Probe lines print statuses, counts and timestamps only.
