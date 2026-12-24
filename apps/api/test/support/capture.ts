@@ -26,6 +26,8 @@ export function captureLogs(): LogCapture {
 /** Configuration built in process. The secret is random per call: no test reads a secret from any file. */
 export function testConfig(overrides: Partial<Config> & { databaseAuthUrl: string }): Config {
   return {
+    // Closed port, no credentials: pools connect lazily, so a test that never queries needs no database (probe P-B6).
+    databaseUrl: 'postgres://placeholder@127.0.0.1:9/none',
     nodeEnv: 'test',
     production: false,
     logLevel: 'info',
