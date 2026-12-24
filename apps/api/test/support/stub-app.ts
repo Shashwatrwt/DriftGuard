@@ -1,8 +1,10 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from 'node:http';
 
+import type { Principal } from '@driftguard/core';
 import type { Express } from 'express';
 
 import { createApp } from '../../src/app.js';
+import type { ApiDatabase, RouteTable } from '../../src/http/define-route.js';
 import { createLogger } from '../../src/logging/logger.js';
 import type { Logger } from '../../src/logging/logger.js';
 import { captureLogs } from './capture.js';
@@ -14,6 +16,7 @@ export const ORIGIN = 'http://localhost:3000';
 export const JSON_HEADERS = { origin: ORIGIN, 'content-type': 'application/json' } as const;
 
 export interface StubApp {
+  readonly app: Express;
   readonly server: TestServer;
   readonly logs: LogCapture;
   readonly logger: Logger;
@@ -31,7 +34,19 @@ export interface StubOptions {
   readonly mountRoutes?: (app: Express) => void;
   /** Replaces the stub handler (for example with the real Better Auth handler wrapped in a spy). */
   readonly handler?: (req: IncomingMessage, res: ServerResponse) => Promise<void>;
+  /** The session lookup. Default: nobody is signed in. */
+  readonly resolvePrincipal?: (headers: IncomingHttpHeaders) => Promise<Principal | null>;
+  /** The database the routes see. Default: every method rejects, so an unexpected call fails the test. */
+  readonly db?: ApiDatabase;
+  /** The registry. Default: no routes. */
+  readonly routes?: RouteTable;
 }
+
+const UNEXPECTED_DB: ApiDatabase = {
+  withMember: () => Promise.reject(new Error('stub db: withMember was not expected')),
+  createOrgWithOwner: () =>
+    Promise.reject(new Error('stub db: createOrgWithOwner was not expected')),
+};
 
 /** The real `createApp` with a stub Better Auth handler: Docker-free, and it records what reached the handler. */
 export async function openStubApp(options: StubOptions = {}): Promise<StubApp> {
@@ -56,11 +71,14 @@ export async function openStubApp(options: StubOptions = {}): Promise<StubApp> {
         });
         return handler(req, res);
       },
+      resolvePrincipal: options.resolvePrincipal ?? (() => Promise.resolve(null)),
     },
+    db: options.db ?? UNEXPECTED_DB,
+    routes: options.routes ?? [],
     logger,
     config: { trustedOrigins: [ORIGIN], trustProxyHops: options.trustProxyHops ?? 0 },
     ...(options.mountRoutes === undefined ? {} : { mountRoutes: options.mountRoutes }),
   });
   const server = await listen(app);
-  return { server, logs, logger, handled, close: () => server.close() };
+  return { app, server, logs, logger, handled, close: () => server.close() };
 }

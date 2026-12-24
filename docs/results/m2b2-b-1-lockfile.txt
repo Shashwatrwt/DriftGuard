@@ -1,0 +1,30 @@
+M2b-2b-1 dependency step. Command: pnpm install (under systemd-run --user --scope, MemoryMax=2G, MemorySwapMax=0).
+pnpm output: "+ @driftguard/core <- packages/core", "+ @driftguard/db <- packages/db", "Done in 6s using pnpm v12.29.0".
+Result of `git diff -- pnpm-lock.yaml apps/api/package.json` below. `git status --short` listed exactly these two files.
+Predicted before the install (plan section 2.8): the same six lockfile lines. Observed: identical, nothing else differs.
+
+diff --git a/apps/api/package.json b/apps/api/package.json
+--- a/apps/api/package.json
++++ b/apps/api/package.json
+@@ -13,6 +13,8 @@
+   "dependencies": {
+     "@driftguard/auth": "workspace:*",
++    "@driftguard/core": "workspace:*",
++    "@driftguard/db": "workspace:*",
+     "express": "5.3.0",
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -266,6 +266,12 @@ importers:
+       '@driftguard/auth':
+         specifier: workspace:*
+         version: link:../../packages/auth
++      '@driftguard/core':
++        specifier: workspace:*
++        version: link:../../packages/core
++      '@driftguard/db':
++        specifier: workspace:*
++        version: link:../../packages/db
+       express:
+         specifier: 5.3.0
+         version: 5.3.0

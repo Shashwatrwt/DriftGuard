@@ -18,6 +18,8 @@ export interface Config {
   readonly trustProxyHops: number;
   /** The driftguard_auth role. */
   readonly databaseAuthUrl: string;
+  /** The driftguard_app role: tenant data, reached only through `withMember` and `createOrgWithOwner`. */
+  readonly databaseUrl: string;
 }
 
 const httpUrl = z
@@ -51,6 +53,7 @@ const EnvSchema = z.object({
   API_PORT: z.coerce.number().int().min(1).max(65535),
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(0),
   DATABASE_AUTH_URL: httpUrlOrPostgres(),
+  DATABASE_URL: httpUrlOrPostgres(),
 });
 
 function httpUrlOrPostgres(): z.ZodString {
@@ -82,5 +85,6 @@ export function loadConfig(
     port: env.API_PORT,
     trustProxyHops: env.TRUST_PROXY_HOPS,
     databaseAuthUrl: env.DATABASE_AUTH_URL,
+    databaseUrl: env.DATABASE_URL,
   });
 }
