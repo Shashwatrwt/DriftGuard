@@ -71,5 +71,41 @@ export function snapshotByUrl(
   return withOwner(ownerUrl, (pool) => snapshotAll(pool, tables));
 }
 
+/** The user's session rows as the owner role sees them: expiry and last update only, never the token (probe P-B3). */
+export function readSessionsByUrl(
+  ownerUrl: string,
+  userId: string,
+): Promise<{ expiresAt: string; updatedAt: string }[]> {
+  return withOwner(ownerUrl, async (pool) => {
+    const res = await pool.query<{ e: string; u: string }>(
+      `SELECT expires_at::text AS e, updated_at::text AS u FROM auth_sessions
+       WHERE user_id = $1 ORDER BY created_at, id`,
+      [userId],
+    );
+    return res.rows.map((row) => ({ expiresAt: row.e, updatedAt: row.u }));
+  });
+}
+
+/**
+ * Ages the user's sessions: `expires_at = now() + secondsFromNow`. Better Auth refreshes a session once
+ * `expires_at - expiresIn + updateAge <= now`, so with the 7 d / 1 d defaults 5 days ahead counts as "older than
+ * updateAge". NAMED HARNESS EXCEPTION (owner role): no route of ours can back-date a session. At least one row must change.
+ */
+export function setSessionExpiryByUrl(
+  ownerUrl: string,
+  userId: string,
+  secondsFromNow: number,
+): Promise<number> {
+  return withOwner(ownerUrl, async (pool) => {
+    const res = await pool.query(
+      `UPDATE auth_sessions SET expires_at = now() + make_interval(secs => $2) WHERE user_id = $1`,
+      [userId, secondsFromNow],
+    );
+    if (res.rowCount === null || res.rowCount < 1)
+      throw new Error('setSessionExpiryByUrl changed no row');
+    return res.rowCount;
+  });
+}
+
 /** A fresh UUIDv7, for "unknown org / unknown user" cases. */
 export const freshId = (): string => newId();

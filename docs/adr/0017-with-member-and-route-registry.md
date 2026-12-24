@@ -2,7 +2,7 @@
 
 Status: **proposed** (M2b-2a delivered the matrix and `withMember`; M2b-2b is delivered in three parts: 2b-1 registry and identity, 2b-2 org read and
 the generated tenant suites, 2b-3 org creation; 2c finishes and accepts it). Spec: `docs/M2_SPEC.md` §2 T1, T2, T4, T12, T13, §4.1-4.5, I1-I5, D-M2-9,
-N01, N03, N07, N10-N12, N17. Evidence: `docs/results/m2b2-a-*`, `docs/results/m2b2-b-1-*`.
+N01, N03, N07, N10-N12, N15, N17. Evidence: `docs/results/m2b2-a-*`, `docs/results/m2b2-b-1-*`, `docs/results/m2b2-b-2-*`.
 
 ## Context
 
@@ -94,13 +94,50 @@ audit?, params?, run }`. There is **no `public` scope**: M2 has no unauthenticat
 11. **`mountRoutes` stays as a test-only raw seam** (three M2a-3 tests use it). Production wiring never passes it, and N10 would report anything mounted
     through it as an untagged route.
 
-### Planned for M2b-2b-2, 2b-3 and 2c (written here so the ADR carries the whole slice; amended when built)
+### Delivered in M2b-2b-2 (org read route, generated tenant suites, probes P-B3 and P-B5)
+
+14. **`GET /api/orgs/:orgId`** (`apps/api/src/routes/org.ts`): scope `org`, action `org:read`, answers `{ org: { id, slug, name, createdAt }, role }`,
+    built field by field (a column added to `orgs` later is not published by accident). `role` is the membership's, from `withMember`; an org row
+    that is missing is the same `NotFoundError` as any other (unreachable in practice: a membership implies the row).
+15. **Test-only probe routes** (`apps/api/test/support/probe-routes.ts`): `GET` and `PATCH /api/orgs/:orgId/probe-projects/:projectId`, built with the
+    real `defineRoute` and mounted with the real `registerRoutes` through the raw test seam (`stack.ts` option `probeRoutes`, lazy dependencies because
+    the seam runs inside `createApp`). They exist so that, before 2c, the **denied** branch of N03 (a route only owner and admin hold) and the
+    **mixed-id** branch of N01 (on a `GET` and on a write verb) are not vacuous. Both look the project up with `repos.projects.get(id)` and throw
+    `NotFoundError` when it is not in this org; the `PATCH` writes nothing. Sabotage S9 (lookup removed) fails exactly the write-verb mixed-id case.
+    **N10 proves production has none**: not in `ROUTES` by identity, not live, no probe path, a canary that mounts them through the seam and is reported,
+    and a static scan of `apps/api/src` for the probe names and for imports from `test/`. Sabotage S7 fails all three of those tests.
+16. **Generated suites** (`test/support/route-cases.ts`, `actors.ts`): org A and org B with one user per role, every user created through the real
+    sign-up, mailed verification, sign-in flow from an own loopback address. Org and first owner come from `createOrgWithOwner`, the other memberships
+    from the owner-role helper `seedMemberByUrl`, the project fixture from `withMember` (named harness exceptions: no route creates an org until 2b-3 or
+    adds a member until 2c). Cases are generated from the route table and its fixture kinds (`fillPath` refuses a kind with no id; a non-GET route with no
+    entry in `VALID_BODIES` throws, so a route added in 2c cannot be skipped). Every suite asserts its case list is non-empty and that each branch it
+    claims (denied, allowed, mixed-id on a GET, mixed-id on a write verb, both directions between the orgs) exists.
+    - **N01**: foreign org, malformed org id, mixed-id, unauthenticated; every 404 is compared with the 404 for an id that exists nowhere
+      (`sameResponse`: status, body with the request id masked, every header except `x-request-id`, `date` and `etag`); own-org control checks
+      `org.id` and `role`; owner-role snapshot of every tenant table plus `auth_users`, `auth_accounts`, `auth_verifications`: no writes.
+    - **N03 over HTTP**: a hand-written oracle table (never `can()`, never `PERMISSIONS`); denied: exactly 403 with an invalid and with a valid body;
+      allowed: never 401/403/404, an invalid body on a write is 400, a valid body reaches the handler (200).
+    - **N15 org probing**: non-member, unknown, malformed and unknown-sub-path are identical (P-B5 below). **N17**: five header names and three query
+      forms naming the other org change nothing, in both directions. **Path variants**: trailing slash and upper-case fixed segments behave as the
+      canonical paths (observed, not assumed).
+17. **P-B3 finding** (`docs/results/m2b2-b-2-probes.md`): on Better Auth 1.7.31, `resolvePrincipal` writes `auth_sessions` (new `expires_at` and
+    `updated_at`) from **our** `GET /api/me` and `GET /api/orgs/:orgId` when the session is older than `updateAge`; a fresh session is untouched. Our
+    responses carry no `Set-Cookie`, so the new expiry reaches the database and not the browser. Both the per-call `disableRefresh` query and the option
+    `session.disableSessionRefresh` make `getSession` read-only, and the session still authenticates. Spec I5 ("no route of ours is exempt") is therefore
+    not true of the session table as worded. Rewording it, or disabling the refresh and losing the sliding expiry of spec §5.1, is the owner's decision
+    (amendment A4, proposed, not written here). The N01 snapshot leaves `auth_sessions` out for this reason.
+18. **P-B5 finding**: unknown org and non-member org (and a malformed id, and an unknown sub-path) answer with the same status, the same body and the same
+    headers apart from `x-request-id`, `date` and `etag`; the ETag differs only because Express derives it from a body that contains the request id.
+
+### Planned for M2b-2b-3 and 2c (written here so the ADR carries the whole slice; amended when built)
 
 12. **Owner decisions for this slice.** Audit actions `org.updated`, `project.created`, `project.updated` plus a forward-only migration (2c, with the
     code that emits them). Idempotency keys for `POST /api/orgs` and `POST /api/orgs/:orgId/projects` are **deferred to M3** (see "Deviations").
 13. **Owner amendments of 2026-12-22 (to implement in 2b-2, 2b-3 and 2c):**
     - **N01 mixed-id IDOR case**, generated from the `ROUTES` fixtures: a member of org A requesting, under `/api/orgs/A/...`, a child id that
-      belongs to org B must get a 404 **identical** to a nonexistent child id (status, body shape, headers apart from the request id). (2b-2/2c)
+      belongs to org B must get a 404 **identical** to a nonexistent child id (status, body shape, headers apart from the request id). Delivered in
+      2b-2 against the test-only probe routes (item 15); **2c must run it against the real project routes** (a route with a child fixture and a
+      `VALID_BODIES` entry is picked up by the generator automatically).
     - **Generated CSRF suite** over every non-GET route in `ROUTES` (cross-origin, missing origin, `text/plain`: 403 and no write). (2b-3)
     - **Request body schemas use `.strict()`**: unknown fields (including `orgId`, `id`, `ownerId`) are rejected. Definition-time check delivered in
       2b-1 (item 6); it proves the **top level only**. A per-schema unknown-key test, **including nested keys**, is required for every real body
@@ -144,9 +181,19 @@ Not established as of M2b-2b-1 (`docs/results/m2b2-b-1-*`):
 
 - **Nested body strictness.** The definition-time check probes the top level only; a strict object with a loose child is accepted (pinned by a test).
   Each real body schema needs its own unknown-key test with nested keys (2b-3, 2c).
-- **Whether our `GET` routes slide the Better Auth session** (probe P-B3, 2b-2). I5's wording ("no route of ours is exempt") is unverified until then.
 - **N12 is syntactic.** `const a = app; a.get(...)` and `this.app.get(...)` are not seen by lint; only N10 catches them.
-- **Cross-tenant, role-matrix, org-probing and header/query tests over HTTP** (N01, N03, N15, N17) need an org route and come in 2b-2.
 - **The response-after-commit ordering** is tested with a gated fake database; no targeted sabotage was run for it.
 - **P-B6 is one observation** (300 ms with closed-port URLs, no pool error); it shows pools connect lazily on this version, not that they never will.
 - Malformed-JSON-before-authentication (layer order) and timing equality of 404 responses are not asserted.
+
+Not established as of M2b-2b-2 (`docs/results/m2b2-b-2-*`):
+
+- **Mixed-id on a real project route.** It was exercised only through the test-only probe routes. Sabotage S5a shows which layer carries it: with the
+  repository's `org_id` filter removed the test still passes (RLS holds); it fails only when RLS is also disabled (S5b).
+- **The removed-member case and body-borne org ids** (N07, N17 body variant) need member routes and a real body schema: 2c.
+- **N01, N03, N17 and the path variants use fresh sessions.** A session past `updateAge` writes `auth_sessions` from our GET routes (P-B3), and the no-writes
+  snapshot excludes that table. Whether the browser keeps a cookie whose database expiry has slid was not tested (no browser).
+- **The N15 header comparison masks `x-request-id`, `date` and `etag`.** A difference hidden in one of those three would not be seen. Timing equality is not asserted.
+- **The sabotage S2 proof is assertion-level for N01 and N03 only**; N15 failed in actor setup under it.
+- **Upper-case ids and doubled slashes** in paths were not tried.
+- The generated suites depend on the `VALID_BODIES` map being kept in step by hand; a missing entry fails, a wrong one is only caught by the allowed-write control.
