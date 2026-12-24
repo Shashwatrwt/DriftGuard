@@ -1,0 +1,66 @@
+fix/session-read-only: our routes no longer slide the session (spec I5; ADR 0017 item 19)
+
+Better Auth 1.7.31; updateAge 1 d, expiresIn 7 d. "Aged" = expires_at set to now + 5 d (older than updateAge).
+Every number below is copied from a raw file in this directory; nothing is from memory. Paths in the raw files were rewritten to <repo> / <home>
+with sed after the runs (the only edit made to them; see session-read-only-privacy.txt).
+
+Deviation from the plan: the red / green / sabotage output is split into one file per run instead of one file per phase (each run kept whole).
+
+1. BEFORE (the finding, quoted from m2b2-b-2-probes-run.txt lines 53-56, run before this slice)
+   fresh session, GET /api/me x2 and GET /api/orgs/:orgId x2   row unchanged, 0 Set-Cookie
+   aged, GET /api/me                  expires_at now+5 d -> now+7 d, updated_at moved to now; our response 0 Set-Cookie
+   aged, GET /api/orgs/:orgId         the same
+   control, Better Auth get-session   expires_at now+5 d -> now+7 d; response 1 Set-Cookie
+
+   Reproduced at the start of this slice by the rewritten tests (session-read-only-red-*.txt):
+   red-probe-api.txt  P-B3.aged  GET /api/me          changed:true  expiresBefore 2026-12-29 06:16:38.930109+00  expiresAfter 2026-12-31 06:16:38.958+00
+   red-probe-api.txt  P-B3.aged  GET /api/orgs/:orgId changed:true  expiresBefore 2026-12-29 06:16:38.998633+00  expiresAfter 2026-12-31 06:16:39.02+00
+   red-auth.txt       resolvePrincipal on an aged session: "resolvePrincipal slid the session row" (expires_at +5 d -> +7 d, updated_at moved)
+
+2. RED (tests first; assertion failures, not errors)
+   packages/auth  resolve-principal-read-only + p-b3-refresh-option : 1 failed | 4 passed (5)   [the aged "row untouched" assertion]
+   apps/api       p-b3-session-sliding                              : 2 failed | 4 passed (6)   [the two aged "wrote the session row" assertions]
+   Passing while red, on purpose: fresh session; the positive controls (Better Auth's own getSession / get-session slides); the p-b3-refresh-option
+   guard (it probes Better Auth itself, not our code); and the expired-cookie characterization (the flag does not touch that path, so it is green
+   before AND after the fix; those passes are not evidence about the fix).
+
+3. AFTER (fix: query { disableRefresh: true } on resolvePrincipal's getSession; global option NOT set)
+   green-probe-auth.txt  SRO.aged     expiresBefore == expiresAfter (2026-12-29 06:17:20.369839+00), updated_at unchanged,
+                                      auth_sessions updates 0, deletes 0 (SQL log), principal found on both calls
+   green-probe-auth.txt  SRO.control  Better Auth's own getSession, same kind of session: expires_at 2026-12-29 -> 2026-12-31,
+                                      updated columns ["expires_at","updated_at"]   (sliding still works)
+   green-probe-api.txt   P-B3.aged    both routes: changed:false, statuses [200,200], Set-Cookie [0,0]
+   green-probe-api.txt   P-B3.control-get-session  changed:true, 1 Set-Cookie   (and the same control runs inside each aged test)
+   green-auth.txt: 2 files, 5 passed.  green-api.txt: 5 files (p-b3, N01, N03, N17, path-variants), 32 passed.
+
+4. EXPIRED COOKIE (measured, then pinned as a characterization; not fixed)
+   An already-expired session cookie makes getSession DELETE that dead row; disableRefresh does not guard that branch (session.mjs checks expiry
+   before it checks the flag).
+   green-probe-api.txt  P-B3.expired (both routes): no cookie 401, expired cookie 401, expired response Set-Cookie 0, user rows 2 -> 1
+   green-probe-auth.txt SRO.expired: principal null; auth_sessions deletes 1, updates 0; 6 rows -> 5
+   Asserted: expired response identical to a no-cookie response (sameResponse: status, body with request id masked, every header but
+   x-request-id/date/etag, so a Set-Cookie would show); a repeat with the same cookie is identical too; exactly one row disappears and it is the
+   presented user's; that user's other session row is value-identical and still authenticates (200); the rows of all 8 actors are unchanged.
+
+5. SABOTAGE (backup in the scratchpad, one change, auth rebuilt, run, restore with cp, empty diff, rebuild, git status)
+   S1  remove query { disableRefresh: true }                    auth 1 failed | 3 passed of 4 (aged, "slid the session row")
+                                                               api  2 failed | 4 passed of 6 (both aged routes, "wrote the session row")
+   S2  session.disableSessionRefresh: true in options.ts        auth 1 failed | 3 passed of 4 (the positive control)
+       (fix still in place)                                     api  3 failed | 3 passed of 6 (standalone control + the in-test control of both
+                                                               aged cases). Under S2 the "unchanged" assertions alone would pass for the wrong
+                                                               reason; the controls are what catch it.
+   S3  N01 ages A.viewer to now+5 d BEFORE its baseline snapshot, S1 applied
+                                                               api  1 failed | 6 passed of 7: "no writes: the owner-role snapshot is unchanged".
+                                                               Diff: auth_sessions md5 only (rows 8 -> 8); every other table equal.
+   S3-control  same N01 edit, fix in place                      api  7 passed of 7
+   Restored files: create-auth.ts, options.ts, n01-cross-tenant.test.ts, each diffed against its backup (empty).
+
+6. NOT ESTABLISHED
+   - No browser was used: what a browser does with a cookie whose database expiry is older than the one it was issued with is untested.
+   - S3 sabotaged N01 only; N03, N17 and path-variants gained the same table in the shared snapshot list but were not sabotaged.
+   - The identical-401 and row-scope assertions (expired cookie) are tested but were not sabotaged.
+   - deferSessionRefresh (third switch in getSession) was not measured.
+   - Write routes: none of ours exists yet; the same flag applies to every route through resolvePrincipal, so they will not slide either.
+   - The cookie-cache refresh branch ignores disableRefresh. Cache is off (I1), so it was not exercised.
+   - Expired-cookie requests still write (one DELETE of the dead row). The snapshots cover live sessions only.
+   - Timing equality between "expired cookie" and "no cookie" is not asserted (status, body and headers are).

@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 <repo>/packages/auth
+
+[global-setup] postgres localhost:32821 start attempts=1 readiness retries=0; t+ms start=5429 ready=5481 roles=5557 bootstrap=5631 migrate=5908
+ ❯ test/integration/resolve-principal-read-only.test.ts (4 tests | 1 failed) 2060ms
+   ❯ resolvePrincipal on a live session writes nothing (3)
+     × aged session (expiry 5 d ahead, past updateAge), twice: still authenticates, row and SQL log untouched 309ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/resolve-principal-read-only.test.ts > resolvePrincipal on a live session writes nothing > aged session (expiry 5 d ahead, past updateAge), twice: still authenticates, row and SQL log untouched
+AssertionError: resolvePrincipal slid the session row: expected [ { …(4) } ] to deeply equal [ { …(4) } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "e": "2026-12-29 06:16:14.572589+00",
++     "e": "2026-12-31 06:16:14.58+00",
+      "id": "01a2a6b1-69e4-752f-89df-adb699e45adc",
+-     "u": "2026-12-24 06:16:14.564+00",
++     "u": "2026-12-24 06:16:14.58+00",
+      "user_id": "01a2a6b1-6963-7599-b5c9-af7aee52ea17",
+    },
+  ]
+
+ ❯ test/integration/resolve-principal-read-only.test.ts:108:60
+    106|     expect(first, 'the aged session must still authenticate').not.toBe…
+    107|     expect(second, 'and again on the second call').not.toBeNull();
+    108|     expect(after, 'resolvePrincipal slid the session row').toEqual(bef…
+       |                                                            ^
+    109|     expect(sessionWrites(mark), 'resolvePrincipal wrote auth_sessions'…
+    110|       updateColumns: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 4 passed (5)
+   Start at  06:16:06
+   Duration  10.93s (tests 71%, import 25%, transform 4%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/auth
+

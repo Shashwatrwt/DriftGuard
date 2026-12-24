@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 <repo>/packages/auth
+
+[global-setup] postgres localhost:32825 start attempts=1 readiness retries=0; t+ms start=3890 ready=3920 roles=3981 bootstrap=4030 migrate=4283
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  06:17:14
+   Duration  8.30s (tests 70%, import 27%, transform 3%)
+

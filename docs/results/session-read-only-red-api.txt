@@ -1,0 +1,59 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32823 start attempts=1 readiness retries=0; t+ms start=4571 ready=4608 roles=4668 bootstrap=4720 migrate=4983
+ ❯ test/integration/p-b3-session-sliding.test.ts (6 tests | 2 failed) 3089ms
+   ❯ P-B3: session sliding from our GET routes (4)
+     × aged session (expiry 5 d ahead, past updateAge): GET /api/me leaves the row untouched and still authenticates 72ms
+     × aged session (expiry 5 d ahead, past updateAge): GET /api/orgs/:orgId leaves the row untouched and still authenticates 57ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/p-b3-session-sliding.test.ts > P-B3: session sliding from our GET routes > aged session (expiry 5 d ahead, past updateAge): GET /api/me leaves the row untouched and still authenticates
+AssertionError: GET /api/me wrote the session row of an aged session: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/integration/p-b3-session-sliding.test.ts:133:82
+    131|       expect(result.statuses, 'the aged session must still authenticat…
+    132|       expect(result.setCookies, 'our response must carry no Set-Cookie…
+    133|       expect(result.changed, `${name} wrote the session row of an aged…
+       |                                                                                  ^
+    134|
+    135|       // In-test control on the SAME session: Better Auth's own endpoi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/p-b3-session-sliding.test.ts > P-B3: session sliding from our GET routes > aged session (expiry 5 d ahead, past updateAge): GET /api/orgs/:orgId leaves the row untouched and still authenticates
+AssertionError: GET /api/orgs/:orgId wrote the session row of an aged session: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/integration/p-b3-session-sliding.test.ts:133:82
+    131|       expect(result.statuses, 'the aged session must still authenticat…
+    132|       expect(result.setCookies, 'our response must carry no Set-Cookie…
+    133|       expect(result.changed, `${name} wrote the session row of an aged…
+       |                                                                                  ^
+    134|
+    135|       // In-test control on the SAME session: Better Auth's own endpoi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  06:16:30
+   Duration  9.77s (tests 76%, import 19%, transform 5%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
