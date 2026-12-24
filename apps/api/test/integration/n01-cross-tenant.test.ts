@@ -128,5 +128,7 @@ describe('N01: org A and org B cannot see each other', () => {
     for (const table of ['orgs', 'memberships', 'projects']) {
       expect(before[table]?.rows, table).toBeGreaterThanOrEqual(2);
     }
+    // One live session per actor: the snapshot must cover them, or a sliding write would be invisible.
+    expect(before.auth_sessions?.rows, 'auth_sessions').toBeGreaterThanOrEqual(8);
   });
 });

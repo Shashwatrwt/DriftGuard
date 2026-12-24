@@ -128,5 +128,8 @@ describe('P-B3 part 2: which switch makes getSession read-only?', () => {
     ).toBe(true);
     expect(withQuery, 'the per-call query made the session invalid').not.toBeNull();
     expect(withOption, 'the option made the session invalid').not.toBeNull();
+    // Guard for a Better Auth upgrade: `resolvePrincipal` relies on the per-call switch (ADR 0017 item 19).
+    expect(querySlid, 'the per-call disableRefresh no longer stops the slide').toBe(false);
+    expect(optionSlid, 'the disableSessionRefresh option no longer stops the slide').toBe(false);
   });
 });
