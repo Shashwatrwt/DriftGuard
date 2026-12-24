@@ -1,3 +1,4 @@
+import { RepoError } from '@driftguard/db';
 import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
 
 import type { Logger } from '../logging/logger.js';
@@ -14,6 +15,27 @@ export function sendNotFound(res: Response): void {
 export const notFound: RequestHandler = (_req, res) => {
   sendNotFound(res);
 };
+
+/**
+ * Domain errors to a status and a FIXED code (M2 spec §4.1). `NotFoundError` is the same 404 body as an unknown path,
+ * so a stranger's org, an unknown org and a removed member cannot be told apart (T10). Nothing from the error (message,
+ * entity, action, issues) reaches the response. Anything not listed returns `undefined` and becomes a plain 500.
+ */
+export function mapRepoError(error: unknown): { status: number; code: string } | undefined {
+  if (!(error instanceof RepoError)) return undefined;
+  switch (error.code) {
+    case 'not_found':
+      return { status: 404, code: 'not_found' };
+    case 'forbidden':
+      return { status: 403, code: 'forbidden' };
+    case 'validation':
+      return { status: 400, code: 'invalid_body' };
+    case 'conflict':
+      return { status: 409, code: 'conflict' };
+    default:
+      return undefined;
+  }
+}
 
 interface HttpishError {
   readonly status?: unknown;

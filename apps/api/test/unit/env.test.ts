@@ -10,6 +10,7 @@ const VALID = {
   EMAIL_SINK: 'dev',
   API_PORT: '4000',
   DATABASE_AUTH_URL: 'postgres://u:p@127.0.0.1:5432/db',
+  DATABASE_URL: 'postgres://app:p@127.0.0.1:5432/db',
 };
 
 function failure(overrides: Record<string, string | undefined>): string {

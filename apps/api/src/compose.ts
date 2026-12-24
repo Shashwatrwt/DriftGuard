@@ -1,5 +1,7 @@
 import { createAuth } from '@driftguard/auth';
 import type { AuthInstance, VerificationEmail } from '@driftguard/auth';
+import { createDatabase } from '@driftguard/db';
+import type { Database } from '@driftguard/db';
 import type { Express } from 'express';
 import type { DestinationStream } from 'pino';
 
@@ -7,14 +9,18 @@ import { createApp } from './app.js';
 import { DevFileSink } from './email/dev-sink.js';
 import type { EmailSink } from './email/sink.js';
 import type { Config } from './env.js';
+import type { ApiDatabase } from './http/define-route.js';
 import { createLogger } from './logging/logger.js';
 import type { Logger } from './logging/logger.js';
 import { assertProductionSafe } from './production-safe.js';
+import { ROUTES } from './routes/index.js';
 
 export interface Services {
   readonly app: Express;
   readonly logger: Logger;
   readonly auth: AuthInstance;
+  /** What routes get: `withMember` and `createOrgWithOwner` only. */
+  readonly db: ApiDatabase;
   close(): Promise<void>;
 }
 
@@ -54,8 +60,13 @@ export function buildServices(config: Config, options: ComposeOptions = {}): Ser
       authLog[level](message);
     },
   });
+  // pg.Pool connects lazily, so building the services needs no database (probe P-B6 shows it).
+  const database = createDatabase(config.databaseUrl);
+  const db = toApiDatabase(database);
   const app = createApp({
     auth,
+    db,
+    routes: ROUTES,
     logger,
     config,
     ...(options.mountRoutes === undefined ? {} : { mountRoutes: options.mountRoutes }),
@@ -64,8 +75,27 @@ export function buildServices(config: Config, options: ComposeOptions = {}): Ser
     app,
     logger,
     auth,
-    close: () => auth.close(),
+    db,
+    close: () => closeAll(auth, database),
   };
+}
+
+/**
+ * RUNTIME layer of the `withTenant` ban (ADR 0017): a NEW object with exactly the two methods routes may use. A route
+ * that casts its way to `db.withTenant(...)` finds `undefined`, not the real method.
+ */
+export function toApiDatabase(database: Database): ApiDatabase {
+  return {
+    withMember: (input, fn) => database.withMember(input, fn),
+    createOrgWithOwner: (userId, input) => database.createOrgWithOwner(userId, input),
+  };
+}
+
+/** Both pools are always attempted, even if the first fails to close. */
+async function closeAll(auth: AuthInstance, database: Database): Promise<void> {
+  const results = await Promise.allSettled([auth.close(), database.close()]);
+  const failed = results.filter((result) => result.status === 'rejected').length;
+  if (failed > 0) throw new Error(`shutdown: ${String(failed)} pool(s) failed to close`);
 }
 
 function sinkFor(config: Config): EmailSink {
