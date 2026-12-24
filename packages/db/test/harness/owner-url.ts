@@ -107,5 +107,25 @@ export function setSessionExpiryByUrl(
   });
 }
 
+/**
+ * Like `setSessionExpiryByUrl`, but only the user's NEWEST session row (probe: expired-session clean-up must touch
+ * the presented row and no other). Exactly one row must change. NAMED HARNESS EXCEPTION (owner role).
+ */
+export function setNewestSessionExpiryByUrl(
+  ownerUrl: string,
+  userId: string,
+  secondsFromNow: number,
+): Promise<void> {
+  return withOwner(ownerUrl, async (pool) => {
+    const res = await pool.query(
+      `UPDATE auth_sessions SET expires_at = now() + make_interval(secs => $2)
+       WHERE id = (SELECT id FROM auth_sessions WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT 1)`,
+      [userId, secondsFromNow],
+    );
+    if (res.rowCount !== 1)
+      throw new Error(`setNewestSessionExpiryByUrl changed ${String(res.rowCount)} rows`);
+  });
+}
+
 /** A fresh UUIDv7, for "unknown org / unknown user" cases. */
 export const freshId = (): string => newId();
