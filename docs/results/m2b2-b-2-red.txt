@@ -1,0 +1,393 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/route-cases.test.ts (19 tests | 17 failed) 34ms
+   ❯ fillPath (2)
+     × fills :orgId and each declared parameter from the given ids 12ms
+     × refuses a parameter whose fixture kind has no id (a new kind cannot be silently skipped) 4ms
+   ❯ validBodyFor (2)
+     × has a body for every non-GET route of the generated table, and none is invalid for its own schema 1ms
+     × throws for a non-GET route that has no entry: a route added without a sample fails instead of being skipped 1ms
+   ❯ tenantCases (7)
+     × is not empty, and an empty table yields nothing (so the suites' own non-empty assertions are what guard) 1ms
+     × covers every org route with every kind (mixed-id only where a child id exists), from both orgs 2ms
+     × foreign-org: org B id and B fixtures from an A user; baseline: ids that exist nowhere 1ms
+     × mixed-id: org A in the path with org B's child id; baseline keeps org A and a nowhere child id 1ms
+     × write routes carry a body the route accepts, and run only as roles that hold the action 1ms
+     × GET routes run as every role 2ms
+   ❯ matrixCases (2)
+     × has 8 cases per route (4 roles x 2 orgs), self routes included 0ms
+     × fills fixtures from the caller's OWN org; writes carry the invalid body and a valid twin 1ms
+   ❯ sameResponse (the comparator behind N15 and the 404 equality checks) (6)
+     × a different status is a difference 1ms
+     × a different error code is a difference (the request id mask does not hide it) 1ms
+     × an extra body key is a difference 1ms
+     × an extra or different header (other than the masked ones) is a difference 1ms
+     × a body that is not JSON is compared as text 0ms
+ ❯ test/unit/org-route.test.ts (3 tests | 2 failed) 73ms
+   ❯ GET /api/orgs/:orgId (3)
+     × answers { org: { id, slug, name, createdAt }, role } and nothing else, with the role from the membership 53ms
+     × an org row that is not there is the same 404 as an unknown path 11ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/org-route.test.ts > GET /api/orgs/:orgId > answers { org: { id, slug, name, createdAt }, role } and nothing else, with the role from the membership
+AssertionError: expected { …(2) } to deeply equal { org: { …(4) }, role: 'admin' }
+
+- Expected
++ Received
+
+  {
+    "org": {
+-     "createdAt": "2026-12-24T00:00:00.000Z",
+-     "id": "0190aaaa-0000-7000-8000-000000000001",
+-     "name": "Acme",
+-     "slug": "acme",
++     "createdAt": "x",
++     "id": "x",
++     "name": "x",
++     "slug": "x",
+    },
+-   "role": "admin",
++   "role": "owner",
+  }
+
+ ❯ test/unit/org-route.test.ts:68:18
+     66|     expect(Object.keys(body).sort()).toEqual(['org', 'role']);
+     67|     expect(Object.keys(body.org).sort()).toEqual(['createdAt', 'id', '…
+     68|     expect(body).toEqual({
+       |                  ^
+     69|       org: { id: ORG_ID, slug: 'acme', name: 'Acme', createdAt: create…
+     70|       role: 'admin',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  test/unit/org-route.test.ts > GET /api/orgs/:orgId > an org row that is not there is the same 404 as an unknown path
+AssertionError: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ test/unit/org-route.test.ts:80:24
+     78|     const res = await opened.server.request({ path: `/api/orgs/${ORG_I…
+     79|     const unknown = await opened.server.request({ path: '/api/nothing-…
+     80|     expect(res.status).toBe(404);
+       |                        ^
+     81|     expect(unknown.status).toBe(404);
+     82|     const a = parseJson(res) as { error: { code: string } };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > fillPath > fills :orgId and each declared parameter from the given ids
+AssertionError: expected 'ORG' to be '/api/orgs/ORG/probe-projects/PRJ' // Object.is equality
+
+Expected: "/api/orgs/ORG/probe-projects/PRJ"
+Received: "ORG"
+
+ ❯ test/unit/route-cases.test.ts:47:66
+     45| describe('fillPath', () => {
+     46|   it('fills :orgId and each declared parameter from the given ids', ()…
+     47|     expect(fillPath(probeProjectGet, 'ORG', { project: 'PRJ' })).toBe(…
+       |                                                                  ^
+     48|     expect(fillPath(ROUTES[1] as RouteDef, 'ORG', {})).toBe('/api/orgs…
+     49|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > fillPath > refuses a parameter whose fixture kind has no id (a new kind cannot be silently skipped)
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/route-cases.test.ts:53:60
+     51|   it('refuses a parameter whose fixture kind has no id (a new kind can…
+     52|     const odd = { ...probeProjectGet, params: { projectId: 'dataset' }…
+     53|     expect(() => fillPath(odd, 'ORG', { project: 'PRJ' })).toThrow(/no…
+       |                                                            ^
+     54|   });
+     55| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > validBodyFor > has a body for every non-GET route of the generated table, and none is invalid for its own schema
+AssertionError: PATCH /api/orgs/:orgId/probe-projects/:projectId: expected undefined to be defined
+ ❯ test/unit/route-cases.test.ts:61:86
+     59|     const writes = TABLE.filter((def) => def.method !== 'GET');
+     60|     expect(writes.length).toBeGreaterThanOrEqual(1);
+     61|     for (const def of writes) expect(validBodyFor(def), `${def.method}…
+       |                                                                                      ^
+     62|   });
+     63|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > validBodyFor > throws for a non-GET route that has no entry: a route added without a sample fails instead of being skipped
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/route-cases.test.ts:66:42
+     64|   it('throws for a non-GET route that has no entry: a route added with…
+     65|     const unlisted = { ...probeProjectPatch, path: '/api/orgs/:orgId/u…
+     66|     expect(() => validBodyFor(unlisted)).toThrow(/valid body/i);
+       |                                          ^
+     67|   });
+     68| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > tenantCases > is not empty, and an empty table yields nothing (so the suites' own non-empty assertions are what guard)
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ test/unit/route-cases.test.ts:74:26
+     72|
+     73|   it('is not empty, and an empty table yields nothing (so the suites\'…
+     74|     expect(cases.length).toBeGreaterThanOrEqual(1);
+       |                          ^
+     75|     expect(tenantCases(buildRouteTable([]), actors)).toEqual([]);
+     76|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > tenantCases > covers every org route with every kind (mixed-id only where a child id exists), from both orgs
+AssertionError: /api/orgs/:orgId unauthenticated: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/route-cases.test.ts:82:92
+     80|     for (const def of orgRoutes) {
+     81|       for (const kind of ['unauthenticated', 'foreign-org', 'malformed…
+     82|         expect(cases.some((c) => c.def === def && c.kind === kind), `$…
+       |                                                                                            ^
+     83|       }
+     84|       expect(cases.some((c) => c.def === def && c.kind === 'mixed-id')…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > tenantCases > foreign-org: org B id and B fixtures from an A user; baseline: ids that exist nowhere
+AssertionError: expected undefined to be '/api/orgs/0190aaaa-0000-7000-8000-000…' // Object.is equality
+
+- Expected:
+"/api/orgs/0190aaaa-0000-7000-8000-000000000002/probe-projects/0190bbbb-0000-7000-8000-000000000002"
+
++ Received:
+undefined
+
+ ❯ test/unit/route-cases.test.ts:95:29
+     93|   it('foreign-org: org B id and B fixtures from an A user; baseline: i…
+     94|     const c = cases.find((x) => x.kind === 'foreign-org' && x.home ===…
+     95|     expect(c?.request.path).toBe(`/api/orgs/${actors.B.orgId}/probe-pr…
+       |                             ^
+     96|     expect(c?.baseline?.path).not.toContain(actors.B.orgId);
+     97|     expect(c?.baseline?.path).not.toContain(actors.A.orgId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > tenantCases > mixed-id: org A in the path with org B's child id; baseline keeps org A and a nowhere child id
+AssertionError: expected undefined to be '/api/orgs/0190aaaa-0000-7000-8000-000…' // Object.is equality
+
+- Expected:
+"/api/orgs/0190aaaa-0000-7000-8000-000000000001/probe-projects/0190bbbb-0000-7000-8000-000000000002"
+
++ Received:
+undefined
+
+ ❯ test/unit/route-cases.test.ts:103:29
+    101|   it('mixed-id: org A in the path with org B\'s child id; baseline kee…
+    102|     const c = cases.find((x) => x.kind === 'mixed-id' && x.home === 'A…
+    103|     expect(c?.request.path).toBe(`/api/orgs/${actors.A.orgId}/probe-pr…
+       |                             ^
+    104|     expect(c?.baseline?.path.startsWith(`/api/orgs/${actors.A.orgId}/p…
+    105|     expect(c?.baseline?.path).not.toContain(actors.B.fixtures.project);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > tenantCases > write routes carry a body the route accepts, and run only as roles that hold the action
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ test/unit/route-cases.test.ts:111:27
+    109|   it('write routes carry a body the route accepts, and run only as rol…
+    110|     const writes = cases.filter((c) => c.def === probeProjectPatch && …
+    111|     expect(writes.length).toBeGreaterThanOrEqual(1);
+       |                           ^
+    112|     for (const c of writes) {
+    113|       expect(c.request.body, c.label).toEqual(validBodyFor(probeProjec…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > tenantCases > GET routes run as every role
+AssertionError: expected [] to deeply equal [ Array(4) ]
+
+- Expected
++ Received
+
+- [
+-   "admin",
+-   "member",
+-   "owner",
+-   "viewer",
+- ]
++ []
+
+ ❯ test/unit/route-cases.test.ts:120:31
+    118|   it('GET routes run as every role', () => {
+    119|     const roles = new Set(cases.filter((c) => c.def === probeProjectGe…
+    120|     expect([...roles].sort()).toEqual([...ROLES].sort());
+       |                               ^
+    121|   });
+    122| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > matrixCases > has 8 cases per route (4 roles x 2 orgs), self routes included
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ test/unit/route-cases.test.ts:128:26
+    126|
+    127|   it('has 8 cases per route (4 roles x 2 orgs), self routes included',…
+    128|     expect(cases.length).toBeGreaterThanOrEqual(1);
+       |                          ^
+    129|     for (const def of TABLE) expect(cases.filter((c) => c.def === def)…
+    130|     expect(TABLE.some((def) => def.scope === 'self')).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > matrixCases > fills fixtures from the caller's OWN org; writes carry the invalid body and a valid twin
+AssertionError: expected +0 to be 8 // Object.is equality
+
+- Expected
++ Received
+
+- 8
++ 0
+
+ ❯ test/unit/route-cases.test.ts:135:26
+    133|   it('fills fixtures from the caller\'s OWN org; writes carry the inva…
+    134|     const patch = cases.filter((c) => c.def === probeProjectPatch);
+    135|     expect(patch.length).toBe(8);
+       |                          ^
+    136|     for (const c of patch) {
+    137|       expect(c.request.path).toBe(`/api/orgs/${c.org.orgId}/probe-proj…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > sameResponse (the comparator behind N15 and the 404 equality checks) > a different status is a difference
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/route-cases.test.ts:155:111
+    153|
+    154|   it('a different status is a difference', () => {
+    155|     expect(sameResponse(notFound('a'), response(403, { error: { code: …
+       |                                                                                                               ^
+    156|   });
+    157|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > sameResponse (the comparator behind N15 and the 404 equality checks) > a different error code is a difference (the request id mask does not hide it)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/route-cases.test.ts:159:136
+    157|
+    158|   it('a different error code is a difference (the request id mask does…
+    159|     expect(sameResponse(notFound('a'), response(404, { error: { code: …
+       |                                                                                                                                        ^
+    160|   });
+    161|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > sameResponse (the comparator behind N15 and the 404 equality checks) > an extra body key is a difference
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/route-cases.test.ts:164:53
+    162|   it('an extra body key is a difference', () => {
+    163|     const extra = response(404, { error: { code: 'not_found', requestI…
+    164|     expect(sameResponse(notFound('a'), extra).same).toBe(false);
+       |                                                     ^
+    165|   });
+    166|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > sameResponse (the comparator behind N15 and the 404 equality checks) > an extra or different header (other than the masked ones) is a difference
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/route-cases.test.ts:168:81
+    166|
+    167|   it('an extra or different header (other than the masked ones) is a d…
+    168|     expect(sameResponse(notFound('a'), notFound('b', { 'x-extra': '1' …
+       |                                                                                 ^
+    169|     expect(sameResponse(notFound('a', { 'x-extra': '1' }), notFound('b…
+    170|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > sameResponse (the comparator behind N15 and the 404 equality checks) > a body that is not JSON is compared as text
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/route-cases.test.ts:173:75
+    171|
+    172|   it('a body that is not JSON is compared as text', () => {
+    173|     expect(sameResponse(response(404, 'one'), response(404, 'two')).sa…
+       |                                                                           ^
+    174|     expect(sameResponse(response(404, 'one'), response(404, 'one')).sa…
+    175|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯
+
+
+ Test Files  2 failed | 13 passed (15)
+      Tests  19 failed | 225 passed (244)
+   Start at  05:21:56
+   Duration  6.27s (import 66%, tests 27%, transform 5%, worker 1%)
+
+    Isolate  15 workers spawned · ~170ms startup each (spawn + environment, per file)
+             at least ~681ms faster with isolate: false — reuses workers across files instead of one per file
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+

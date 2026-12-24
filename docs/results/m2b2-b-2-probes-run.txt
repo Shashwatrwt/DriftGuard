@@ -1,0 +1,80 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: Could not find a working container runtime strategy
+ ❯ getContainerRuntimeClient ../../node_modules/.pnpm/testcontainers@12.2.2_bare-buffer@3.7.4/node_modules/testcontainers/build/container-runtime/clients/client.js:67:11
+ ❯ PostgreSqlContainer.start ../../node_modules/.pnpm/testcontainers@12.2.2_bare-buffer@3.7.4/node_modules/testcontainers/build/generic-container/generic-container.js:67:24
+ ❯ PostgreSqlContainer.start ../../node_modules/.pnpm/@testcontainers+postgresql@12.2.2_bare-buffer@3.7.4/node_modules/@testcontainers/postgresql/build/postgresql-container.js:123:47
+ ❯ startWithRetry ../../packages/db/test/harness/start-retry.ts:97:23
+     95|     const attemptBegun = now();
+     96|     try {
+     97|       return { value: await startFn(attempt), attempts: n };
+       |                       ^
+     98|     } catch (error) {
+     99|       const kind = classifyStartError(error);
+ ❯ Object.setup ../../packages/db/test/harness/global-setup.ts:25:57
+ ❯ TestProject._initializeGlobalSetup ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6711:21
+ ❯ Vitest.initializeGlobalSetup ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13853:35
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13652:7
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13689:11
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13542:45
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  no tests
+      Tests  no tests
+     Errors  1 error
+   Start at  05:21:35
+   Duration  998ms
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32769 start attempts=1 readiness retries=0; t+ms start=8425 ready=8457 roles=8522 bootstrap=8574 migrate=8827
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  05:29:54
+   Duration  12.81s (tests 64%, import 27%, transform 8%)
+
+hook-time {"file":"p-b3-session-sliding.test.ts","step":"openStack","ms":183}
+hook-time {"file":"p-b3-session-sliding.test.ts","step":"openActors","ms":1233}
+P-B3.fresh {"meChanged":false,"orgChanged":false,"meSetCookies":[0,0],"orgSetCookies":[0,0]}
+P-B3.control-get-session {"status":200,"changed":true,"expiresBefore":"2026-12-29 05:30:07.277422+00","expiresAfter":"2026-12-31 05:30:07.296+00","setCookies":1}
+P-B3.aged {"route":"GET /api/me","changed":true,"expiresBefore":"2026-12-29 05:30:07.319773+00","expiresAfter":"2026-12-31 05:30:07.339+00","updatedBefore":"2026-12-24 05:30:06.905+00","updatedAfter":"2026-12-24 05:30:07.339+00","ourResponseSetCookies":0}
+P-B3.aged {"route":"GET /api/orgs/:orgId","changed":true,"expiresBefore":"2026-12-29 05:30:07.362852+00","expiresAfter":"2026-12-31 05:30:07.381+00","updatedBefore":"2026-12-24 05:30:07.024+00","updatedAfter":"2026-12-24 05:30:07.381+00","ourResponseSetCookies":0}
+
+ RUN  v5.1.2 <repo>/packages/auth
+
+[global-setup] postgres localhost:32771 start attempts=1 readiness retries=0; t+ms start=4333 ready=4364 roles=4425 bootstrap=4476 migrate=4718
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  05:30:20
+   Duration  7.10s (tests 50%, import 34%, transform 16%)
+
+P-B3.refresh-switches {"defaultSlid":true,"perCallQueryDisableRefreshSlid":false,"perCallQueryStillAuthenticates":true,"optionDisableSessionRefreshSlid":false,"optionStillAuthenticates":true}
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32773 start attempts=1 readiness retries=0; t+ms start=3783 ready=3813 roles=3871 bootstrap=3923 migrate=4170
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  05:30:59
+   Duration  7.32s (tests 67%, import 27%, transform 6%)
+
+hook-time {"file":"n15-org-probing.test.ts","step":"openStack","ms":113}
+hook-time {"file":"n15-org-probing.test.ts","step":"openActors","ms":997}
+P-B5 {"status":404,"bodyKeys":["code","requestId"],"bodyCode":"not_found","headerNamesNonMember":["connection","content-length","content-type","date","etag","x-request-id"],"headerNamesUnknown":["connection","content-length","content-type","date","etag","x-request-id"],"contentLength":["61","61"],"etagDiffers":true,"requestIdDiffers":true}
