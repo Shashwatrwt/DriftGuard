@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32826 start attempts=1 readiness retries=0; t+ms start=3143 ready=3170 roles=3221 bootstrap=3279 migrate=3522
+
+ Test Files  5 passed (5)
+      Tests  32 passed (32)
+   Start at  06:17:25
+   Duration  20.01s (tests 79%, import 20%, transform 1%)
+

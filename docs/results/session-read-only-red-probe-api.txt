@@ -1,0 +1,8 @@
+hook-time {"file":"p-b3-session-sliding.test.ts","step":"openStack","ms":150}
+hook-time {"file":"p-b3-session-sliding.test.ts","step":"openActors","ms":1236}
+P-B3.fresh {"meChanged":false,"orgChanged":false,"meSetCookies":[0,0],"orgSetCookies":[0,0]}
+P-B3.control-get-session {"status":200,"changed":true,"expiresBefore":"2026-12-29 06:16:38.863561+00","expiresAfter":"2026-12-31 06:16:38.897+00","setCookies":1}
+P-B3.aged {"route":"GET /api/me","changed":true,"statuses":[200,200],"expiresBefore":"2026-12-29 06:16:38.930109+00","expiresAfter":"2026-12-31 06:16:38.958+00","updatedBefore":"2026-12-24 06:16:38.451+00","updatedAfter":"2026-12-24 06:16:38.958+00","ourResponseSetCookies":[0,0]}
+P-B3.aged {"route":"GET /api/orgs/:orgId","changed":true,"statuses":[200,200],"expiresBefore":"2026-12-29 06:16:38.998633+00","expiresAfter":"2026-12-31 06:16:39.02+00","updatedBefore":"2026-12-24 06:16:38.458+00","updatedAfter":"2026-12-24 06:16:39.02+00","ourResponseSetCookies":[0,0]}
+P-B3.expired {"route":"GET /api/me","noCookieStatus":401,"expiredStatus":401,"expiredSetCookies":0,"rowsBefore":2,"rowsAfter":1}
+P-B3.expired {"route":"GET /api/orgs/:orgId","noCookieStatus":401,"expiredStatus":401,"expiredSetCookies":0,"rowsBefore":2,"rowsAfter":1}

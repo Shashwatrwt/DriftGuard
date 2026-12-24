@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32831 start attempts=1 readiness retries=0; t+ms start=3883 ready=3913 roles=3975 bootstrap=4026 migrate=4270
+ ❯ test/integration/n01-cross-tenant.test.ts (7 tests | 1 failed) 2181ms
+   ❯ N01: org A and org B cannot see each other (6)
+     × no writes: the owner-role snapshot is unchanged after every case above 47ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > no writes: the owner-role snapshot is unchanged after every case above
+AssertionError: expected { orgs: { rows: 2, …(1) }, …(14) } to deeply equal { orgs: { rows: 2, …(1) }, …(14) }
+
+- Expected
++ Received
+
+@@ -14,11 +14,11 @@
+    "auth_accounts": {
+      "md5": "c0549b837096df598bc5340a39e0ad8f",
+      "rows": 8,
+    },
+    "auth_sessions": {
+-     "md5": "dd1b3cda56984ad4a260f734c68fb0d4",
++     "md5": "1ec6c431956e3e8c5eec6c0109576bea",
+      "rows": 8,
+    },
+    "auth_users": {
+      "md5": "eda1d6512a62f8a88fea1aef48216952",
+      "rows": 8,
+
+ ❯ test/integration/n01-cross-tenant.test.ts:128:19
+    126|   it('no writes: the owner-role snapshot is unchanged after every case…
+    127|     const after = await snapshot(stack);
+    128|     expect(after).toEqual(before);
+       |                   ^
+    129|     // Not vacuous: the tables the cases target are populated.
+    130|     for (const table of ['orgs', 'memberships', 'projects']) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  06:18:36
+   Duration  7.88s (tests 74%, import 20%, transform 6%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
