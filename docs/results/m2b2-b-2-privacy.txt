@@ -1,0 +1,15 @@
+M2b-2b-2 privacy grep, run over docs/results/m2b2-b-2-* (the nine evidence files other than this one), after sanitising with
+sed -E -e 's#/home/[^/ ]+/DriftGuard#<repo>#g' -e 's#/home/[^/ ]+#<home>#g'
+
+1. grep -n -i -E "/home/|shashwat|geu\.ac\.in|[0-9]{8}@|postgres(ql)?://"
+   output: (nothing)
+
+2. grep -n -i -E "password|secret=|dgt_[A-Za-z0-9]{10,}|eyJ[A-Za-z0-9_-]{10,}|session_token="
+   hits, each inspected:
+   m2b2-b-2-verify.txt:467          test title "unknown email, wrong password (verified) and wrong password (unverified) look identical" (N15 sign-in, 2b-1 suite): a title, no value
+   m2b2-b-2-verify-default.txt:345  the same title
+   m2b2-b-2-verify-default.txt:346  test title "the verification check comes AFTER the password check ...": a title, no value
+   no cookie value, token, secret, connection string or e-mail address appears. Probe lines print statuses, shapes and timestamps only.
+
+3. Re-run after the S10 and S11 evidence was appended (m2b2-b-2-sabotage-run.txt, m2b2-b-2-sabotage.md): both greps above repeated over docs/results/m2b2-b-2-*;
+   grep 1 printed nothing, grep 2 printed the same three test-title hits (verify.txt:467, verify-default.txt:345-346) and nothing new.

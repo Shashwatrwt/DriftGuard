@@ -1,8 +1,10 @@
 import { buildRouteTable } from '../http/define-route.js';
 import { me } from './me.js';
+import { orgRead } from './org.js';
 
 /**
  * Every route of ours. A route that is not listed here is not mounted (`registerRoutes` takes only this table), and a
- * live route that is not listed fails N10. 2b-2 adds `GET /api/orgs/:orgId`, 2b-3 `POST /api/orgs`.
+ * live route that is not listed fails N10. 2b-3 adds `POST /api/orgs`. Test-only probe routes are NOT listed here:
+ * they live under `test/support` and are mounted through the raw test seam only (N10 proves production has none).
  */
-export const ROUTES = buildRouteTable([me]);
+export const ROUTES = buildRouteTable([me, orgRead]);

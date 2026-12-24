@@ -4,9 +4,13 @@ import { createAuth } from '@driftguard/auth';
 import { createDatabase } from '@driftguard/db';
 import type { Express } from 'express';
 
+import { expect } from 'vitest';
+
 import { createApp } from '../../src/app.js';
 import { buildServices, toApiDatabase } from '../../src/compose.js';
 import { MemorySink } from '../../src/email/memory-sink.js';
+import { registerRoutes } from '../../src/http/define-route.js';
+import type { ApiDatabase, RouteDeps, RouteTable } from '../../src/http/define-route.js';
 import { createLogger } from '../../src/logging/logger.js';
 import type { Logger } from '../../src/logging/logger.js';
 import { ROUTES } from '../../src/routes/index.js';
@@ -17,6 +21,7 @@ import { captureLogs, testConfig } from './capture.js';
 import type { LogCapture } from './capture.js';
 import { listen } from './http.js';
 import type { HttpResult, RequestSpec, TestServer } from './http.js';
+import { recordProbe } from './probe-log.js';
 
 /** A throwaway password that satisfies minPasswordLength 12. Not a credential. */
 export const TEST_PASSWORD = 'correct horse battery staple';
@@ -26,6 +31,11 @@ export interface StackOptions {
   readonly production?: boolean;
   readonly trustProxyHops?: number;
   readonly mountRoutes?: (app: Express) => void;
+  /**
+   * TEST-ONLY routes (see probe-routes.ts), mounted through the raw `mountRoutes` seam with the production pipeline.
+   * The seam runs inside `createApp`, before the services exist, so the dependencies are looked up lazily.
+   */
+  readonly probeRoutes?: RouteTable;
 }
 
 export interface Stack {
@@ -53,6 +63,25 @@ export interface Stack {
 
 /** The real app over HTTP, the real Better Auth on the driftguard_auth role, in a fresh migrated database. */
 export async function openStack(options: StackOptions = {}): Promise<Stack> {
+  const started = performance.now();
+  const stack = await openStackUntimed(options);
+  // Hook-time evidence (owner request): how long this file's stack setup took, against the 120 s hookTimeout. Only the
+  // stack is timed here; a file that registers users in its own beforeAll adds that on top (see `recordHookTime`).
+  recordHookTime('openStack', started);
+  return stack;
+}
+
+/** Appends `{ file, step, ms }` to the probe log (no-op without PROBE_LOG). The file name is the vitest test path's base name. */
+export function recordHookTime(step: string, startedAt: number): void {
+  const path = expect.getState().testPath ?? 'unknown';
+  recordProbe('hook-time', {
+    file: path.slice(path.lastIndexOf('/') + 1),
+    step,
+    ms: Math.round(performance.now() - startedAt),
+  });
+}
+
+async function openStackUntimed(options: StackOptions): Promise<Stack> {
   const db = await createTestDatabase();
   const production = options.production ?? false;
   const origin = production ? 'https://app.example.test' : 'http://localhost:3000';
@@ -67,6 +96,30 @@ export async function openStack(options: StackOptions = {}): Promise<Stack> {
   });
   const mail = new MemorySink();
   const logs = captureLogs();
+
+  // Probe routes are mounted through the raw seam inside `createApp`, before the services exist: look the deps up lazily.
+  let live: RouteDeps | undefined;
+  const lazy: RouteDeps = {
+    auth: {
+      resolvePrincipal: (headers) => needDeps().auth.resolvePrincipal(headers),
+    },
+    db: {
+      withMember: (input, fn) => needDeps().db.withMember(input, fn),
+      createOrgWithOwner: (userId, input) => needDeps().db.createOrgWithOwner(userId, input),
+    } satisfies ApiDatabase,
+  };
+  function needDeps(): RouteDeps {
+    if (live === undefined) throw new Error('probe route called before the stack was built');
+    return live;
+  }
+  const probeRoutes = options.probeRoutes;
+  const seam: ((app: Express) => void) | undefined =
+    options.mountRoutes === undefined && probeRoutes === undefined
+      ? undefined
+      : (target) => {
+          options.mountRoutes?.(target);
+          if (probeRoutes !== undefined) registerRoutes(target, probeRoutes, lazy);
+        };
 
   let app: Express;
   let close: () => Promise<void>;
@@ -85,13 +138,15 @@ export async function openStack(options: StackOptions = {}): Promise<Stack> {
       },
     });
     const database = createDatabase(config.databaseUrl);
+    const apiDb = toApiDatabase(database);
+    live = { auth, db: apiDb };
     app = createApp({
       auth,
-      db: toApiDatabase(database),
+      db: apiDb,
       routes: ROUTES,
       logger,
       config,
-      ...(options.mountRoutes === undefined ? {} : { mountRoutes: options.mountRoutes }),
+      ...(seam === undefined ? {} : { mountRoutes: seam }),
     });
     close = async () => {
       await auth.close();
@@ -101,8 +156,9 @@ export async function openStack(options: StackOptions = {}): Promise<Stack> {
     const services = buildServices(config, {
       emailSink: mail,
       logDestination: logs,
-      ...(options.mountRoutes === undefined ? {} : { mountRoutes: options.mountRoutes }),
+      ...(seam === undefined ? {} : { mountRoutes: seam }),
     });
+    live = { auth: services.auth, db: services.db };
     app = services.app;
     logger = services.logger;
     close = () => services.close();
