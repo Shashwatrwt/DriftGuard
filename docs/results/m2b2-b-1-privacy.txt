@@ -1,0 +1,15 @@
+M2b-2b-1 privacy check over docs/results/m2b2-b-1-* (every evidence file of this slice except this one).
+
+Pattern set 1: absolute home-directory paths, the local account name, the university e-mail domain, 8-digit-id@ addresses, and the postgres
+connection-string scheme. Command: grep -n -i -E with that alternation over the nine evidence files.
+Result: no output (0 hits).
+
+Pattern set 2: the word "password", "secret=", dgt_ tokens (10+ chars), JWT-shaped strings (eyJ + 10+ chars), "session_token=", BETTER_AUTH_SECRET.
+Command: grep -n -i -E with that alternation over the same nine files.
+Result: 2 hits, both inspected and accepted:
+  m2b2-b-1-verify-default.txt:286  a test TITLE from the unchanged N15 suite: "unknown email, wrong password (verified) and wrong password (unverified) look identical"
+  m2b2-b-1-verify-default.txt:287  a test TITLE from the same suite: "the verification check comes AFTER the password check: ..."
+Neither contains a credential value. No dgt_, JWT-shaped, session_token= or secret= text appears anywhere.
+
+Sanitising applied to raw output before it was stored: the repository path became <repo>, any other home path became <home>, the session
+scratchpad path became <scratchpad>. No test number, count or message was edited.

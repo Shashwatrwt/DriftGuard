@@ -1,0 +1,1181 @@
+M2b-2b-1 red run: tests written against a FAIL-OPEN skeleton (defineRoute applies no rule, registerRoutes answers 200 without
+authenticating, mapRepoError maps nothing, toApiDatabase passes the full Database, the enumerator reports nothing, no N12 lint block).
+Raw vitest output, sanitised. Failures must be assertions, not missing modules: the unit run has no TypeError/ReferenceError/Cannot find.
+
+----- unit: vitest run --config vitest.unit.config.ts -----
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/n12-lint.test.ts (29 tests | 20 failed) 838ms
+   ❯ N12: forbidden in apps/api/src (every snippet must produce an N12 message) (20)
+     × app.get('/x', h);  (raw route mount) 14ms
+     × app.post('/x', h);  (raw route mount) 1ms
+     × app.put('/x', h);  (raw route mount) 1ms
+     × app.patch('/x', h);  (raw route mount) 1ms
+     × app.delete('/x', h);  (raw route mount) 1ms
+     × app.all('/x', h);  (raw route mount) 1ms
+     × app.use('/x', h);  (raw layer mount) 1ms
+     × router.get('/x', h);  (raw route mount) 1ms
+     × server.options('/x', h);  (raw route mount) 1ms
+     × api.head('/x', h);  (raw route mount) 1ms
+     × app.route('/x');  (raw route mount) 1ms
+     × import express from 'express'; const r = express.Router();  (Router) 2ms
+     × import { Router } from 'express';  (Router) 1ms
+     × const r = Router();  (Router) 1ms
+     × db.withTenant('x', fn);  (withTenant call) 1ms
+     × db['withTenant']('x', fn);  (withTenant computed access) 1ms
+     × const { withTenant } = db;  (withTenant destructuring) 1ms
+     × import { withTenant } from '@driftguard/db';  (withTenant import) 1ms
+     ✓ the base boundary selectors still apply (the override trap): dynamic import and require of the driver or Better Auth 3ms
+     ✓ the base import restrictions still apply (static import of pg) 1ms
+   ✓ N12: allowed everywhere (no false positives on ordinary code) (4)
+     ✓ src/routes/example.ts 6ms
+     ✓ src/app.ts 4ms
+     ✓ src/http/define-route.ts 5ms
+     ✓ test/unit/example.ts 3ms
+   ❯ N12: the two files that mount may mount, but never reach withTenant (4)
+     ✓ src/app.ts: mounting is allowed 2ms
+     ✓ src/http/define-route.ts: mounting is allowed 2ms
+     × src/app.ts: withTenant and the driver stay forbidden 1ms
+     × src/http/define-route.ts: withTenant and the driver stay forbidden 1ms
+   ✓ N12: tests keep the raw seam (1)
+     ✓ test files may mount raw routes (mountRoutes tests do) 1ms
+ ❯ test/unit/n10-routes.test.ts (17 tests | 15 failed) 353ms
+   ✓ probe P-B6: building the services needs no database (1)
+     ✓ no connection is attempted at construction (closed-port URLs), and close() resolves 316ms
+   ❯ N10 on the production stack (4)
+     × the stack is clean: every layer accounted for, in the exact order of spec §5.1 8ms
+     × the live routes are exactly ROUTES (by identity), plus the one external mount; not vacuous 2ms
+     × the CSRF guard runs BEFORE Better Auth: the auth mount chain is allowlist, guard, handler 2ms
+     × routes receive a NEW object with exactly withMember and createOrgWithOwner (runtime layer of the withTenant ban) 3ms
+   ❯ N10 canaries: each failure mode is reachable (the check can fail) (9)
+     × (a) a raw app.get on the production app is reported, and so is the order change 3ms
+     × (a) a raw route on the SAME method and path as a registry route is still untagged and reported 2ms
+     × (a) comparing against a registry that lacks a live route is reported (and vacuity with it) 1ms
+     × (b) a registry entry with no live route is reported 2ms
+     × (c) a nested router is reported, not recursed into 2ms
+     × (c) an untagged app.use layer is reported 3ms
+     × (c) a layer tagged with a name outside the allowlist is reported 1ms
+     × (d) an app with no registry route is vacuous and reported 0ms
+     × a raw route mounted through the test-only mountRoutes seam is caught too 2ms
+   ❯ N10: the auth mount chain is checked on a hand-built stack (the guard must come before Better Auth) (3)
+     ✓ control: the expected chain passes 1ms
+     × the mount without the CSRF guard is reported 1ms
+     × the guard AFTER Better Auth is reported 0ms
+ ❯ test/unit/define-route.test.ts (44 tests | 24 failed) 31ms
+   ✓ defineRoute: positive controls (valid declarations define) (6)
+     ✓ self GET 4ms
+     ✓ self POST with strict body and audit 0ms
+     ✓ org GET 0ms
+     ✓ org POST with strict body and audit 0ms
+     ✓ org GET with a declared child parameter 1ms
+     ✓ returns a frozen, type-erased declaration 1ms
+   ❯ defineRoute: rejects bad declarations (18)
+     × path syntax: upper-case segment 5ms
+     × path syntax: trailing slash 1ms
+     × path syntax: outside /api 1ms
+     × path syntax: wildcard 1ms
+     × path syntax: regex-ish segment 1ms
+     × path syntax: optional parameter 0ms
+     × path syntax: query in the path 0ms
+     × an unknown action (including a prototype key) 0ms
+     × I5: a GET must declare a :read action (a write action on a GET is refused) 1ms
+     × a GET has no body and no audit action 1ms
+     × amendment 4: EVERY non-GET declares an audit action, self scope included (no exceptions) 0ms
+     × a non-GET needs a body schema 1ms
+     × a method outside GET/POST/PATCH/DELETE 0ms
+     × an org route must live under /api/orgs/:orgId 1ms
+     × an org route needs an action some role holds (self actions have no roles) 1ms
+     × a self route needs a self action and takes no path parameters 1ms
+     × every extra path parameter has a fixture kind, and every declared one is in the path 1ms
+     × a path parameter name may appear once 0ms
+   ❯ defineRoute: body schemas must be strict at the top level (amendment 3) (10)
+     ✓ accepts z.strictObject 0ms
+     ✓ accepts z.object(...).strict() 0ms
+     ✓ accepts strict with several required fields (the unknown key is still reported) 0ms
+     ✓ accepts strict and empty 0ms
+     × rejects z.object (strips unknown keys) 0ms
+     × rejects z.object(...).loose() 0ms
+     × rejects z.looseObject 0ms
+     × rejects a non-object schema 0ms
+     × rejects an array schema 0ms
+     ✓ LIMIT (documented, ADR 0017 "not established"): nested objects are NOT probed 2ms
+   ❯ buildRouteTable (2)
+     × refuses a duplicate (method, path) 0ms
+     ✓ allows the same path with another method, and freezes the table 0ms
+   ✓ the real ROUTES (I2, I5 meta-test) (5)
+     ✓ is not empty, is frozen, and has no duplicate (method, path) 0ms
+     ✓ every action is in the matrix; every org route has a role that holds it; every self route has none 0ms
+     ✓ I5: every GET declares a :read action and no audit; every non-GET declares an audit action and a body 0ms
+     ✓ there is no public scope: every route is self or org 0ms
+     ✓ GET /api/me is declared as a self route with the me:read action 0ms
+   ✓ infra() tags (2)
+     ✓ tags in place, is idempotent for the same name, and refuses a second, different name 0ms
+     ✓ only functions carry a tag: anything else has no infra name and no route declaration 0ms
+   ✓ ApiDatabase (type layer of the withTenant ban) (1)
+     ✓ has withMember and createOrgWithOwner and nothing else 0ms
+ ✓ test/unit/sinks.test.ts (4 tests) 189ms
+ ❯ test/unit/route-pipeline.test.ts (19 tests | 19 failed) 1151ms
+   ❯ positive control: an authenticated, allowed request runs the handler (3)
+     × self route: the principal reaches the handler; withMember is never involved 21ms
+     × org route: withMember is called once with the principal, the PATH org and the declared action 3ms
+     × only declared path parameters reach the handler, with orgId 2ms
+   ❯ authentication comes first and fails closed (5)
+     × no principal: self GET is 401 with a fixed body; nothing else runs 2ms
+     × no principal: self POST is 401 with a fixed body; nothing else runs 7ms
+     × no principal: org GET is 401 with a fixed body; nothing else runs 2ms
+     × no principal: org POST is 401 with a fixed body; nothing else runs 2ms
+     × a failing session lookup is a fixed 500, not a pass, and leaks nothing 1ms
+   ❯ N17 (unit level): the org id comes from the path only (I3) (2)
+     × an x-org-id header and an ?orgId= query are ignored 2ms
+     × an orgId in a body is rejected by the strict schema, after authorisation, and never used 2ms
+   ❯ authorisation precedes validation (spec §4.1 step 5) (5)
+     × denied + invalid body is 403, not 400: the caller learns nothing about the schema 7ms
+     × allowed + unknown field is 400 invalid_body, the handler does not run, and the body is not echoed 2ms
+     × allowed + valid body runs the handler 1ms
+     × a self route: an unknown field is 400 and createOrgWithOwner is not called 2ms
+     × a self route: a valid body reaches createOrgWithOwner with the PRINCIPAL as the owner 1ms
+   ❯ domain errors map to fixed responses (3)
+     × ForbiddenError: 403 and the handler does not run 1ms
+     × NotFoundError: 404 with the same body shape and code as an unknown path (T10) 2ms
+     × a non-domain error is a fixed 500 with no message in the body or the log 1ms
+   ❯ the response is written after withMember has returned (after commit) (1)
+     × while the transaction is still open the client has no response; after it returns, it does 1077ms
+ ✓ test/unit/auth-allowlist.test.ts (7 tests) 558ms
+   ✓ N18: through the real app and the real Better Auth handler (6)
+     ✓ every spelling of an allowed path that is not byte-identical fails closed 303ms
+ ✓ test/unit/client-ip.test.ts (4 tests) 69ms
+ ✓ test/unit/env.test.ts (19 tests) 14ms
+ ✓ test/unit/csrf-guard.test.ts (33 tests) 94ms
+ ✓ test/unit/app.test.ts (11 tests) 84ms
+ ✓ test/unit/logger.test.ts (13 tests) 13ms
+ ✓ test/unit/u6-express-stack.test.ts (5 tests) 9ms
+ ✓ test/unit/production-safe.test.ts (13 tests) 6ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 78 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > path syntax: upper-case segment
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > path syntax: trailing slash
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > path syntax: outside /api
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > path syntax: wildcard
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > path syntax: regex-ish segment
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > path syntax: optional parameter
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > path syntax: query in the path
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:95:30
+     93|     ['query in the path', { ...selfGet, path: '/api/me?x=1' }],
+     94|   ])('path syntax: %s', (_name, input) => {
+     95|     expect(() => bad(input)).toThrow(/path must be/);
+       |                              ^
+     96|   });
+     97|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/48]⎯
+
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > an unknown action (including a prototype key)
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:99:60
+     97|
+     98|   it('an unknown action (including a prototype key)', () => {
+     99|     expect(() => bad({ ...selfGet, action: 'nope:read' })).toThrow(/un…
+       |                                                            ^
+    100|     expect(() => bad({ ...selfGet, action: 'constructor' })).toThrow(/…
+    101|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/48]⎯
+
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > I5: a GET must declare a :read action (a write action on a GET is refused)
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:104:60
+    102|
+    103|   it('I5: a GET must declare a :read action (a write action on a GET i…
+    104|     expect(() => bad({ ...orgGet, action: 'org:update' })).toThrow(/:r…
+       |                                                            ^
+    105|     expect(() => bad({ ...orgGet, action: 'project:create' })).toThrow…
+    106|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/48]⎯
+
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > a GET has no body and no audit action
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:109:53
+    107|
+    108|   it('a GET has no body and no audit action', () => {
+    109|     expect(() => bad({ ...selfGet, body: strict })).toThrow(/no body/);
+       |                                                     ^
+    110|     expect(() => bad({ ...selfGet, audit: 'org.created' })).toThrow(/n…
+    111|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/48]⎯
+
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > amendment 4: EVERY non-GET declares an audit action, self scope included (no exceptions)
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:116:36
+    114|     const { audit: _a, ...selfNoAudit } = selfPost;
+    115|     const { audit: _b, ...orgNoAudit } = orgPost;
+    116|     expect(() => bad(selfNoAudit)).toThrow(/audit action/);
+       |                                    ^
+    117|     expect(() => bad(orgNoAudit)).toThrow(/audit action/);
+    118|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/48]⎯
+
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > a non-GET needs a body schema
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:122:31
+    120|   it('a non-GET needs a body schema', () => {
+    121|     const { body: _a, ...noBody } = selfPost;
+    122|     expect(() => bad(noBody)).toThrow(/body schema/);
+       |                               ^
+    123|   });
+    124|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/48]⎯
+
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > a method outside GET/POST/PATCH/DELETE
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:126:54
+    124|
+    125|   it('a method outside GET/POST/PATCH/DELETE', () => {
+    126|     expect(() => bad({ ...selfGet, method: 'PUT' })).toThrow(/unsuppor…
+       |                                                      ^
+    127|   });
+    128|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/48]⎯
+
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > an org route must live under /api/orgs/:orgId
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:130:65
+    128|
+    129|   it('an org route must live under /api/orgs/:orgId', () => {
+    130|     expect(() => bad({ ...orgGet, path: '/api/other/:orgId' })).toThro…
+       |                                                                 ^
+    131|     expect(() => bad({ ...orgGet, path: '/api/orgs/:id' })).toThrow(/b…
+    132|     expect(() => bad({ ...orgGet, path: '/api/orgs/:orgIdx' })).toThro…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/48]⎯
+
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > an org route needs an action some role holds (self actions have no roles)
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:136:57
+    134|
+    135|   it('an org route needs an action some role holds (self actions have …
+    136|     expect(() => bad({ ...orgGet, action: 'me:read' })).toThrow(/no ro…
+       |                                                         ^
+    137|   });
+    138|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/48]⎯
+
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > a self route needs a self action and takes no path parameters
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:140:59
+    138|
+    139|   it('a self route needs a self action and takes no path parameters', …
+    140|     expect(() => bad({ ...selfGet, action: 'org:read' })).toThrow(/sel…
+       |                                                           ^
+    141|     expect(() => bad({ ...selfGet, path: '/api/users/:userId' })).toTh…
+    142|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/48]⎯
+
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > every extra path parameter has a fixture kind, and every declared one is in the path
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:146:68
+    144|   it('every extra path parameter has a fixture kind, and every declare…
+    145|     const path = '/api/orgs/:orgId/projects/:projectId';
+    146|     expect(() => bad({ ...orgGet, path, action: 'project:read' })).toT…
+       |                                                                    ^
+    147|     expect(() =>
+    148|       bad({ ...orgGet, action: 'org:read', params: { projectId: 'proje…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/48]⎯
+
+ FAIL  test/unit/define-route.test.ts > defineRoute: rejects bad declarations > a path parameter name may appear once
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:156:73
+    154|
+    155|   it('a path parameter name may appear once', () => {
+    156|     expect(() => bad({ ...orgGet, path: '/api/orgs/:orgId/x/:orgId' })…
+       |                                                                         ^
+    157|   });
+    158| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/48]⎯
+
+ FAIL  test/unit/define-route.test.ts > defineRoute: body schemas must be strict at the top level (amendment 3) > rejects z.object (strips unknown keys)
+ FAIL  test/unit/define-route.test.ts > defineRoute: body schemas must be strict at the top level (amendment 3) > rejects z.object(...).loose()
+ FAIL  test/unit/define-route.test.ts > defineRoute: body schemas must be strict at the top level (amendment 3) > rejects z.looseObject
+ FAIL  test/unit/define-route.test.ts > defineRoute: body schemas must be strict at the top level (amendment 3) > rejects a non-object schema
+ FAIL  test/unit/define-route.test.ts > defineRoute: body schemas must be strict at the top level (amendment 3) > rejects an array schema
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:179:41
+    177|     ['an array schema', z.array(z.string())],
+    178|   ])('rejects %s', (_name, schema) => {
+    179|     expect(() => bad(withBody(schema))).toThrow(/strict object/);
+       |                                         ^
+    180|   });
+    181|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/48]⎯
+
+ FAIL  test/unit/define-route.test.ts > buildRouteTable > refuses a duplicate (method, path)
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:194:81
+    192| describe('buildRouteTable', () => {
+    193|   it('refuses a duplicate (method, path)', () => {
+    194|     expect(() => buildRouteTable([defineRoute(selfGet), defineRoute(se…
+       |                                                                                 ^
+    195|   });
+    196|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10 on the production stack > the stack is clean: every layer accounted for, in the exact order of spec §5.1
+AssertionError: expected [] to deeply equal [ 'infra:requestId', …(8) ]
+
+- Expected
++ Received
+
+- [
+-   "infra:requestId",
+-   "infra:clientIp",
+-   "infra:requestLogger",
+-   "mount:/api/auth/*splat",
+-   "infra:jsonBody",
+-   "infra:csrfGuard",
+-   "route:GET /api/me",
+-   "infra:notFound",
+-   "infra:errorHandler",
+- ]
++ []
+
+ ❯ test/unit/n10-routes.test.ts:67:27
+     65|     const report = checkStack(services.app, ROUTES);
+     66|     expect(report.problems).toEqual([]);
+     67|     expect(report.layers).toEqual([
+       |                           ^
+     68|       ...EXPECTED_HEAD,
+     69|       ...ROUTES.map((def) => `route:${def.method} ${def.path}`),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10 on the production stack > the live routes are exactly ROUTES (by identity), plus the one external mount; not vacuous
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ test/unit/n10-routes.test.ts:78:25
+     76|     const live = checkStack(services.app, ROUTES).routes;
+     77|     const ours = live.filter((route) => !route.isAuthMount);
+     78|     expect(ours.length).toBeGreaterThanOrEqual(1);
+       |                         ^
+     79|     expect(ours.map((route) => route.def)).toEqual([...ROUTES]);
+     80|     for (const [i, route] of ours.entries()) expect(route.def).toBe(RO…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10 on the production stack > the CSRF guard runs BEFORE Better Auth: the auth mount chain is allowlist, guard, handler
+AssertionError: expected undefined to be 'mount:/api/auth/*splat' // Object.is equality
+
+- Expected:
+"mount:/api/auth/*splat"
+
++ Received:
+undefined
+
+ ❯ test/unit/n10-routes.test.ts:89:56
+     87|     // A clean report includes the chain check; the mini-app test belo…
+     88|     expect(checkStack(services.app, ROUTES).problems).toEqual([]);
+     89|     expect(checkStack(services.app, ROUTES).layers[3]).toBe('mount:/ap…
+       |                                                        ^
+     90|   });
+     91|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10 on the production stack > routes receive a NEW object with exactly withMember and createOrgWithOwner (runtime layer of the withTenant ban)
+AssertionError: expected [ 'close', 'createOrgWithOwner', …(2) ] to deeply equal [ 'createOrgWithOwner', 'withMember' ]
+
+- Expected
++ Received
+
+  [
++   "close",
+    "createOrgWithOwner",
+    "withMember",
++   "withTenant",
+  ]
+
+ ❯ test/unit/n10-routes.test.ts:94:45
+     92|   it('routes receive a NEW object with exactly withMember and createOr…
+     93|     const { services } = build();
+     94|     expect(Object.keys(services.db).sort()).toEqual(['createOrgWithOwn…
+       |                                             ^
+     95|     expect(Reflect.get(services.db, 'withTenant')).toBeUndefined();
+     96|     expect(Reflect.get(services.db, 'close')).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (a) a raw app.get on the production app is reported, and so is the order change
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/n10-routes.test.ts:106:84
+    104|     services.app.get('/__canary', noop);
+    105|     const problems = problemsOf(services.app);
+    106|     expect(problems.some((p) => p.startsWith('(a) untagged route GET /…
+       |                                                                                    ^
+    107|     expect(problems.some((p) => p.startsWith('(order)'))).toBe(true);
+    108|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (a) a raw route on the SAME method and path as a registry route is still untagged and reported
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/n10-routes.test.ts:113:98
+    111|     const { services } = build();
+    112|     services.app.get('/api/me', noop);
+    113|     expect(problemsOf(services.app).some((p) => p.startsWith('(a) unta…
+       |                                                                                                  ^
+    114|   });
+    115|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (a) comparing against a registry that lacks a live route is reported (and vacuity with it)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/n10-routes.test.ts:119:89
+    117|     const { services } = build();
+    118|     const problems = problemsOf(services.app, []);
+    119|     expect(problems.some((p) => p.includes('live route GET /api/me is …
+       |                                                                                         ^
+    120|     expect(problems.some((p) => p.startsWith('(d)'))).toBe(true);
+    121|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (b) a registry entry with no live route is reported
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/n10-routes.test.ts:127:101
+    125|     const ghost = defineRoute({ method: 'GET', path: '/api/ghost', sco…
+    126|     const problems = problemsOf(services.app, [...ROUTES, ghost]);
+    127|     expect(problems.some((p) => p.startsWith('(b) ROUTES entry GET /ap…
+       |                                                                                                     ^
+    128|   });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (c) a nested router is reported, not recursed into
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/n10-routes.test.ts:135:87
+    133|     router.get('/inner', noop);
+    134|     services.app.use('/nested', router);
+    135|     expect(problemsOf(services.app).some((p) => p.startsWith('(c) a ne…
+       |                                                                                       ^
+    136|   });
+    137|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (c) an untagged app.use layer is reported
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/n10-routes.test.ts:143:90
+    141|       next();
+    142|     });
+    143|     expect(problemsOf(services.app).some((p) => p.startsWith('(c) uncl…
+       |                                                                                          ^
+    144|   });
+    145|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (c) a layer tagged with a name outside the allowlist is reported
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/n10-routes.test.ts:149:90
+    147|     const { services } = build();
+    148|     services.app.use(infra('notAllowed' as never, passThrough()));
+    149|     expect(problemsOf(services.app).some((p) => p.startsWith('(c) uncl…
+       |                                                                                          ^
+    150|   });
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (d) an app with no registry route is vacuous and reported
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/n10-routes.test.ts:153:72
+    151|
+    152|   it('(d) an app with no registry route is vacuous and reported', () =…
+    153|     expect(problemsOf(express(), []).some((p) => p.startsWith('(d)')))…
+       |                                                                        ^
+    154|   });
+    155|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > a raw route mounted through the test-only mountRoutes seam is caught too
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/n10-routes.test.ts:166:96
+    164|     });
+    165|     open.push(services);
+    166|     expect(problemsOf(services.app).some((p) => p.startsWith('(a) unta…
+       |                                                                                                ^
+    167|   });
+    168| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10: the auth mount chain is checked on a hand-built stack (the guard must come before Better Auth) > the mount without the CSRF guard is reported
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/n10-routes.test.ts:196:131
+    194|
+    195|   it('the mount without the CSRF guard is reported', () => {
+    196|     expect(problemsOf(miniApp(['authAllowlist', 'authHandler'])).some(…
+       |                                                                                                                                   ^
+    197|   });
+    198|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/48]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10: the auth mount chain is checked on a hand-built stack (the guard must come before Better Auth) > the guard AFTER Better Auth is reported
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/n10-routes.test.ts:200:144
+    198|
+    199|   it('the guard AFTER Better Auth is reported', () => {
+    200|     expect(problemsOf(miniApp(['authAllowlist', 'authHandler', 'csrfGu…
+       |                                                                                                                                                ^
+    201|   });
+    202| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/48]⎯
+
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.get('/x', h);  (raw route mount)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.post('/x', h);  (raw route mount)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.put('/x', h);  (raw route mount)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.patch('/x', h);  (raw route mount)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.delete('/x', h);  (raw route mount)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.all('/x', h);  (raw route mount)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.use('/x', h);  (raw layer mount)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > router.get('/x', h);  (raw route mount)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > server.options('/x', h);  (raw route mount)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > api.head('/x', h);  (raw route mount)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.route('/x');  (raw route mount)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > import express from 'express'; const r = express.Router();  (Router)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > import { Router } from 'express';  (Router)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > const r = Router();  (Router)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > db.withTenant('x', fn);  (withTenant call)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > db['withTenant']('x', fn);  (withTenant computed access)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > const { withTenant } = db;  (withTenant destructuring)
+ FAIL  test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > import { withTenant } from '@driftguard/db';  (withTenant import)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/n12-lint.test.ts:79:97
+     77|   ])('%s  (%s)', async (code) => {
+     78|     const found = await messages(SRC, code);
+     79|     expect(found.some((m) => m.ruleId === 'no-restricted-syntax' && m.…
+       |                                                                                                 ^
+     80|   });
+     81|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/48]⎯
+
+ FAIL  test/unit/n12-lint.test.ts > N12: the two files that mount may mount, but never reach withTenant > src/app.ts: withTenant and the driver stay forbidden
+AssertionError: src/app.ts: db.withTenant('x', fn);: expected 0 to be greater than 0
+ ❯ test/unit/n12-lint.test.ts:129:71
+    127|   it.each(EXEMPT)('%s: withTenant and the driver stay forbidden', asyn…
+    128|     for (const code of ["db.withTenant('x', fn);", "import { withTenan…
+    129|       expect((await messages(file, code)).length, `${file}: ${code}`).…
+       |                                                                       ^
+    130|     }
+    131|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/48]⎯
+
+ FAIL  test/unit/n12-lint.test.ts > N12: the two files that mount may mount, but never reach withTenant > src/http/define-route.ts: withTenant and the driver stay forbidden
+AssertionError: src/http/define-route.ts: db.withTenant('x', fn);: expected 0 to be greater than 0
+ ❯ test/unit/n12-lint.test.ts:129:71
+    127|   it.each(EXEMPT)('%s: withTenant and the driver stay forbidden', asyn…
+    128|     for (const code of ["db.withTenant('x', fn);", "import { withTenan…
+    129|       expect((await messages(file, code)).length, `${file}: ${code}`).…
+       |                                                                       ^
+    130|     }
+    131|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > positive control: an authenticated, allowed request runs the handler > self route: the principal reaches the handler; withMember is never involved
+AssertionError: expected {} to deeply equal { Object (userId) }
+
+- Expected
++ Received
+
+- {
+-   "userId": "0190a000-0000-7000-8000-00000000000a",
+- }
++ {}
+
+ ❯ test/unit/route-pipeline.test.ts:163:28
+    161|     const res = await get('/api/who');
+    162|     expect(res.status).toBe(200);
+    163|     expect(parseJson(res)).toEqual({ userId: USER });
+       |                            ^
+    164|     expect(state.calls).toEqual(['run:who']);
+    165|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > positive control: an authenticated, allowed request runs the handler > org route: withMember is called once with the principal, the PATH org and the declared action
+AssertionError: expected {} to deeply equal { …(2) }
+
+- Expected
++ Received
+
+- {
+-   "orgId": "0190a000-0000-7000-8000-0000000000b1",
+-   "role": "admin",
+- }
++ {}
+
+ ❯ test/unit/route-pipeline.test.ts:170:28
+    168|     const res = await get(`/api/orgs/${ORG}`);
+    169|     expect(res.status).toBe(200);
+    170|     expect(parseJson(res)).toEqual({ orgId: ORG, role: 'admin' });
+       |                            ^
+    171|     expect(state.withMemberInputs).toEqual([{ userId: USER, orgId: ORG…
+    172|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > positive control: an authenticated, allowed request runs the handler > only declared path parameters reach the handler, with orgId
+AssertionError: expected {} to deeply equal { …(2) }
+
+- Expected
++ Received
+
+- {
+-   "orgId": "0190a000-0000-7000-8000-0000000000b1",
+-   "projectId": "0190a000-0000-7000-8000-0000000000b2",
+- }
++ {}
+
+ ❯ test/unit/route-pipeline.test.ts:176:28
+    174|   it('only declared path parameters reach the handler, with orgId', as…
+    175|     const res = await get(`/api/orgs/${ORG}/projects/${OTHER_ORG}`);
+    176|     expect(parseJson(res)).toEqual({ orgId: ORG, projectId: OTHER_ORG …
+       |                            ^
+    177|   });
+    178| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > authentication comes first and fails closed > no principal: self GET is 401 with a fixed body; nothing else runs
+ FAIL  test/unit/route-pipeline.test.ts > authentication comes first and fails closed > no principal: self POST is 401 with a fixed body; nothing else runs
+ FAIL  test/unit/route-pipeline.test.ts > authentication comes first and fails closed > no principal: org GET is 401 with a fixed body; nothing else runs
+ FAIL  test/unit/route-pipeline.test.ts > authentication comes first and fails closed > no principal: org POST is 401 with a fixed body; nothing else runs
+AssertionError: expected 200 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 200
+
+ ❯ test/unit/route-pipeline.test.ts:189:24
+    187|     state.principal = null;
+    188|     const res = await call();
+    189|     expect(res.status).toBe(401);
+       |                        ^
+    190|     const body = parseJson(res) as { error: { code: string; requestId:…
+    191|     expect(body.error.code).toBe('unauthenticated');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > authentication comes first and fails closed > a failing session lookup is a fixed 500, not a pass, and leaks nothing
+AssertionError: expected 200 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 200
+
+ ❯ test/unit/route-pipeline.test.ts:199:24
+    197|     state.principalError = true;
+    198|     const res = await get('/api/who');
+    199|     expect(res.status).toBe(500);
+       |                        ^
+    200|     expect(res.text).not.toContain('PIPELINE-SENTINEL');
+    201|     expect(stub.logs.lines.join('\n')).not.toContain('PIPELINE-SENTINE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > N17 (unit level): the org id comes from the path only (I3) > an x-org-id header and an ?orgId= query are ignored
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   "0190a000-0000-7000-8000-0000000000b1",
+- ]
++ []
+
+ ❯ test/unit/route-pipeline.test.ts:209:56
+    207|   it('an x-org-id header and an ?orgId= query are ignored', async () =…
+    208|     await get(`/api/orgs/${ORG}?orgId=${OTHER_ORG}`, { 'x-org-id': OTH…
+    209|     expect(state.withMemberInputs.map((i) => i.orgId)).toEqual([ORG]);
+       |                                                        ^
+    210|   });
+    211|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > N17 (unit level): the org id comes from the path only (I3) > an orgId in a body is rejected by the strict schema, after authorisation, and never used
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ test/unit/route-pipeline.test.ts:214:24
+    212|   it('an orgId in a body is rejected by the strict schema, after autho…
+    213|     const res = await post(`/api/orgs/${ORG}/projects`, { name: 'n', o…
+    214|     expect(res.status).toBe(400);
+       |                        ^
+    215|     expect(parseJson(res)).toMatchObject({ error: { code: 'invalid_bod…
+    216|     expect(state.withMemberInputs.map((i) => i.orgId)).toEqual([ORG]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > authorisation precedes validation (spec §4.1 step 5) > denied + invalid body is 403, not 400: the caller learns nothing about the schema
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ test/unit/route-pipeline.test.ts:225:24
+    223|     state.mode = 'forbidden';
+    224|     const res = await post(`/api/orgs/${ORG}/projects`, { nonsense: tr…
+    225|     expect(res.status).toBe(403);
+       |                        ^
+    226|     expect(parseJson(res)).toMatchObject({ error: { code: 'forbidden' …
+    227|     expect(res.text).not.toContain('invalid_body');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > authorisation precedes validation (spec §4.1 step 5) > allowed + unknown field is 400 invalid_body, the handler does not run, and the body is not echoed
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ test/unit/route-pipeline.test.ts:233:24
+    231|   it('allowed + unknown field is 400 invalid_body, the handler does no…
+    232|     const res = await post(`/api/orgs/${ORG}/projects`, { name: 'n', o…
+    233|     expect(res.status).toBe(400);
+       |                        ^
+    234|     expect(parseJson(res)).toMatchObject({ error: { code: 'invalid_bod…
+    235|     expect(res.text).not.toContain('ECHO-SENTINEL');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > authorisation precedes validation (spec §4.1 step 5) > allowed + valid body runs the handler
+AssertionError: expected 200 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 200
+
+ ❯ test/unit/route-pipeline.test.ts:241:24
+    239|   it('allowed + valid body runs the handler', async () => {
+    240|     const res = await post(`/api/orgs/${ORG}/projects`, { name: 'n' });
+    241|     expect(res.status).toBe(201);
+       |                        ^
+    242|     expect(state.calls).toContain('run:project-post');
+    243|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > authorisation precedes validation (spec §4.1 step 5) > a self route: an unknown field is 400 and createOrgWithOwner is not called
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ test/unit/route-pipeline.test.ts:247:24
+    245|   it('a self route: an unknown field is 400 and createOrgWithOwner is …
+    246|     const res = await post('/api/things', { slug: 's', name: 'n', id: …
+    247|     expect(res.status).toBe(400);
+       |                        ^
+    248|     expect(state.calls).toEqual([]);
+    249|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > authorisation precedes validation (spec §4.1 step 5) > a self route: a valid body reaches createOrgWithOwner with the PRINCIPAL as the owner
+AssertionError: expected 200 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 200
+
+ ❯ test/unit/route-pipeline.test.ts:253:24
+    251|   it('a self route: a valid body reaches createOrgWithOwner with the P…
+    252|     const res = await post('/api/things', { slug: 's1', name: 'n' });
+    253|     expect(res.status).toBe(201);
+       |                        ^
+    254|     expect(state.calls).toEqual(['run:things', `createOrgWithOwner:${U…
+    255|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > domain errors map to fixed responses > ForbiddenError: 403 and the handler does not run
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ test/unit/route-pipeline.test.ts:262:24
+    260|     state.mode = 'forbidden';
+    261|     const res = await get(`/api/orgs/${ORG}`);
+    262|     expect(res.status).toBe(403);
+       |                        ^
+    263|     expect(parseJson(res)).toMatchObject({ error: { code: 'forbidden' …
+    264|     expect(state.calls).toEqual(['withMember:enter']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > domain errors map to fixed responses > NotFoundError: 404 with the same body shape and code as an unknown path (T10)
+AssertionError: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ test/unit/route-pipeline.test.ts:271:24
+    269|     const res = await get(`/api/orgs/${ORG}`);
+    270|     const unknown = await get('/api/no-such-route');
+    271|     expect(res.status).toBe(404);
+       |                        ^
+    272|     expect(unknown.status).toBe(404);
+    273|     const a = parseJson(res) as { error: Record<string, unknown> };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > domain errors map to fixed responses > a non-domain error is a fixed 500 with no message in the body or the log
+AssertionError: expected 200 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 200
+
+ ❯ test/unit/route-pipeline.test.ts:283:24
+    281|     state.mode = 'plain-error';
+    282|     const res = await get(`/api/orgs/${ORG}`);
+    283|     expect(res.status).toBe(500);
+       |                        ^
+    284|     expect(parseJson(res)).toMatchObject({ error: { code: 'internal_er…
+    285|     expect(res.text).not.toContain('PIPELINE-SENTINEL');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/48]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > the response is written after withMember has returned (after commit) > while the transaction is still open the client has no response; after it returns, it does
+AssertionError: expected [] to include 'fn:done'
+ ❯ test/unit/route-pipeline.test.ts:300:25
+    298|       await new Promise((resolve) => setTimeout(resolve, 10));
+    299|     }
+    300|     expect(state.calls).toContain('fn:done');
+       |                         ^
+    301|     const early = await Promise.race([
+    302|       pending.then(() => 'responded'),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/48]⎯
+
+
+ Test Files  4 failed | 9 passed (13)
+      Tests  78 failed | 140 passed (218)
+   Start at  06:56:34
+   Duration  3.91s (import 62%, tests 35%, transform 3%, worker 1%)
+
+    Isolate  13 workers spawned · ~120ms startup each (spawn + environment, per file)
+             at least ~402ms faster with isolate: false — reuses workers across files instead of one per file
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+----- integration: N11 only (after hardening the loops against an empty enumeration) -----
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32771 start attempts=1 readiness retries=0; t+ms start=2164 ready=2179 roles=2209 bootstrap=2235 migrate=2354
+ ❯ test/integration/n11-unauthenticated.test.ts (5 tests | 4 failed) 318ms
+   ❯ N11: every enumerated route requires authentication (5)
+     × vacuity: the enumerator finds exactly the registry routes, and at least one 2ms
+     × no cookie: 401 unauthenticated, with a fixed body 0ms
+     × a forged session cookie: 401 0ms
+     × control: a real signed-in user gets 200 from GET /api/me (so the 401s above are about the missing session) 172ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n11-unauthenticated.test.ts > N11: every enumerated route requires authentication > vacuity: the enumerator finds exactly the registry routes, and at least one
+AssertionError: the enumerator found no route: the loops below would assert nothing: expected 0 to be greater than or equal to 1
+ ❯ enumerated test/integration/n11-unauthenticated.test.ts:42:94
+     40|     .routes.filter((route) => !route.isAuthMount)
+     41|     .map(({ method, path }) => ({ method, path }));
+     42|   expect(live.length, 'the enumerator found no route: the loops below …
+       |                                                                                              ^
+     43|   return live;
+     44| }
+ ❯ test/integration/n11-unauthenticated.test.ts:48:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/integration/n11-unauthenticated.test.ts > N11: every enumerated route requires authentication > no cookie: 401 unauthenticated, with a fixed body
+AssertionError: the enumerator found no route: the loops below would assert nothing: expected 0 to be greater than or equal to 1
+ ❯ enumerated test/integration/n11-unauthenticated.test.ts:42:94
+     40|     .routes.filter((route) => !route.isAuthMount)
+     41|     .map(({ method, path }) => ({ method, path }));
+     42|   expect(live.length, 'the enumerator found no route: the loops below …
+       |                                                                                              ^
+     43|   return live;
+     44| }
+ ❯ test/integration/n11-unauthenticated.test.ts:59:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/integration/n11-unauthenticated.test.ts > N11: every enumerated route requires authentication > a forged session cookie: 401
+AssertionError: the enumerator found no route: the loops below would assert nothing: expected 0 to be greater than or equal to 1
+ ❯ enumerated test/integration/n11-unauthenticated.test.ts:42:94
+     40|     .routes.filter((route) => !route.isAuthMount)
+     41|     .map(({ method, path }) => ({ method, path }));
+     42|   expect(live.length, 'the enumerator found no route: the loops below …
+       |                                                                                              ^
+     43|   return live;
+     44| }
+ ❯ test/integration/n11-unauthenticated.test.ts:68:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/integration/n11-unauthenticated.test.ts > N11: every enumerated route requires authentication > control: a real signed-in user gets 200 from GET /api/me (so the 401s above are about the missing session)
+AssertionError: the response has no user: expected undefined to be defined
+ ❯ test/integration/n11-unauthenticated.test.ts:87:51
+     85|     expect(res.status).toBe(200);
+     86|     const body = parseJson(res) as { user?: { id: unknown; emailVerifi…
+     87|     expect(body.user, 'the response has no user').toBeDefined();
+       |                                                   ^
+     88|     expect(typeof body.user?.id).toBe('string');
+     89|     expect(body.user?.emailVerified).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
+   Start at  06:58:00
+   Duration  3.35s (tests 47%, import 43%, transform 10%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api

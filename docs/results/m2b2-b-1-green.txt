@@ -1,0 +1,56 @@
+M2b-2b-1 green run: the same tests against the real implementation. Raw vitest output, sanitised.
+
+----- unit: vitest run --config vitest.unit.config.ts -----
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ✓ test/unit/route-pipeline.test.ts (19 tests) 229ms
+ ✓ test/unit/n12-lint.test.ts (29 tests) 703ms
+ ✓ test/unit/n10-routes.test.ts (17 tests) 357ms
+   ✓ probe P-B6: building the services needs no database (1)
+     ✓ no connection is attempted at construction (closed-port URLs), and close() resolves 318ms
+ ✓ test/unit/define-route.test.ts (44 tests) 36ms
+ ✓ test/unit/sinks.test.ts (4 tests) 204ms
+ ✓ test/unit/auth-allowlist.test.ts (7 tests) 280ms
+ ✓ test/unit/csrf-guard.test.ts (33 tests) 54ms
+ ✓ test/unit/env.test.ts (19 tests) 26ms
+ ✓ test/unit/app.test.ts (11 tests) 126ms
+ ✓ test/unit/client-ip.test.ts (4 tests) 49ms
+ ✓ test/unit/logger.test.ts (13 tests) 14ms
+ ✓ test/unit/u6-express-stack.test.ts (5 tests) 12ms
+ ✓ test/unit/production-safe.test.ts (13 tests) 9ms
+
+ Test Files  13 passed (13)
+      Tests  218 passed (218)
+   Start at  06:59:14
+   Duration  2.92s (import 65%, tests 31%, transform 3%, worker 1%)
+
+    Isolate  13 workers spawned · ~92ms startup each (spawn + environment, per file)
+             at least ~307ms faster with isolate: false — reuses workers across files instead of one per file
+
+----- integration: vitest run --config vitest.integration.config.ts (N11 new; N13-N26 unchanged) -----
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32773 start attempts=1 readiness retries=0; t+ms start=1937 ready=1952 roles=1980 bootstrap=2004 migrate=2120
+ ✓ test/integration/n11-unauthenticated.test.ts (5 tests) 337ms
+ ✓ test/integration/n16-limiter.test.ts (4 tests) 3465ms
+   ✓ U5: custom rules override the built-in ones (3)
+     ✓ /sign-up/email: 5 per 600 s, not the built-in 3 per 10 s 319ms
+     ✓ /send-verification-email: 5 per 600 s, not the built-in 3 per 60 s 2534ms
+     ✓ the limiter counts per path: sign-in on the same address is unaffected by sign-up exhaustion 332ms
+ ✓ test/integration/n26-client-ip.test.ts (5 tests) 1292ms
+   ✓ N26: no trusted proxy (3)
+     ✓ a caller cannot exhaust a victim's bucket by spoofing the victim's address 315ms
+ ✓ test/integration/n15-enumeration.test.ts (5 tests) 2199ms
+   ✓ N15 / U2: send-verification-email (1)
+     ✓ unknown, unverified and verified addresses get the same status and body 1512ms
+ ✓ test/integration/n23-cookies.test.ts (3 tests) 827ms
+ ✓ test/integration/n13-csrf.test.ts (12 tests) 460ms
+ ✓ test/integration/n14-fixation.test.ts (3 tests) 423ms
+ ✓ test/integration/n19-logs.test.ts (7 tests) 323ms
+
+ Test Files  8 passed (8)
+      Tests  44 passed (44)
+   Start at  07:04:53
+   Duration  14.65s (tests 81%, import 18%, transform 1%)

@@ -1,0 +1,126 @@
+M2b-2b-1 sabotage runs. Procedure: copy the file(s) to a scratchpad backup, apply ONE change, run the named test file(s), record counts,
+restore with cp, compare byte for byte. The first N11 run under S1 produced no parsable summary and its raw output was not kept (cause
+unknown); S1 was run again and parsed (see the second S1 block). Everything below is the runner log, sanitised.
+
+=== S1: a missing principal becomes a placeholder user (authentication skipped)
+  test/unit/route-pipeline.test.ts: 4 failed / 15 passed (of 19)
+    FAIL test/unit/route-pipeline.test.ts > authentication comes first and fails closed > no principal: org GET is 401 with a fixed body; nothing else runs
+    FAIL test/unit/route-pipeline.test.ts > authentication comes first and fails closed > no principal: org POST is 401 with a fixed body; nothing else runs
+    FAIL test/unit/route-pipeline.test.ts > authentication comes first and fails closed > no principal: self GET is 401 with a fixed body; nothing else runs
+    FAIL test/unit/route-pipeline.test.ts > authentication comes first and fails closed > no principal: self POST is 401 with a fixed body; nothing else runs
+  test/integration/n11-unauthenticated.test.ts: -1 failed / -1 passed (of -1)
+  restored apps/api/src/http/define-route.ts: byte-identical to the backup = True
+=== S2: org id taken from the x-org-id header when present
+  test/unit/route-pipeline.test.ts: 1 failed / 18 passed (of 19)
+    FAIL test/unit/route-pipeline.test.ts > N17 (unit level): the org id comes from the path only (I3) > an x-org-id header and an ?orgId= query are ignored
+  restored apps/api/src/http/define-route.ts: byte-identical to the backup = True
+=== S3: ForbiddenError is caught and the handler runs anyway
+  test/unit/route-pipeline.test.ts: 2 failed / 17 passed (of 19)
+    FAIL test/unit/route-pipeline.test.ts > authorisation precedes validation (spec §4.1 step 5) > denied + invalid body is 403, not 400: the caller learns nothing about the schema
+    FAIL test/unit/route-pipeline.test.ts > domain errors map to fixed responses > ForbiddenError: 403 and the handler does not run
+  restored apps/api/src/http/define-route.ts: byte-identical to the backup = True
+=== S4: request body parsed BEFORE withMember (validation before authorisation)
+  test/unit/route-pipeline.test.ts: 3 failed / 16 passed (of 19)
+    FAIL test/unit/route-pipeline.test.ts > N17 (unit level): the org id comes from the path only (I3) > an orgId in a body is rejected by the strict schema, after authorisation, and never used
+    FAIL test/unit/route-pipeline.test.ts > authorisation precedes validation (spec §4.1 step 5) > allowed + unknown field is 400 invalid_body, the handler does not run, and the body is not echoed
+    FAIL test/unit/route-pipeline.test.ts > authorisation precedes validation (spec §4.1 step 5) > denied + invalid body is 403, not 400: the caller learns nothing about the schema
+  restored apps/api/src/http/define-route.ts: byte-identical to the backup = True
+=== S5: GET-must-declare-a-:read-action rule removed (I5)
+  test/unit/define-route.test.ts: 1 failed / 43 passed (of 44)
+    FAIL test/unit/define-route.test.ts > defineRoute: rejects bad declarations > I5: a GET must declare a :read action (a write action on a GET is refused)
+  restored apps/api/src/http/define-route.ts: byte-identical to the backup = True
+=== S6: non-GET audit rule skipped for self scope (an exception to amendment 4)
+  test/unit/define-route.test.ts: 1 failed / 43 passed (of 44)
+    FAIL test/unit/define-route.test.ts > defineRoute: rejects bad declarations > amendment 4: EVERY non-GET declares an audit action, self scope included (no exceptions)
+  restored apps/api/src/http/define-route.ts: byte-identical to the backup = True
+=== S7: strict-body check removed
+  test/unit/define-route.test.ts: 5 failed / 39 passed (of 44)
+    FAIL test/unit/define-route.test.ts > defineRoute: body schemas must be strict at the top level (amendment 3) > rejects a non-object schema
+    FAIL test/unit/define-route.test.ts > defineRoute: body schemas must be strict at the top level (amendment 3) > rejects an array schema
+    FAIL test/unit/define-route.test.ts > defineRoute: body schemas must be strict at the top level (amendment 3) > rejects z.looseObject
+    FAIL test/unit/define-route.test.ts > defineRoute: body schemas must be strict at the top level (amendment 3) > rejects z.object (strips unknown keys)
+    FAIL test/unit/define-route.test.ts > defineRoute: body schemas must be strict at the top level (amendment 3) > rejects z.object(...).loose()
+  restored apps/api/src/http/define-route.ts: byte-identical to the backup = True
+=== S8: enumerator classifies every non-route layer as infra (untagged layers pass)
+  test/unit/n10-routes.test.ts: 3 failed / 14 passed (of 17)
+    FAIL test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (c) a layer tagged with a name outside the allowlist is reported
+    FAIL test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (c) a nested router is reported, not recursed into
+    FAIL test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (c) an untagged app.use layer is reported
+  restored apps/api/test/support/route-enumerator.ts: byte-identical to the backup = True
+=== S9a: enumerator stops reporting untagged routes (a raw app.get passes)
+  test/unit/n10-routes.test.ts: 3 failed / 14 passed (of 17)
+    FAIL test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (a) a raw app.get on the production app is reported, and so is the order change
+    FAIL test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (a) a raw route on the SAME method and path as a registry route is still untagged and reported
+    FAIL test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > a raw route mounted through the test-only mountRoutes seam is caught too
+  restored apps/api/test/support/route-enumerator.ts: byte-identical to the backup = True
+=== S9b: enumerator stops comparing live routes with the registry
+  test/unit/n10-routes.test.ts: 1 failed / 16 passed (of 17)
+    FAIL test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (a) comparing against a registry that lacks a live route is reported (and vacuity with it)
+  restored apps/api/test/support/route-enumerator.ts: byte-identical to the backup = True
+=== S10: N12 mount and withTenant selectors removed from eslint.config.mjs
+  test/unit/n12-lint.test.ts: 20 failed / 9 passed (of 29)
+    FAIL test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > api.head('/x', h);  (raw route mount)
+    FAIL test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.all('/x', h);  (raw route mount)
+    FAIL test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.delete('/x', h);  (raw route mount)
+    FAIL test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.get('/x', h);  (raw route mount)
+    FAIL test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.patch('/x', h);  (raw route mount)
+    FAIL test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.post('/x', h);  (raw route mount)
+    FAIL test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.put('/x', h);  (raw route mount)
+    FAIL test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.route('/x');  (raw route mount)
+    FAIL test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > app.use('/x', h);  (raw layer mount)
+    FAIL test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > const r = Router();  (Router)
+    FAIL test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > const { withTenant } = db;  (withTenant destructuring)
+    FAIL test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > db.withTenant('x', fn);  (withTenant call)
+    ... and 8 more
+  _probe.ts lint messages under this sabotage: 1
+    11: Apps reach the database only through @driftguard/db (createD
+  restored apps/api/eslint.config.mjs: byte-identical to the backup = True
+=== S11: N12 override written WITHOUT the base boundary selectors (the flat-config trap)
+  test/unit/n12-lint.test.ts: 3 failed / 26 passed (of 29)
+    FAIL test/unit/n12-lint.test.ts > N12: forbidden in apps/api/src (every snippet must produce an N12 message) > the base boundary selectors still apply (the override trap): dynamic import and require of the driver or Better Auth
+    FAIL test/unit/n12-lint.test.ts > N12: the two files that mount may mount, but never reach withTenant > src/app.ts: withTenant and the driver stay forbidden
+    FAIL test/unit/n12-lint.test.ts > N12: the two files that mount may mount, but never reach withTenant > src/http/define-route.ts: withTenant and the driver stay forbidden
+  _probe.ts lint messages under this sabotage: 3
+    1: N12: apps/api reaches tenant data only through withMember an
+    6: N12: routes are mounted only by registerRoutes (src/http/def
+    12: N12: apps/api reaches tenant data only through withMember an
+  restored apps/api/eslint.config.mjs: byte-identical to the backup = True
+=== S12: compose hands routes the full Database (withTenant reachable at runtime)
+  test/unit/n10-routes.test.ts: 1 failed / 16 passed (of 17)
+    FAIL test/unit/n10-routes.test.ts > N10 on the production stack > routes receive a NEW object with exactly withMember and createOrgWithOwner (runtime layer of the withTenant ban)
+  restored apps/api/src/compose.ts: byte-identical to the backup = True
+=== S13a: NotFoundError mapped to 403
+  test/unit/route-pipeline.test.ts: 1 failed / 18 passed (of 19)
+    FAIL test/unit/route-pipeline.test.ts > domain errors map to fixed responses > NotFoundError: 404 with the same body shape and code as an unknown path (T10)
+  restored apps/api/src/http/errors.ts: byte-identical to the backup = True
+=== S13b: ForbiddenError mapped to 404
+  test/unit/route-pipeline.test.ts: 2 failed / 17 passed (of 19)
+    FAIL test/unit/route-pipeline.test.ts > authorisation precedes validation (spec §4.1 step 5) > denied + invalid body is 403, not 400: the caller learns nothing about the schema
+    FAIL test/unit/route-pipeline.test.ts > domain errors map to fixed responses > ForbiddenError: 403 and the handler does not run
+  restored apps/api/src/http/errors.ts: byte-identical to the backup = True
+=== S14: CSRF guard removed from the /api/auth/* mount chain (owner addition 1)
+  test/unit/n10-routes.test.ts: 3 failed / 14 passed (of 17)
+    FAIL test/unit/n10-routes.test.ts > N10 canaries: each failure mode is reachable (the check can fail) > (a) a raw app.get on the production app is reported, and so is the order change
+    FAIL test/unit/n10-routes.test.ts > N10 on the production stack > the CSRF guard runs BEFORE Better Auth: the auth mount chain is allowlist, guard, handler
+    FAIL test/unit/n10-routes.test.ts > N10 on the production stack > the stack is clean: every layer accounted for, in the exact order of spec §5.1
+  test/integration/n13-csrf.test.ts: 7 failed / 5 passed (of 12)
+    FAIL test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > cross-origin Origin: 403 from our guard, and the session survives
+    FAIL test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > no Origin, Sec-Fetch-Site cross-site: 403 from our guard, and the session survives
+    FAIL test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > text/plain: 403 from our guard, and the session survives
+    FAIL test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > urlencoded form: 403 from our guard, and the session survives
+    FAIL test/integration/n13-csrf.test.ts > N13: login CSRF (cookie-less cross-site POST), the §5.2 amendment > cross-site cookie-less send-verification-email and sign-out are refused too (Better Auth alone does not check them: Step 0)
+    FAIL test/integration/n13-csrf.test.ts > N13: login CSRF (cookie-less cross-site POST), the §5.2 amendment > cross-site sign-in with no Cookie header is refused 403 by our guard; no session is created
+    FAIL test/integration/n13-csrf.test.ts > N13: login CSRF (cookie-less cross-site POST), the §5.2 amendment > no Origin, no Fetch Metadata (header-less client): refused, no session
+  restored apps/api/src/app.ts: byte-identical to the backup = True
+=== done
+=== S1: a missing principal becomes a placeholder user (authentication skipped)
+  test/unit/route-pipeline.test.ts: 4 failed / 15 passed (of 19)
+    FAIL test/unit/route-pipeline.test.ts > authentication comes first and fails closed > no principal: org GET is 401 with a fixed body; nothing else runs
+    FAIL test/unit/route-pipeline.test.ts > authentication comes first and fails closed > no principal: org POST is 401 with a fixed body; nothing else runs
+    FAIL test/unit/route-pipeline.test.ts > authentication comes first and fails closed > no principal: self GET is 401 with a fixed body; nothing else runs
+    FAIL test/unit/route-pipeline.test.ts > authentication comes first and fails closed > no principal: self POST is 401 with a fixed body; nothing else runs
+  test/integration/n11-unauthenticated.test.ts: 2 failed / 3 passed (of 5)
+    FAIL test/integration/n11-unauthenticated.test.ts > N11: every enumerated route requires authentication > a forged session cookie: 401
+    FAIL test/integration/n11-unauthenticated.test.ts > N11: every enumerated route requires authentication > no cookie: 401 unauthenticated, with a fixed body
+  restored apps/api/src/http/define-route.ts: byte-identical to the backup = True
+=== done
