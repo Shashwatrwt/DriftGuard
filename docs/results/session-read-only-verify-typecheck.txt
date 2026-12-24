@@ -1,0 +1,28 @@
+$ turbo run typecheck
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/api, @driftguard/auth, @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/stats, @driftguard/tsconfig
+   • Running typecheck in 7 packages
+   • Remote caching disabled
+
+@driftguard/core:typecheck: cache hit, replaying logs a5587063f416e61a
+@driftguard/core:build: cache hit, replaying logs 9539a93473ccb882
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/core:typecheck: $ tsc --noEmit
+@driftguard/stats:typecheck: cache hit, replaying logs 4074d3da2134ea1d
+@driftguard/db:build: cache hit, replaying logs 8d7b289c23fbabcb
+@driftguard/db:typecheck: cache miss, executing d5e07f7a0bf7b4e1
+@driftguard/db:build: $ tsc -p tsconfig.build.json
+@driftguard/stats:typecheck: $ tsc --noEmit
+@driftguard/auth:typecheck: cache miss, executing 8eb77fd6b2ecddb8
+@driftguard/auth:build: cache hit, replaying logs 1bf95677ccf07fdd
+@driftguard/auth:build: $ tsc -p tsconfig.build.json
+@driftguard/api:typecheck: cache miss, executing 89ac8c9f60dc8c6d
+@driftguard/db:typecheck: $ tsc --noEmit
+@driftguard/api:typecheck: $ tsc --noEmit
+@driftguard/auth:typecheck: $ tsc --noEmit
+
+ Tasks:    8 successful, 8 total
+Cached:    5 cached, 8 total
+  Time:    9.68s 
+
