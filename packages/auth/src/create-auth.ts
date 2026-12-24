@@ -17,7 +17,11 @@ export interface AuthInstance {
   readonly auth: Auth;
   /** Node `(req, res)` handler for `app.all('/api/auth/*splat', handler)`, mounted before `express.json()`. */
   readonly handler: ReturnType<typeof toNodeHandler>;
-  /** Identity only (spec §4.1 step 1): no role, no org. `null` when the cookie names no live session. */
+  /**
+   * Identity only (spec §4.1 step 1): no role, no org. `null` when the cookie names no live session.
+   * Read-only on a live session: it never slides the expiry (I5). One exception, Better Auth's own clean-up:
+   * a cookie whose session has already expired deletes that dead row.
+   */
   resolvePrincipal(headers: IncomingHttpHeaders): Promise<Principal | null>;
   /** Ends the auth pool. */
   close(): Promise<void>;
@@ -52,7 +56,12 @@ export function createAuth(config: AuthConfig): AuthInstance {
     auth,
     handler: toNodeHandler(auth),
     async resolvePrincipal(headers) {
-      const session = await auth.api.getSession({ headers: fromNodeHeaders(headers) });
+      // I5 (ADR 0017 item 19): our routes never slide the session. The per-call flag, not the global
+      // `session.disableSessionRefresh`, so Better Auth's own GET /api/auth/get-session still slides.
+      const session = await auth.api.getSession({
+        headers: fromNodeHeaders(headers),
+        query: { disableRefresh: true },
+      });
       if (session === null) return null;
       return {
         kind: 'user',
