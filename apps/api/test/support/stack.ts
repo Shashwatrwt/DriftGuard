@@ -1,13 +1,15 @@
 import { randomBytes } from 'node:crypto';
 
 import { createAuth } from '@driftguard/auth';
+import { createDatabase } from '@driftguard/db';
 import type { Express } from 'express';
 
 import { createApp } from '../../src/app.js';
-import { buildServices } from '../../src/compose.js';
+import { buildServices, toApiDatabase } from '../../src/compose.js';
 import { MemorySink } from '../../src/email/memory-sink.js';
 import { createLogger } from '../../src/logging/logger.js';
 import type { Logger } from '../../src/logging/logger.js';
+import { ROUTES } from '../../src/routes/index.js';
 import { createTestDatabase } from '../../../../packages/db/test/harness/test-db.js';
 import type { TestDb } from '../../../../packages/db/test/harness/test-db.js';
 import { countAllRows } from '../../../../packages/db/test/harness/owner-read.js';
@@ -28,6 +30,8 @@ export interface StackOptions {
 
 export interface Stack {
   readonly db: TestDb;
+  /** The Express app under test (N10 walks its router stack). */
+  readonly app: Express;
   readonly server: TestServer;
   readonly mail: MemorySink;
   readonly logs: LogCapture;
@@ -54,6 +58,7 @@ export async function openStack(options: StackOptions = {}): Promise<Stack> {
   const origin = production ? 'https://app.example.test' : 'http://localhost:3000';
   const config = testConfig({
     databaseAuthUrl: db.authUrl,
+    databaseUrl: db.appUrl,
     production,
     nodeEnv: production ? 'production' : 'test',
     baseURL: origin,
@@ -79,13 +84,19 @@ export async function openStack(options: StackOptions = {}): Promise<Stack> {
         logger[level](message);
       },
     });
+    const database = createDatabase(config.databaseUrl);
     app = createApp({
       auth,
+      db: toApiDatabase(database),
+      routes: ROUTES,
       logger,
       config,
       ...(options.mountRoutes === undefined ? {} : { mountRoutes: options.mountRoutes }),
     });
-    close = () => auth.close();
+    close = async () => {
+      await auth.close();
+      await database.close();
+    };
   } else {
     const services = buildServices(config, {
       emailSink: mail,
@@ -100,6 +111,7 @@ export async function openStack(options: StackOptions = {}): Promise<Stack> {
 
   return {
     db,
+    app,
     server,
     mail,
     logs,

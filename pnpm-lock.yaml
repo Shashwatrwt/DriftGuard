@@ -266,6 +266,12 @@ importers:
       '@driftguard/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@driftguard/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@driftguard/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       express:
         specifier: 5.3.0
         version: 5.3.0
