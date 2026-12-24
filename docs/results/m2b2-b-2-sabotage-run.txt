@@ -1,0 +1,1084 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32777 start attempts=1 readiness retries=0; t+ms start=3546 ready=3575 roles=3647 bootstrap=3700 migrate=3948
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 1 failed) 1650ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × oracle-denied: exactly 403, with an invalid body and with a valid one 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > oracle-denied: exactly 403, with an invalid body and with a valid one
+AssertionError: PATCH /api/orgs/:orgId/probe-projects/:projectId as member of A: expected 400 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 400
+
+ ❯ test/integration/n03-matrix-http.test.ts:77:35
+     75|     for (const c of denied) {
+     76|       const res = await perform(stack, c.request, c.actor);
+     77|       expect(res.status, c.label).toBe(403);
+       |                                   ^
+     78|       if (c.validRequest !== undefined) {
+     79|         const valid = await perform(stack, c.validRequest, c.actor);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  05:32:39
+   Duration  6.99s (tests 69%, import 24%, transform 7%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32788 start attempts=1 readiness retries=0; t+ms start=3530 ready=3558 roles=3609 bootstrap=3657 migrate=3915
+ ❯ test/integration/n15-org-probing.test.ts (4 tests | 4 skipped) 1089ms
+ ❯ test/integration/n01-cross-tenant.test.ts (7 tests | 1 failed) 2006ms
+   ❯ N01: org A and org B cannot see each other (6)
+     × foreign-org: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 23ms
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 5 skipped) 1059ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts [ test/integration/n03-matrix-http.test.ts ]
+Error: not permitted: project:create
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ buildOrg test/support/actors.ts:82:21
+     80|       }
+     81|     }
+     82|     const project = await database.withMember(
+       |                     ^
+     83|       { userId: byRole.owner.userId, orgId, action: 'project:create' },
+     84|       async (repos) => {
+ ❯ openActors test/support/actors.ts:96:20
+ ❯ test/integration/n03-matrix-http.test.ts:36:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts [ test/integration/n03-matrix-http.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ test/integration/n03-matrix-http.test.ts:40:16
+     38| });
+     39| afterAll(async () => {
+     40|   await actors.close();
+       |                ^
+     41|   await stack.close();
+     42| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/integration/n15-org-probing.test.ts [ test/integration/n15-org-probing.test.ts ]
+Error: not permitted: project:create
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ buildOrg test/support/actors.ts:82:21
+     80|       }
+     81|     }
+     82|     const project = await database.withMember(
+       |                     ^
+     83|       { userId: byRole.owner.userId, orgId, action: 'project:create' },
+     84|       async (repos) => {
+ ❯ openActors test/support/actors.ts:96:20
+ ❯ test/integration/n15-org-probing.test.ts:27:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/integration/n15-org-probing.test.ts [ test/integration/n15-org-probing.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ test/integration/n15-org-probing.test.ts:30:16
+     28| });
+     29| afterAll(async () => {
+     30|   await actors.close();
+       |                ^
+     31|   await stack.close();
+     32| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > foreign-org: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id)
+AssertionError: GET /api/orgs/:orgId [foreign-org] owner of A: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ test/integration/n01-cross-tenant.test.ts:109:37
+    107|         const res = await perform(stack, c.request, c.actor);
+    108|         const nowhere = await perform(stack, c.baseline, c.actor);
+    109|         expect(res.status, c.label).toBe(404);
+       |                                     ^
+    110|         expect(nowhere.status, `${c.label} (baseline)`).toBe(404);
+    111|         const body = parseJson(res) as { error: { code: string } };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  1 failed | 6 passed | 9 skipped (16)
+   Start at  05:35:19
+   Duration  10.99s (tests 68%, import 29%, transform 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32790 start attempts=1 readiness retries=0; t+ms start=3536 ready=3565 roles=3618 bootstrap=3671 migrate=3921
+ ❯ test/integration/n15-org-probing.test.ts (4 tests | 4 skipped) 1100ms
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 1 failed) 1622ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × oracle-denied: exactly 403, with an invalid body and with a valid one 31ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n15-org-probing.test.ts [ test/integration/n15-org-probing.test.ts ]
+Error: not permitted: project:create
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ buildOrg test/support/actors.ts:82:21
+     80|       }
+     81|     }
+     82|     const project = await database.withMember(
+       |                     ^
+     83|       { userId: byRole.owner.userId, orgId, action: 'project:create' },
+     84|       async (repos) => {
+ ❯ openActors test/support/actors.ts:96:20
+ ❯ test/integration/n15-org-probing.test.ts:27:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/integration/n15-org-probing.test.ts [ test/integration/n15-org-probing.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'close')
+ ❯ test/integration/n15-org-probing.test.ts:30:16
+     28| });
+     29| afterAll(async () => {
+     30|   await actors.close();
+       |                ^
+     31|   await stack.close();
+     32| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > oracle-denied: exactly 403, with an invalid body and with a valid one
+AssertionError: PATCH /api/orgs/:orgId/probe-projects/:projectId as member of A: expected 400 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 400
+
+ ❯ test/integration/n03-matrix-http.test.ts:77:35
+     75|     for (const c of denied) {
+     76|       const res = await perform(stack, c.request, c.actor);
+     77|       expect(res.status, c.label).toBe(403);
+       |                                   ^
+     78|       if (c.validRequest !== undefined) {
+     79|         const valid = await perform(stack, c.validRequest, c.actor);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  1 failed | 4 passed | 4 skipped (9)
+   Start at  05:35:47
+   Duration  8.71s (tests 68%, import 29%, transform 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32779 start attempts=1 readiness retries=0; t+ms start=4610 ready=4653 roles=4715 bootstrap=4766 migrate=5057
+ ❯ test/integration/n17-path-only-org.test.ts (4 tests | 2 failed) 1662ms
+   ❯ N17 over HTTP: the org id is taken from the path only (4)
+     × own org in the path, the OTHER org named in a header or query: the response is the one without it 36ms
+     × a foreign org in the path, the user's OWN org named in a header or query: still 404 (a header cannot grant access) 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n17-path-only-org.test.ts > N17 over HTTP: the org id is taken from the path only > own org in the path, the OTHER org named in a header or query: the response is the one without it
+AssertionError: GET /api/orgs/:orgId [own] owner of A + header x-org-id: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ test/integration/n17-path-only-org.test.ts:92:54
+     90|         const request = v.query === undefined ? c.request : withQuery(…
+     91|         const res = await perform(stack, request, c.actor, v.headers);
+     92|         expect(res.status, `${c.label} + ${v.name}`).toBe(baseline.sta…
+       |                                                      ^
+     93|         expect(sameResponse(res, baseline).differences, `${c.label} + …
+     94|         if (c.def.path === '/api/orgs/:orgId') {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/n17-path-only-org.test.ts > N17 over HTTP: the org id is taken from the path only > a foreign org in the path, the user's OWN org named in a header or query: still 404 (a header cannot grant access)
+AssertionError: GET /api/orgs/:orgId [foreign-org] owner of A + header x-org-id: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ test/integration/n17-path-only-org.test.ts:119:54
+    117|         const request = v.query === undefined ? c.request : withQuery(…
+    118|         const res = await perform(stack, request, c.actor, v.headers);
+    119|         expect(res.status, `${c.label} + ${v.name}`).toBe(404);
+       |                                                      ^
+    120|         expect(sameResponse(res, nowhere).differences, `${c.label} + $…
+    121|         sent += 1;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  05:33:15
+   Duration  8.29s (tests 67%, import 26%, transform 7%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32780 start attempts=1 readiness retries=0; t+ms start=3842 ready=3872 roles=3933 bootstrap=3997 migrate=4250
+ ❯ test/integration/n17-path-only-org.test.ts (4 tests | 2 failed) 2444ms
+   ❯ N17 over HTTP: the org id is taken from the path only (4)
+     × own org in the path, the OTHER org named in a header or query: the response is the one without it 205ms
+     × a foreign org in the path, the user's OWN org named in a header or query: still 404 (a header cannot grant access) 164ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n17-path-only-org.test.ts > N17 over HTTP: the org id is taken from the path only > own org in the path, the OTHER org named in a header or query: the response is the one without it
+AssertionError: GET /api/orgs/:orgId [own] owner of A + query orgId: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ test/integration/n17-path-only-org.test.ts:92:54
+     90|         const request = v.query === undefined ? c.request : withQuery(…
+     91|         const res = await perform(stack, request, c.actor, v.headers);
+     92|         expect(res.status, `${c.label} + ${v.name}`).toBe(baseline.sta…
+       |                                                      ^
+     93|         expect(sameResponse(res, baseline).differences, `${c.label} + …
+     94|         if (c.def.path === '/api/orgs/:orgId') {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/n17-path-only-org.test.ts > N17 over HTTP: the org id is taken from the path only > a foreign org in the path, the user's OWN org named in a header or query: still 404 (a header cannot grant access)
+AssertionError: GET /api/orgs/:orgId [foreign-org] owner of A + query orgId: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ test/integration/n17-path-only-org.test.ts:119:54
+    117|         const request = v.query === undefined ? c.request : withQuery(…
+    118|         const res = await perform(stack, request, c.actor, v.headers);
+    119|         expect(res.status, `${c.label} + ${v.name}`).toBe(404);
+       |                                                      ^
+    120|         expect(sameResponse(res, nowhere).differences, `${c.label} + $…
+    121|         sent += 1;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  05:33:29
+   Duration  8.30s (tests 75%, import 20%, transform 5%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32792 start attempts=1 readiness retries=0; t+ms start=4097 ready=4124 roles=4175 bootstrap=4223 migrate=4471
+ ❯ test/integration/n15-org-probing.test.ts (4 tests | 2 failed) 1375ms
+   ❯ N15 / P-B5: unknown org versus non-member org (4)
+     × for every org A role: org B, a fresh unknown id, a malformed id and an unknown sub-path answer identically 40ms
+     × the same holds for every generated org route, child routes included (org B ids versus ids that exist nowhere) 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n15-org-probing.test.ts > N15 / P-B5: unknown org versus non-member org > for every org A role: org B, a fresh unknown id, a malformed id and an unknown sub-path answer identically
+AssertionError: owner: expected 403 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 403
+
+ ❯ test/integration/n15-org-probing.test.ts:46:38
+     44|       const malformed = await get('/api/orgs/not-a-uuid', actor);
+     45|       const unknownPath = await get(`/api/orgs/${freshId()}/nothing`, …
+     46|       expect(nonMember.status, role).toBe(404);
+       |                                      ^
+     47|       for (const [name, other] of [
+     48|         ['unknown id', unknown],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/n15-org-probing.test.ts > N15 / P-B5: unknown org versus non-member org > the same holds for every generated org route, child routes included (org B ids versus ids that exist nowhere)
+AssertionError: GET /api/orgs/:orgId [foreign-org] owner of A: expected 403 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 403
+
+ ❯ test/integration/n15-org-probing.test.ts:83:41
+     81|       const nonMember = await perform(stack, c.request, c.actor);
+     82|       const unknown = await perform(stack, c.baseline, c.actor);
+     83|       expect(nonMember.status, c.label).toBe(404);
+       |                                         ^
+     84|       expect(sameResponse(nonMember, unknown).differences, c.label).to…
+     85|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  05:36:13
+   Duration  7.39s (tests 63%, import 30%, transform 7%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32794 start attempts=1 readiness retries=0; t+ms start=3505 ready=3538 roles=3620 bootstrap=3667 migrate=3919
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  05:36:33
+   Duration  7.54s (tests 74%, import 22%, transform 4%)
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32796 start attempts=1 readiness retries=0; t+ms start=3544 ready=3571 roles=3625 bootstrap=3677 migrate=3922
+ ❯ test/integration/n01-cross-tenant.test.ts (7 tests | 1 failed) 1947ms
+   ❯ N01: org A and org B cannot see each other (6)
+     × mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id)
+AssertionError: GET /api/orgs/:orgId/probe-projects/:projectId [mixed-id] owner of A: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ test/integration/n01-cross-tenant.test.ts:109:37
+    107|         const res = await perform(stack, c.request, c.actor);
+    108|         const nowhere = await perform(stack, c.baseline, c.actor);
+    109|         expect(res.status, c.label).toBe(404);
+       |                                     ^
+    110|         expect(nowhere.status, `${c.label} (baseline)`).toBe(404);
+    111|         const body = parseJson(res) as { error: { code: string } };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  05:36:53
+   Duration  7.38s (tests 71%, import 23%, transform 6%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32782 start attempts=1 readiness retries=0; t+ms start=3896 ready=3927 roles=3983 bootstrap=4045 migrate=4293
+ ❯ test/integration/n17-path-only-org.test.ts (4 tests | 1 failed) 1338ms
+   ❯ N17 over HTTP: the org id is taken from the path only (4)
+     × vacuity: there are own-org cases and foreign-org cases to vary 8ms
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 4 failed) 1333ms
+   ❯ N03 over HTTP: totality and vacuity (2)
+     × every route has cases for every role in both orgs, and every action has an oracle row 5ms
+     × both branches exist: at least one denied and one allowed case, and a denied case on a write verb 1ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × oracle-denied: exactly 403, with an invalid body and with a valid one 1ms
+     × oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200) 1ms
+ ❯ test/integration/n01-cross-tenant.test.ts (7 tests | 6 failed) 1460ms
+   ❯ N01: the generator is not vacuous (1)
+     × produces cases of every kind for every org route, in both directions 5ms
+   ❯ N01: org A and org B cannot see each other (6)
+     × control: a member reads their OWN org and own child (so the 404s below are about the foreign ids) 1ms
+     × no session: 401 on every org route 1ms
+     × foreign-org: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 1ms
+     × malformed-org: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 1ms
+     × mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 1ms
+ ❯ test/integration/path-variants.test.ts (10 tests | 7 failed) 1460ms
+   ❯ path variants: the same guarantees as the canonical path (10)
+     × vacuity: there are cases of each kind to vary, and self routes too 5ms
+     ❯ trailing slash (4)
+       × no session: 401 on every route, org and self 1ms
+       × foreign org: the same 404 as an org that exists nowhere 1ms
+       × own org: served (200), and the org route still names the path org 1ms
+     ❯ upper-case path (4)
+       × no session: 401 on every route, org and self 0ms
+       × foreign org: the same 404 as an org that exists nowhere 0ms
+       × own org: served (200), and the org route still names the path org 0ms
+ ❯ test/integration/n15-org-probing.test.ts (4 tests | 1 failed) 1511ms
+   ❯ N15 / P-B5: unknown org versus non-member org (4)
+     × the same holds for every generated org route, child routes included (org B ids versus ids that exist nowhere) 9ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: the generator is not vacuous > produces cases of every kind for every org route, in both directions
+AssertionError: the generator produced no case: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n01-cross-tenant.test.ts:41:60
+     39| describe('N01: the generator is not vacuous', () => {
+     40|   it('produces cases of every kind for every org route, in both direct…
+     41|     expect(cases.length, 'the generator produced no case').toBeGreater…
+       |                                                            ^
+     42|     const orgRoutes = TABLE.filter((def) => def.scope === 'org');
+     43|     expect(orgRoutes.length).toBeGreaterThanOrEqual(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > control: a member reads their OWN org and own child (so the 404s below are about the foreign ids)
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n01-cross-tenant.test.ts:82:24
+     80|   it('control: a member reads their OWN org and own child (so the 404s…
+     81|     const own = ofKind('own');
+     82|     expect(own.length).toBeGreaterThanOrEqual(1);
+       |                        ^
+     83|     for (const c of own) {
+     84|       const res = await perform(stack, c.request, c.actor);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > no session: 401 on every org route
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n01-cross-tenant.test.ts:91:25
+     89|   it('no session: 401 on every org route', async () => {
+     90|     const list = ofKind('unauthenticated');
+     91|     expect(list.length).toBeGreaterThanOrEqual(1);
+       |                         ^
+     92|     for (const c of list) {
+     93|       const res = await perform(stack, c.request, c.actor);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > foreign-org: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id)
+AssertionError: no foreign-org case: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n01-cross-tenant.test.ts:103:46
+    101|     it(`${kind}: 404, byte-identical to the 404 for an id that exists …
+    102|       const list = ofKind(kind);
+    103|       expect(list.length, `no ${kind} case`).toBeGreaterThanOrEqual(1);
+       |                                              ^
+    104|       for (const c of list) {
+    105|         expect(c.baseline, c.label).toBeDefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > malformed-org: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id)
+AssertionError: no malformed-org case: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n01-cross-tenant.test.ts:103:46
+    101|     it(`${kind}: 404, byte-identical to the 404 for an id that exists …
+    102|       const list = ofKind(kind);
+    103|       expect(list.length, `no ${kind} case`).toBeGreaterThanOrEqual(1);
+       |                                              ^
+    104|       for (const c of list) {
+    105|         expect(c.baseline, c.label).toBeDefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id)
+AssertionError: no mixed-id case: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n01-cross-tenant.test.ts:103:46
+    101|     it(`${kind}: 404, byte-identical to the 404 for an id that exists …
+    102|       const list = ofKind(kind);
+    103|       expect(list.length, `no ${kind} case`).toBeGreaterThanOrEqual(1);
+       |                                              ^
+    104|       for (const c of list) {
+    105|         expect(c.baseline, c.label).toBeDefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: totality and vacuity > every route has cases for every role in both orgs, and every action has an oracle row
+AssertionError: the generator produced no case: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n03-matrix-http.test.ts:48:60
+     46| describe('N03 over HTTP: totality and vacuity', () => {
+     47|   it('every route has cases for every role in both orgs, and every act…
+     48|     expect(cases.length, 'the generator produced no case').toBeGreater…
+       |                                                            ^
+     49|     for (const def of TABLE) {
+     50|       expect(Object.hasOwn(ORACLE, def.action), `no oracle row for ${d…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: totality and vacuity > both branches exist: at least one denied and one allowed case, and a denied case on a write verb
+AssertionError: no denied case: N03 would be vacuous: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n03-matrix-http.test.ts:60:7
+     58|       cases.filter((c) => !allowed(c)).length,
+     59|       'no denied case: N03 would be vacuous',
+     60|     ).toBeGreaterThanOrEqual(1);
+       |       ^
+     61|     expect(cases.filter(allowed).length).toBeGreaterThanOrEqual(1);
+     62|     expect(cases.some((c) => !allowed(c) && c.def.method !== 'GET')).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > oracle-denied: exactly 403, with an invalid body and with a valid one
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n03-matrix-http.test.ts:74:27
+     72|   it('oracle-denied: exactly 403, with an invalid body and with a vali…
+     73|     const denied = cases.filter((c) => !allowed(c));
+     74|     expect(denied.length).toBeGreaterThanOrEqual(1);
+       |                           ^
+     75|     for (const c of denied) {
+     76|       const res = await perform(stack, c.request, c.actor);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200)
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n03-matrix-http.test.ts:87:23
+     85|   it('oracle-allowed: never 401, 403 or 404 (invalid body on a write: …
+     86|     const ok = cases.filter(allowed);
+     87|     expect(ok.length).toBeGreaterThanOrEqual(1);
+       |                       ^
+     88|     let writes = 0;
+     89|     for (const c of ok) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  test/integration/n15-org-probing.test.ts > N15 / P-B5: unknown org versus non-member org > the same holds for every generated org route, child routes included (org B ids versus ids that exist nowhere)
+AssertionError: the generator produced no foreign-org case: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n15-org-probing.test.ts:77:71
+     75|   it('the same holds for every generated org route, child routes inclu…
+     76|     const list = tenantCases(TABLE, actors).filter((c) => c.kind === '…
+     77|     expect(list.length, 'the generator produced no foreign-org case').…
+       |                                                                       ^
+     78|     for (const c of list) {
+     79|       expect(c.baseline, c.label).toBeDefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  test/integration/n17-path-only-org.test.ts > N17 over HTTP: the org id is taken from the path only > vacuity: there are own-org cases and foreign-org cases to vary
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n17-path-only-org.test.ts:72:58
+     70|
+     71|   it('vacuity: there are own-org cases and foreign-org cases to vary',…
+     72|     expect(cases.filter((c) => c.kind === 'own').length).toBeGreaterTh…
+       |                                                          ^
+     73|     expect(cases.filter((c) => c.kind === 'foreign-org').length).toBeG…
+     74|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > vacuity: there are cases of each kind to vary, and self routes too
+AssertionError: unauthenticated: expected 0 to be greater than or equal to 1
+ ❯ test/integration/path-variants.test.ts:66:65
+     64|   it('vacuity: there are cases of each kind to vary, and self routes t…
+     65|     for (const kind of ['unauthenticated', 'foreign-org', 'own'] as co…
+     66|       expect(cases.filter((c) => c.kind === kind).length, kind).toBeGr…
+       |                                                                 ^
+     67|     }
+     68|     expect(TABLE.filter((def) => def.scope === 'self').length).toBeGre…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > trailing slash > no session: 401 on every route, org and self
+ FAIL  test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > upper-case path > no session: 401 on every route, org and self
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ test/integration/path-variants.test.ts:77:31
+     75|         const unauth = cases.filter((c) => c.kind === 'unauthenticated…
+     76|         const selfRoutes = TABLE.filter((def) => def.scope === 'self');
+     77|         expect(unauth.length).toBeGreaterThanOrEqual(1);
+       |                               ^
+     78|         for (const c of unauth) {
+     79|           const res = await perform(stack, vary(c.request, variant.app…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > trailing slash > foreign org: the same 404 as an org that exists nowhere
+ FAIL  test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > upper-case path > foreign org: the same 404 as an org that exists nowhere
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ test/integration/path-variants.test.ts:104:29
+    102|       it('foreign org: the same 404 as an org that exists nowhere', as…
+    103|         const list = cases.filter((c) => c.kind === 'foreign-org');
+    104|         expect(list.length).toBeGreaterThanOrEqual(1);
+       |                             ^
+    105|         for (const c of list) {
+    106|           expect(c.baseline, c.label).toBeDefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > trailing slash > own org: served (200), and the org route still names the path org
+ FAIL  test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > upper-case path > own org: served (200), and the org route still names the path org
+AssertionError: expected 0 to be greater than or equal to 1
+ ❯ test/integration/path-variants.test.ts:122:29
+    120|       it('own org: served (200), and the org route still names the pat…
+    121|         const list = cases.filter((c) => c.kind === 'own');
+    122|         expect(list.length).toBeGreaterThanOrEqual(1);
+       |                             ^
+    123|         for (const c of list) {
+    124|           const res = await perform(stack, vary(c.request, variant.app…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  19 failed | 11 passed (30)
+   Start at  05:33:52
+   Duration  15.85s (tests 69%, import 30%, transform 2%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/n10-routes.test.ts (21 tests | 3 failed) 408ms
+   ❯ N10: test-only probe routes never reach production (4)
+     × the production stack has none of them: not in ROUTES (by identity), not live, no probe path, report clean 9ms
+     × canary: mounted through the raw test seam, every probe route is reported by the enumerator 3ms
+     × no file under apps/api/src mentions the probe routes or imports from test/ 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10: test-only probe routes never reach production > the production stack has none of them: not in ROUTES (by identity), not live, no probe path, report clean
+AssertionError: GET /api/orgs/:orgId/probe-projects/:projectId is in ROUTES: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/n10-routes.test.ts:219:84
+    217|     expect(report.problems).toEqual([]);
+    218|     for (const probe of PROBE_ROUTES) {
+    219|       expect(ROUTES.includes(probe), `${probe.method} ${probe.path} is…
+       |                                                                                    ^
+    220|       expect(
+    221|         report.routes.some((route) => route.def === probe),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10: test-only probe routes never reach production > canary: mounted through the raw test seam, every probe route is reported by the enumerator
+AssertionError: GET /api/orgs/:orgId/probe-projects/:projectId was not reported: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/n10-routes.test.ts:253:9
+    251|         ),
+    252|         `${probe.method} ${probe.path} was not reported`,
+    253|       ).toBe(true);
+       |         ^
+    254|     }
+    255|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/unit/n10-routes.test.ts > N10: test-only probe routes never reach production > no file under apps/api/src mentions the probe routes or imports from test/
+AssertionError: <repo>/apps/api/src/routes/index.ts: expected 'import { buildRouteTable } from \'../…' not to match /probe-routes|probe-projects|PROBE_ROU…/
+
+- Expected:
+/probe-routes|probe-projects|PROBE_ROUTES/
+
++ Received:
+"import { buildRouteTable } from '../http/define-route.js';
+import { me } from './me.js';
+import { orgRead } from './org.js';
+import { PROBE_ROUTES } from '../../test/support/probe-routes.js';
+
+/**
+ * Every route of ours. A route that is not listed here is not mounted (`registerRoutes` takes only this table), and a
+ * live route that is not listed fails N10. 2b-3 adds `POST /api/orgs`. Test-only probe routes are NOT listed here:
+ * they live under `test/support` and are mounted through the raw test seam only (N10 proves production has none).
+ */
+export const ROUTES = buildRouteTable([me, orgRead, ...PROBE_ROUTES]);
+"
+
+ ❯ test/unit/n10-routes.test.ts:267:30
+    265|     for (const file of sources) {
+    266|       const text = readFileSync(file, 'utf8');
+    267|       expect(text, file).not.toMatch(/probe-routes|probe-projects|PROB…
+       |                              ^
+    268|       expect(text, file).not.toMatch(/from\s+['"][^'"]*\/test\//);
+    269|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 18 passed (21)
+   Start at  05:24:49
+   Duration  1.32s (import 50%, tests 35%, transform 14%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/org-route.test.ts (3 tests | 1 failed) 50ms
+   ❯ GET /api/orgs/:orgId (3)
+     × answers { org: { id, slug, name, createdAt }, role } and nothing else, with the role from the membership 34ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/org-route.test.ts > GET /api/orgs/:orgId > answers { org: { id, slug, name, createdAt }, role } and nothing else, with the role from the membership
+AssertionError: expected { org: { …(4) }, role: 'owner' } to deeply equal { org: { …(4) }, role: 'admin' }
+
+- Expected
++ Received
+
+@@ -3,7 +3,7 @@
+      "createdAt": "2026-12-24T00:00:00.000Z",
+      "id": "0190aaaa-0000-7000-8000-000000000001",
+      "name": "Acme",
+      "slug": "acme",
+    },
+-   "role": "admin",
++   "role": "owner",
+  }
+
+ ❯ test/unit/org-route.test.ts:75:18
+     73|     expect(Object.keys(body).sort()).toEqual(['org', 'role']);
+     74|     expect(Object.keys(body.org).sort()).toEqual(['createdAt', 'id', '…
+     75|     expect(body).toEqual({
+       |                  ^
+     76|       org: { id: ORG_ID, slug: 'acme', name: 'Acme', createdAt: create…
+     77|       role: 'admin',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  05:26:24
+   Duration  962ms (import 74%, transform 19%, tests 6%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32786 start attempts=1 readiness retries=0; t+ms start=4720 ready=4754 roles=4813 bootstrap=4868 migrate=5160
+ ❯ test/integration/n17-path-only-org.test.ts (4 tests | 1 failed) 2973ms
+   ❯ N17 over HTTP: the org id is taken from the path only (4)
+     × own org in the path, the OTHER org named in a header or query: the response is the one without it 116ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n17-path-only-org.test.ts > N17 over HTTP: the org id is taken from the path only > own org in the path, the OTHER org named in a header or query: the response is the one without it
+AssertionError: GET /api/orgs/:orgId [own] admin of A: expected 'owner' to be 'admin' // Object.is equality
+
+Expected: "admin"
+Received: "owner"
+
+ ❯ test/integration/n17-path-only-org.test.ts:87:36
+     85|         const body = parseJson(baseline) as { org: { id: string }; rol…
+     86|         expect(body.org.id, c.label).toBe(home);
+     87|         expect(body.role, c.label).toBe(c.actor?.role);
+       |                                    ^
+     88|       }
+     89|       for (const v of variants(home, other)) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 15 passed (16)
+   Start at  05:34:44
+   Duration  16.29s (tests 77%, import 21%, transform 2%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32798 start attempts=1 readiness retries=0; t+ms start=3730 ready=3756 roles=3810 bootstrap=3864 migrate=4116
+ ❯ test/integration/n01-cross-tenant.test.ts (7 tests | 1 failed) 2061ms
+   ❯ N01: org A and org B cannot see each other (6)
+     × control: a member reads their OWN org and own child (so the 404s below are about the foreign ids) 37ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > control: a member reads their OWN org and own child (so the 404s below are about the foreign ids)
+AssertionError: GET /api/orgs/:orgId [own] admin of A: expected 'owner' to be 'admin' // Object.is equality
+
+Expected: "admin"
+Received: "owner"
+
+ ❯ test/integration/n01-cross-tenant.test.ts:90:36
+     88|         const body = parseJson(res) as { org: { id: string }; role: st…
+     89|         expect(body.org.id, c.label).toBe(actors[c.home].orgId);
+     90|         expect(body.role, c.label).toBe(c.actor?.role);
+       |                                    ^
+     91|       }
+     92|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  05:37:19
+   Duration  7.70s (tests 72%, import 23%, transform 6%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32784 start attempts=1 readiness retries=0; t+ms start=4055 ready=4087 roles=4140 bootstrap=4190 migrate=4439
+ ❯ test/integration/n01-cross-tenant.test.ts (7 tests | 1 failed) 2730ms
+   ❯ N01: org A and org B cannot see each other (6)
+     × mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 178ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id)
+AssertionError: PATCH /api/orgs/:orgId/probe-projects/:projectId [mixed-id] owner of A: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ test/integration/n01-cross-tenant.test.ts:109:37
+    107|         const res = await perform(stack, c.request, c.actor);
+    108|         const nowhere = await perform(stack, c.baseline, c.actor);
+    109|         expect(res.status, c.label).toBe(404);
+       |                                     ^
+    110|         expect(nowhere.status, `${c.label} (baseline)`).toBe(404);
+    111|         const body = parseJson(res) as { error: { code: string } };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  05:34:22
+   Duration  8.79s (tests 77%, import 19%, transform 4%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+
+===== S10 (test-only PATCH probe performs an UPDATE on projects): N01 + N03 =====
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32815 start attempts=1 readiness retries=0; t+ms start=5054 ready=5082 roles=5135 bootstrap=5183 migrate=5434
+ ❯ test/integration/n01-cross-tenant.test.ts (7 tests | 1 failed) 2216ms
+   ❯ N01: org A and org B cannot see each other (6)
+     × no writes: the owner-role snapshot is unchanged after every case above 40ms
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 1 failed) 1526ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × no writes: the owner-role snapshot is unchanged 42ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > no writes: the owner-role snapshot is unchanged after every case above
+AssertionError: expected { orgs: { rows: 2, …(1) }, …(13) } to deeply equal { orgs: { rows: 2, …(1) }, …(13) }
+
+- Expected
++ Received
+
+@@ -38,11 +38,11 @@
+    "orgs": {
+      "md5": "8cb59506af2c20ac618bcb8a13d32520",
+      "rows": 2,
+    },
+    "projects": {
+-     "md5": "66e6050520e19a127dc80a09b9c14266",
++     "md5": "d064f9ef47b9029339dcdd48235ec53c",
+      "rows": 2,
+    },
+    "results": {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "rows": 0,
+
+ ❯ test/integration/n01-cross-tenant.test.ts:126:19
+    124|   it('no writes: the owner-role snapshot is unchanged after every case…
+    125|     const after = await snapshot(stack);
+    126|     expect(after).toEqual(before);
+       |                   ^
+    127|     // Not vacuous: the tables the cases target are populated.
+    128|     for (const table of ['orgs', 'memberships', 'projects']) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > no writes: the owner-role snapshot is unchanged
+AssertionError: expected { orgs: { rows: 2, …(1) }, …(13) } to deeply equal { orgs: { rows: 2, …(1) }, …(13) }
+
+- Expected
++ Received
+
+@@ -38,11 +38,11 @@
+    "orgs": {
+      "md5": "402202bcf41c256dc525031d0052ea0b",
+      "rows": 2,
+    },
+    "projects": {
+-     "md5": "6fa540ee59424dcbed96a01f8ef515f7",
++     "md5": "ca34fd75d05d44f7eb700e3e1f91cf02",
+      "rows": 2,
+    },
+    "results": {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "rows": 0,
+
+ ❯ test/integration/n03-matrix-http.test.ts:111:35
+    109|
+    110|   it('no writes: the owner-role snapshot is unchanged', async () => {
+    111|     expect(await snapshot(stack)).toEqual(before);
+       |                                   ^
+    112|   });
+    113| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 10 passed (12)
+   Start at  05:48:26
+   Duration  11.38s (tests 73%, import 24%, transform 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+
+
+
+===== S11 (x-leak header on the unknown-org 404 only; db + api edit): N15 =====
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32817 start attempts=1 readiness retries=0; t+ms start=3850 ready=3884 roles=3943 bootstrap=4009 migrate=4245
+ ❯ test/integration/n15-org-probing.test.ts (4 tests | 2 failed) 1456ms
+   ❯ N15 / P-B5: unknown org versus non-member org (4)
+     × for every org A role: org B, a fresh unknown id, a malformed id and an unknown sub-path answer identically 41ms
+     × the same holds for every generated org route, child routes included (org B ids versus ids that exist nowhere) 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n15-org-probing.test.ts > N15 / P-B5: unknown org versus non-member org > for every org A role: org B, a fresh unknown id, a malformed id and an unknown sub-path answer identically
+AssertionError: owner: non-member vs unknown id: expected [ 'header x-leak: (absent) vs 1' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "header x-leak: (absent) vs 1",
++ ]
+
+ ❯ test/integration/n15-org-probing.test.ts:56:11
+     54|           sameResponse(nonMember, other).differences,
+     55|           `${role}: non-member vs ${name}`,
+     56|         ).toEqual([]);
+       |           ^
+     57|         compared += 1;
+     58|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/n15-org-probing.test.ts > N15 / P-B5: unknown org versus non-member org > the same holds for every generated org route, child routes included (org B ids versus ids that exist nowhere)
+AssertionError: GET /api/orgs/:orgId [foreign-org] owner of A: expected [ 'header x-leak: (absent) vs 1' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "header x-leak: (absent) vs 1",
++ ]
+
+ ❯ test/integration/n15-org-probing.test.ts:84:69
+     82|       const unknown = await perform(stack, c.baseline, c.actor);
+     83|       expect(nonMember.status, c.label).toBe(404);
+     84|       expect(sameResponse(nonMember, unknown).differences, c.label).to…
+       |                                                                     ^
+     85|     }
+     86|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  05:49:55
+   Duration  7.14s (tests 66%, import 26%, transform 8%)
+
+
+
+===== after S10 and S11 restored (diff empty, db rebuilt): N01 + N03 + N15 =====
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32819 start attempts=1 readiness retries=0; t+ms start=4488 ready=4525 roles=4594 bootstrap=4648 migrate=4947
+
+ Test Files  3 passed (3)
+      Tests  16 passed (16)
+   Start at  05:50:24
+   Duration  14.20s (tests 74%, import 24%, transform 2%)
+

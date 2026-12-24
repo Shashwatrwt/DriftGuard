@@ -1,0 +1,24 @@
+$ tsc --noEmit
+$ eslint . --max-warnings 0
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  15 passed (15)
+      Tests  244 passed (244)
+   Start at  05:23:53
+   Duration  5.40s (import 69%, tests 26%, transform 4%, worker 1%)
+
+    Isolate  15 workers spawned · ~169ms startup each (spawn + environment, per file)
+             at least ~675ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32775 start attempts=1 readiness retries=0; t+ms start=3497 ready=3523 roles=3577 bootstrap=3634 migrate=3883
+
+ Test Files  14 passed (14)
+      Tests  78 passed (78)
+   Start at  05:31:21
+   Duration  41.38s (tests 76%, import 23%, transform 1%)
+
