@@ -1,3 +1,7 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import express from 'express';
 import type { ErrorRequestHandler, Express, RequestHandler } from 'express';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -6,9 +10,11 @@ import { buildServices } from '../../src/compose.js';
 import type { Services } from '../../src/compose.js';
 import { MemorySink } from '../../src/email/memory-sink.js';
 import { defineRoute, infra, registerRoutes } from '../../src/http/define-route.js';
+import type { RouteDeps } from '../../src/http/define-route.js';
 import { ROUTES } from '../../src/routes/index.js';
 import { captureLogs, testConfig } from '../support/capture.js';
 import { recordProbe } from '../support/probe-log.js';
+import { PROBE_ROUTES, mountProbeRoutes } from '../support/probe-routes.js';
 import {
   AUTH_MOUNT_CHAIN,
   EXPECTED_HEAD,
@@ -189,6 +195,78 @@ describe('N10 canaries: each failure mode is reachable (the check can fail)', ()
     expect(problemsOf(services.app).some((p) => p.startsWith('(a) untagged route GET /seam'))).toBe(
       true,
     );
+  });
+});
+
+describe('N10: test-only probe routes never reach production', () => {
+  const unused: RouteDeps = {
+    auth: { resolvePrincipal: () => Promise.resolve(null) },
+    db: {
+      withMember: () => Promise.reject(new Error('unused')),
+      createOrgWithOwner: () => Promise.reject(new Error('unused')),
+    },
+  };
+
+  it('vacuity: there are probe routes to look for', () => {
+    expect(PROBE_ROUTES.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('the production stack has none of them: not in ROUTES (by identity), not live, no probe path, report clean', () => {
+    const { services } = build();
+    const report = checkStack(services.app, ROUTES);
+    expect(report.problems).toEqual([]);
+    for (const probe of PROBE_ROUTES) {
+      expect(ROUTES.includes(probe), `${probe.method} ${probe.path} is in ROUTES`).toBe(false);
+      expect(
+        report.routes.some((route) => route.def === probe),
+        `${probe.method} ${probe.path} is live`,
+      ).toBe(false);
+      expect(
+        report.routes.some((route) => route.path === probe.path),
+        `a live route has the probe path ${probe.path}`,
+      ).toBe(false);
+      expect(report.layers).not.toContain(`route:${probe.method} ${probe.path}`);
+    }
+    expect(ROUTES.some((def) => def.path.includes('probe'))).toBe(false);
+  });
+
+  it('canary: mounted through the raw test seam, every probe route is reported by the enumerator', () => {
+    const logs = captureLogs();
+    const services = buildServices(
+      testConfig({ databaseAuthUrl: 'postgres://placeholder@127.0.0.1:9/none' }),
+      {
+        emailSink: new MemorySink(),
+        logDestination: logs,
+        mountRoutes: (app) => {
+          mountProbeRoutes(app, unused);
+        },
+      },
+    );
+    open.push(services);
+    const problems = problemsOf(services.app);
+    for (const probe of PROBE_ROUTES) {
+      expect(
+        problems.some((p) =>
+          p.includes(`live route ${probe.method} ${probe.path} is not in ROUTES`),
+        ),
+        `${probe.method} ${probe.path} was not reported`,
+      ).toBe(true);
+    }
+  });
+
+  it('no file under apps/api/src mentions the probe routes or imports from test/', () => {
+    const srcRoot = fileURLToPath(new URL('../../src', import.meta.url));
+    const files = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory() ? files(join(dir, entry.name)) : [join(dir, entry.name)],
+      );
+    const sources = files(srcRoot).filter((file) => file.endsWith('.ts'));
+    expect(sources.length, 'found no source file to scan').toBeGreaterThanOrEqual(10);
+    for (const file of sources) {
+      const text = readFileSync(file, 'utf8');
+      expect(text, file).not.toMatch(/probe-routes|probe-projects|PROBE_ROUTES/);
+      expect(text, file).not.toMatch(/from\s+['"][^'"]*\/test\//);
+    }
   });
 });
 
