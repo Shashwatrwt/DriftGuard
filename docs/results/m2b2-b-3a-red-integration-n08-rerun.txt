@@ -1,0 +1,142 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32851 start attempts=1 readiness retries=0; t+ms start=1776 ready=1791 roles=1821 bootstrap=1846 migrate=1956
+ ❯ test/integration/n08-org-create.test.ts (6 tests | 6 failed) 1113ms
+   ❯ N08: the body cannot name an org, an id or an owner (2)
+     × id, orgId and ownerId (alone and together) are 400 invalid_body; an EXISTING org gains no member and nothing is written 184ms
+     × the value rules (slug, name) are 400 invalid_body over HTTP too, and echo nothing 145ms
+   ❯ N08: a success writes exactly one org, one owner membership and two audit events (2)
+     × 201 with the new org and role owner; the id is server-generated; the rows are exactly those of the spec 150ms
+     × the creator can read the new org and is its owner (GET /api/orgs/:id) 121ms
+   ❯ N08: a slug conflict reveals only slug_taken (T10 accepted oracle) (1)
+     × 409 with the byte-exact body; nothing about the other org, its owner or the slug; owner and stranger get the same answer 229ms
+   ❯ N08: an unverified account cannot create an org (1)
+     × 403 email_unverified (byte-exact), nothing written, identity still works; verified again: 201 139ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: the body cannot name an org, an id or an owner > id, orgId and ownerId (alone and together) are 400 invalid_body; an EXISTING org gains no member and nothing is written
+AssertionError: setup: the victim org was created: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/integration/n08-org-create.test.ts:38:62
+     36|     const victimOwner = await signedInUser(stack, next());
+     37|     const made = await postOrg(stack, victimOwner, { slug: slugOf(), n…
+     38|     expect(made.status, 'setup: the victim org was created').toBe(201);
+       |                                                              ^
+     39|     const victimId = (parseJson(made) as { org: { id: string } }).org.…
+     40|     const victimBefore = await orgCreationRowsByUrl(stack.db.ownerUrl,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: the body cannot name an org, an id or an owner > the value rules (slug, name) are 400 invalid_body over HTTP too, and echo nothing
+AssertionError: {"slug":"Not A Slug","name":"ok"}: expected 501 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 501
+
+ ❯ test/integration/n08-org-create.test.ts:71:61
+     69|     ]) {
+     70|       const res = await postOrg(stack, user, body);
+     71|       expect(res.status, JSON.stringify(body).slice(0, 40)).toBe(400);
+       |                                                             ^
+     72|       expect(res.text).toBe(exactError('invalid_body', res));
+     73|       expect(res.text).not.toContain('Not A Slug');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: a success writes exactly one org, one owner membership and two audit events > 201 with the new org and role owner; the id is server-generated; the rows are exactly those of the spec
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/integration/n08-org-create.test.ts:92:24
+     90|
+     91|     const res = await postOrg(stack, user, { slug, name: 'Created over…
+     92|     expect(res.status).toBe(201);
+       |                        ^
+     93|     const body = parseJson(res) as { org: { id: string; slug: string; …
+     94|     expect(Object.keys(body).sort()).toEqual(['org', 'role']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: a success writes exactly one org, one owner membership and two audit events > the creator can read the new org and is its owner (GET /api/orgs/:id)
+AssertionError: setup: the org was created: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/integration/n08-org-create.test.ts:134:58
+    132|     const user = await signedInUser(stack, next());
+    133|     const created = await postOrg(stack, user, { slug: slugOf(), name:…
+    134|     expect(created.status, 'setup: the org was created').toBe(201);
+       |                                                          ^
+    135|     const id = (parseJson(created) as { org: { id: string } }).org.id;
+    136|     const read = await stack.request({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: a slug conflict reveals only slug_taken (T10 accepted oracle) > 409 with the byte-exact body; nothing about the other org, its owner or the slug; owner and stranger get the same answer
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/integration/n08-org-create.test.ts:154:26
+    152|     const slug = slugOf();
+    153|     const first = await postOrg(stack, owner, { slug, name: 'Original …
+    154|     expect(first.status).toBe(201);
+       |                          ^
+    155|     const existing = (parseJson(first) as { org: { id: string } }).org…
+    156|     const before = await snapshot(stack);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: an unverified account cannot create an org > 403 email_unverified (byte-exact), nothing written, identity still works; verified again: 201
+AssertionError: expected 501 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 501
+
+ ❯ test/integration/n08-org-create.test.ts:190:24
+    188|
+    189|     const res = await postOrg(stack, user, { slug, name: 'Unverified a…
+    190|     expect(res.status).toBe(403);
+       |                        ^
+    191|     expect(res.text).toBe(exactError('email_unverified', res));
+    192|     expect(await snapshot(stack)).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  07:39:50
+   Duration  3.81s (tests 73%, import 21%, transform 5%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+

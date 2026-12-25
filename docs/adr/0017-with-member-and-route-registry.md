@@ -1,8 +1,10 @@
 # ADR 0017: one door to tenant data (`withMember`), a total permission matrix, a route registry
 
-Status: **proposed** (M2b-2a delivered the matrix and `withMember`; M2b-2b is delivered in three parts: 2b-1 registry and identity, 2b-2 org read and
-the generated tenant suites, 2b-3 org creation; 2c finishes and accepts it). Spec: `docs/M2_SPEC.md` §2 T1, T2, T4, T12, T13, §4.1-4.5, I1-I5, D-M2-9,
-N01, N03, N07, N10-N12, N15, N17. Evidence: `docs/results/m2b2-a-*`, `docs/results/m2b2-b-1-*`, `docs/results/m2b2-b-2-*`.
+Status: **proposed** (M2b-2a delivered the matrix and `withMember`; M2b-2b is delivered in four parts: 2b-1 registry and identity, 2b-2 org read and
+the generated tenant suites, 2b-3a org creation with its per-user limiter, 2b-3b the generated CSRF suite, the body-logging control and the
+malformed-JSON probe; 2c finishes and accepts it). Spec: `docs/M2_SPEC.md` §2 T1, T2, T4, T12, T13, T16, §4.1-4.5, §5.3, I1-I5, D-M2-9,
+N01, N03, N07, N08, N10-N12, N15, N16, N17. Evidence: `docs/results/m2b2-a-*`, `docs/results/m2b2-b-1-*`, `docs/results/m2b2-b-2-*`,
+`docs/results/m2b2-b-3a-*`.
 
 ## Context
 
@@ -46,8 +48,8 @@ audit?, params?, run }`. There is **no `public` scope**: M2 has no unauthenticat
    execution is `db.withMember({ userId, orgId, action })` with the org id taken **from the path only**, and the strict body parse runs **inside**
    the callback, after membership and `can()`: a denied caller gets 403 whatever the body (§4.1 step 5). A parse failure throws `ValidationError`, which
    rolls the transaction back. Errors map to fixed bodies (`mapRepoError`): `NotFoundError` 404 `not_found` (identical to an unknown path),
-   `ForbiddenError` 403 `forbidden`, `ValidationError` 400 `invalid_body`, `ConflictError` 409 `conflict` (2b-3 narrows it to `slug_taken`),
-   unauthenticated 401 `unauthenticated`; everything else is the existing fixed 500. Nothing from an error (message, entity, issues) reaches the response.
+   `ForbiddenError` 403 `forbidden`, `ValidationError` 400 `invalid_body`, `ConflictError` 409 `conflict` (narrowed to `slug_taken` for the
+   constraint `orgs_slug_unique` in 2b-3a, item 25), unauthenticated 401 `unauthenticated`; everything else is the existing fixed 500. Nothing from an error (message, entity, issues) reaches the response.
 8. **Three layers keep `withTenant` out of reach.** TYPE: routes receive `ApiDatabase = Pick<Database, 'withMember' | 'createOrgWithOwner'>`.
    RUNTIME: `toApiDatabase` in `compose.ts` builds a **new object** with exactly those two methods, so a cast finds `undefined` (N10 asserts the keys).
    SYNTAX: lint (`apps/api/eslint.config.mjs`) forbids, in `src/**`, calls of `get/post/put/patch/delete/all/head/options/use/route` on `app`, `router`,
@@ -143,7 +145,64 @@ audit?, params?, run }`. There is **no `public` scope**: M2 has no unauthenticat
     ignores `disableRefresh`, so enabling it later would reopen a (cookie-only) refresh path that this flag does not cover.
     Consequence: a client that never calls GET /api/auth/get-session now has an absolute 7-day session, because only that endpoint sends a renewed cookie. M6: the web app must call get-session (or Better Auth's useSession) so the cookie slides. M7: the CLI/Action should authenticate with API tokens, not a stored session cookie.
 
-### Planned for M2b-2b-3 and 2c (written here so the ADR carries the whole slice; amended when built)
+### Delivered in M2b-2b-3a (`POST /api/orgs`, per-user limiter; evidence `docs/results/m2b2-b-3a-*`)
+
+20. **`POST /api/orgs`** (`apps/api/src/routes/org-create.ts`): scope `self`, action `org:create`, audit `org.created`, body
+    `z.strictObject({ slug, name })`. The value rules stay in the db's `createOrgInput` (one source); its `ValidationError` is the same 400.
+    Success is **201** `{ org: { id, slug, name }, role: 'owner' }`, built field by field. No `Location` header and no `createdAt`: `RouteResult`
+    carries no headers and `createdAt` would change the db result. The org, the owner membership and the two audit events are written by
+    `createOrgWithOwner` in one transaction (I4).
+21. **`requireVerifiedEmail`** is a declaration flag, not a matrix row (I2; ADR 0016 item 8). The pipeline order for a self route is now:
+    authenticate (401) -> verified email (403 `email_unverified`) -> limiter (429 `rate_limited`) -> strict body parse (400) -> handler. A 403 here
+    describes only the caller's own account, so it reveals nothing about anyone else (T10). It is refused before any quota is spent and before the
+    database is touched.
+22. **The limiter** (`apps/api/src/http/rate-limit.ts`, hand-written, no dependency): a **sliding log**, 5 attempts per rolling hour per user,
+    declared on the route as `rateLimit: { max: 5, windowMs: 3 600 000 }`. Sliding, not fixed: a fixed window lets 2 x max through around a boundary,
+    and with max = 5 the log is five numbers per user, so the exactness is free; `Retry-After` is the exact whole seconds until the oldest counted
+    attempt leaves. **What counts: every authenticated, verified attempt that reaches the handler, 400 and 409 included**, because the 409 is a
+    slug-existence oracle (T10) and an oracle that only successes could spend would be unlimited. A **429 is not recorded**, so hammering does not
+    extend the lockout. `attempt()` is `check()` then `record()` in one synchronous call, charged **before** the body is parsed and before any database
+    work: two concurrent requests cannot both pass the check before either is charged. N16 sends 8 concurrent requests and gets exactly 5 x 201 and
+    3 x 429; sabotage S8 (check before the handler, record after it) fails that assertion twice in two runs. Cost: a client that sends malformed
+    bodies spends its own quota (5 per hour is a human-scale limit). Rejected: counting only 201 (leaves the oracle open), counting 201 and 409 only
+    (needs a post-hoc charge, which is racy under concurrency), a fixed window, and the sliding-window counter (an approximation that buys nothing at
+    max = 5). The spec (§5.3) says "Express-level memory limiter"; a per-user key exists only after authentication, which runs inside the route
+    handler, so the limiter sits in the route pipeline (an Express layer before the routes would need a second authentication or a principal on
+    `req`, rejected above as ambient authorisation). It adds no layer, so the N10 stack order does not change. The spec names Better Auth's
+    `X-Retry-After` for sign-in; ours is the standard `Retry-After` and Better Auth's header is untouched (proposed amendment A9).
+23. **Bounded memory and eviction.** The map holds at most `maxKeys` keys (default 10 000; injectable). A recorded hit re-inserts its key, so the
+    insertion order is "least recently recorded first". When a **new** key arrives at the bound: (1) expired keys at the front are dropped (nothing is
+    lost); (2) if the map is still full, the least recently recorded **live** key is dropped. `stats()` returns `{ size, expiredEvictions,
+liveEvictions }`. A live eviction is a **fail-open for that one user** (their count restarts). It is not a useful amplification: to push one
+    account out an attacker needs `maxKeys` other keys active inside the hour, and those keys are already worth 5 x `maxKeys` creations on their
+    own. That argument stands on 5 x `maxKeys` alone; it does not rely on the cost of obtaining a verified account (a disposable address makes that
+    cost weak). Owner decision 2026-12-24: LRU live eviction after expired keys. Rejected: failing closed when full (a flood of accounts would lock
+    every new user out) and no bound. Tested at an injected bound of 3 (expired first, then least recently **recorded**; a denied attempt does not
+    refresh a key; counters add up). The memory held is bounded by construction; its size was **not measured**.
+24. **Clock and scope.** The default clock is `performance.now` (monotonic: a wall-clock step cannot stretch or shrink a window); `RouteDeps.now` and
+    `AppDeps.now` inject one. `registerRoutes` builds **one limiter per declared route per app**, so there is no module-level state and each test
+    stack starts empty. The state is **single-process**: N instances allow 5 x N per hour and a restart resets it. **Not established across
+    instances** (M7: Redis).
+25. **409 `slug_taken`.** `mapRepoError` consults a frozen `CONFLICT_CODES` (`orgs_slug_unique` -> `slug_taken`) with `Object.hasOwn`, so a
+    prototype key cannot select a code; every other conflict stays `conflict`. The body is only `{"error":{"code","requestId"}}`. N08 asserts the
+    **whole response text** equals `{"error":{"code":"slug_taken","requestId":"<the x-request-id header>"}}`, that neither the other org's id, its
+    owner's id or email, its name, the slug nor the constraint name appears in the body or headers, and that a stranger and the slug's own owner get
+    byte-equal answers. Sabotage S3 (the constraint name added to the body) fails those assertions.
+26. **The generated suites and the new write route.** `VALID_BODIES` became `VALID_REQUESTS`: for each non-GET route a body factory (a fresh slug per
+    call), the success status, the rows it must add per table and the audit events per action, written **by hand from the spec** (N08: one org, one
+    owner membership, two audit rows; §3.4 and §7: `org.created` and `member.added`) before any run. N03's "no writes" became **exactly the declared
+    writes**, by `===`: an undeclared table keeps its rows and md5, a declared one grows by exactly (declared x successful calls), and the per-action
+    audit counts match. Sabotage S5 (one audit event removed) fails `audit_events: rows added: expected 8 to be 16`; S6 (an extra insert into
+    `projects`, accepted by the app role) fails `projects: rows/md5 changed with no declared delta`; S7 (two orgs created per call) fails
+    `orgs: rows added: expected 16 to be 8`, which a `>=` check would have passed. Path variants send a write self route an invalid body (400
+    `invalid_body` is only produced by the route's own parse, so the handler was reached) instead of a valid one. N01, N10, N11, N15 and N17 needed no
+    change and picked the new route up on their own.
+27. **A 429 inside a generated suite is a failure.** The limiter counts attempts, and the generated suites send several requests per user to
+    `POST /api/orgs`. (a) Each test stack has its own limiter (item 24). (b) `perform()`, the request helper of the generated suites, throws on any 429. (c) A unit test counts the requests per (user, rate-limited route) that N03 sends (2 of 5) and requires at most `max - 1`; path variants assert
+    their own count (2 of 5) the same way. (d) A generated check over `ROUTES` requires every non-GET self route to declare `rateLimit`, with a negative
+    control; sabotage S9 (the declaration removed from `org-create`) fails it on `expected [ 'POST /api/orgs' ] to deeply equal []`.
+
+### Planned for 2b-3b and 2c (written here so the ADR carries the whole slice; amended when built)
 
 12. **Owner decisions for this slice.** Audit actions `org.updated`, `project.created`, `project.updated` plus a forward-only migration (2c, with the
     code that emits them). Idempotency keys for `POST /api/orgs` and `POST /api/orgs/:orgId/projects` are **deferred to M3** (see "Deviations").
@@ -152,11 +211,15 @@ audit?, params?, run }`. There is **no `public` scope**: M2 has no unauthenticat
       belongs to org B must get a 404 **identical** to a nonexistent child id (status, body shape, headers apart from the request id). Delivered in
       2b-2 against the test-only probe routes (item 15); **2c must run it against the real project routes** (a route with a child fixture and a
       `VALID_BODIES` entry is picked up by the generator automatically).
-    - **Generated CSRF suite** over every non-GET route in `ROUTES` (cross-origin, missing origin, `text/plain`: 403 and no write). (2b-3)
+    - **Generated CSRF suite** over every non-GET route in `ROUTES` (cross-origin, missing origin, `text/plain`: 403 and no write). (**2b-3b**; it is
+      no longer vacuous, `POST /api/orgs` is a non-GET route, and a cross-site POST is refused by layer 6 before authentication, so before the limiter.)
     - **Request body schemas use `.strict()`**: unknown fields (including `orgId`, `id`, `ownerId`) are rejected. Definition-time check delivered in
       2b-1 (item 6); it proves the **top level only**. A per-schema unknown-key test, **including nested keys**, is required for every real body
-      schema when it is added (2b-3 `POST /api/orgs`, 2c project routes).
+      schema when it is added. `POST /api/orgs` has a flat body (`slug`, `name`), so it has no nested keys to test: top-level unknown keys
+      (`id`, `orgId`, `ownerId`, `role`, `userId`, an arbitrary key) and object-valued fields are tested in 2b-3a; the nested requirement stays for 2c
+      project routes (a body with a nested object, such as `gatePolicy`) and for any other nested schema.
     - **Self-scoped mutating routes declare their audit action too** (`POST /api/orgs` declares `org.created`), enforced by item 6 with no exception.
+      Delivered in 2b-3a.
     - 2b was re-planned and split because it would have exceeded about 20 files.
 
 ## Rejected alternatives
@@ -211,3 +274,22 @@ Not established as of M2b-2b-2 (`docs/results/m2b2-b-2-*`):
 - **The sabotage S2 proof is assertion-level for N01 and N03 only**; N15 failed in actor setup under it.
 - **Upper-case ids and doubled slashes** in paths were not tried.
 - The generated suites depend on the `VALID_BODIES` map being kept in step by hand; a missing entry fails, a wrong one is only caught by the allowed-write control.
+  (Since 2b-3a the map is `VALID_REQUESTS` and carries the declared status and row deltas; a wrong delta now fails N03's exact-equality check.)
+
+Not established as of M2b-2b-3a (`docs/results/m2b2-b-3a-*`):
+
+- **Limits across instances or restarts.** One process holds the counts; N instances allow 5 x N per hour and a restart resets them.
+- **The window reset on the real stack.** The real-stack tests use the real clock and never wait an hour; the reset and the boundary are shown through
+  the real `createApp` with an injected clock (`route-guards`) and in the limiter unit tests, not with a real hour.
+- **Memory at the bound** is bounded by construction (`maxKeys` x 5 numbers); its size was not measured, and nothing logs a live eviction.
+- **Timing equality** of a 409 and a 201 (or of a 409 and a 429) is not asserted; only status, body and headers are.
+- **Wall-clock steps** are not an issue by design (monotonic clock) but were not exercised.
+- **An unverified session** cannot be obtained through our configuration, so the unverified tests clear the flag with the owner role; whether Better
+  Auth could ever issue one (another flow) is not established. The pipeline re-reads `emailVerified` on every request (shown: the same cookie goes
+  from 201 to 403 and back to 201 as the flag changes).
+- **Idempotency** is deferred to M3 (see the deviation above); a retry after a lost 201 is a 409 `slug_taken` that the caller cannot tell from a
+  stranger's, and it also spends a limiter attempt.
+- **E1 in full** needs project creation (2c); N08 shows POST then GET with role `owner`.
+- **S8 shows the concurrent-burst assertion fails when charging moves after the handler (twice in two runs); it is a timing-dependent mechanism**, so
+  the assertion could in principle pass by luck if the requests were serialised. N16 would then not catch that sabotage on that run.
+- **Nested-key strictness** for `POST /api/orgs` does not apply (flat body); it is open for 2c's nested schemas.

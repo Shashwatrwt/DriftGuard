@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  07:44:00
+   Duration  505ms (import 62%, tests 21%, transform 16%, worker 1%)
+

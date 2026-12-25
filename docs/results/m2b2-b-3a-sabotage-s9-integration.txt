@@ -1,0 +1,130 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32865 start attempts=1 readiness retries=0; t+ms start=1758 ready=1772 roles=1799 bootstrap=1822 migrate=1920
+ ❯ test/integration/n16-org-limiter.test.ts (5 tests | 5 failed) 1129ms
+   ❯ N16: POST /api/orgs is limited to 5 per user per hour (5)
+     × 5 x 201, then 429 with Retry-After inside the window, the byte-exact rate_limited body, and nothing written by the 429 249ms
+     × the key is the USER: another address and another session do not help, another user is unaffected 150ms
+     × failed attempts count: five 409s, then a valid unique slug is 429 (the slug oracle is limited) 262ms
+     × failed attempts count: five 400s, then a valid request is 429 130ms
+     × check and charge are one synchronous step: a burst of 8 concurrent requests gives exactly 5 x 201 and 3 x 429 166ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > 5 x 201, then 429 with Retry-After inside the window, the byte-exact rate_limited body, and nothing written by the 429
+AssertionError: expected 201 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 201
+
+ ❯ test/integration/n16-org-limiter.test.ts:36:24
+     34|     const auditBefore = await stack.count('audit_events');
+     35|     const res = await postOrg(stack, user, fresh());
+     36|     expect(res.status).toBe(429);
+       |                        ^
+     37|     const retry = Number(res.headers['retry-after']);
+     38|     expect(Number.isInteger(retry), 'Retry-After is whole seconds').to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > the key is the USER: another address and another session do not help, another user is unaffected
+AssertionError: exhausted: expected 201 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 201
+
+ ❯ test/integration/n16-org-limiter.test.ts:50:71
+     48|     const user = await signedInUser(stack, next());
+     49|     for (let i = 0; i < 5; i += 1) await postOrg(stack, user, fresh());
+     50|     expect((await postOrg(stack, user, fresh())).status, 'exhausted').…
+       |                                                                       ^
+     51|
+     52|     // Same user and session from a different address.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > failed attempts count: five 409s, then a valid unique slug is 429 (the slug oracle is limited)
+AssertionError: expected 201 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 201
+
+ ❯ test/integration/n16-org-limiter.test.ts:87:24
+     85|     }
+     86|     const res = await postOrg(stack, prober, fresh());
+     87|     expect(res.status).toBe(429);
+       |                        ^
+     88|     expect(res.text).toBe(exactError('rate_limited', res));
+     89|     // And a sixth probe of the same slug learns nothing more: 429, no…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > failed attempts count: five 400s, then a valid request is 429
+AssertionError: expected 201 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 201
+
+ ❯ test/integration/n16-org-limiter.test.ts:100:58
+     98|       ).toBe(400);
+     99|     }
+    100|     expect((await postOrg(stack, user, fresh())).status).toBe(429);
+       |                                                          ^
+    101|   });
+    102|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > check and charge are one synchronous step: a burst of 8 concurrent requests gives exactly 5 x 201 and 3 x 429
+AssertionError: expected [ 201, 201, 201, 201, 201, 201, …(2) ] to deeply equal [ 201, 201, 201, 201, 201, 429, …(2) ]
+
+- Expected
++ Received
+
+@@ -2,9 +2,9 @@
+    201,
+    201,
+    201,
+    201,
+    201,
+-   429,
+-   429,
+-   429,
++   201,
++   201,
++   201,
+  ]
+
+ ❯ test/integration/n16-org-limiter.test.ts:110:22
+    108|     );
+    109|     const statuses = results.map((r) => r.status).sort();
+    110|     expect(statuses).toEqual([201, 201, 201, 201, 201, 429, 429, 429]);
+       |                      ^
+    111|     expect((await stack.count('orgs')) - before, 'exactly the five acc…
+    112|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  07:44:23
+   Duration  3.73s (tests 75%, import 19%, transform 5%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+

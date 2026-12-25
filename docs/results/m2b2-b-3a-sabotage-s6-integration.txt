@@ -1,0 +1,43 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32871 start attempts=1 readiness retries=0; t+ms start=1877 ready=1892 roles=1920 bootstrap=1944 migrate=2050
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 1 failed) 868ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number 36ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number
+AssertionError: projects: rows/md5 changed with no declared delta: expected { rows: 12, …(1) } to deeply equal { rows: 4, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "md5": "c824d4e88679f024a5fe20c37c2a9747",
+-   "rows": 4,
++   "md5": "105f2cd87f85e604b14c074cc36362a0",
++   "rows": 12,
+  }
+
+ ❯ test/integration/n03-matrix-http.test.ts:158:72
+    156|       const expected = expectedRows.get(table) ?? 0;
+    157|       if (expected === 0) {
+    158|         expect(a, `${table}: rows/md5 changed with no declared delta`)…
+       |                                                                        ^
+    159|       } else {
+    160|         expect(a.rows - b.rows, `${table}: rows added`).toBe(expected);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  07:45:54
+   Duration  3.57s (tests 72%, import 22%, transform 6%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+

@@ -1,0 +1,86 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/org-create-route.test.ts (20 tests | 4 failed) 59ms
+   ❯ POST /api/orgs: conflicts (5)
+     × orgs_slug_unique is 409 and the body is EXACTLY the slug_taken error: no field, no message, no constraint 4ms
+     × another constraint stays the generic conflict, never slug_taken 2ms
+     × a prototype key stays the generic conflict, never slug_taken 2ms
+     × a prototype key (__proto__) stays the generic conflict, never slug_taken 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/org-create-route.test.ts > POST /api/orgs: conflicts > orgs_slug_unique is 409 and the body is EXACTLY the slug_taken error: no field, no message, no constraint
+AssertionError: expected '{"error":{"code":"slug_taken","reques…' to be '{"error":{"code":"slug_taken","reques…' // Object.is equality
+
+Expected: "{"error":{"code":"slug_taken","requestId":"uxa2htBjRhLr79pt"}}"
+Received: "{"error":{"code":"slug_taken","requestId":"uxa2htBjRhLr79pt","constraint":"orgs_slug_unique"}}"
+
+ ❯ test/unit/org-create-route.test.ts:148:22
+    146|     const res = await post(opened, { slug: 'acme', name: 'Acme' });
+    147|     expect(res.status).toBe(409);
+    148|     expect(res.text).toBe(exact('slug_taken', res));
+       |                      ^
+    149|     expect(res.text).not.toContain('orgs_slug_unique');
+    150|     expect(res.text).not.toContain('unique key');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/unit/org-create-route.test.ts > POST /api/orgs: conflicts > another constraint stays the generic conflict, never slug_taken
+AssertionError: expected '{"error":{"code":"conflict","requestI…' to be '{"error":{"code":"conflict","requestI…' // Object.is equality
+
+Expected: "{"error":{"code":"conflict","requestId":"OqT16kTOkFsme2cc"}}"
+Received: "{"error":{"code":"conflict","requestId":"OqT16kTOkFsme2cc","constraint":"projects_org_slug_unique"}}"
+
+ ❯ test/unit/org-create-route.test.ts:162:22
+    160|     const res = await post(opened, { slug: 'acme', name: 'Acme' });
+    161|     expect(res.status).toBe(409);
+    162|     expect(res.text).toBe(exact('conflict', res));
+       |                      ^
+    163|   });
+    164| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/unit/org-create-route.test.ts > POST /api/orgs: conflicts > a prototype key stays the generic conflict, never slug_taken
+AssertionError: expected '{"error":{"code":"conflict","requestI…' to be '{"error":{"code":"conflict","requestI…' // Object.is equality
+
+Expected: "{"error":{"code":"conflict","requestId":"_xq4ZuQXPem5X6Ot"}}"
+Received: "{"error":{"code":"conflict","requestId":"_xq4ZuQXPem5X6Ot","constraint":"constructor"}}"
+
+ ❯ test/unit/org-create-route.test.ts:162:22
+    160|     const res = await post(opened, { slug: 'acme', name: 'Acme' });
+    161|     expect(res.status).toBe(409);
+    162|     expect(res.text).toBe(exact('conflict', res));
+       |                      ^
+    163|   });
+    164| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/unit/org-create-route.test.ts > POST /api/orgs: conflicts > a prototype key (__proto__) stays the generic conflict, never slug_taken
+AssertionError: expected '{"error":{"code":"conflict","requestI…' to be '{"error":{"code":"conflict","requestI…' // Object.is equality
+
+Expected: "{"error":{"code":"conflict","requestId":"gxh67DEcGVNL7hYC"}}"
+Received: "{"error":{"code":"conflict","requestId":"gxh67DEcGVNL7hYC","constraint":"__proto__"}}"
+
+ ❯ test/unit/org-create-route.test.ts:162:22
+    160|     const res = await post(opened, { slug: 'acme', name: 'Acme' });
+    161|     expect(res.status).toBe(409);
+    162|     expect(res.text).toBe(exact('conflict', res));
+       |                      ^
+    163|   });
+    164| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 16 passed (20)
+   Start at  07:43:27
+   Duration  493ms (import 67%, transform 19%, tests 14%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+

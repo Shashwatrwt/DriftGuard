@@ -1,0 +1,290 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32849 start attempts=1 readiness retries=0; t+ms start=2006 ready=2021 roles=2052 bootstrap=2076 migrate=2200
+ ❯ test/integration/n08-org-create.test.ts (6 tests | 6 failed) 1201ms
+   ❯ N08: the body cannot name an org, an id or an owner (2)
+     × id, orgId and ownerId (alone and together) are 400 invalid_body; an EXISTING org gains no member and nothing is written 211ms
+     × the value rules (slug, name) are 400 invalid_body over HTTP too, and echo nothing 168ms
+   ❯ N08: a success writes exactly one org, one owner membership and two audit events (2)
+     × 201 with the new org and role owner; the id is server-generated; the rows are exactly those of the spec 146ms
+     × the creator can read the new org and is its owner (GET /api/orgs/:id) 132ms
+   ❯ N08: a slug conflict reveals only slug_taken (T10 accepted oracle) (1)
+     × 409 with the byte-exact body; nothing about the other org, its owner or the slug; owner and stranger get the same answer 247ms
+   ❯ N08: an unverified account cannot create an org (1)
+     × 403 email_unverified (byte-exact), nothing written, identity still works; verified again: 201 142ms
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 2 failed) 715ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200) 50ms
+     × exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number 26ms
+ ❯ test/integration/n16-org-limiter.test.ts (5 tests | 5 failed) 822ms
+   ❯ N16: POST /api/orgs is limited to 5 per user per hour (5)
+     × 5 x 201, then 429 with Retry-After inside the window, the byte-exact rate_limited body, and nothing written by the 429 170ms
+     × the key is the USER: another address and another session do not help, another user is unaffected 138ms
+     × failed attempts count: five 409s, then a valid unique slug is 429 (the slug oracle is limited) 123ms
+     × failed attempts count: five 400s, then a valid request is 429 141ms
+     × check and charge are one synchronous step: a burst of 8 concurrent requests gives exactly 5 x 201 and 3 x 429 157ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200)
+AssertionError: POST /api/orgs as owner of A (valid body: the control that the handler is reachable): expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/integration/n03-matrix-http.test.ts:116:13
+    114|             valid.status,
+    115|             `${c.label} (valid body: the control that the handler is r…
+    116|           ).toBe(declared.status);
+       |             ^
+    117|           const key = `${c.def.method} ${c.def.path}`;
+    118|           succeeded.set(key, (succeeded.get(key) ?? 0) + 1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number
+AssertionError: no declared write: this check would assert nothing: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n03-matrix-http.test.ts:146:85
+    144|       }
+    145|     }
+    146|     expect(expectedRows.size, 'no declared write: this check would ass…
+       |                                                                                     ^
+    147|     for (const table of SNAPSHOT_TABLES) {
+    148|       const b = before[table];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: the body cannot name an org, an id or an owner > id, orgId and ownerId (alone and together) are 400 invalid_body; an EXISTING org gains no member and nothing is written
+AssertionError: setup: the victim org was created: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/integration/n08-org-create.test.ts:38:62
+     36|     const victimOwner = await signedInUser(stack, next());
+     37|     const made = await postOrg(stack, victimOwner, { slug: slugOf(), n…
+     38|     expect(made.status, 'setup: the victim org was created').toBe(201);
+       |                                                              ^
+     39|     const victimId = (parseJson(made) as { org: { id: string } }).org.…
+     40|     const victimBefore = await orgCreationRowsByUrl(stack.db.ownerUrl,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: the body cannot name an org, an id or an owner > the value rules (slug, name) are 400 invalid_body over HTTP too, and echo nothing
+AssertionError: {"slug":"Not A Slug","name":"ok"}: expected 501 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 501
+
+ ❯ test/integration/n08-org-create.test.ts:71:61
+     69|     ]) {
+     70|       const res = await postOrg(stack, user, body);
+     71|       expect(res.status, JSON.stringify(body).slice(0, 40)).toBe(400);
+       |                                                             ^
+     72|       expect(res.text).toBe(exactError('invalid_body', res));
+     73|       expect(res.text).not.toContain('Not A Slug');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: a success writes exactly one org, one owner membership and two audit events > 201 with the new org and role owner; the id is server-generated; the rows are exactly those of the spec
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/integration/n08-org-create.test.ts:92:24
+     90|
+     91|     const res = await postOrg(stack, user, { slug, name: 'Created over…
+     92|     expect(res.status).toBe(201);
+       |                        ^
+     93|     const body = parseJson(res) as { org: { id: string; slug: string; …
+     94|     expect(Object.keys(body).sort()).toEqual(['org', 'role']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: a success writes exactly one org, one owner membership and two audit events > the creator can read the new org and is its owner (GET /api/orgs/:id)
+TypeError: Cannot read properties of undefined (reading 'id')
+ ❯ test/integration/n08-org-create.test.ts:134:64
+    132|     const user = await signedInUser(stack, next());
+    133|     const created = await postOrg(stack, user, { slug: slugOf(), name:…
+    134|     const id = (parseJson(created) as { org: { id: string } }).org.id;
+       |                                                                ^
+    135|     const read = await stack.request({
+    136|       path: `/api/orgs/${id}`,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: a slug conflict reveals only slug_taken (T10 accepted oracle) > 409 with the byte-exact body; nothing about the other org, its owner or the slug; owner and stranger get the same answer
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/integration/n08-org-create.test.ts:153:26
+    151|     const slug = slugOf();
+    152|     const first = await postOrg(stack, owner, { slug, name: 'Original …
+    153|     expect(first.status).toBe(201);
+       |                          ^
+    154|     const existing = (parseJson(first) as { org: { id: string } }).org…
+    155|     const before = await snapshot(stack);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: an unverified account cannot create an org > 403 email_unverified (byte-exact), nothing written, identity still works; verified again: 201
+AssertionError: expected 501 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 501
+
+ ❯ test/integration/n08-org-create.test.ts:189:24
+    187|
+    188|     const res = await postOrg(stack, user, { slug, name: 'Unverified a…
+    189|     expect(res.status).toBe(403);
+       |                        ^
+    190|     expect(res.text).toBe(exactError('email_unverified', res));
+    191|     expect(await snapshot(stack)).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > 5 x 201, then 429 with Retry-After inside the window, the byte-exact rate_limited body, and nothing written by the 429
+AssertionError: creation 1: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/integration/n16-org-limiter.test.ts:31:89
+     29|     const user = await signedInUser(stack, next());
+     30|     for (let i = 0; i < 5; i += 1) {
+     31|       expect((await postOrg(stack, user, fresh())).status, `creation $…
+       |                                                                                         ^
+     32|     }
+     33|     const orgsBefore = await stack.count('orgs');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > the key is the USER: another address and another session do not help, another user is unaffected
+AssertionError: exhausted: expected 501 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 501
+
+ ❯ test/integration/n16-org-limiter.test.ts:50:71
+     48|     const user = await signedInUser(stack, next());
+     49|     for (let i = 0; i < 5; i += 1) await postOrg(stack, user, fresh());
+     50|     expect((await postOrg(stack, user, fresh())).status, 'exhausted').…
+       |                                                                       ^
+     51|
+     52|     // Same user and session from a different address.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > failed attempts count: five 409s, then a valid unique slug is 429 (the slug oracle is limited)
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/integration/n16-org-limiter.test.ts:70:83
+     68|     const owner = await signedInUser(stack, next());
+     69|     const taken = slugOf();
+     70|     expect((await postOrg(stack, owner, { slug: taken, name: 'Holder' …
+       |                                                                                   ^
+     71|     const prober = await signedInUser(stack, next());
+     72|     for (let i = 0; i < 5; i += 1) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > failed attempts count: five 400s, then a valid request is 429
+AssertionError: expected 501 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 501
+
+ ❯ test/integration/n16-org-limiter.test.ts:87:58
+     85|       expect((await postOrg(stack, user, { slug: slugOf(), name: 'x', …
+     86|     }
+     87|     expect((await postOrg(stack, user, fresh())).status).toBe(429);
+       |                                                          ^
+     88|   });
+     89|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > check and charge are one synchronous step: a burst of 8 concurrent requests gives exactly 5 x 201 and 3 x 429
+AssertionError: expected [ 501, 501, 501, 501, 501, 501, …(2) ] to deeply equal [ 201, 201, 201, 201, 201, 429, …(2) ]
+
+- Expected
++ Received
+
+  [
+-   201,
+-   201,
+-   201,
+-   201,
+-   201,
+-   429,
+-   429,
+-   429,
++   501,
++   501,
++   501,
++   501,
++   501,
++   501,
++   501,
++   501,
+  ]
+
+ ❯ test/integration/n16-org-limiter.test.ts:95:22
+     93|     const results = await Promise.all(Array.from({ length: 8 }, () => …
+     94|     const statuses = results.map((r) => r.status).sort();
+     95|     expect(statuses).toEqual([201, 201, 201, 201, 201, 429, 429, 429]);
+       |                      ^
+     96|     expect((await stack.count('orgs')) - before, 'exactly the five acc…
+     97|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  3 failed | 13 passed (16)
+      Tests  13 failed | 78 passed (91)
+   Start at  07:39:09
+   Duration  25.66s (tests 80%, import 19%, transform 1%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

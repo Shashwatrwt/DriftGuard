@@ -1,0 +1,36 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32859 start attempts=1 readiness retries=0; t+ms start=1920 ready=1935 roles=1968 bootstrap=1995 migrate=2102
+ ❯ test/integration/n08-org-create.test.ts (6 tests | 1 failed) 1434ms
+   ❯ N08: a slug conflict reveals only slug_taken (T10 accepted oracle) (1)
+     × 409 with the byte-exact body; nothing about the other org, its owner or the slug; owner and stranger get the same answer 265ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: a slug conflict reveals only slug_taken (T10 accepted oracle) > 409 with the byte-exact body; nothing about the other org, its owner or the slug; owner and stranger get the same answer
+AssertionError: expected '{"error":{"code":"slug_taken","reques…' to be '{"error":{"code":"slug_taken","reques…' // Object.is equality
+
+Expected: "{"error":{"code":"slug_taken","requestId":"qkoinESYj2WPNIti"}}"
+Received: "{"error":{"code":"slug_taken","requestId":"qkoinESYj2WPNIti","constraint":"orgs_slug_unique"}}"
+
+ ❯ test/integration/n08-org-create.test.ts:170:24
+    168|       expect(res.status).toBe(409);
+    169|       // Byte level: the whole body is this string, nothing before, af…
+    170|       expect(res.text).toBe(
+       |                        ^
+    171|         `{"error":{"code":"slug_taken","requestId":"${String(res.heade…
+    172|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  07:43:20
+   Duration  4.24s (tests 79%, import 16%, transform 5%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+

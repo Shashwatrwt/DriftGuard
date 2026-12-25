@@ -1,0 +1,179 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/route-guards.test.ts (12 tests | 8 failed) 84ms
+   ❯ verified email comes first and is never charged (4)
+     × unverified attempts are not charged: six of them, then the full quota of five is still there 20ms
+   ❯ the limiter: 5 per user per rolling hour (7)
+     × the 6th attempt is 429 with Retry-After 3600 and a byte-exact rate_limited body; nothing is created 5ms
+     × window boundary through the real app: 429 with Retry-After 1 one ms before, 201 at the instant the oldest leaves 5ms
+     × a 429 is not recorded: hammering during the window does not delay the reset 4ms
+     × a 400 counts: five invalid bodies, then a valid one is 429 5ms
+     × a 409 counts (the slug oracle is limited): five conflicts, then a unique slug is 429 5ms
+     × limiter before parsing: an exhausted user sending an invalid body gets 429, not 400 4ms
+     × the key is the user id: another user is independent, and the same user from another address is still limited 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/route-guards.test.ts > verified email comes first and is never charged > unverified attempts are not charged: six of them, then the full quota of five is still there
+AssertionError: expected 201 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 201
+
+ ❯ test/unit/route-guards.test.ts:112:42
+    110|     for (let i = 0; i < 5; i += 1)
+    111|       expect((await post('carol')).status, `create ${String(i)}`).toBe…
+    112|     expect((await post('carol')).status).toBe(429);
+       |                                          ^
+    113|   });
+    114|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > the 6th attempt is 429 with Retry-After 3600 and a byte-exact rate_limited body; nothing is created
+AssertionError: expected 201 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 201
+
+ ❯ test/unit/route-guards.test.ts:125:24
+    123|     for (let i = 0; i < 5; i += 1) expect((await post('alice')).status…
+    124|     const res = await post('alice');
+    125|     expect(res.status).toBe(429);
+       |                        ^
+    126|     expect(res.headers['retry-after']).toBe('3600');
+    127|     expect(res.text).toBe(exact('rate_limited', res));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > window boundary through the real app: 429 with Retry-After 1 one ms before, 201 at the instant the oldest leaves
+AssertionError: expected 201 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 201
+
+ ❯ test/unit/route-guards.test.ts:135:26
+    133|     state.clock = W - 1;
+    134|     const early = await post('alice');
+    135|     expect(early.status).toBe(429);
+       |                          ^
+    136|     expect(early.headers['retry-after']).toBe('1');
+    137|     state.clock = W;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > a 429 is not recorded: hammering during the window does not delay the reset
+AssertionError: expected 201 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 201
+
+ ❯ test/unit/route-guards.test.ts:145:44
+    143|     for (let t = 1000; t < W; t += 600_000) {
+    144|       state.clock = t;
+    145|       expect((await post('alice')).status).toBe(429);
+       |                                            ^
+    146|     }
+    147|     state.clock = W;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > a 400 counts: five invalid bodies, then a valid one is 429
+AssertionError: expected 201 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 201
+
+ ❯ test/unit/route-guards.test.ts:154:42
+    152|   it('a 400 counts: five invalid bodies, then a valid one is 429', asy…
+    153|     for (let i = 0; i < 5; i += 1) expect((await post('alice', { id: '…
+    154|     expect((await post('alice')).status).toBe(429);
+       |                                          ^
+    155|     expect(state.created).toEqual([]);
+    156|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > a 409 counts (the slug oracle is limited): five conflicts, then a unique slug is 429
+AssertionError: expected 201 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 201
+
+ ❯ test/unit/route-guards.test.ts:163:42
+    161|       expect((await post('alice', { slug: 'taken', name: 'x' })).statu…
+    162|     }
+    163|     expect((await post('alice')).status).toBe(429);
+       |                                          ^
+    164|     expect(state.created).toHaveLength(5);
+    165|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > limiter before parsing: an exhausted user sending an invalid body gets 429, not 400
+AssertionError: expected 400 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 400
+
+ ❯ test/unit/route-guards.test.ts:169:55
+    167|   it('limiter before parsing: an exhausted user sending an invalid bod…
+    168|     for (let i = 0; i < 5; i += 1) await post('alice');
+    169|     expect((await post('alice', { id: 'x' })).status).toBe(429);
+       |                                                       ^
+    170|   });
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > the key is the user id: another user is independent, and the same user from another address is still limited
+AssertionError: expected 201 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 201
+
+ ❯ test/unit/route-guards.test.ts:174:42
+    172|   it('the key is the user id: another user is independent, and the sam…
+    173|     for (let i = 0; i < 5; i += 1) await post('alice');
+    174|     expect((await post('alice')).status).toBe(429);
+       |                                          ^
+    175|     expect((await post('alice', fresh(), '127.0.0.2')).status, 'same u…
+    176|       429,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 4 passed (12)
+   Start at  07:42:46
+   Duration  496ms (import 61%, tests 20%, transform 19%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+

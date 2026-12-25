@@ -1,0 +1,28 @@
+$ turbo run lint
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/api, @driftguard/auth, @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/stats, @driftguard/tsconfig
+   • Running lint in 7 packages
+   • Remote caching disabled
+
+@driftguard/core:build: cache hit, replaying logs 9539a93473ccb882
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/core:lint: cache hit, replaying logs dd112446ea1737af
+@driftguard/stats:lint: cache hit, replaying logs befee5ff673ad493
+@driftguard/stats:lint: $ eslint . --max-warnings 0
+@driftguard/db:build: cache miss, executing f24319b2c8eb3e24
+@driftguard/core:lint: $ eslint . --max-warnings 0
+@driftguard/db:lint: cache miss, executing cffb6733d7844b2d
+@driftguard/db:build: $ tsc -p tsconfig.build.json
+@driftguard/db:lint: $ eslint . --max-warnings 0
+@driftguard/auth:build: cache miss, executing 0ff97f667f30e288
+@driftguard/auth:lint: cache miss, executing 2690571257c68394
+@driftguard/auth:build: $ tsc -p tsconfig.build.json
+@driftguard/auth:lint: $ eslint . --max-warnings 0
+@driftguard/api:lint: cache miss, executing 423e4b938e31e27a
+@driftguard/api:lint: $ eslint . --max-warnings 0
+
+ Tasks:    8 successful, 8 total
+Cached:    3 cached, 8 total
+  Time:    10.935s 
+
