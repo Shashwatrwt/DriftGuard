@@ -1,0 +1,13 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+
+ Test Files  18 passed (18)
+      Tests  324 passed (324)
+   Start at  07:41:14
+   Duration  3.23s (import 67%, tests 28%, transform 4%, worker 1%)
+
+    Isolate  18 workers spawned · ~81ms startup each (spawn + environment, per file)
+             at least ~407ms faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,133 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/define-route.test.ts (62 tests | 2 failed) 31ms
+   ❯ the real ROUTES: rate limits and the verified-email flag (generated checks) (4)
+     × every non-GET self route declares a rate limit (and the list of such routes is not empty) 6ms
+     × POST /api/orgs is limited to 5 per hour (spec §5.3) 1ms
+ ❯ test/unit/route-cases.test.ts (26 tests | 2 failed) 18ms
+   ❯ the limiter budget of the generated suites (a 429 must never hide an expected status) (4)
+     × every user sends fewer requests to each rate-limited route than the limit allows, with one spare 3ms
+     × the budget check can fail: a limit of 2 with the same two requests leaves no spare 2ms
+ ❯ test/unit/org-create-route.test.ts (20 tests | 1 failed) 74ms
+   ❯ POST /api/orgs: the declaration (1)
+     × is a self-scoped write: action org:create, audit org.created, verified email, 5 per hour 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/define-route.test.ts > the real ROUTES: rate limits and the verified-email flag (generated checks) > every non-GET self route declares a rate limit (and the list of such routes is not empty)
+AssertionError: expected [ 'POST /api/orgs' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /api/orgs",
++ ]
+
+ ❯ test/unit/define-route.test.ts:282:48
+    280|     ).toBeGreaterThanOrEqual(1);
+    281|     expect(selfWrites.map((def) => `${def.method} ${def.path}`)).toCon…
+    282|     expect(selfWritesWithoutRateLimit(ROUTES)).toEqual([]);
+       |                                                ^
+    283|     for (const def of selfWrites) {
+    284|       expect(def.rateLimit?.max, `${def.method} ${def.path}`).toBeGrea…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/unit/define-route.test.ts > the real ROUTES: rate limits and the verified-email flag (generated checks) > POST /api/orgs is limited to 5 per hour (spec §5.3)
+AssertionError: expected undefined to deeply equal { max: 5, windowMs: 3600000 }
+
+- Expected:
+{
+  "max": 5,
+  "windowMs": 3600000,
+}
+
++ Received:
+undefined
+
+ ❯ test/unit/define-route.test.ts:297:7
+    295|     expect(
+    296|       ROUTES.find((def) => def.method === 'POST' && def.path === '/api…
+    297|     ).toEqual({
+       |       ^
+    298|       max: 5,
+    299|       windowMs: 3_600_000,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/unit/org-create-route.test.ts > POST /api/orgs: the declaration > is a self-scoped write: action org:create, audit org.created, verified email, 5 per hour
+AssertionError: expected { method: 'POST', …(9) } to match object { method: 'POST', …(7) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -2,12 +2,9 @@
+    "action": "org:create",
+    "audit": "org.created",
+    "hasBody": true,
+    "method": "POST",
+    "path": "/api/orgs",
+-   "rateLimit": {
+-     "max": 5,
+-     "windowMs": 3600000,
+-   },
++   "rateLimit": undefined,
+    "requireVerifiedEmail": true,
+    "scope": "self",
+  }
+
+ ❯ test/unit/org-create-route.test.ts:65:23
+     63| describe('POST /api/orgs: the declaration', () => {
+     64|   it('is a self-scoped write: action org:create, audit org.created, ve…
+     65|     expect(orgCreate).toMatchObject({
+       |                       ^
+     66|       method: 'POST',
+     67|       path: '/api/orgs',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/unit/route-cases.test.ts > the limiter budget of the generated suites (a 429 must never hide an expected status) > every user sends fewer requests to each rate-limited route than the limit allows, with one spare
+AssertionError: no rate-limited route in the matrix: this check would be vacuous: expected 0 to be greater than or equal to 1
+ ❯ test/unit/route-cases.test.ts:128:7
+    126|       budget.length,
+    127|       'no rate-limited route in the matrix: this check would be vacuou…
+    128|     ).toBeGreaterThanOrEqual(1);
+       |       ^
+    129|     expect(budget.map((b) => b.route)).toContain('POST /api/orgs');
+    130|     // 4 roles x 2 orgs = 8 users, each sending an invalid and a valid…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/unit/route-cases.test.ts > the limiter budget of the generated suites (a 429 must never hide an expected status) > the budget check can fail: a limit of 2 with the same two requests leaves no spare
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/unit/route-cases.test.ts:142:56
+    140|     );
+    141|     const budget = matrixLimiterBudget(buildRouteTable(tight), actors);
+    142|     expect(budget.some((b) => b.requests > b.max - 1)).toBe(true);
+       |                                                        ^
+    143|   });
+    144|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  5 failed | 103 passed (108)
+   Start at  07:44:22
+   Duration  669ms (import 67%, transform 24%, tests 9%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+

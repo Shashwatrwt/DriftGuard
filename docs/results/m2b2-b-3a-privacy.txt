@@ -1,0 +1,10 @@
+M2b-2b-3a privacy grep over docs/results/m2b2-b-3a-* (every other file of the slice), after sanitising with
+sed -E -e 's#/home/[^/ ]+/DriftGuard#<repo>#g' -e 's#/home/[^/ ]+#<home>#g'
+(the sed was the only edit to the raw test outputs; before it, 6 of the sampled files held 1 to 8 absolute paths each, in stack traces and the
+vitest header; the notes file had none).
+
+grep -n -i -E "/home/|shashwat|postgres://|password"
+  hits, each inspected:
+  m2b2-b-3a-verify-default.txt:276  test title "unknown email, wrong password (verified) and wrong password (unverified) look identical": a title, no value
+  No path, user name, connection string, cookie, token or e-mail address appears. The tests never print a cookie or an address; failure messages quote
+  statuses, counts, response-body shapes and table row counts only.

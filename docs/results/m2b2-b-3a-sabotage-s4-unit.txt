@@ -1,0 +1,78 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/route-guards.test.ts (12 tests | 3 failed) 86ms
+   ❯ verified email comes first and is never charged (4)
+     × an unverified caller gets 403 email_unverified, byte-exact, and nothing runs 18ms
+     × unverified with an INVALID body is still 403 (verification precedes parsing) 6ms
+     × unverified attempts are not charged: six of them, then the full quota of five is still there 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/route-guards.test.ts > verified email comes first and is never charged > an unverified caller gets 403 email_unverified, byte-exact, and nothing runs
+AssertionError: expected 201 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 201
+
+ ❯ test/unit/route-guards.test.ts:96:24
+     94|   it('an unverified caller gets 403 email_unverified, byte-exact, and …
+     95|     const res = await post('carol');
+     96|     expect(res.status).toBe(403);
+       |                        ^
+     97|     expect(res.text).toBe(exact('email_unverified', res));
+     98|     expect(state.created).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/unit/route-guards.test.ts > verified email comes first and is never charged > unverified with an INVALID body is still 403 (verification precedes parsing)
+AssertionError: expected 400 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 400
+
+ ❯ test/unit/route-guards.test.ts:103:24
+    101|   it('unverified with an INVALID body is still 403 (verification prece…
+    102|     const res = await post('carol', { id: 'x' });
+    103|     expect(res.status).toBe(403);
+       |                        ^
+    104|     expect(res.text).toBe(exact('email_unverified', res));
+    105|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/unit/route-guards.test.ts > verified email comes first and is never charged > unverified attempts are not charged: six of them, then the full quota of five is still there
+AssertionError: expected 201 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 201
+
+ ❯ test/unit/route-guards.test.ts:108:73
+    106|
+    107|   it('unverified attempts are not charged: six of them, then the full …
+    108|     for (let i = 0; i < 6; i += 1) expect((await post('carol')).status…
+       |                                                                         ^
+    109|     state.principals.set('carol', principalOf('carol', true));
+    110|     for (let i = 0; i < 5; i += 1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 9 passed (12)
+   Start at  07:43:39
+   Duration  489ms (import 61%, tests 21%, transform 17%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+

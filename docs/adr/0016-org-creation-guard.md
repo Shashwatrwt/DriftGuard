@@ -36,6 +36,27 @@ app_current_user()`, the row `orgs.id = app_current_org()` has `created_at = now
    exemption to M1 convention 2, pinned exactly by `tenant-meta.test.ts` (`TENANT_GLOBAL_FKS`): any other tenant-to-global FK fails. Cost: the
    Drizzle schema alone does not show this FK.
 
+## HTTP door (M2b-2b-3a)
+
+`POST /api/orgs` (`apps/api/src/routes/org-create.ts`) is the only production caller of `createOrgWithOwner`. Evidence:
+`docs/results/m2b2-b-3a-*`. Details of the request pipeline are in ADR 0017 items 20-27; what concerns this guard:
+
+7. **Layer 1 now also holds at the HTTP boundary.** The body is a strict schema of `slug` and `name`; `id`, `orgId`, `ownerId` and any other key are
+   a 400 `invalid_body` before `createOrgWithOwner` is called. The owner is the authenticated principal, never anything from the request. N08 sends
+   each key (alone and together) aimed at an existing org and shows that org gains no member and that nothing is written.
+8. **Verified email.** Spec §4.3 lists `org:create` as "scope self, verified email", and the matrix has no field for it. It is implemented as a
+   **declaration flag**, `requireVerifiedEmail: true`, on the route (`defineRoute`), checked by the pipeline before the limiter and before the body is
+   parsed; an unverified caller gets 403 `email_unverified`. The flag is **outside the permission matrix** (I2: a matrix row is "which org role may
+   do this", and `org:create` holds no role). It is used only by `org:create`; a test pins that the set of flagged routes equals exactly
+   `{POST /api/orgs}`, that every route with the `org:create` action carries it, and that no org-scoped route does. Rejected: a matrix column (it
+   would apply to org roles, which this self-scoped action does not have) and checking it inside the handler (a later self route could forget it).
+9. **409 reveals only `slug_taken`.** `mapRepoError` maps a `ConflictError` whose constraint is `orgs_slug_unique` to the code `slug_taken`; any
+   other conflict stays `conflict`. The body is exactly `{"error":{"code":"slug_taken","requestId":"..."}}`: no org id, owner, slug, name or
+   constraint name, and nothing from `error.message` or the Postgres `detail`. N08 compares the whole response text byte for byte, for a stranger and
+   for the slug's own owner, and shows both are indistinguishable. The slug oracle itself is accepted (T10, ADR 0007); it is why the limiter counts
+   attempts that fail.
+10. **Per-user limit** (5 per rolling hour, key = user id, 429 with `Retry-After`): ADR 0017 items 22-24.
+
 ## What was measured (probe U7, PostgreSQL 17)
 
 - `now()` equals `orgs.created_at` inside the creating transaction (also after later statements and `pg_sleep`), and not in the next one.
