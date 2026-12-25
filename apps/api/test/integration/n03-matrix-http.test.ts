@@ -1,11 +1,19 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { auditActionCountsByUrl } from '../../../../packages/db/test/harness/owner-url.js';
 import { buildRouteTable } from '../../src/http/define-route.js';
 import { ROUTES } from '../../src/routes/index.js';
 import { openActors } from '../support/actors.js';
 import type { Actors } from '../support/actors.js';
 import { PROBE_ROUTES } from '../support/probe-routes.js';
-import { matrixCases, perform, snapshot } from '../support/route-cases.js';
+import {
+  SNAPSHOT_TABLES,
+  VALID_REQUESTS,
+  matrixCases,
+  perform,
+  snapshot,
+  validRequestFor,
+} from '../support/route-cases.js';
 import type { MatrixCase } from '../support/route-cases.js';
 import { openStack } from '../support/stack.js';
 import type { Stack } from '../support/stack.js';
@@ -19,8 +27,9 @@ import type { Stack } from '../support/stack.js';
  */
 const ALL = ['owner', 'admin', 'member', 'viewer'] as const;
 const ORACLE: Readonly<Record<string, readonly string[]>> = {
-  // Self-scoped: any signed-in user, whatever their role in any org.
+  // Self-scoped: any signed-in user, whatever their role in any org (org:create also needs a verified email: N08).
   'me:read': ALL,
+  'org:create': ALL,
   'org:read': ALL,
   'project:read': ALL,
   'project:update': ['owner', 'admin'],
@@ -65,8 +74,12 @@ describe('N03 over HTTP: totality and vacuity', () => {
 
 describe('N03 over HTTP: oracle against the live API', () => {
   let before: Awaited<ReturnType<typeof snapshot>>;
+  let auditBefore: Record<string, number>;
+  /** Valid-body calls that returned the status their declaration promises, per route. */
+  const succeeded = new Map<string, number>();
   beforeAll(async () => {
     before = await snapshot(stack);
+    auditBefore = await auditActionCountsByUrl(stack.db.ownerUrl);
   });
 
   it('oracle-denied: exactly 403, with an invalid body and with a valid one', async () => {
@@ -94,20 +107,69 @@ describe('N03 over HTTP: oracle against the live API', () => {
       } else {
         expect(res.status, c.label).toBe(400);
         expect(c.validRequest, c.label).toBeDefined();
-        if (c.validRequest !== undefined) {
+        const declared = validRequestFor(c.def);
+        if (c.validRequest !== undefined && declared !== undefined) {
           const valid = await perform(stack, c.validRequest, c.actor);
           expect(
             valid.status,
             `${c.label} (valid body: the control that the handler is reachable)`,
-          ).toBe(200);
+          ).toBe(declared.status);
+          const key = `${c.def.method} ${c.def.path}`;
+          succeeded.set(key, (succeeded.get(key) ?? 0) + 1);
           writes += 1;
         }
       }
     }
     expect(writes, 'no allowed write case reached its handler').toBeGreaterThanOrEqual(1);
+    // 4 roles x 2 orgs: every user reached the real POST /api/orgs handler exactly once.
+    expect(succeeded.get('POST /api/orgs')).toBe(8);
   });
 
-  it('no writes: the owner-role snapshot is unchanged', async () => {
-    expect(await snapshot(stack)).toEqual(before);
+  it('exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number', async () => {
+    const after = await snapshot(stack);
+    const auditAfter = await auditActionCountsByUrl(stack.db.ownerUrl);
+    // Expected rows per table = sum over routes of (successful valid calls x the rows its declaration promises).
+    const expectedRows = new Map<string, number>();
+    const expectedAudit = new Map<string, number>();
+    for (const [key, calls] of succeeded) {
+      const declared = VALID_REQUESTS[key];
+      expect(declared, key).toBeDefined();
+      if (declared === undefined) continue;
+      for (const [table, rows] of Object.entries(declared.writes)) {
+        expect(SNAPSHOT_TABLES, `declared table ${table} is not snapshotted`).toContain(table);
+        expectedRows.set(table, (expectedRows.get(table) ?? 0) + rows * calls);
+      }
+      for (const [action, n] of Object.entries(declared.auditActions)) {
+        expectedAudit.set(action, (expectedAudit.get(action) ?? 0) + n * calls);
+      }
+    }
+    expect(
+      expectedRows.size,
+      'no declared write: this check would assert nothing',
+    ).toBeGreaterThanOrEqual(1);
+    for (const table of SNAPSHOT_TABLES) {
+      const b = before[table];
+      const a = after[table];
+      expect(b, `${table}: no snapshot before`).toBeDefined();
+      expect(a, `${table}: no snapshot after`).toBeDefined();
+      if (b === undefined || a === undefined) continue;
+      const expected = expectedRows.get(table) ?? 0;
+      if (expected === 0) {
+        expect(a, `${table}: rows/md5 changed with no declared delta`).toEqual(b);
+      } else {
+        expect(a.rows - b.rows, `${table}: rows added`).toBe(expected);
+        expect(a.md5, `${table}: contents did not change`).not.toBe(b.md5);
+      }
+    }
+    for (const action of new Set([
+      ...Object.keys(auditBefore),
+      ...Object.keys(auditAfter),
+      ...expectedAudit.keys(),
+    ])) {
+      expect(
+        (auditAfter[action] ?? 0) - (auditBefore[action] ?? 0),
+        `audit action ${action}: events added`,
+      ).toBe(expectedAudit.get(action) ?? 0);
+    }
   });
 });

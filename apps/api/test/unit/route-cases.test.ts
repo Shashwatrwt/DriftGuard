@@ -11,12 +11,17 @@ import type { HttpResult } from '../support/http.js';
 import { PROBE_ROUTES, probeProjectGet, probeProjectPatch } from '../support/probe-routes.js';
 import {
   INVALID_BODY,
+  VALID_REQUESTS,
   fillPath,
   matrixCases,
+  matrixLimiterBudget,
+  perform,
   sameResponse,
   tenantCases,
   validBodyFor,
+  validRequestFor,
 } from '../support/route-cases.js';
+import type { Stack } from '../support/stack.js';
 
 /** The generator and the comparator behind N01, N03, N15, N17 and the path variants, tested without Docker. */
 const TABLE = buildRouteTable([...ROUTES, ...PROBE_ROUTES]);
@@ -80,7 +85,90 @@ describe('validBodyFor', () => {
 
   it('throws for a non-GET route that has no entry: a route added without a sample fails instead of being skipped', () => {
     const unlisted = { ...probeProjectPatch, path: '/api/orgs/:orgId/unlisted' } as RouteDef;
-    expect(() => validBodyFor(unlisted)).toThrow(/valid body/i);
+    expect(() => validBodyFor(unlisted)).toThrow(/valid request/i);
+    expect(() => validRequestFor(unlisted)).toThrow(/valid request/i);
+  });
+
+  it('a GET has no valid request', () => {
+    expect(validRequestFor(probeProjectGet)).toBeUndefined();
+  });
+
+  it('POST /api/orgs: a fresh slug per call (a fixed one would 409 from the second user on), a slug the db schema accepts', () => {
+    const create = ROUTES.find((d) => d.method === 'POST' && d.path === '/api/orgs');
+    expect(create).toBeDefined();
+    if (create === undefined) return;
+    const a = validBodyFor(create) as { slug: string; name: string };
+    const b = validBodyFor(create) as { slug: string; name: string };
+    expect(a.slug).not.toBe(b.slug);
+    for (const body of [a, b]) {
+      expect(Object.keys(body).sort()).toEqual(['name', 'slug']);
+      expect(body.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(body.slug.length).toBeLessThanOrEqual(64);
+    }
+  });
+
+  it('every declared request is internally consistent: audit rows added equal the sum of the audit actions', () => {
+    const entries = Object.entries(VALID_REQUESTS);
+    expect(entries.length).toBeGreaterThanOrEqual(2);
+    for (const [key, entry] of entries) {
+      const sum = Object.values(entry.auditActions).reduce((a, b) => a + b, 0);
+      expect(entry.writes.audit_events ?? 0, key).toBe(sum);
+      expect(entry.status, key).toBeGreaterThanOrEqual(200);
+      expect(entry.status, key).toBeLessThan(300);
+    }
+  });
+});
+
+describe('the limiter budget of the generated suites (a 429 must never hide an expected status)', () => {
+  it('every user sends fewer requests to each rate-limited route than the limit allows, with one spare', () => {
+    const budget = matrixLimiterBudget(TABLE, actors);
+    expect(
+      budget.length,
+      'no rate-limited route in the matrix: this check would be vacuous',
+    ).toBeGreaterThanOrEqual(1);
+    expect(budget.map((b) => b.route)).toContain('POST /api/orgs');
+    // 4 roles x 2 orgs = 8 users, each sending an invalid and a valid request: 2 of 5.
+    expect(budget.filter((b) => b.route === 'POST /api/orgs')).toHaveLength(8);
+    for (const entry of budget) {
+      expect(entry.requests, `${entry.route} ${entry.userId}`).toBeLessThanOrEqual(entry.max - 1);
+    }
+  });
+
+  it('the budget check can fail: a limit of 2 with the same two requests leaves no spare', () => {
+    const tight: RouteDef[] = ROUTES.map((def) =>
+      def.rateLimit === undefined ? def : { ...def, rateLimit: { max: 2, windowMs: 3_600_000 } },
+    );
+    const budget = matrixLimiterBudget(buildRouteTable(tight), actors);
+    expect(budget.some((b) => b.requests > b.max - 1)).toBe(true);
+  });
+
+  it('perform() treats a 429 as a failure, for a GET and for a write (never an accepted status)', async () => {
+    const limited: HttpResult = {
+      status: 429,
+      headers: { 'retry-after': '3600' },
+      setCookie: [],
+      text: '{}',
+    };
+    const fake = {
+      request: () => Promise.resolve(limited),
+      json: () => Promise.resolve(limited),
+    } as unknown as Stack;
+    await expect(
+      perform(fake, { method: 'GET', path: '/api/me', body: undefined }, undefined),
+    ).rejects.toThrow(/rate limiter answered 429 inside a generated suite: GET \/api\/me/);
+    await expect(
+      perform(fake, { method: 'POST', path: '/api/orgs', body: {} }, undefined),
+    ).rejects.toThrow(/rate limiter answered 429 inside a generated suite: POST \/api\/orgs/);
+  });
+
+  it('perform() returns every other status untouched (control: the guard is about 429 only)', async () => {
+    const ok: HttpResult = { status: 403, headers: {}, setCookie: [], text: '{}' };
+    const fake = {
+      request: () => Promise.resolve(ok),
+      json: () => Promise.resolve(ok),
+    } as unknown as Stack;
+    expect(await perform(fake, { method: 'GET', path: '/x', body: undefined }, undefined)).toBe(ok);
+    expect(await perform(fake, { method: 'POST', path: '/x', body: {} }, undefined)).toBe(ok);
   });
 });
 

@@ -40,6 +40,8 @@ export interface StubOptions {
   readonly db?: ApiDatabase;
   /** The registry. Default: no routes. */
   readonly routes?: RouteTable;
+  /** The limiters' clock (monotonic ms). Default: `performance.now`. */
+  readonly now?: () => number;
 }
 
 const UNEXPECTED_DB: ApiDatabase = {
@@ -77,6 +79,7 @@ export async function openStubApp(options: StubOptions = {}): Promise<StubApp> {
     routes: options.routes ?? [],
     logger,
     config: { trustedOrigins: [ORIGIN], trustProxyHops: options.trustProxyHops ?? 0 },
+    ...(options.now === undefined ? {} : { now: options.now }),
     ...(options.mountRoutes === undefined ? {} : { mountRoutes: options.mountRoutes }),
   });
   const server = await listen(app);
