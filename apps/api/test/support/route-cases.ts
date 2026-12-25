@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+
 import { PERMISSIONS } from '@driftguard/core';
 
 import { freshId, snapshotByUrl } from '../../../../packages/db/test/harness/owner-url.js';
@@ -50,7 +52,7 @@ export interface MatrixCase {
   readonly actor: Actor;
   /** Fixtures filled in. Non-GET carries `INVALID_BODY`. */
   readonly request: CaseRequest;
-  /** Non-GET only: the same request with a body the route accepts. */
+  /** Non-GET only: the same request with a body the route accepts (a fresh body per case). */
   readonly validRequest: CaseRequest | undefined;
 }
 
@@ -58,23 +60,84 @@ export interface MatrixCase {
 export const INVALID_BODY: unknown = { __n03_invalid__: true };
 
 /**
- * A body each non-GET route accepts, by hand. The generated mixed-id case needs one: the body is parsed BEFORE the
- * child lookup, so an invalid body would answer 400 and never reach the lookup it is meant to test. A non-GET route
- * with no entry here fails `validBodyFor`, so a route added in 2c cannot be skipped silently.
+ * What a VALID request to a non-GET route must do, written by hand from the spec and the intended behaviour, never from
+ * what a run printed: the body (a factory, because a unique slug is needed per call), the success status, the rows
+ * the request must add per table, and the audit events it must add per action. N03 compares the owner-role snapshot with
+ * these numbers by EXACT equality. A non-GET route with no entry fails `validRequestFor`, so a route added in 2c cannot be
+ * skipped silently. The generated mixed-id case needs a valid body too: the body is parsed BEFORE the child lookup, so
+ * an invalid one would answer 400 and never reach the lookup it is meant to test.
  */
-export const VALID_BODIES: Readonly<Record<string, unknown>> = {
-  'PATCH /api/orgs/:orgId/probe-projects/:projectId': { name: 'Renamed by a probe' },
+export interface ValidRequest {
+  readonly body: () => unknown;
+  readonly status: number;
+  /** Rows added per table by ONE successful call. A table not listed must not change at all (rows and md5). */
+  readonly writes: Readonly<Record<string, number>>;
+  /** Audit events added per action by ONE successful call. */
+  readonly auditActions: Readonly<Record<string, number>>;
+}
+
+export const VALID_REQUESTS: Readonly<Record<string, ValidRequest>> = {
+  'PATCH /api/orgs/:orgId/probe-projects/:projectId': {
+    body: () => ({ name: 'Renamed by a probe' }),
+    status: 200,
+    // The probe route writes nothing (probe-routes.ts).
+    writes: {},
+    auditActions: {},
+  },
+  // Spec N08: "a successful create yields exactly one org, one owner membership, two audit rows". Spec §3.4 and §7:
+  // the rows are the `orgs` insert, the owner `memberships` insert, and one `audit_events` row each for `org.created`
+  // and `member.added`. Written before any run; not taken from output.
+  'POST /api/orgs': {
+    body: () => ({ slug: `generated-${randomBytes(6).toString('hex')}`, name: 'Generated org' }),
+    status: 201,
+    writes: { orgs: 1, memberships: 1, audit_events: 2 },
+    auditActions: { 'org.created': 1, 'member.added': 1 },
+  },
 };
 
-export function validBodyFor(def: RouteDef): unknown {
+export function validRequestFor(def: RouteDef): ValidRequest | undefined {
   if (def.method === 'GET') return undefined;
   const key = `${def.method} ${def.path}`;
-  if (!Object.hasOwn(VALID_BODIES, key)) {
+  const found = Object.hasOwn(VALID_REQUESTS, key) ? VALID_REQUESTS[key] : undefined;
+  if (found === undefined) {
     throw new Error(
-      `no valid body registered for ${key}: add it to VALID_BODIES in route-cases.ts`,
+      `no valid request registered for ${key}: add it to VALID_REQUESTS in route-cases.ts`,
     );
   }
-  return VALID_BODIES[key];
+  return found;
+}
+
+/** A body the route accepts (fresh each call for routes that need a unique value). */
+export function validBodyFor(def: RouteDef): unknown {
+  return validRequestFor(def)?.body();
+}
+
+/**
+ * Requests each user sends to each rate-limited route in N03: every matrix case sends its request and, for a write,
+ * its valid twin. Counted per (route, user) so a unit test can prove the generated suite stays below the limit and a
+ * 429 can never hide the status a case expects.
+ */
+export function matrixLimiterBudget(
+  routes: RouteTable,
+  actors: Actors,
+): { route: string; userId: string; requests: number; max: number }[] {
+  const counts = new Map<
+    string,
+    { route: string; userId: string; requests: number; max: number }
+  >();
+  for (const c of matrixCases(routes, actors)) {
+    if (c.def.rateLimit === undefined) continue;
+    const key = `${c.def.method} ${c.def.path}|${c.actor.userId}`;
+    const entry = counts.get(key) ?? {
+      route: `${c.def.method} ${c.def.path}`,
+      userId: c.actor.userId,
+      requests: 0,
+      max: c.def.rateLimit.max,
+    };
+    entry.requests += c.validRequest === undefined ? 1 : 2;
+    counts.set(key, entry);
+  }
+  return [...counts.values()];
 }
 
 /** Ids that exist nowhere, one per fixture kind (a `Record` over the kinds: a new kind does not compile until it is here). */
@@ -240,7 +303,12 @@ export function sameResponse(a: HttpResult, b: HttpResult): Comparison {
   return { same: differences.length === 0, differences };
 }
 
-export function perform(
+/**
+ * The one request helper of the GENERATED suites. A 429 here is a failure, never an expected status: a rate limiter
+ * that answered would hide the status the case is about (a 429 is not 400, 403 or 201). Tests that provoke a 429 on
+ * purpose (n08, n16-org) send with `stack.json` directly.
+ */
+export async function perform(
   stack: Stack,
   request: CaseRequest,
   actor: Actor | undefined,
@@ -248,11 +316,21 @@ export function perform(
 ): Promise<HttpResult> {
   const headers = { ...(actor === undefined ? {} : { cookie: actor.cookie }), ...extraHeaders };
   const from = actor?.address;
-  if (request.method === 'GET') {
-    return stack.request({ path: request.path, headers, ...(from === undefined ? {} : { from }) });
+  const res =
+    request.method === 'GET'
+      ? await stack.request({
+          path: request.path,
+          headers,
+          ...(from === undefined ? {} : { from }),
+        })
+      : await stack.json(request.method, request.path, request.body, {
+          headers,
+          ...(from === undefined ? {} : { from }),
+        });
+  if (res.status === 429) {
+    throw new Error(
+      `rate limiter answered 429 inside a generated suite: ${request.method} ${request.path}`,
+    );
   }
-  return stack.json(request.method, request.path, request.body, {
-    headers,
-    ...(from === undefined ? {} : { from }),
-  });
+  return res;
 }

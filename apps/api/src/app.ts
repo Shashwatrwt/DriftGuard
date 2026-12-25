@@ -26,6 +26,8 @@ export interface AppDeps {
    * never passes it, and N10 proves the production app has no route that did not come from `routes`.
    */
   readonly mountRoutes?: (app: Express) => void;
+  /** Monotonic milliseconds for the per-route limiters (tests inject a fake clock; production uses `performance.now`). */
+  readonly now?: () => number;
 }
 
 /**
@@ -37,7 +39,7 @@ export interface AppDeps {
  * Every layer carries an `infra()` tag; the enumerator refuses an untagged one. No CORS: same-origin deployment.
  */
 export function createApp(deps: AppDeps): Express {
-  const { auth, db, routes, logger, config, mountRoutes } = deps;
+  const { auth, db, routes, logger, config, mountRoutes, now } = deps;
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxyHops === 0 ? false : config.trustProxyHops);
@@ -60,7 +62,7 @@ export function createApp(deps: AppDeps): Express {
 
   app.use(infra('jsonBody', express.json({ limit: '100kb' })));
   app.use(guard);
-  registerRoutes(app, routes, { auth, db });
+  registerRoutes(app, routes, { auth, db, ...(now === undefined ? {} : { now }) });
   mountRoutes?.(app);
 
   app.use(infra('notFound', notFound));

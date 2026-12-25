@@ -127,5 +127,88 @@ export function setNewestSessionExpiryByUrl(
   });
 }
 
+/** What `createOrgWithOwner` wrote for one org id, read through the owner role (N08). */
+export interface OrgCreationRows {
+  readonly orgs: readonly { id: string; slug: string; name: string }[];
+  readonly memberships: readonly { userId: string; role: string; createdBy: string }[];
+  readonly audit: readonly {
+    action: string;
+    actor: string;
+    targetType: string;
+    targetId: string | null;
+    details: unknown;
+  }[];
+}
+
+/** The org row, its memberships and its audit events for `orgId`, ordered by creation. NAMED HARNESS EXCEPTION (owner role). */
+export function orgCreationRowsByUrl(ownerUrl: string, orgId: string): Promise<OrgCreationRows> {
+  return withOwner(ownerUrl, async (pool) => {
+    const orgs = await pool.query<{ id: string; slug: string; name: string }>(
+      'SELECT id, slug, name FROM orgs WHERE id = $1',
+      [orgId],
+    );
+    const members = await pool.query<{ user_id: string; role: string; created_by: string }>(
+      'SELECT user_id, role, created_by FROM memberships WHERE org_id = $1 ORDER BY id',
+      [orgId],
+    );
+    const audit = await pool.query<{
+      action: string;
+      actor: string;
+      target_type: string;
+      target_id: string | null;
+      details: unknown;
+    }>(
+      `SELECT action, actor, target_type, target_id, details FROM audit_events
+       WHERE org_id = $1 ORDER BY action`,
+      [orgId],
+    );
+    return {
+      orgs: orgs.rows,
+      memberships: members.rows.map((r) => ({
+        userId: r.user_id,
+        role: r.role,
+        createdBy: r.created_by,
+      })),
+      audit: audit.rows.map((r) => ({
+        action: r.action,
+        actor: r.actor,
+        targetType: r.target_type,
+        targetId: r.target_id,
+        details: r.details,
+      })),
+    };
+  });
+}
+
+/** Rows per audit action across all orgs (N03 "exactly the declared writes"). NAMED HARNESS EXCEPTION (owner role). */
+export function auditActionCountsByUrl(ownerUrl: string): Promise<Record<string, number>> {
+  return withOwner(ownerUrl, async (pool) => {
+    const res = await pool.query<{ action: string; n: number }>(
+      'SELECT action, count(*)::int AS n FROM audit_events GROUP BY action',
+    );
+    return Object.fromEntries(res.rows.map((r) => [r.action, r.n]));
+  });
+}
+
+/**
+ * Sets `auth_users.email_verified` for one user. NAMED HARNESS EXCEPTION (owner role): our configuration never gives
+ * an unverified user a session (`requireEmailVerification`), so a test that needs one clears the flag directly.
+ * Exactly one row must change.
+ */
+export function setEmailVerifiedByUrl(
+  ownerUrl: string,
+  userId: string,
+  verified: boolean,
+): Promise<void> {
+  return withOwner(ownerUrl, async (pool) => {
+    const res = await pool.query('UPDATE auth_users SET email_verified = $2 WHERE id = $1', [
+      userId,
+      verified,
+    ]);
+    if (res.rowCount !== 1)
+      throw new Error(`setEmailVerifiedByUrl changed ${String(res.rowCount)} rows`);
+  });
+}
+
 /** A fresh UUIDv7, for "unknown org / unknown user" cases. */
 export const freshId = (): string => newId();

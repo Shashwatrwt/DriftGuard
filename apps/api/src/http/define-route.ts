@@ -6,6 +6,10 @@ import type { Express, Request, RequestHandler } from 'express';
 import type { z } from 'zod';
 
 import { mapRepoError, sendError } from './errors.js';
+import { SlidingLogLimiter } from './rate-limit.js';
+import type { RateLimitPolicy } from './rate-limit.js';
+
+export type { RateLimitPolicy } from './rate-limit.js';
 
 /**
  * What a route may use of the database. `withTenant` is deliberately absent (spec §4.1, T12): a route reaches tenant
@@ -39,6 +43,17 @@ interface RouteBase<S extends z.ZodType | undefined> {
 export interface SelfRouteInput<S extends z.ZodType | undefined = undefined> extends RouteBase<S> {
   readonly scope: 'self';
   readonly action: SelfAction;
+  /**
+   * A declaration flag, NOT a matrix row (I2): the caller's own account must have a verified email. Checked by the
+   * pipeline before the limiter and before the body is parsed; refused with 403 `email_unverified`. Only `org:create`
+   * uses it (ADR 0016, pinned by a test).
+   */
+  readonly requireVerifiedEmail?: true;
+  /**
+   * Per-user limit on attempts that reach the handler, in the route pipeline after authentication (key = user id).
+   * Every non-GET self route declares one (checked over `ROUTES` by a test).
+   */
+  readonly rateLimit?: RateLimitPolicy;
   readonly run: (
     call: { readonly principal: Principal; readonly body: BodyOf<S> },
     deps: Pick<ApiDatabase, 'createOrgWithOwner'>,
@@ -79,6 +94,8 @@ export interface RouteDef {
   readonly audit: AuditAction | undefined;
   readonly params: Readonly<Record<string, FixtureKind>>;
   readonly hasBody: boolean;
+  readonly requireVerifiedEmail: boolean;
+  readonly rateLimit: RateLimitPolicy | undefined;
   readonly execute: (call: ExecuteCall) => Promise<RouteResult>;
 }
 
@@ -154,6 +171,16 @@ function isStrictAtTopLevel(schema: z.ZodType): boolean {
   return !result.success && result.error.issues.some((issue) => issue.code === 'unrecognized_keys');
 }
 
+/** A policy a limiter can honour: whole numbers, at least one attempt, a window of at least one second. */
+function checkPolicy(method: string, path: string, policy: RateLimitPolicy): void {
+  if (!Number.isSafeInteger(policy.max) || policy.max < 1) {
+    fail(method, path, 'rateLimit.max must be a safe integer >= 1');
+  }
+  if (!Number.isSafeInteger(policy.windowMs) || policy.windowMs < 1000) {
+    fail(method, path, 'rateLimit.windowMs must be a safe integer >= 1000');
+  }
+}
+
 function parseBody(schema: z.ZodType | undefined, raw: unknown): unknown {
   if (schema === undefined) return undefined;
   const parsed = schema.safeParse(raw);
@@ -195,9 +222,17 @@ export function defineRoute<S extends z.ZodType | undefined = undefined>(
   if (input.scope === 'self') {
     if (!SELF.has(action)) fail(method, path, `a self route needs a self action, got ${action}`);
     if (pathParams.length > 0) fail(method, path, 'a self route has no path parameters');
+    const policy = input.rateLimit;
+    if (policy !== undefined) checkPolicy(method, path, policy);
+    // The type says `true | undefined`; this is the runtime line of defence behind it (a `false` is a mistake).
+    const flag: unknown = input.requireVerifiedEmail;
+    if (flag !== undefined && flag !== true)
+      fail(method, path, 'requireVerifiedEmail is true or absent');
     const { run } = input;
     return Object.freeze({
       ...base,
+      requireVerifiedEmail: input.requireVerifiedEmail === true,
+      rateLimit: policy === undefined ? undefined : Object.freeze({ ...policy }),
       scope: 'self' as const,
       action: input.action,
       params: Object.freeze({}),
@@ -210,6 +245,10 @@ export function defineRoute<S extends z.ZodType | undefined = undefined>(
   }
 
   // scope: 'org'
+  const orgInput: object = input;
+  if ('rateLimit' in orgInput || 'requireVerifiedEmail' in orgInput) {
+    fail(method, path, 'rateLimit and requireVerifiedEmail belong to self routes only');
+  }
   if (!(path === '/api/orgs/:orgId' || path.startsWith('/api/orgs/:orgId/'))) {
     fail(method, path, 'an org route path must begin /api/orgs/:orgId');
   }
@@ -228,6 +267,8 @@ export function defineRoute<S extends z.ZodType | undefined = undefined>(
   const { run } = input;
   return Object.freeze({
     ...base,
+    requireVerifiedEmail: false,
+    rateLimit: undefined,
     scope: 'org' as const,
     action: input.action,
     params: Object.freeze({ ...declared }),
@@ -259,7 +300,20 @@ export function buildRouteTable(defs: readonly RouteDef[]): RouteTable {
 export interface RouteDeps {
   readonly auth: { resolvePrincipal(headers: Request['headers']): Promise<Principal | null> };
   readonly db: ApiDatabase;
+  /** Monotonic milliseconds for the per-route limiters. Tests inject one; the default is `performance.now`. */
+  readonly now?: () => number;
 }
+
+/** What the pipeline decided: run result, a refusal before the handler (403 unverified, 429), or no session. */
+type Outcome =
+  | { readonly kind: 'ok'; readonly result: RouteResult }
+  | {
+      readonly kind: 'refused';
+      readonly status: number;
+      readonly code: string;
+      readonly retryAfterSeconds?: number;
+    }
+  | { readonly kind: 'unauthenticated' };
 
 /**
  * The ONLY code that mounts a route. One handler per declaration, mounted directly on the app (no nested routers),
@@ -271,11 +325,24 @@ export interface RouteDeps {
  */
 export function registerRoutes(app: Express, routes: RouteTable, deps: RouteDeps): void {
   for (const def of routes) {
+    // One limiter per declared route PER APP: nothing lives at module level, so two test stacks never share counts.
+    const limiter =
+      def.rateLimit === undefined
+        ? undefined
+        : new SlidingLogLimiter({
+            ...def.rateLimit,
+            ...(deps.now === undefined ? {} : { now: deps.now }),
+          });
     const handler: RequestHandler = (req, res, next) => {
-      serve(def, deps, req)
-        .then((result) => {
-          if (result === 'unauthenticated') sendError(res, 401, 'unauthenticated');
-          else res.status(result.status).json(result.body);
+      serve(def, deps, limiter, req)
+        .then((outcome) => {
+          if (outcome.kind === 'unauthenticated') sendError(res, 401, 'unauthenticated');
+          else if (outcome.kind === 'refused') {
+            if (outcome.retryAfterSeconds !== undefined) {
+              res.setHeader('Retry-After', String(outcome.retryAfterSeconds));
+            }
+            sendError(res, outcome.status, outcome.code);
+          } else res.status(outcome.result.status).json(outcome.result.body);
         })
         .catch((error: unknown) => {
           const mapped = mapRepoError(error);
@@ -291,22 +358,43 @@ export function registerRoutes(app: Express, routes: RouteTable, deps: RouteDeps
 async function serve(
   def: RouteDef,
   deps: RouteDeps,
+  limiter: SlidingLogLimiter | undefined,
   req: Request,
-): Promise<RouteResult | 'unauthenticated'> {
+): Promise<Outcome> {
   const principal = await deps.auth.resolvePrincipal(req.headers);
-  if (principal === null) return 'unauthenticated';
+  if (principal === null) return { kind: 'unauthenticated' };
+  // 1. The caller's own account: refused before any quota is spent and before the body is looked at (a 403 describes
+  //    only the caller, so it reveals nothing about anyone else, T10).
+  if (def.requireVerifiedEmail && !principal.emailVerified) {
+    return { kind: 'refused', status: 403, code: 'email_unverified' };
+  }
+  // 2. The limiter: key = the user id (never an address or a session), charged here, BEFORE the body is parsed and
+  //    before any database work, in one synchronous check-and-record. So 400 and 409 attempts count (the 409 is a
+  //    slug-existence oracle), and a concurrent burst cannot pass the check before the first attempt is charged.
+  if (limiter !== undefined) {
+    const decision = limiter.attempt(principal.userId);
+    if (!decision.allowed) {
+      return {
+        kind: 'refused',
+        status: 429,
+        code: 'rate_limited',
+        retryAfterSeconds: decision.retryAfterSeconds,
+      };
+    }
+  }
   const params: Record<string, string> = {};
   const live: Record<string, unknown> = req.params;
   for (const name of ['orgId', ...Object.keys(def.params)]) {
     const value = live[name];
     if (typeof value === 'string') params[name] = value;
   }
-  return def.execute({
+  const result = await def.execute({
     principal,
     db: deps.db,
     params,
     rawBody: def.method === 'GET' ? undefined : (req.body as unknown),
   });
+  return { kind: 'ok', result };
 }
 
 function mount(app: Express, def: RouteDef, handler: RequestHandler): void {
