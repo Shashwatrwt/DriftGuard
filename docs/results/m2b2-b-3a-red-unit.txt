@@ -1,0 +1,711 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/rate-limit.test.ts (23 tests | 23 failed) 30ms
+   ❯ sliding log: the quota and the exact Retry-After (7)
+     × allows max attempts, then denies the next with the whole seconds until the oldest one leaves 9ms
+     × boundary: denied one millisecond before the oldest attempt leaves (Retry-After 1), allowed at the instant it does 1ms
+     × is a SLIDING window, not a fixed one: 5 attempts at W-1 ms are still denied at W+1 ms 1ms
+     × sliding: one attempt at 0 and four at W-1 free exactly ONE slot at W 0ms
+     × a denied attempt is NOT recorded: hammering does not extend the lockout 0ms
+     × window reset: after a full window the user has the whole quota again 0ms
+     × check() never records; attempt() is check then record in one synchronous call 5ms
+   ❯ per-key isolation (2)
+     × one key at its limit does not affect another 0ms
+     × keys that differ only in case or whitespace are different keys (no normalisation) 1ms
+   ❯ bounded memory: eviction at an injected bound (maxKeys 3), countable (5)
+     × expired keys go first: only the expired key is evicted, live keys keep their counts 1ms
+     × then the least recently RECORDED live key: a denied attempt does not refresh a key 0ms
+     × a recorded hit moves its key to the back: the OTHER key is evicted 0ms
+     × size never exceeds maxKeys over 10x the keys, and the counters account for every key that left 1ms
+     × the default bound is 10 000 keys 5ms
+   ❯ construction (9)
+     × rejects max 0 2ms
+     × rejects max fractional 0ms
+     × rejects max negative 0ms
+     × rejects max NaN 0ms
+     × rejects windowMs 0 0ms
+     × rejects windowMs fractional 0ms
+     × rejects maxKeys 0 0ms
+     × rejects maxKeys fractional 0ms
+     × uses the real monotonic clock when none is injected 0ms
+ ❯ test/unit/route-guards.test.ts (12 tests | 12 failed) 105ms
+   ❯ verified email comes first and is never charged (4)
+     × an unverified caller gets 403 email_unverified, byte-exact, and nothing runs 27ms
+     × unverified with an INVALID body is still 403 (verification precedes parsing) 4ms
+     × unverified attempts are not charged: six of them, then the full quota of five is still there 3ms
+     × no session: 401 and never charged (no user id to charge) 9ms
+   ❯ the limiter: 5 per user per rolling hour (7)
+     × the 6th attempt is 429 with Retry-After 3600 and a byte-exact rate_limited body; nothing is created 3ms
+     × window boundary through the real app: 429 with Retry-After 1 one ms before, 201 at the instant the oldest leaves 7ms
+     × a 429 is not recorded: hammering during the window does not delay the reset 7ms
+     × a 400 counts: five invalid bodies, then a valid one is 429 8ms
+     × a 409 counts (the slug oracle is limited): five conflicts, then a unique slug is 429 2ms
+     × limiter before parsing: an exhausted user sending an invalid body gets 429, not 400 18ms
+     × the key is the user id: another user is independent, and the same user from another address is still limited 14ms
+   ❯ 409: only slug_taken (1)
+     × an orgs_slug_unique conflict is 409 with the byte-exact slug_taken body 2ms
+ ❯ test/unit/org-create-route.test.ts (20 tests | 7 failed) 105ms
+   ❯ POST /api/orgs: the body is strict (13)
+     × the value rules stay in the db schema: its ValidationError is the same 400 invalid_body and echoes nothing 12ms
+   ❯ POST /api/orgs: success (1)
+     × 201 with { org: { id, slug, name }, role: "owner" } and nothing else; the PRINCIPAL is the owner 3ms
+   ❯ POST /api/orgs: conflicts (5)
+     × orgs_slug_unique is 409 and the body is EXACTLY the slug_taken error: no field, no message, no constraint 2ms
+     × another constraint stays the generic conflict, never slug_taken 2ms
+     × no constraint name stays the generic conflict, never slug_taken 2ms
+     × a prototype key stays the generic conflict, never slug_taken 3ms
+     × a prototype key (__proto__) stays the generic conflict, never slug_taken 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 42 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/org-create-route.test.ts > POST /api/orgs: the body is strict > the value rules stay in the db schema: its ValidationError is the same 400 invalid_body and echoes nothing
+AssertionError: expected 501 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 501
+
+ ❯ test/unit/org-create-route.test.ts:115:24
+    113|     );
+    114|     const res = await post(opened, { slug: 'Not A Slug', name: 'Acme' …
+    115|     expect(res.status).toBe(400);
+       |                        ^
+    116|     expect(res.text).toBe(exact('invalid_body', res));
+    117|     expect(res.text).not.toContain('SECRET-SLUG-VALUE');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/32]⎯
+
+ FAIL  test/unit/org-create-route.test.ts > POST /api/orgs: success > 201 with { org: { id, slug, name }, role: "owner" } and nothing else; the PRINCIPAL is the owner
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/unit/org-create-route.test.ts:125:24
+    123|     const { app: opened, seen } = await open();
+    124|     const res = await post(opened, { slug: 'acme', name: 'Acme' });
+    125|     expect(res.status).toBe(201);
+       |                        ^
+    126|     expect(parseJson(res)).toEqual({
+    127|       org: { id: NEW_ORG, slug: 'acme', name: 'Acme' },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/32]⎯
+
+ FAIL  test/unit/org-create-route.test.ts > POST /api/orgs: conflicts > orgs_slug_unique is 409 and the body is EXACTLY the slug_taken error: no field, no message, no constraint
+AssertionError: expected 501 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 501
+
+ ❯ test/unit/org-create-route.test.ts:142:24
+    140|     );
+    141|     const res = await post(opened, { slug: 'acme', name: 'Acme' });
+    142|     expect(res.status).toBe(409);
+       |                        ^
+    143|     expect(res.text).toBe(exact('slug_taken', res));
+    144|     expect(res.text).not.toContain('orgs_slug_unique');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/32]⎯
+
+ FAIL  test/unit/org-create-route.test.ts > POST /api/orgs: conflicts > another constraint stays the generic conflict, never slug_taken
+ FAIL  test/unit/org-create-route.test.ts > POST /api/orgs: conflicts > no constraint name stays the generic conflict, never slug_taken
+ FAIL  test/unit/org-create-route.test.ts > POST /api/orgs: conflicts > a prototype key stays the generic conflict, never slug_taken
+ FAIL  test/unit/org-create-route.test.ts > POST /api/orgs: conflicts > a prototype key (__proto__) stays the generic conflict, never slug_taken
+AssertionError: expected 501 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 501
+
+ ❯ test/unit/org-create-route.test.ts:156:24
+    154|     const { app: opened } = await open(() => Promise.reject(new Confli…
+    155|     const res = await post(opened, { slug: 'acme', name: 'Acme' });
+    156|     expect(res.status).toBe(409);
+       |                        ^
+    157|     expect(res.text).toBe(exact('conflict', res));
+    158|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > sliding log: the quota and the exact Retry-After > allows max attempts, then denies the next with the whole seconds until the oldest one leaves
+AssertionError: expected { Object (allowed, retryAfterSeconds) } to deeply equal { allowed: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "allowed": false,
+-   "retryAfterSeconds": 3600,
++   "allowed": true,
++   "retryAfterSeconds": 0,
+  }
+
+ ❯ test/unit/rate-limit.test.ts:34:33
+     32|     }
+     33|     // oldest stamp is t=0, so it leaves at t=W; at t=10 that is 3_599…
+     34|     expect(at(10).attempt('u')).toEqual({ allowed: false, retryAfterSe…
+       |                                 ^
+     35|     expect(limiter.check('u')).toEqual({ allowed: false, retryAfterSec…
+     36|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > sliding log: the quota and the exact Retry-After > boundary: denied one millisecond before the oldest attempt leaves (Retry-After 1), allowed at the instant it does
+AssertionError: expected { Object (allowed, retryAfterSeconds) } to deeply equal { Object (allowed, retryAfterSeconds) }
+
+- Expected
++ Received
+
+  {
+-   "allowed": false,
+-   "retryAfterSeconds": 1,
++   "allowed": true,
++   "retryAfterSeconds": 0,
+  }
+
+ ❯ test/unit/rate-limit.test.ts:41:43
+     39|     const { at } = make();
+     40|     for (let i = 0; i < 5; i += 1) at(1000).attempt('u');
+     41|     expect(at(1000 + W - 1).attempt('u')).toEqual({ allowed: false, re…
+       |                                           ^
+     42|     expect(at(1000 + W).attempt('u')).toEqual({ allowed: true, retryAf…
+     43|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > sliding log: the quota and the exact Retry-After > is a SLIDING window, not a fixed one: 5 attempts at W-1 ms are still denied at W+1 ms
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/rate-limit.test.ts:49:44
+     47|     for (let i = 0; i < 5; i += 1) at(W - 1).attempt('u');
+     48|     // A fixed window that started at 0 would have reset at W and allo…
+     49|     expect(at(W + 1).attempt('u').allowed).toBe(false);
+       |                                            ^
+     50|   });
+     51|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > sliding log: the quota and the exact Retry-After > sliding: one attempt at 0 and four at W-1 free exactly ONE slot at W
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/rate-limit.test.ts:57:40
+     55|     for (let i = 0; i < 4; i += 1) at(W - 1).attempt('u');
+     56|     expect(at(W).attempt('u').allowed).toBe(true);
+     57|     expect(at(W).attempt('u').allowed).toBe(false);
+       |                                        ^
+     58|   });
+     59|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > sliding log: the quota and the exact Retry-After > a denied attempt is NOT recorded: hammering does not extend the lockout
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/rate-limit.test.ts:63:79
+     61|     const { at } = make();
+     62|     for (let i = 0; i < 5; i += 1) at(0).attempt('u');
+     63|     for (let t = 1000; t < W; t += 60_000) expect(at(t).attempt('u').a…
+       |                                                                               ^
+     64|     // The whole quota is back at W, whatever was sent meanwhile.
+     65|     for (let i = 0; i < 5; i += 1) expect(at(W).attempt('u').allowed, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > sliding log: the quota and the exact Retry-After > window reset: after a full window the user has the whole quota again
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/rate-limit.test.ts:72:40
+     70|     const { at } = make();
+     71|     for (let i = 0; i < 5; i += 1) at(0).attempt('u');
+     72|     expect(at(1).attempt('u').allowed).toBe(false);
+       |                                        ^
+     73|     for (let i = 0; i < 5; i += 1) expect(at(W + 5).attempt('u').allow…
+     74|     expect(at(W + 6).attempt('u').allowed).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > sliding log: the quota and the exact Retry-After > check() never records; attempt() is check then record in one synchronous call
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/rate-limit.test.ts:84:42
+     82|     expect(limiter.attempt('u').allowed).toBe(true);
+     83|     expect(limiter.attempt('u').allowed).toBe(true);
+     84|     expect(limiter.attempt('u').allowed).toBe(false);
+       |                                          ^
+     85|   });
+     86| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > per-key isolation > one key at its limit does not affect another
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/rate-limit.test.ts:92:44
+     90|     const { at } = make();
+     91|     for (let i = 0; i < 5; i += 1) at(0).attempt('alice');
+     92|     expect(at(1).attempt('alice').allowed).toBe(false);
+       |                                            ^
+     93|     for (let i = 0; i < 5; i += 1) expect(at(1).attempt('bob').allowed…
+     94|     expect(at(2).attempt('bob').allowed).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > per-key isolation > keys that differ only in case or whitespace are different keys (no normalisation)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/rate-limit.test.ts:102:40
+    100|     expect(at(0).attempt('U').allowed).toBe(true);
+    101|     expect(at(0).attempt('u ').allowed).toBe(true);
+    102|     expect(at(0).attempt('u').allowed).toBe(false);
+       |                                        ^
+    103|   });
+    104| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > bounded memory: eviction at an injected bound (maxKeys 3), countable > expired keys go first: only the expired key is evicted, live keys keep their counts
+AssertionError: expected { Object (size, expiredEvictions, ...) } to deeply equal { size: 3, expiredEvictions: +0, …(1) }
+
+- Expected
++ Received
+
+  {
+    "expiredEvictions": 0,
+    "liveEvictions": 0,
+-   "size": 3,
++   "size": 0,
+  }
+
+ ❯ test/unit/rate-limit.test.ts:112:29
+    110|     at(W / 2).attempt('b');
+    111|     at(W / 2 + 1).attempt('c');
+    112|     expect(limiter.stats()).toEqual({ size: 3, expiredEvictions: 0, li…
+       |                             ^
+    113|     // d arrives at W+1: a (recorded at 0) has expired, b and c have n…
+    114|     expect(at(W + 1).attempt('d').allowed).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > bounded memory: eviction at an injected bound (maxKeys 3), countable > then the least recently RECORDED live key: a denied attempt does not refresh a key
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/rate-limit.test.ts:127:40
+    125|     at(3).attempt('c');
+    126|     // a is denied (already at its limit). If a denial refreshed it, b…
+    127|     expect(at(4).attempt('a').allowed).toBe(false);
+       |                                        ^
+    128|     expect(at(5).attempt('d').allowed).toBe(true);
+    129|     expect(limiter.stats()).toEqual({ size: 3, expiredEvictions: 0, li…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > bounded memory: eviction at an injected bound (maxKeys 3), countable > a recorded hit moves its key to the back: the OTHER key is evicted
+AssertionError: expected { Object (size, expiredEvictions, ...) } to deeply equal { size: 2, expiredEvictions: +0, …(1) }
+
+- Expected
++ Received
+
+  {
+    "expiredEvictions": 0,
+-   "liveEvictions": 1,
+-   "size": 2,
++   "liveEvictions": 0,
++   "size": 0,
+  }
+
+ ❯ test/unit/rate-limit.test.ts:144:29
+    142|     at(3).attempt('a'); // recorded: a is now the most recently record…
+    143|     at(4).attempt('d');
+    144|     expect(limiter.stats()).toEqual({ size: 2, expiredEvictions: 0, li…
+       |                             ^
+    145|     expect(limiter.check('b').allowed, 'b was evicted').toBe(true);
+    146|     // a has two stamps (max 2): still limited, so it survived.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > bounded memory: eviction at an injected bound (maxKeys 3), countable > size never exceeds maxKeys over 10x the keys, and the counters account for every key that left
+AssertionError: expected +0 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ test/unit/rate-limit.test.ts:157:20
+    155|     }
+    156|     let s = limiter.stats();
+    157|     expect(s.size).toBe(3);
+       |                    ^
+    158|     expect(s.expiredEvictions + s.liveEvictions).toBe(30 - 3);
+    159|     expect(s.liveEvictions).toBe(27);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > bounded memory: eviction at an injected bound (maxKeys 3), countable > the default bound is 10 000 keys
+AssertionError: expected +0 to be 10000 // Object.is equality
+
+- Expected
++ Received
+
+- 10000
++ 0
+
+ ❯ test/unit/rate-limit.test.ts:176:34
+    174|     const { limiter, at } = make({ max: 1 });
+    175|     for (let i = 0; i < 10_001; i += 1) at(i).attempt(`k${String(i)}`);
+    176|     expect(limiter.stats().size).toBe(10_000);
+       |                                  ^
+    177|     expect(limiter.stats().liveEvictions).toBe(1);
+    178|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > construction > rejects max 0
+ FAIL  test/unit/rate-limit.test.ts > construction > rejects max fractional
+ FAIL  test/unit/rate-limit.test.ts > construction > rejects max negative
+ FAIL  test/unit/rate-limit.test.ts > construction > rejects max NaN
+ FAIL  test/unit/rate-limit.test.ts > construction > rejects windowMs 0
+ FAIL  test/unit/rate-limit.test.ts > construction > rejects windowMs fractional
+ FAIL  test/unit/rate-limit.test.ts > construction > rejects maxKeys 0
+ FAIL  test/unit/rate-limit.test.ts > construction > rejects maxKeys fractional
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ test/unit/rate-limit.test.ts:192:75
+    190|     ['maxKeys fractional', { maxKeys: 2.5 }],
+    191|   ])('rejects %s', (_name, over) => {
+    192|     expect(() => new SlidingLogLimiter({ max: 5, windowMs: W, ...over …
+       |                                                                           ^
+    193|       /rate limiter/i,
+    194|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/32]⎯
+
+ FAIL  test/unit/rate-limit.test.ts > construction > uses the real monotonic clock when none is injected
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/rate-limit.test.ts:201:28
+    199|     expect(limiter.attempt('u').allowed).toBe(true);
+    200|     const second = limiter.attempt('u');
+    201|     expect(second.allowed).toBe(false);
+       |                            ^
+    202|     expect(second.retryAfterSeconds).toBeGreaterThanOrEqual(3599);
+    203|     expect(second.retryAfterSeconds).toBeLessThanOrEqual(3600);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/32]⎯
+
+ FAIL  test/unit/route-guards.test.ts > verified email comes first and is never charged > an unverified caller gets 403 email_unverified, byte-exact, and nothing runs
+AssertionError: expected 501 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 501
+
+ ❯ test/unit/route-guards.test.ts:96:24
+     94|   it('an unverified caller gets 403 email_unverified, byte-exact, and …
+     95|     const res = await post('carol');
+     96|     expect(res.status).toBe(403);
+       |                        ^
+     97|     expect(res.text).toBe(exact('email_unverified', res));
+     98|     expect(state.created).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/32]⎯
+
+ FAIL  test/unit/route-guards.test.ts > verified email comes first and is never charged > unverified with an INVALID body is still 403 (verification precedes parsing)
+AssertionError: expected 400 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 400
+
+ ❯ test/unit/route-guards.test.ts:103:24
+    101|   it('unverified with an INVALID body is still 403 (verification prece…
+    102|     const res = await post('carol', { id: 'x' });
+    103|     expect(res.status).toBe(403);
+       |                        ^
+    104|     expect(res.text).toBe(exact('email_unverified', res));
+    105|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/32]⎯
+
+ FAIL  test/unit/route-guards.test.ts > verified email comes first and is never charged > unverified attempts are not charged: six of them, then the full quota of five is still there
+AssertionError: expected 501 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 501
+
+ ❯ test/unit/route-guards.test.ts:108:73
+    106|
+    107|   it('unverified attempts are not charged: six of them, then the full …
+    108|     for (let i = 0; i < 6; i += 1) expect((await post('carol')).status…
+       |                                                                         ^
+    109|     state.principals.set('carol', principalOf('carol', true));
+    110|     for (let i = 0; i < 5; i += 1) expect((await post('carol')).status…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/32]⎯
+
+ FAIL  test/unit/route-guards.test.ts > verified email comes first and is never charged > no session: 401 and never charged (no user id to charge)
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/unit/route-guards.test.ts:116:73
+    114|   it('no session: 401 and never charged (no user id to charge)', async…
+    115|     for (let i = 0; i < 6; i += 1) expect((await post(undefined)).stat…
+    116|     for (let i = 0; i < 5; i += 1) expect((await post('alice')).status…
+       |                                                                         ^
+    117|   });
+    118| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/32]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > the 6th attempt is 429 with Retry-After 3600 and a byte-exact rate_limited body; nothing is created
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/unit/route-guards.test.ts:122:73
+    120| describe('the limiter: 5 per user per rolling hour', () => {
+    121|   it('the 6th attempt is 429 with Retry-After 3600 and a byte-exact ra…
+    122|     for (let i = 0; i < 5; i += 1) expect((await post('alice')).status…
+       |                                                                         ^
+    123|     const res = await post('alice');
+    124|     expect(res.status).toBe(429);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/32]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > window boundary through the real app: 429 with Retry-After 1 one ms before, 201 at the instant the oldest leaves
+AssertionError: expected 501 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 501
+
+ ❯ test/unit/route-guards.test.ts:134:26
+    132|     state.clock = W - 1;
+    133|     const early = await post('alice');
+    134|     expect(early.status).toBe(429);
+       |                          ^
+    135|     expect(early.headers['retry-after']).toBe('1');
+    136|     state.clock = W;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/32]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > a 429 is not recorded: hammering during the window does not delay the reset
+AssertionError: expected 501 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 501
+
+ ❯ test/unit/route-guards.test.ts:144:44
+    142|     for (let t = 1000; t < W; t += 600_000) {
+    143|       state.clock = t;
+    144|       expect((await post('alice')).status).toBe(429);
+       |                                            ^
+    145|     }
+    146|     state.clock = W;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/32]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > a 400 counts: five invalid bodies, then a valid one is 429
+AssertionError: expected 501 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 501
+
+ ❯ test/unit/route-guards.test.ts:152:42
+    150|   it('a 400 counts: five invalid bodies, then a valid one is 429', asy…
+    151|     for (let i = 0; i < 5; i += 1) expect((await post('alice', { id: '…
+    152|     expect((await post('alice')).status).toBe(429);
+       |                                          ^
+    153|     expect(state.created).toEqual([]);
+    154|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/32]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > a 409 counts (the slug oracle is limited): five conflicts, then a unique slug is 429
+AssertionError: expected 501 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 501
+
+ ❯ test/unit/route-guards.test.ts:159:74
+    157|     state.conflictOn.add('taken');
+    158|     for (let i = 0; i < 5; i += 1) {
+    159|       expect((await post('alice', { slug: 'taken', name: 'x' })).statu…
+       |                                                                          ^
+    160|     }
+    161|     expect((await post('alice')).status).toBe(429);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/32]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > limiter before parsing: an exhausted user sending an invalid body gets 429, not 400
+AssertionError: expected 400 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 400
+
+ ❯ test/unit/route-guards.test.ts:167:55
+    165|   it('limiter before parsing: an exhausted user sending an invalid bod…
+    166|     for (let i = 0; i < 5; i += 1) await post('alice');
+    167|     expect((await post('alice', { id: 'x' })).status).toBe(429);
+       |                                                       ^
+    168|   });
+    169|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/32]⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > the key is the user id: another user is independent, and the same user from another address is still limited
+AssertionError: expected 501 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 501
+
+ ❯ test/unit/route-guards.test.ts:172:42
+    170|   it('the key is the user id: another user is independent, and the sam…
+    171|     for (let i = 0; i < 5; i += 1) await post('alice');
+    172|     expect((await post('alice')).status).toBe(429);
+       |                                          ^
+    173|     expect((await post('alice', fresh(), '127.0.0.2')).status, 'same u…
+    174|     expect((await post('bob')).status, 'another user, same address').t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/32]⎯
+
+ FAIL  test/unit/route-guards.test.ts > 409: only slug_taken > an orgs_slug_unique conflict is 409 with the byte-exact slug_taken body
+AssertionError: expected 501 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 501
+
+ ❯ test/unit/route-guards.test.ts:182:24
+    180|     state.conflictOn.add('taken');
+    181|     const res = await post('alice', { slug: 'taken', name: 'Whatever' …
+    182|     expect(res.status).toBe(409);
+       |                        ^
+    183|     expect(res.text).toBe(exact('slug_taken', res));
+    184|     expect(res.headers.location).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/32]⎯
+
+
+ Test Files  3 failed | 15 passed (18)
+      Tests  42 failed | 282 passed (324)
+   Start at  07:38:54
+   Duration  3.32s (import 67%, tests 28%, transform 4%, worker 1%)
+
+    Isolate  18 workers spawned · ~87ms startup each (spawn + environment, per file)
+             at least ~433ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

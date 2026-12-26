@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32867 start attempts=1 readiness retries=0; t+ms start=1875 ready=1889 roles=1920 bootstrap=1945 migrate=2061
+ ❯ test/integration/n08-org-create.test.ts (6 tests | 1 failed) 1563ms
+   ❯ N08: a success writes exactly one org, one owner membership and two audit events (2)
+     × 201 with the new org and role owner; the id is server-generated; the rows are exactly those of the spec 170ms
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 1 failed) 1110ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number 29ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number
+AssertionError: orgs: rows added: expected 16 to be 8 // Object.is equality
+
+- Expected
++ Received
+
+- 8
++ 16
+
+ ❯ test/integration/n03-matrix-http.test.ts:160:57
+    158|         expect(a, `${table}: rows/md5 changed with no declared delta`)…
+    159|       } else {
+    160|         expect(a.rows - b.rows, `${table}: rows added`).toBe(expected);
+       |                                                         ^
+    161|         expect(a.md5, `${table}: contents did not change`).not.toBe(b.…
+    162|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/n08-org-create.test.ts > N08: a success writes exactly one org, one owner membership and two audit events > 201 with the new org and role owner; the id is server-generated; the rows are exactly those of the spec
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ test/integration/n08-org-create.test.ts:109:38
+    107|
+    108|     const after = await counts();
+    109|     expect(after.orgs - before.orgs).toBe(1);
+       |                                      ^
+    110|     expect(after.memberships - before.memberships).toBe(1);
+    111|     expect(after.audit - before.audit).toBe(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 9 passed (11)
+   Start at  07:44:55
+   Duration  5.83s (tests 80%, import 17%, transform 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+

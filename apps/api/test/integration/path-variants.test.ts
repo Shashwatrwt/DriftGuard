@@ -7,7 +7,13 @@ import type { Actors } from '../support/actors.js';
 import { parseJson } from '../support/http.js';
 import { recordProbe } from '../support/probe-log.js';
 import { PROBE_ROUTES } from '../support/probe-routes.js';
-import { perform, sameResponse, snapshot, tenantCases } from '../support/route-cases.js';
+import {
+  INVALID_BODY,
+  perform,
+  sameResponse,
+  snapshot,
+  tenantCases,
+} from '../support/route-cases.js';
 import type { CaseRequest, TenantCase } from '../support/route-cases.js';
 import { openStack } from '../support/stack.js';
 import type { Stack } from '../support/stack.js';
@@ -67,6 +73,15 @@ describe('path variants: the same guarantees as the canonical path', () => {
     }
     expect(TABLE.filter((def) => def.scope === 'self').length).toBeGreaterThanOrEqual(1);
     expect(VARIANTS.length).toBeGreaterThanOrEqual(2);
+    // The signed-in viewer sends one request per variant to each rate-limited self route: keep one attempt spare, so
+    // a 429 can never hide the status the test expects (perform() also fails on any 429).
+    const limited = TABLE.filter((def) => def.scope === 'self' && def.rateLimit !== undefined);
+    expect(limited.length, 'no rate-limited self route').toBeGreaterThanOrEqual(1);
+    for (const def of limited) {
+      expect(VARIANTS.length, `${def.method} ${def.path}`).toBeLessThanOrEqual(
+        (def.rateLimit?.max ?? 0) - 1,
+      );
+    }
   });
 
   for (const variant of VARIANTS) {
@@ -135,14 +150,25 @@ describe('path variants: the same guarantees as the canonical path', () => {
         }
       });
 
-      it('a signed-in user reaches the self route through the variant', async () => {
+      it('a signed-in user reaches the self route through the variant (a write is sent an invalid body: only the route itself answers 400 invalid_body)', async () => {
         for (const def of TABLE.filter((d) => d.scope === 'self')) {
+          const write = def.method !== 'GET';
           const res = await perform(
             stack,
-            vary({ method: def.method, path: def.path, body: undefined }, variant.apply),
+            vary(
+              { method: def.method, path: def.path, body: write ? INVALID_BODY : undefined },
+              variant.apply,
+            ),
             actors.A.users.viewer,
           );
-          expect(res.status, `${variant.name} ${def.path}`).toBe(200);
+          if (write) {
+            // An unknown path is 404 not_found and a malformed body is 400 bad_request: only the route's own strict
+            // parse says invalid_body, so this proves the handler was reached, and nothing is written.
+            expect(res.status, `${variant.name} ${def.method} ${def.path}`).toBe(400);
+            expect((parseJson(res) as { error: { code: string } }).error.code).toBe('invalid_body');
+          } else {
+            expect(res.status, `${variant.name} ${def.path}`).toBe(200);
+          }
         }
       });
     });

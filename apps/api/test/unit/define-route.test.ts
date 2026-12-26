@@ -9,7 +9,7 @@ import {
   infraNameOf,
   routeDefOf,
 } from '../../src/http/define-route.js';
-import type { ApiDatabase } from '../../src/http/define-route.js';
+import type { ApiDatabase, RouteDef } from '../../src/http/define-route.js';
 import { ROUTES } from '../../src/routes/index.js';
 
 /**
@@ -202,6 +202,116 @@ describe('defineRoute: body schemas must be strict at the top level (amendment 3
     const nestedLoose = z.strictObject({ inner: z.object({ x: z.string() }) });
     expect(() => bad(withBody(nestedLoose))).not.toThrow();
     expect(nestedLoose.safeParse({ inner: { x: 'a', smuggled: 1 } }).success).toBe(true);
+  });
+});
+
+describe('defineRoute: rateLimit and requireVerifiedEmail (self routes only)', () => {
+  const policy = { max: 5, windowMs: 3_600_000 };
+
+  it('a valid policy defines, and the declaration keeps a frozen copy of it', () => {
+    const def = defineRoute({ ...selfPost, rateLimit: policy, requireVerifiedEmail: true });
+    expect(def.rateLimit).toEqual(policy);
+    expect(Object.isFrozen(def.rateLimit)).toBe(true);
+    expect(def.rateLimit).not.toBe(policy);
+    expect(def.requireVerifiedEmail).toBe(true);
+  });
+
+  it('a route that declares neither has no limit and no verified requirement', () => {
+    expect(defineRoute(selfPost)).toMatchObject({
+      rateLimit: undefined,
+      requireVerifiedEmail: false,
+    });
+    expect(defineRoute(selfGet)).toMatchObject({
+      rateLimit: undefined,
+      requireVerifiedEmail: false,
+    });
+    expect(defineRoute(orgPost)).toMatchObject({
+      rateLimit: undefined,
+      requireVerifiedEmail: false,
+    });
+  });
+
+  it.each([
+    ['max 0', { max: 0, windowMs: 3_600_000 }],
+    ['max negative', { max: -1, windowMs: 3_600_000 }],
+    ['max fractional', { max: 1.5, windowMs: 3_600_000 }],
+    ['max NaN', { max: Number.NaN, windowMs: 3_600_000 }],
+    ['max beyond the safe integers', { max: 2 ** 60, windowMs: 3_600_000 }],
+  ])('rejects %s', (_name, bad_) => {
+    expect(() => bad({ ...selfPost, rateLimit: bad_ })).toThrow(/rateLimit\.max/);
+  });
+
+  it.each([
+    ['windowMs below one second', { max: 5, windowMs: 999 }],
+    ['windowMs 0', { max: 5, windowMs: 0 }],
+    ['windowMs fractional', { max: 5, windowMs: 1000.5 }],
+    ['windowMs Infinity', { max: 5, windowMs: Number.POSITIVE_INFINITY }],
+  ])('rejects %s', (_name, bad_) => {
+    expect(() => bad({ ...selfPost, rateLimit: bad_ })).toThrow(/rateLimit\.windowMs/);
+  });
+
+  it('the boundary values define: max 1, windowMs 1000', () => {
+    expect(() => bad({ ...selfPost, rateLimit: { max: 1, windowMs: 1000 } })).not.toThrow();
+  });
+
+  it('an org route may declare neither (they belong to self routes)', () => {
+    expect(() => bad({ ...orgPost, rateLimit: policy })).toThrow(/self routes only/);
+    expect(() => bad({ ...orgPost, requireVerifiedEmail: true })).toThrow(/self routes only/);
+  });
+
+  it('requireVerifiedEmail is true or absent: false is refused (a flag that says nothing is a mistake)', () => {
+    expect(() => bad({ ...selfPost, requireVerifiedEmail: false })).toThrow(/true or absent/);
+  });
+});
+
+/** Non-GET self routes that do not declare a rate limit. Generated over a table, so a negative control can feed it a bad one. */
+function selfWritesWithoutRateLimit(routes: readonly RouteDef[]): string[] {
+  return routes
+    .filter((def) => def.scope === 'self' && def.method !== 'GET' && def.rateLimit === undefined)
+    .map((def) => `${def.method} ${def.path}`);
+}
+
+describe('the real ROUTES: rate limits and the verified-email flag (generated checks)', () => {
+  it('every non-GET self route declares a rate limit (and the list of such routes is not empty)', () => {
+    const selfWrites = ROUTES.filter((def) => def.scope === 'self' && def.method !== 'GET');
+    expect(
+      selfWrites.length,
+      'no non-GET self route: this check would be vacuous',
+    ).toBeGreaterThanOrEqual(1);
+    expect(selfWrites.map((def) => `${def.method} ${def.path}`)).toContain('POST /api/orgs');
+    expect(selfWritesWithoutRateLimit(ROUTES)).toEqual([]);
+    for (const def of selfWrites) {
+      expect(def.rateLimit?.max, `${def.method} ${def.path}`).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('negative control: the check does fail for a non-GET self route with no rateLimit', () => {
+    const unlimited = defineRoute(selfPost);
+    expect(selfWritesWithoutRateLimit([unlimited])).toEqual(['POST /api/orgs']);
+    expect(selfWritesWithoutRateLimit([defineRoute(selfGet)])).toEqual([]);
+  });
+
+  it('POST /api/orgs is limited to 5 per hour (spec §5.3)', () => {
+    expect(
+      ROUTES.find((def) => def.method === 'POST' && def.path === '/api/orgs')?.rateLimit,
+    ).toEqual({
+      max: 5,
+      windowMs: 3_600_000,
+    });
+  });
+
+  it('requireVerifiedEmail is a declaration flag outside the matrix (I2), used by org:create and nothing else', () => {
+    const flagged = ROUTES.filter((def) => def.requireVerifiedEmail).map(
+      (def) => `${def.method} ${def.path}`,
+    );
+    expect(flagged).toEqual(['POST /api/orgs']);
+    // Every route that carries the org:create action carries the flag, and no org-scoped route has it.
+    for (const def of ROUTES) {
+      if (def.action === 'org:create') expect(def.requireVerifiedEmail, def.path).toBe(true);
+      if (def.scope === 'org') expect(def.requireVerifiedEmail, def.path).toBe(false);
+    }
+    // The matrix has no field for it: org:create holds no role, whatever the flag says.
+    expect(PERMISSIONS['org:create']).toEqual([]);
   });
 });
 

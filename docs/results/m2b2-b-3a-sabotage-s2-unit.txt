@@ -1,0 +1,38 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/route-guards.test.ts (12 tests | 1 failed) 93ms
+   ❯ the limiter: 5 per user per rolling hour (7)
+     × the key is the user id: another user is independent, and the same user from another address is still limited 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/route-guards.test.ts > the limiter: 5 per user per rolling hour > the key is the user id: another user is independent, and the same user from another address is still limited
+AssertionError: same user, another address: expected 201 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 201
+
+ ❯ test/unit/route-guards.test.ts:175:94
+    173|     for (let i = 0; i < 5; i += 1) await post('alice');
+    174|     expect((await post('alice')).status).toBe(429);
+    175|     expect((await post('alice', fresh(), '127.0.0.2')).status, 'same u…
+       |                                                                                              ^
+    176|       429,
+    177|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  07:43:04
+   Duration  505ms (import 60%, tests 22%, transform 17%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+

@@ -1,0 +1,50 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32863 start attempts=1 readiness retries=0; t+ms start=1454 ready=1469 roles=1500 bootstrap=1524 migrate=1627
+ ❯ test/integration/n16-org-limiter.test.ts (5 tests | 1 failed) 1383ms
+   ❯ N16: POST /api/orgs is limited to 5 per user per hour (5)
+     × check and charge are one synchronous step: a burst of 8 concurrent requests gives exactly 5 x 201 and 3 x 429 191ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > check and charge are one synchronous step: a burst of 8 concurrent requests gives exactly 5 x 201 and 3 x 429
+AssertionError: expected [ 201, 201, 201, 201, 201, 201, …(2) ] to deeply equal [ 201, 201, 201, 201, 201, 429, …(2) ]
+
+- Expected
++ Received
+
+@@ -2,9 +2,9 @@
+    201,
+    201,
+    201,
+    201,
+    201,
+-   429,
+-   429,
+-   429,
++   201,
++   201,
++   201,
+  ]
+
+ ❯ test/integration/n16-org-limiter.test.ts:110:22
+    108|     );
+    109|     const statuses = results.map((r) => r.status).sort();
+    110|     expect(statuses).toEqual([201, 201, 201, 201, 201, 429, 429, 429]);
+       |                      ^
+    111|     expect((await stack.count('orgs')) - before, 'exactly the five acc…
+    112|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  07:44:06
+   Duration  3.64s (tests 81%, import 15%, transform 4%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/apps/api
+

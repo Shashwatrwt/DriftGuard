@@ -1,0 +1,22 @@
+$ turbo run build
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/api, @driftguard/auth, @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/stats, @driftguard/tsconfig
+   • Running build in 7 packages
+   • Remote caching disabled
+
+@driftguard/core:build: cache hit, replaying logs 9539a93473ccb882
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/db:build: cache hit, replaying logs f24319b2c8eb3e24
+@driftguard/db:build: $ tsc -p tsconfig.build.json
+@driftguard/auth:build: cache hit, replaying logs 0ff97f667f30e288
+@driftguard/auth:build: $ tsc -p tsconfig.build.json
+@driftguard/api:build: cache miss, executing 66c5a632d448e33a
+@driftguard/stats:build: cache hit, replaying logs 9d5c40d62c3caaa8
+@driftguard/stats:build: $ tsc -p tsconfig.build.json
+@driftguard/api:build: $ tsc -p tsconfig.build.json
+
+ Tasks:    5 successful, 5 total
+Cached:    4 cached, 5 total
+  Time:    1.434s 
+

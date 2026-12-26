@@ -1,4 +1,4 @@
-import { RepoError } from '@driftguard/db';
+import { ConflictError, RepoError } from '@driftguard/db';
 import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
 
 import type { Logger } from '../logging/logger.js';
@@ -17,6 +17,15 @@ export const notFound: RequestHandler = (_req, res) => {
 };
 
 /**
+ * A unique-constraint conflict that the API names. The org slug is the one accepted existence oracle (spec T10,
+ * ADR 0007), so `orgs_slug_unique` answers `slug_taken`. Any other constraint (or none) stays the generic `conflict`.
+ * Looked up with `Object.hasOwn`, so a prototype key (`constructor`) can never select a code.
+ */
+const CONFLICT_CODES: Readonly<Record<string, string>> = Object.freeze({
+  orgs_slug_unique: 'slug_taken',
+});
+
+/**
  * Domain errors to a status and a FIXED code (M2 spec §4.1). `NotFoundError` is the same 404 body as an unknown path,
  * so a stranger's org, an unknown org and a removed member cannot be told apart (T10). Nothing from the error (message,
  * entity, action, issues) reaches the response. Anything not listed returns `undefined` and becomes a plain 500.
@@ -30,8 +39,14 @@ export function mapRepoError(error: unknown): { status: number; code: string } |
       return { status: 403, code: 'forbidden' };
     case 'validation':
       return { status: 400, code: 'invalid_body' };
-    case 'conflict':
-      return { status: 409, code: 'conflict' };
+    case 'conflict': {
+      const constraint = error instanceof ConflictError ? error.constraint : undefined;
+      const named =
+        constraint !== undefined && Object.hasOwn(CONFLICT_CODES, constraint)
+          ? CONFLICT_CODES[constraint]
+          : undefined;
+      return { status: 409, code: named ?? 'conflict' };
+    }
     default:
       return undefined;
   }
