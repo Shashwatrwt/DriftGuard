@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+ ❯ test/unit/public-api.test.ts (8 tests | 1 failed) 10ms
+   ❯ @driftguard/db public surface (8)
+     × the package root exports no auth table (they are reachable only through the subpath) 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/public-api.test.ts > @driftguard/db public surface > the package root exports no auth table (they are reachable only through the subpath)
+AssertionError: expected '// The ONLY entry point of @driftguar…' not to match /auth/i
+
+- Expected:
+/auth/i
+
++ Received:
+"// The ONLY entry point of @driftguard/db (package.json `exports`). No raw client, pool, transaction or
+// schema is exported: apps reach the database through `createDatabase().withTenant(orgId, repos => ...)`.
+export { createDatabase } from './database.js';
+export type { Database, DatabaseOptions } from './database.js';
+export type { CreateOrgWithOwnerResult } from './org/create-org-with-owner.js';
+export type { WithMemberInput } from './tenant/with-member.js';
+export {
+  ConflictError,
+  ConstraintViolationError,
+  EmptyManifestError,
+  ForbiddenError,
+  IdempotencyConflictError,
+  IllegalTransitionError,
+  LastOwnerError,
+  ManifestInvariantError,
+  NotFoundError,
+  OrgBusyError,
+  ProjectMismatchError,
+  ReauthRequiredError,
+  RepoError,
+  ValidationError,
+} from './errors.js';
+export type * from './repo/types.js';
+"
+
+ ❯ test/unit/public-api.test.ts:56:62
+     54|     const index = readFileSync(new URL('../../src/index.ts', import.me…
+     55|     const barrel = readFileSync(new URL('../../src/schema/index.ts', i…
+     56|     for (const source of [index, barrel]) expect(source).not.toMatch(/…
+       |                                                              ^
+     57|   });
+     58|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 22 passed (23)
+   Start at  17:05:01
+   Duration  382ms (transform 53%, import 43%, tests 3%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+

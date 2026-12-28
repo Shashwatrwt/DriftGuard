@@ -1,0 +1,70 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+ ❯ test/unit/audit-registry.test.ts (6 tests | 2 failed) 8ms
+   ❯ db:audit rule registry (6)
+     × has exactly the rules the spec defines, once each 5ms
+     × every SQL rule is a read-only SELECT/WITH that returns org_id and id 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/audit-registry.test.ts > db:audit rule registry > has exactly the rules the spec defines, once each
+AssertionError: expected [ 'P1', 'P2', 'P3', 'P4', 'R1', …(2) ] to deeply equal [ 'A1', 'P1', 'P2', 'P3', 'P4', …(3) ]
+
+- Expected
++ Received
+
+@@ -1,7 +1,6 @@
+  [
+-   "A1",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "R1",
+
+ ❯ test/unit/audit-registry.test.ts:15:49
+     13| describe('db:audit rule registry', () => {
+     14|   it('has exactly the rules the spec defines, once each', () => {
+     15|     expect(AUDIT_RULES.map((r) => r.id).sort()).toEqual([
+       |                                                 ^
+     16|       'A1',
+     17|       'P1',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/unit/audit-registry.test.ts > db:audit rule registry > every SQL rule is a read-only SELECT/WITH that returns org_id and id
+AssertionError: expected [ 'P1', 'P2', 'P3', 'R1', 'R2', 'R3' ] to deeply equal [ 'A1', 'P1', 'P2', 'P3', 'R1', …(2) ]
+
+- Expected
++ Received
+
+@@ -1,7 +1,6 @@
+  [
+-   "A1",
+    "P1",
+    "P2",
+    "P3",
+    "R1",
+    "R2",
+
+ ❯ test/unit/audit-registry.test.ts:36:46
+     34|   it('every SQL rule is a read-only SELECT/WITH that returns org_id an…
+     35|     const sqlRules = AUDIT_RULES.filter((r) => r.sql !== null);
+     36|     expect(sqlRules.map((r) => r.id).sort()).toEqual(['A1', 'P1', 'P2'…
+       |                                              ^
+     37|     for (const rule of sqlRules) {
+     38|       const text = rule.sql ?? '';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  17:21:45
+   Duration  164ms (import 48%, transform 42%, tests 8%, worker 2%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+

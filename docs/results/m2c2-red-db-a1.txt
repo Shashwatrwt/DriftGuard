@@ -1,0 +1,95 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32876 start attempts=1 readiness retries=0; t+ms start=1930 ready=1944 roles=1974 bootstrap=2000 migrate=2121
+ ❯ test/integration/audit-a1-active-owner.test.ts (4 tests | 2 failed) 252ms
+   ❯ rule A1: orgs with memberships and no active owner (4)
+     × registry: A1 is a read-only SQL rule on the orgs table and says what it checks 4ms
+     × N22: tampering with the owner role (soft-remove the only owner; demote the only owner; remove the only member) is reported, exactly those orgs, ids and counts only 40ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/audit-a1-active-owner.test.ts [ test/integration/audit-a1-active-owner.test.ts ]
+Error: SP5 guard: allowAuditViolations("N22 tampers three orgs on purpose (owner role, harness exception)") was declared but db:audit found nothing to allow
+ ❯ auditGuard test/harness/test-db.ts:116:9
+    114|     return violations.length > 0
+    115|       ? undefined
+    116|       : new Error(
+       |         ^
+    117|           `SP5 guard: allowAuditViolations(${JSON.stringify(allowReaso…
+    118|         );
+ ❯ Object.drop test/harness/test-db.ts:162:19
+ ❯ test/integration/audit-a1-active-owner.test.ts:37:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/audit-a1-active-owner.test.ts > rule A1: orgs with memberships and no active owner > registry: A1 is a read-only SQL rule on the orgs table and says what it checks
+AssertionError: expected undefined to be 'orgs' // Object.is equality
+
+- Expected:
+"orgs"
+
++ Received:
+undefined
+
+ ❯ test/integration/audit-a1-active-owner.test.ts:53:25
+     51|   it('registry: A1 is a read-only SQL rule on the orgs table and says …
+     52|     const rule = AUDIT_RULES.find((r) => r.id === 'A1');
+     53|     expect(rule?.table).toBe('orgs');
+       |                         ^
+     54|     expect(rule?.sql).not.toBeNull();
+     55|     expect(rule?.description).toMatch(/active owner/i);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/integration/audit-a1-active-owner.test.ts > rule A1: orgs with memberships and no active owner > N22: tampering with the owner role (soft-remove the only owner; demote the only owner; remove the only member) is reported, exactly those orgs, ids and counts only
+AssertionError: expected [] to deeply equal [ { rule: 'A1', …(3) }, …(2) ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "id": "01a2bdac-1ef0-7051-84d3-228758844451",
+-     "orgId": "01a2bdac-1ef0-7051-84d3-228758844451",
+-     "rule": "A1",
+-     "table": "orgs",
+-   },
+-   {
+-     "id": "01a2bdac-1ef4-72b2-b60e-24fc9f0b358b",
+-     "orgId": "01a2bdac-1ef4-72b2-b60e-24fc9f0b358b",
+-     "rule": "A1",
+-     "table": "orgs",
+-   },
+-   {
+-     "id": "01a2bdac-1ef7-7210-a589-eb300cc7492f",
+-     "orgId": "01a2bdac-1ef7-7210-a589-eb300cc7492f",
+-     "rule": "A1",
+-     "table": "orgs",
+-   },
+- ]
++ []
+
+ ❯ test/integration/audit-a1-active-owner.test.ts:108:7
+    106|         x.id.localeCompare(y.id),
+    107|       ),
+    108|     ).toEqual(
+       |       ^
+    109|       [orgs.removedOwner, orgs.demoted, orgs.onlyRemoved]
+    110|         .map((id) => ({ rule: 'A1', table: 'orgs', orgId: id, id }))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  17:21:40
+   Duration  2.84s (tests 63%, import 24%, transform 12%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+

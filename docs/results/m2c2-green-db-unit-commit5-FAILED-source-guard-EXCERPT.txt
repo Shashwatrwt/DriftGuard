@@ -1,0 +1,23 @@
+NOT A RAW FILE. The raw output of this failed run was overwritten by mistake when the suite was re-run into the same
+file name (m2c2-green-db-unit-commit5.txt). What follows is the relevant excerpt of the failed run as it was printed
+in the terminal and read by the assistant; it is kept so the failure is not lost.
+
+Command: pnpm --filter @driftguard/db test:unit   (exit 1)
+
+ FAIL  test/unit/source-guard.test.ts > P6a source guard > finds no session-level SET or set_config(..., false) in src/
+AssertionError: expected [ { ... } ] to deeply equal []
++ [
++   {
++     "file": "<repo>/packages/db/src/tenant/with-tenant.ts",
++     "hits": [ "set_config('lock_timeout', ${String(timeoutMs)" ]
++   }
++ ]
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 207 passed (208)
+
+Cause: the guard reads the arguments of set_config( up to the FIRST closing parenthesis, and the call
+`String(timeoutMs)` sat inside the argument list, so the third argument (a literal `true`) was cut off. The call was
+transaction-local all along; the guard has a naive regex. Fix: the string is built before the call
+(`const milliseconds = ...`), the guard is unchanged. Re-run: 10 files, 208 tests, all passed
+(m2c2-green-db-unit-commit5.txt).

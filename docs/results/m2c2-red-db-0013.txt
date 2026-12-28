@@ -1,0 +1,273 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32842 start attempts=1 readiness retries=0; t+ms start=1791 ready=1805 roles=1833 bootstrap=1857 migrate=1972
+ ❯ test/integration/auth-users-co-member.test.ts (12 tests | 7 failed) 478ms
+   ❯ what the app role sees of auth_users (7)
+     × under org A: exactly the active members of A (owner, viewer, and the user who is in both orgs) 15ms
+     × under org B: exactly the active members of B 16ms
+     × a user who shares no org with the current one is invisible even when selected by id 5ms
+     × a soft-removed member is invisible, also when selected by id 3ms
+     × with no tenant set, or a tenant that does not exist, nothing is visible (fails closed) 2ms
+     × removal takes effect on the very next read (owner-role removal of ue from A) 2ms
+     × the member-list join (memberships to auth_users, active rows) returns the same people as the policy 4ms
+ ❯ test/integration/tenant-meta.test.ts (15 tests | 1 failed) 521ms
+   ❯ tenant structure, from pg_catalog (14)
+     × every global table has the RLS flags and policy names it declares 7ms
+ ❯ test/integration/auth-role-and-privileges.test.ts (46 tests | 3 failed) 770ms
+   ❯ privileges equal the committed snapshot (derived from M2 spec §3.2) (10)
+     × auth_users, driftguard_app: exactly the snapshot (no table-level privilege; column SELECT only where the snapshot says so) 17ms
+   ❯ RLS on auth_users (spec §3.1, §4.6): forced, one policy per role (2)
+     × is enabled and forced; auth_role_all is unchanged and the co-member policy is for driftguard_app only (migration 0013) 3ms
+     × fails closed for the app role: with the column grant but no tenant set, a user row exists and is invisible 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/auth-role-and-privileges.test.ts > privileges equal the committed snapshot (derived from M2 spec §3.2) > auth_users, driftguard_app: exactly the snapshot (no table-level privilege; column SELECT only where the snapshot says so)
+AssertionError: auth_users SELECT columns: expected [] to deeply equal [ 'email', 'id', 'name' ]
+
+- Expected
++ Received
+
+- [
+-   "email",
+-   "id",
+-   "name",
+- ]
++ []
+
+ ❯ test/integration/auth-role-and-privileges.test.ts:161:63
+    159|       for (const priv of COLUMN_PRIVILEGES) {
+    160|         const want = priv === 'SELECT' ? [...row.selectColumns].sort()…
+    161|         expect(h.effective(priv), `${table} ${priv} columns`).toEqual(…
+       |                                                               ^
+    162|       }
+    163|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  test/integration/auth-role-and-privileges.test.ts > RLS on auth_users (spec §3.1, §4.6): forced, one policy per role > is enabled and forced; auth_role_all is unchanged and the co-member policy is for driftguard_app only (migration 0013)
+AssertionError: expected [ 'auth_role_all' ] to deeply equal [ 'auth_role_all', …(1) ]
+
+- Expected
++ Received
+
+  [
+    "auth_role_all",
+-   "auth_users_co_member",
+  ]
+
+ ❯ test/integration/auth-role-and-privileges.test.ts:425:52
+    423|        FROM pg_policies WHERE schemaname = 'public' AND tablename = 'a…
+    424|     );
+    425|     expect(policies.rows.map((p) => p.policyname)).toEqual(['auth_role…
+       |                                                    ^
+    426|     const [authAll, coMember] = policies.rows;
+    427|     // Better Auth's connection role: byte-identical to M2a-1 (0006).
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  test/integration/auth-role-and-privileges.test.ts > RLS on auth_users (spec §3.1, §4.6): forced, one policy per role > fails closed for the app role: with the column grant but no tenant set, a user row exists and is invisible
+error: permission denied for table auth_users
+ ❯ ../../node_modules/.pnpm/pg-pool@3.14.0_pg@8.23.1/node_modules/pg-pool/index.js:45:11
+ ❯ test/integration/auth-role-and-privileges.test.ts:462:23
+    460|     expect(seenByAuth.rows[0]?.n).toBe('1');
+    461|     // The app role may read id (column grant); with no app.org_id the…
+    462|     const seenByApp = await appPool.query<{ n: string }>('SELECT count…
+       |                       ^
+    463|     expect(seenByApp.rows[0]?.n).toBe('0');
+    464|     const byId = await appPool.query('SELECT id FROM auth_users WHERE …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > under org A: exactly the active members of A (owner, viewer, and the user who is in both orgs)
+AssertionError: expected { code: '42501', …(1) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "code": "42501",
+  "message": "permission denied for table auth_users",
+}
+
+ ❯ readIds test/integration/auth-users-co-member.test.ts:57:17
+     55|     out.push(...rows.map((r) => r.id));
+     56|   });
+     57|   expect(error).toBeNull();
+       |                 ^
+     58|   return sorted(out);
+     59| }
+ ❯ test/integration/auth-users-co-member.test.ts:63:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > under org B: exactly the active members of B
+AssertionError: expected { code: '42501', …(1) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "code": "42501",
+  "message": "permission denied for table auth_users",
+}
+
+ ❯ readIds test/integration/auth-users-co-member.test.ts:57:17
+     55|     out.push(...rows.map((r) => r.id));
+     56|   });
+     57|   expect(error).toBeNull();
+       |                 ^
+     58|   return sorted(out);
+     59| }
+ ❯ test/integration/auth-users-co-member.test.ts:67:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > a user who shares no org with the current one is invisible even when selected by id
+AssertionError: expected { code: '42501', …(1) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "code": "42501",
+  "message": "permission denied for table auth_users",
+}
+
+ ❯ readIds test/integration/auth-users-co-member.test.ts:57:17
+     55|     out.push(...rows.map((r) => r.id));
+     56|   });
+     57|   expect(error).toBeNull();
+       |                 ^
+     58|   return sorted(out);
+     59| }
+ ❯ test/integration/auth-users-co-member.test.ts:71:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > a soft-removed member is invisible, also when selected by id
+AssertionError: expected { code: '42501', …(1) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "code": "42501",
+  "message": "permission denied for table auth_users",
+}
+
+ ❯ readIds test/integration/auth-users-co-member.test.ts:57:17
+     55|     out.push(...rows.map((r) => r.id));
+     56|   });
+     57|   expect(error).toBeNull();
+       |                 ^
+     58|   return sorted(out);
+     59| }
+ ❯ test/integration/auth-users-co-member.test.ts:76:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > with no tenant set, or a tenant that does not exist, nothing is visible (fails closed)
+AssertionError: expected { code: '42501', …(1) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "code": "42501",
+  "message": "permission denied for table auth_users",
+}
+
+ ❯ readIds test/integration/auth-users-co-member.test.ts:57:17
+     55|     out.push(...rows.map((r) => r.id));
+     56|   });
+     57|   expect(error).toBeNull();
+       |                 ^
+     58|   return sorted(out);
+     59| }
+ ❯ test/integration/auth-users-co-member.test.ts:80:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > removal takes effect on the very next read (owner-role removal of ue from A)
+AssertionError: expected { code: '42501', …(1) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "code": "42501",
+  "message": "permission denied for table auth_users",
+}
+
+ ❯ readIds test/integration/auth-users-co-member.test.ts:57:17
+     55|     out.push(...rows.map((r) => r.id));
+     56|   });
+     57|   expect(error).toBeNull();
+       |                 ^
+     58|   return sorted(out);
+     59| }
+ ❯ test/integration/auth-users-co-member.test.ts:85:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > the member-list join (memberships to auth_users, active rows) returns the same people as the policy
+AssertionError: expected { code: '42501', …(1) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "code": "42501",
+  "message": "permission denied for table auth_users",
+}
+
+ ❯ test/integration/auth-users-co-member.test.ts:106:19
+    104|       out.push(...rows);
+    105|     });
+    106|     expect(error).toBeNull();
+       |                   ^
+    107|     expect(out.map((r) => r.user_id)).toEqual(sorted([u.a, u.c, u.e]));
+    108|     expect(out.find((r) => r.user_id === u.a)).toMatchObject({ role: '…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every global table has the RLS flags and policy names it declares
+AssertionError: auth_users policies: expected [ 'auth_role_all' ] to deeply equal [ 'auth_role_all', …(1) ]
+
+- Expected
++ Received
+
+  [
+    "auth_role_all",
+-   "auth_users_co_member",
+  ]
+
+ ❯ test/integration/tenant-meta.test.ts:271:9
+    269|           .sort(),
+    270|         `${name} policies`,
+    271|       ).toEqual([...entry.policies].sort());
+       |         ^
+    272|     }
+    273|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  11 failed | 62 passed (73)
+   Start at  16:53:05
+   Duration  3.34s (tests 72%, import 20%, transform 8%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+

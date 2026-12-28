@@ -1,0 +1,77 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32838 start attempts=1 readiness retries=0; t+ms start=1867 ready=1883 roles=1914 bootstrap=1941 migrate=2063
+ ❯ test/integration/repo-enum-checks.test.ts (2 tests | 1 failed) 340ms
+   ❯ enum CHECK constraints vs TS unions and Zod enums (2)
+     × every registered CHECK exists, on the expected column, with exactly the TS/Zod values 42ms
+ ❯ test/integration/audit-actions-produced.test.ts (1 test | 1 failed) 329ms
+   ❯ N24: the registry and the emitters agree (1)
+     × driving every emitter once produces exactly the actions of AUDIT_ACTIONS 125ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/audit-actions-produced.test.ts > N24: the registry and the emitters agree > driving every emitter once produces exactly the actions of AUDIT_ACTIONS
+AssertionError: expected [ 'member.added', 'org.created', …(3) ] to deeply equal [ 'member.added', 'member.left', …(6) ]
+
+- Expected
++ Received
+
+  [
+    "member.added",
+-   "member.left",
+-   "member.removed",
+-   "member.role_changed",
+    "org.created",
+    "org.updated",
+    "project.created",
+    "project.updated",
+  ]
+
+ ❯ test/integration/audit-actions-produced.test.ts:52:39
+     50|       'SELECT DISTINCT action FROM audit_events ORDER BY action',
+     51|     );
+     52|     expect(rows.map((r) => r.action)).toEqual([...AUDIT_ACTIONS].sort(…
+       |                                       ^
+     53|   });
+     54| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/repo-enum-checks.test.ts > enum CHECK constraints vs TS unions and Zod enums > every registered CHECK exists, on the expected column, with exactly the TS/Zod values
+AssertionError: audit_events_action_check vs TS union: expected [ 'member.added', 'org.created', …(3) ] to deeply equal [ 'member.added', 'member.left', …(6) ]
+
+- Expected
++ Received
+
+  [
+    "member.added",
+-   "member.left",
+-   "member.removed",
+-   "member.role_changed",
+    "org.created",
+    "org.updated",
+    "project.created",
+    "project.updated",
+  ]
+
+ ❯ test/integration/repo-enum-checks.test.ts:150:73
+    148|       expect(found?.table).toBe(reg.table);
+    149|       expect(parsed?.column).toBe(reg.column);
+    150|       expect([...(parsed?.values ?? [])].sort(), `${name} vs TS union`…
+       |                                                                         ^
+    151|         [...reg.values].sort(),
+    152|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 1 passed (3)
+   Start at  16:50:09
+   Duration  2.97s (tests 63%, import 27%, transform 10%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+

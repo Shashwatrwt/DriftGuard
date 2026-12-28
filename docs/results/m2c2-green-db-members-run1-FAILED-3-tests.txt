@@ -1,0 +1,82 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32855 start attempts=1 readiness retries=0; t+ms start=1915 ready=1930 roles=1964 bootstrap=1990 migrate=2113
+ ❯ test/integration/members-repo.test.ts (199 tests | 3 failed) 4176ms
+   ❯ N24 part 2 for members: a fault after the audit insert rolls back BOTH the change and the event (3)
+     × member.role_changed: control, then an immediate fault, then a fault deferred to COMMIT 27ms
+     × member.removed: control, then an immediate fault, then a fault deferred to COMMIT 17ms
+     × member.left: control, then an immediate fault, then a fault deferred to COMMIT 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/members-repo.test.ts > N24 part 2 for members: a fault after the audit insert rolls back BOTH the change and the event > member.role_changed: control, then an immediate fault, then a fault deferred to COMMIT
+AssertionError: member.role_changed deferred=false: expected [Function] to throw error matching /injected fault/ but got 'Failed query: insert into "audit_even…'
+
+- Expected:
+/injected fault/
+
++ Received:
+"Failed query: insert into \"audit_events\" (\"org_id\", \"id\", \"occurred_at\", \"actor\", \"action\", \"target_type\", \"target_id\", \"request_id\", \"details\") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+params: 01a2bd9e-4ad5-734c-b6b8-7785c482b9cc,01a2bd9e-4ade-719b-a8aa-b1a6466ca543,user:01a2bd9e-437e-7315-bdcd-f3a3329cfe2e,member.role_changed,member,01a2bd9e-4ad7-7750-bd7f-867848e7887a,{\"userId\":\"01a2bd9e-438c-74f0-9a5e-aa8f3821e4c1\",\"from\":\"member\",\"to\":\"viewer\"}"
+
+ ❯ test/integration/members-repo.test.ts:887:81
+    885|       try {
+    886|         const before = await stateOf(w.orgId);
+    887|         await expect(c.run(w.orgId), `${c.action} deferred=${String(de…
+       |                                                                                 ^
+    888|           /injected fault/,
+    889|         );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/integration/members-repo.test.ts > N24 part 2 for members: a fault after the audit insert rolls back BOTH the change and the event > member.removed: control, then an immediate fault, then a fault deferred to COMMIT
+AssertionError: member.removed deferred=false: expected [Function] to throw error matching /injected fault/ but got 'Failed query: insert into "audit_even…'
+
+- Expected:
+/injected fault/
+
++ Received:
+"Failed query: insert into \"audit_events\" (\"org_id\", \"id\", \"occurred_at\", \"actor\", \"action\", \"target_type\", \"target_id\", \"request_id\", \"details\") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+params: 01a2bd9e-4af1-7465-b3c4-784f727a2ab8,01a2bd9e-4af8-7302-b946-760be717334c,user:01a2bd9e-437e-7315-bdcd-f3a3329cfe2e,member.removed,member,01a2bd9e-4af3-722c-8757-b1033ee1f0ef,{\"userId\":\"01a2bd9e-438c-74f0-9a5e-aa8f3821e4c1\",\"role\":\"member\"}"
+
+ ❯ test/integration/members-repo.test.ts:887:81
+    885|       try {
+    886|         const before = await stateOf(w.orgId);
+    887|         await expect(c.run(w.orgId), `${c.action} deferred=${String(de…
+       |                                                                                 ^
+    888|           /injected fault/,
+    889|         );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/integration/members-repo.test.ts > N24 part 2 for members: a fault after the audit insert rolls back BOTH the change and the event > member.left: control, then an immediate fault, then a fault deferred to COMMIT
+AssertionError: member.left deferred=false: expected [Function] to throw error matching /injected fault/ but got 'Failed query: insert into "audit_even…'
+
+- Expected:
+/injected fault/
+
++ Received:
+"Failed query: insert into \"audit_events\" (\"org_id\", \"id\", \"occurred_at\", \"actor\", \"action\", \"target_type\", \"target_id\", \"request_id\", \"details\") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+params: 01a2bd9e-4b01-73f3-96c1-97342b4f601e,01a2bd9e-4b0c-740b-b43f-cb1efd4b6d58,user:01a2bd9e-437e-7315-bdcd-f3a3329cfe2e,member.left,member,01a2bd9e-4b02-7107-b736-92aef33ccd3c,{\"userId\":\"01a2bd9e-437e-7315-bdcd-f3a3329cfe2e\",\"role\":\"member\"}"
+
+ ❯ test/integration/members-repo.test.ts:887:81
+    885|       try {
+    886|         const before = await stateOf(w.orgId);
+    887|         await expect(c.run(w.orgId), `${c.action} deferred=${String(de…
+       |                                                                                 ^
+    888|           /injected fault/,
+    889|         );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  3 failed | 250 passed (253)
+   Start at  17:06:32
+   Duration  6.96s (tests 84%, import 11%, transform 4%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
