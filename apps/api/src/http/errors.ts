@@ -49,6 +49,15 @@ export function mapRepoError(error: unknown): { status: number; code: string } |
           : undefined;
       return { status: 409, code: named ?? 'conflict' };
     }
+    // M2c-3. `reauth_required` shares the status of `forbidden` (403): the CODE is what tells a client that signing in
+    // again would help, so clients and tests must switch on the code (proposed A40). `org_busy` carries no Retry-After:
+    // the API never retries (M2c-2 decision). A `last_owner` refusal changed nothing.
+    case 'last_owner':
+      return { status: 409, code: 'last_owner' };
+    case 'reauth_required':
+      return { status: 403, code: 'reauth_required' };
+    case 'org_busy':
+      return { status: 503, code: 'org_busy' };
     default:
       return undefined;
   }
