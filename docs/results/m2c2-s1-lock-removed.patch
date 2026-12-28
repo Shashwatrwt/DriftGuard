@@ -1,0 +1,11 @@
+--- a/packages/db/src/tenant/with-tenant.ts
++++ b/packages/db/src/tenant/with-tenant.ts
+@@ -77,7 +77,6 @@
+   const rows = await tx
+     .select({ id: orgs.id })
+     .from(orgs)
+-    .where(eq(orgs.id, orgId))
+-    .for('no key update');
++    .where(eq(orgs.id, orgId));
+   if (rows.length !== 1) throw new Error('the organisation row to lock was not found');
+ }

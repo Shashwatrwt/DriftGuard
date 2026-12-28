@@ -1,0 +1,15 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32864 start attempts=1 readiness retries=0; t+ms start=1854 ready=1869 roles=1899 bootstrap=1925 migrate=2057
+ ✓ test/integration/u7-org-lock-probe.test.ts > U7 lock probe (app role, PostgreSQL 17) > (1) the app role can take FOR NO KEY UPDATE on its own org row 3ms
+ ✓ test/integration/u7-org-lock-probe.test.ts > U7 lock probe (app role, PostgreSQL 17) > (2) the lock is inside RLS: with app.org_id = A, org B is not visible, so B cannot be locked (0 rows); control: the owner role sees B 6ms
+ ✓ test/integration/u7-org-lock-probe.test.ts > U7 lock probe (app role, PostgreSQL 17) > (3) the lock is real: a second request NOWAIT fails with 55P03 while the first holds it, and succeeds after it ends 9ms
+ ✓ test/integration/u7-org-lock-probe.test.ts > U7 lock probe (app role, PostgreSQL 17) > (4) the second request BLOCKS: the owner role sees pg_blocking_pids(waiter) = [holder]; the waiter shows wait_event_type = Lock; it proceeds after COMMIT 166ms
+ ✓ test/integration/u7-org-lock-probe.test.ts > U7 lock probe (app role, PostgreSQL 17) > (5) no over-locking: while org A is locked, a project insert and an audit insert of A and the lock of org B complete; an org rename of A blocks 34ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  17:08:41
+   Duration  2.95s (tests 73%, import 17%, transform 9%, worker 1%)
+
