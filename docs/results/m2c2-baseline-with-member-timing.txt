@@ -1,0 +1,10 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32836 start attempts=1 readiness retries=0; t+ms start=1841 ready=1854 roles=1882 bootstrap=1908 migrate=2022
+
+ Test Files  1 passed (1)
+      Tests  27 passed (27)
+   Start at  16:48:18
+   Duration  2.97s (tests 77%, import 17%, transform 6%)
+

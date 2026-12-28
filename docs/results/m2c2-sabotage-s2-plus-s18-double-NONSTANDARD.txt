@@ -1,0 +1,98 @@
+SABOTAGE S2S18: s2-plus-s18-double-NONSTANDARD
+applied edit 0 to packages/db/src/repo/member-repos.ts
+applied edit 1 to packages/db/src/repo/member-repos.ts
+applied edit 2 to packages/db/src/repo/member-repos.ts
+applied edit 3 to packages/db/src/repo/member-repos.ts
+applied edit 4 to packages/db/src/repo/member-repos.ts
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/member-concurrency.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32916 start attempts=1 readiness retries=0; t+ms start=1450 ready=1464 roles=1490 bootstrap=1514 migrate=1629
+ ❯ test/integration/member-concurrency.test.ts (22 tests | 3 failed) 7815ms
+   ❯ S7 stale actor: O2 read "owner" and removes an admin; meanwhile O1 demoted O2 (1)
+     × the removal is refused (403): the actor is re-read under the lock, the admin is still a member 21ms
+   ❯ S8 scope of the lock (1)
+     × another org is not blocked, project and audit inserts of the SAME org are not blocked, an org rename of the same org is 5038ms
+   ❯ SUPPLEMENTARY stress (uncontrolled; it can pass by luck and is NOT part of the proof) (1)
+     × 200 random member operations from 8 connections on a 3-owner org: at least one owner at the end, no unexpected error, every audit row valid 332ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S7 stale actor: O2 read "owner" and removes an admin; meanwhile O1 demoted O2 > the removal is refused (403): the actor is re-read under the lock, the admin is still a member
+AssertionError: trace: A:read > B:ok > A:ok: expected [ 'A:read', 'B:ok', 'A:ok' ] to deeply equal [ 'A:read', 'B:ok', 'A:forbidden' ]
+
+- Expected
++ Received
+
+  [
+    "A:read",
+    "B:ok",
+-   "A:forbidden",
++   "A:ok",
+  ]
+
+ ❯ test/integration/member-concurrency.test.ts:547:27
+    545|     trace.push(`A:${(await a.outcome) ?? ''}`);
+    546|     const detail = `trace: ${trace.join(' > ')}`;
+    547|     expect(trace, detail).toEqual(['A:read', 'B:ok', 'A:forbidden']);
+       |                           ^
+    548|     expect(await finalRoles(orgId), detail).toEqual({ u1: 'owner', u2:…
+    549|     expect(await ownersOf(orgId)).toBeGreaterThanOrEqual(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S8 scope of the lock > another org is not blocked, project and audit inserts of the SAME org are not blocked, an org rename of the same org is
+AssertionError: the rename was not blocked by the member mutation: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/integration/member-concurrency.test.ts:624:80
+    622|       return false;
+    623|     })();
+    624|     expect(blockedRename, 'the rename was not blocked by the member mu…
+       |                                                                                ^
+    625|     holder.commit?.release();
+    626|     expect(await holder.outcome).toBe('ok');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > SUPPLEMENTARY stress (uncontrolled; it can pass by luck and is NOT part of the proof) > 200 random member operations from 8 connections on a 3-owner org: at least one owner at the end, no unexpected error, every audit row valid
+AssertionError: {"ok":58,"forbidden":73,"conflict":14,"not_found":55}: expected [ 'conflict' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "conflict",
++ ]
+
+ ❯ test/integration/member-concurrency.test.ts:694:91
+    692|     expect(await ownersOf(orgId), `owners at the end; outcomes ${summa…
+    693|     // with the lock nothing may conflict or time out (the CAS conflic…
+    694|     expect([...seen.keys()].filter((k) => k === 'org_busy' || k === 'c…
+       |                                                                                           ^
+    695|     // not vacuous: the operations really did things (observed share i…
+    696|     expect(seen.get('ok') ?? 0, summary).toBeGreaterThanOrEqual(20);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 19 passed (22)
+   Start at  17:36:51
+   Duration  10.04s (tests 98%, import 1%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/src/repo/member-repos.ts: byte-identical to the backup

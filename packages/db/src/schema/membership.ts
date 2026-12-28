@@ -69,7 +69,7 @@ export const auditEvents = pgTable(
     foreignKey({ columns: [t.orgId], foreignColumns: [orgs.id] }).onDelete('restrict'),
     check(
       'audit_events_action_check',
-      sql`${t.action} IN ('org.created', 'member.added', 'org.updated', 'project.created', 'project.updated')`,
+      sql`${t.action} IN ('org.created', 'member.added', 'org.updated', 'project.created', 'project.updated', 'member.role_changed', 'member.removed', 'member.left')`,
     ),
     tenantPolicy(),
   ],

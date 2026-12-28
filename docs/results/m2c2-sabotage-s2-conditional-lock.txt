@@ -1,0 +1,218 @@
+SABOTAGE S2: s2-conditional-lock
+applied edit 0 to packages/db/src/repo/member-repos.ts
+applied edit 1 to packages/db/src/repo/member-repos.ts
+applied edit 2 to packages/db/src/repo/member-repos.ts
+applied edit 3 to packages/db/src/repo/member-repos.ts
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts test/integration/member-concurrency.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32887 start attempts=1 readiness retries=0; t+ms start=1444 ready=1460 roles=1487 bootstrap=1511 migrate=1622
+ ❯ test/integration/members-repo.test.ts (202 tests | 6 failed) 7519ms
+   ❯ F2: the repository re-reads the actor and the target UNDER the lock (deterministic, no concurrency) (3)
+     × an actor demoted after the door verified them is refused by the method (the door said admin, the table says viewer) 18ms
+   ❯ statement order of a member mutation (the lock comes first, the re-reads follow it) (5)
+     × changeRole: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 16ms
+     × remove: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 14ms
+     × leave: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 15ms
+   ❯ the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind (2)
+     × a mutation that cannot get the lock within memberLockTimeoutMs (400) fails with OrgBusyError after about that long 35ms
+   ❯ S20: freshness is judged at the moment the lock is held, not at the start of the transaction (2)
+     × after waiting 1.2 s for the lock, the same session is stale: reauth_required (timing-based by construction) 5013ms
+ ❯ test/integration/member-concurrency.test.ts (22 tests | 3 failed) 8040ms
+   ❯ S7 stale actor: O2 read "owner" and removes an admin; meanwhile O1 demoted O2 (1)
+     × the removal is refused (403): the actor is re-read under the lock, the admin is still a member 26ms
+   ❯ S8 scope of the lock (1)
+     × another org is not blocked, project and audit inserts of the SAME org are not blocked, an org rename of the same org is 5041ms
+   ❯ SUPPLEMENTARY stress (uncontrolled; it can pass by luck and is NOT part of the proof) (1)
+     × 200 random member operations from 8 connections on a 3-owner org: at least one owner at the end, no unexpected error, every audit row valid 312ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S7 stale actor: O2 read "owner" and removes an admin; meanwhile O1 demoted O2 > the removal is refused (403): the actor is re-read under the lock, the admin is still a member
+AssertionError: trace: A:read > B:ok > A:ok: expected [ 'A:read', 'B:ok', 'A:ok' ] to deeply equal [ 'A:read', 'B:ok', 'A:forbidden' ]
+
+- Expected
++ Received
+
+  [
+    "A:read",
+    "B:ok",
+-   "A:forbidden",
++   "A:ok",
+  ]
+
+ ❯ test/integration/member-concurrency.test.ts:547:27
+    545|     trace.push(`A:${(await a.outcome) ?? ''}`);
+    546|     const detail = `trace: ${trace.join(' > ')}`;
+    547|     expect(trace, detail).toEqual(['A:read', 'B:ok', 'A:forbidden']);
+       |                           ^
+    548|     expect(await finalRoles(orgId), detail).toEqual({ u1: 'owner', u2:…
+    549|     expect(await ownersOf(orgId)).toBeGreaterThanOrEqual(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S8 scope of the lock > another org is not blocked, project and audit inserts of the SAME org are not blocked, an org rename of the same org is
+AssertionError: the rename was not blocked by the member mutation: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/integration/member-concurrency.test.ts:624:80
+    622|       return false;
+    623|     })();
+    624|     expect(blockedRename, 'the rename was not blocked by the member mu…
+       |                                                                                ^
+    625|     holder.commit?.release();
+    626|     expect(await holder.outcome).toBe('ok');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > SUPPLEMENTARY stress (uncontrolled; it can pass by luck and is NOT part of the proof) > 200 random member operations from 8 connections on a 3-owner org: at least one owner at the end, no unexpected error, every audit row valid
+AssertionError: {"ok":50,"forbidden":78,"not_found":62,"conflict":10}: expected [ 'conflict' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "conflict",
++ ]
+
+ ❯ test/integration/member-concurrency.test.ts:694:91
+    692|     expect(await ownersOf(orgId), `owners at the end; outcomes ${summa…
+    693|     // with the lock nothing may conflict or time out (the CAS conflic…
+    694|     expect([...seen.keys()].filter((k) => k === 'org_busy' || k === 'c…
+       |                                                                                           ^
+    695|     // not vacuous: the operations really did things (observed share i…
+    696|     expect(seen.get('ok') ?? 0, summary).toBeGreaterThanOrEqual(20);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  test/integration/members-repo.test.ts > F2: the repository re-reads the actor and the target UNDER the lock (deterministic, no concurrency) > an actor demoted after the door verified them is refused by the method (the door said admin, the table says viewer)
+AssertionError: expected 'ok' to be 'forbidden' // Object.is equality
+
+Expected: "forbidden"
+Received: "ok"
+
+ ❯ test/integration/members-repo.test.ts:573:17
+    571|       }),
+    572|     );
+    573|     expect(got).toBe('forbidden');
+       |                 ^
+    574|     expect(await roleOf(w.orgId, targetUser)).toBe('member');
+    575|     expect((await auditRows(w.orgId)).length).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > changeRole: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+AssertionError: begin
+select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)
+select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+update "memberships" set "role" = $1 where ("memberships"."org_id" = $2 and "memberships"."id" = $3 and "memberships"."removed_at" is null and "memberships"."role" = $4) returning "id"
+select count(*) from "memberships" where ("memberships"."org_id" = $1 and "memberships"."role" = $2 and "memberships"."removed_at" is null)
+insert into "audit_events" ("org_id", "id", "occurred_at", "actor", "action", "target_type", "target_id", "request_id", "details") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+commit: expected -1 to be greater than 0
+ ❯ test/integration/members-repo.test.ts:685:26
+    683|       const text = s.join('\n');
+    684|       const lock = idx(s, /\bfor no key update\b/);
+    685|       expect(lock, text).toBeGreaterThan(0);
+       |                          ^
+    686|       expect(s[lock]).toMatch(/from "orgs"/);
+    687|       expect(s[lock - 1], text).toMatch(/set_config\('lock_timeout'/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > remove: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+AssertionError: begin
+select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)
+select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+update "memberships" set "removed_at" = now(), "removed_by" = $1 where ("memberships"."org_id" = $2 and "memberships"."id" = $3 and "memberships"."removed_at" is null and "memberships"."role" = $4) returning "id"
+select count(*) from "memberships" where ("memberships"."org_id" = $1 and "memberships"."role" = $2 and "memberships"."removed_at" is null)
+insert into "audit_events" ("org_id", "id", "occurred_at", "actor", "action", "target_type", "target_id", "request_id", "details") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+commit: expected -1 to be greater than 0
+ ❯ test/integration/members-repo.test.ts:685:26
+    683|       const text = s.join('\n');
+    684|       const lock = idx(s, /\bfor no key update\b/);
+    685|       expect(lock, text).toBeGreaterThan(0);
+       |                          ^
+    686|       expect(s[lock]).toMatch(/from "orgs"/);
+    687|       expect(s[lock - 1], text).toMatch(/set_config\('lock_timeout'/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > leave: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+AssertionError: begin
+select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)
+select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+update "memberships" set "removed_at" = now(), "removed_by" = $1 where ("memberships"."org_id" = $2 and "memberships"."id" = $3 and "memberships"."removed_at" is null and "memberships"."role" = $4) returning "id"
+select count(*) from "memberships" where ("memberships"."org_id" = $1 and "memberships"."role" = $2 and "memberships"."removed_at" is null)
+insert into "audit_events" ("org_id", "id", "occurred_at", "actor", "action", "target_type", "target_id", "request_id", "details") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+commit: expected -1 to be greater than 0
+ ❯ test/integration/members-repo.test.ts:685:26
+    683|       const text = s.join('\n');
+    684|       const lock = idx(s, /\bfor no key update\b/);
+    685|       expect(lock, text).toBeGreaterThan(0);
+       |                          ^
+    686|       expect(s[lock]).toMatch(/from "orgs"/);
+    687|       expect(s[lock - 1], text).toMatch(/set_config\('lock_timeout'/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  test/integration/members-repo.test.ts > the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind > a mutation that cannot get the lock within memberLockTimeoutMs (400) fails with OrgBusyError after about that long
+AssertionError: expected OrgBusyError, got a result after 16 ms: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/integration/members-repo.test.ts:936:91
+    934|       }
+    935|       const elapsed = Date.now() - started;
+    936|       expect(resolved, `expected OrgBusyError, got a result after ${St…
+       |                                                                                           ^
+    937|       expect(error).toBeInstanceOf(OrgBusyError);
+    938|       expect((error as OrgBusyError).code).toBe('org_busy');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  test/integration/members-repo.test.ts > S20: freshness is judged at the moment the lock is held, not at the start of the transaction > after waiting 1.2 s for the lock, the same session is stale: reauth_required (timing-based by construction)
+Error: timed out after 5000 ms waiting for 1 session(s) to block on a lock: the changeRole waits for the org lock. Sessions seen: [{"state":null,"wait_event_type":null,"wait_event":null,"query":"<insufficient privilege>"},{"state":"idle","wait_event_type":"Client","wait_event":"ClientRead","query":"commit"},{"state":null,"wait_event_type":null,"wait_event":null,"query":"<insufficient privilege>"}]
+ ❯ waitForLockWaiters test/harness/wait.ts:34:13
+     32|          WHERE datname = current_database() AND pid <> pg_backend_pid(…
+     33|       );
+     34|       throw new Error(
+       |             ^
+     35|         `timed out after ${String(timeoutMs)} ms waiting for ${String(…
+     36|           `Sessions seen: ${JSON.stringify(seen.rows)}`,
+ ❯ test/integration/members-repo.test.ts:1040:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  9 failed | 215 passed (224)
+   Start at  17:27:42
+   Duration  10.24s (tests 98%, import 2%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/src/repo/member-repos.ts: byte-identical to the backup

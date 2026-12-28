@@ -1,0 +1,10 @@
+$ tsx scripts/check-migrations.ts
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '<repo>/packages/db/drizzle.config.ts'
+Everything's fine 🐶🔥
+db:check FAILED: schema and migrations disagree (generate wanted to create 0012_db_check_probe.sql, 0012_snapshot.json).
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/db
+

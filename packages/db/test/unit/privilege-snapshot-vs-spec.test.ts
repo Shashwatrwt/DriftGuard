@@ -87,7 +87,10 @@ interface M2Row {
   tableLevel: string[];
   /** Columns granted UPDATE at column level; UPDATE is then absent from `tableLevel` (migration 0007, probe U8). */
   updateColumns: string[];
+  /** driftguard_app only (migration 0013): columns granted SELECT at column level. */
+  selectColumns?: string[];
   deferred?: string;
+  granted?: string;
   unchanged?: string;
 }
 
@@ -249,14 +252,29 @@ describe('privilege snapshot vs. M2 spec §3.2', () => {
     }
   });
 
-  it('auth_users: the spec grants the app role only a column SELECT, which section 9 defers to M2c', () => {
+  it('auth_users: the spec grants the app role only a column SELECT; M2c-2 (migration 0013) grants exactly those columns', () => {
     const cell = matrix.get('auth_users')?.app ?? '';
     // If the spec cell changes, this fails and the fixture must be reviewed together with the migration.
     expect(cell).toMatch(/^`SELECT \(id, name, email\)`/);
     expect(tableLevelPrivileges(cell)).toEqual([]);
+    // The fixture's columns are PARSED from the spec cell, never typed in twice.
+    const named = /^`SELECT \(([^)]*)\)`/.exec(cell)?.[1] ?? '';
+    const specColumns = named
+      .split(',')
+      .map((c) => c.trim())
+      .sort();
+    expect(specColumns).toEqual(['email', 'id', 'name']);
+    expect(m2App.auth_users).toMatchObject({ tableLevel: [], updateColumns: [] });
+    expect(m2App.auth_users?.selectColumns).toEqual(specColumns);
+    expect(m2App.auth_users?.deferred).toBeUndefined();
+    // Historical sentence of the M2a-1 row: still true of M2a, no longer of M2c.
     expect(spec).toContain('the app role gets **no** `auth_*` privilege yet');
-    expect(m2App.auth_users).toMatchObject({ tableLevel: [] });
-    expect(m2App.auth_users?.deferred).toMatch(/^M2c:/);
+  });
+
+  it('the app role has a column SELECT on no other auth table', () => {
+    for (const table of ['auth_sessions', 'auth_accounts', 'auth_verifications']) {
+      expect(m2App[table]?.selectColumns, table).toEqual([]);
+    }
   });
 
   it('the app role holds no table-level UPDATE, DELETE or TRUNCATE on any auth table', () => {

@@ -5,6 +5,20 @@ export { actorOf } from './principal.js';
 export type { Principal, UserPrincipal } from './principal.js';
 export { ACTIONS, PERMISSIONS, SELF_ACTIONS, can } from './permissions.js';
 export type { Action, OrgAction, SelfAction } from './permissions.js';
+export {
+  EMAIL_VISIBLE_ROLES,
+  OWNER_REVOKE_GRANT_FRESH_WINDOW_MS,
+  SESSION_FUTURE_SKEW_MS,
+  checkRemoval,
+  checkRoleChange,
+  isFreshSession,
+} from './member-rules.js';
+export type {
+  FreshSessionOptions,
+  MemberRuleOutcome,
+  RemovalCheck,
+  RoleChangeCheck,
+} from './member-rules.js';
 export { canonicalJson } from './canonical-json.js';
 export * from './enums.js';
 export { AUDIT_DETAILS } from './audit-details.js';

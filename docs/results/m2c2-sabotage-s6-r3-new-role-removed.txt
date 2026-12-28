@@ -1,0 +1,40 @@
+SABOTAGE S6: s6-r3-new-role-removed
+applied edit 0 to packages/core/src/member-rules.ts
+
+$ pnpm --filter @driftguard/core build
+$ tsc -p tsconfig.build.json
+
+[exit code 0]
+
+$ pnpm --filter @driftguard/core exec vitest run src/member-rules.test.ts
+
+ RUN  v5.1.2 <repo>/packages/core
+
+
+ Test Files  1 passed (1)
+      Tests  176 passed (176)
+   Start at  17:28:54
+   Duration  142ms (import 46%, transform 35%, tests 16%, worker 3%)
+
+
+[exit code 0]
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32893 start attempts=1 readiness retries=0; t+ms start=1564 ready=1579 roles=1606 bootstrap=1631 migrate=1749
+
+ Test Files  1 passed (1)
+      Tests  202 passed (202)
+   Start at  17:28:54
+   Duration  5.93s (tests 97%, import 2%, transform 1%)
+
+
+[exit code 0]
+
+$ pnpm --filter @driftguard/core build
+$ tsc -p tsconfig.build.json
+
+[exit code 0]
+RESTORE CHECK packages/core/src/member-rules.ts: byte-identical to the backup

@@ -57,9 +57,10 @@ export const GLOBAL_TABLES = {
   auth_users: {
     justification:
       'Identity is global: one person can belong to several orgs (memberships link them, M2b). Protected by RLS ' +
-      'for the roles that may read it: only driftguard_auth has a policy until M2c adds the co-member policy.',
+      'for the roles that may read it: driftguard_auth (auth_role_all, every user) and, since M2c-2 (migration 0013), ' +
+      'driftguard_app (auth_users_co_member, only active co-members of the current org, columns id, name, email).',
     rls: 'forced',
-    policies: ['auth_role_all'],
+    policies: ['auth_role_all', 'auth_users_co_member'],
     foreignKeys: [],
   },
   auth_sessions: {

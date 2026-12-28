@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+
+ Test Files  2 passed (2)
+      Tests  23 passed (23)
+   Start at  17:06:42
+   Duration  267ms (import 63%, transform 33%, tests 2%, worker 2%)
+

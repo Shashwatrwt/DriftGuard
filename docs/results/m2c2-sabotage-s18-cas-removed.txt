@@ -1,0 +1,46 @@
+SABOTAGE S18: s18-cas-removed
+applied edit 0 to packages/db/src/repo/member-repos.ts
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts test/integration/member-concurrency.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32912 start attempts=1 readiness retries=0; t+ms start=1724 ready=1740 roles=1773 bootstrap=1803 migrate=1951
+ ❯ test/integration/members-repo.test.ts (202 tests | 1 failed) 4128ms
+   ❯ statement order of a member mutation (the lock comes first, the re-reads follow it) (5)
+     × the update is a compare-and-set: it filters on the role that was read (a stale target matches 0 rows) 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > the update is a compare-and-set: it filters on the role that was read (a stale target matches 0 rows)
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ test/integration/members-repo.test.ts:714:53
+    712|     expect(update).toMatch(/"removed_at" is null/);
+    713|     expect(update).toMatch(/"role" = \$\d+/);
+    714|     expect(update.match(/"role" = \$\d+/g)?.length).toBe(2); // SET ro…
+       |                                                     ^
+    715|   });
+    716|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 223 passed (224)
+   Start at  17:33:20
+   Duration  6.66s (tests 94%, import 4%, transform 2%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/src/repo/member-repos.ts: byte-identical to the backup

@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32873 start attempts=1 readiness retries=0; t+ms start=1759 ready=1772 roles=1803 bootstrap=1827 migrate=1943
+ ✓ test/integration/member-concurrency.test.ts > model self-check (the oracle is not the repository): a few serial cases by hand > leave of the last owner is refused; two owners may each leave once 1ms
+ ✓ test/integration/member-concurrency.test.ts > model self-check (the oracle is not the repository): a few serial cases by hand > a demoted owner can no longer demote the other 0ms
+ ✓ test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order A, B 53ms
+ ✓ test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order B, A 51ms
+ ✓ test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > the trace of the A, B schedule, written out by hand 40ms
+ ✓ test/integration/member-concurrency.test.ts > S2 cross-demote: each owner demotes the other; the loser has become an admin and is refused (403) > commit order A, B 36ms
+ ✓ test/integration/member-concurrency.test.ts > S2 cross-demote: each owner demotes the other; the loser has become an admin and is refused (403) > commit order B, A 41ms
+ ✓ test/integration/member-concurrency.test.ts > S3 cross-remove: each owner removes the other; the loser is no longer a member (404) > commit order A, B 36ms
+ ✓ test/integration/member-concurrency.test.ts > S3 cross-remove: each owner removes the other; the loser is no longer a member (404) > commit order B, A 34ms
+ ✓ test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order A, B, C 46ms
+ ✓ test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order A, C, B 63ms
+ ✓ test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order B, A, C 58ms
+ ✓ test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order B, C, A 41ms
+ ✓ test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order C, A, B 40ms
+ ✓ test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order C, B, A 57ms
+ ✓ test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 2 owners, 20 repetitions: exactly 1 leave, one gets 409, one owner remains 366ms
+ ✓ test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 3 owners, 20 repetitions: exactly 2 leave, one gets 409, one owner remains 458ms
+ ✓ test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 5 owners, 20 repetitions: exactly 4 leave, one gets 409, one owner remains 884ms
+ ✓ test/integration/member-concurrency.test.ts > S6 stale target (plan §10): the actor read "admin", the target became an owner, the last other owner left > the removal is refused (403) after waiting for the leaving owner; one owner remains and nothing from A was written 46ms
+ ✓ test/integration/member-concurrency.test.ts > S7 stale actor: O2 read "owner" and removes an admin; meanwhile O1 demoted O2 > the removal is refused (403): the actor is re-read under the lock, the admin is still a member 16ms
+ ✓ test/integration/member-concurrency.test.ts > S8 scope of the lock > another org is not blocked, project and audit inserts of the SAME org are not blocked, an org rename of the same org is 42ms
+ ✓ test/integration/member-concurrency.test.ts > SUPPLEMENTARY stress (uncontrolled; it can pass by luck and is NOT part of the proof) > 200 random member operations from 8 connections on a 3-owner org: at least one owner at the end, no unexpected error, every audit row valid 382ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  17:18:21
+   Duration  5.38s (tests 95%, import 3%, transform 2%)
+

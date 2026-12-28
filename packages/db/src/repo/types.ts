@@ -309,8 +309,8 @@ export interface ResultRepo {
 }
 
 /**
- * What `withMember` tells its callback about the verified caller (M2 spec §4.1 step 4). Read-only facts: there is
- * deliberately no method that writes a membership here (role changes arrive with the M2c repository, ADR 0017).
+ * What `withMember` tells its callback about the verified caller (M2 spec §4.1 step 4). Read-only facts: nothing here
+ * writes a membership (that is `MemberRepos.members`, which re-reads the caller under the org lock).
  */
 export interface MemberContext {
   /** The caller's role as read from `memberships` in THIS transaction (I1). */
@@ -351,4 +351,45 @@ export interface MemberOrgRepo extends OrgRepo {
  */
 export interface MemberRepos extends Omit<TenantRepos, 'orgs'> {
   orgs: MemberOrgRepo;
+  /** Membership management (M2c-2). Exists only on the `withMember` door; `withTenant` repositories have no `members`. */
+  members: MemberRepo;
+}
+
+/** One row of the member list. `email` is null unless the caller's role is in `EMAIL_VISIBLE_ROLES`. */
+export interface MemberListItem {
+  userId: string;
+  name: string;
+  email: string | null;
+  role: OrgRole;
+  joinedAt: Date;
+}
+/** The membership a change was applied to: ids and role only. */
+export interface MemberChange {
+  userId: string;
+  role: OrgRole;
+}
+export interface ChangeRoleInput {
+  userId: string;
+  role: OrgRole;
+  /** When the CALLER's session was created. An HTTP fact the repository cannot verify; it only compares (R4). */
+  sessionCreatedAt: Date;
+}
+export interface RemoveMemberInput {
+  userId: string;
+  sessionCreatedAt: Date;
+}
+
+/**
+ * Membership management (M2 spec §4.3-4.6, ADR 0017). Every mutation takes the per-org lock first, re-reads the actor
+ * and the target under it, applies the target rules, writes with a compare-and-set, recounts the active owners (none
+ * left: `LastOwnerError`, rolled back) and writes its audit event in the same transaction.
+ */
+export interface MemberRepo {
+  /** Active members of this org, oldest first. A viewer or member gets no `email` (the statement does not select it). */
+  list(): Promise<MemberListItem[]>;
+  /** Changing a member to the role they already have writes nothing and returns `changed: false`. */
+  changeRole(input: ChangeRoleInput): Promise<{ member: MemberChange; changed: boolean }>;
+  remove(input: RemoveMemberInput): Promise<{ member: MemberChange }>;
+  /** The caller leaves the org. Allowed for every role; only the last-owner rule applies. */
+  leave(): Promise<{ member: MemberChange }>;
 }

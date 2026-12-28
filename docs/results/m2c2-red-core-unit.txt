@@ -1,0 +1,93 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/core
+
+ ❯ src/member-rules.test.ts (0 test)
+ ❯ src/audit-details.test.ts (12 tests | 4 failed) 20ms
+   ❯ AUDIT_ACTIONS and ORG_ROLES (2)
+     × are the four roles of spec §3.3 and the eight actions M2b-1, M2c-1 and M2c-2 emit 8ms
+   ❯ AUDIT_DETAILS of the M2c-2 member actions: ids and role names only (3)
+     × member.role_changed carries the user and the two roles, which must differ 1ms
+     × member.removed carries the user and the role 0ms
+     × member.left carries the user and the role 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/member-rules.test.ts [ src/member-rules.test.ts ]
+Error: Cannot find module './member-rules.js' imported from <repo>/packages/core/src/member-rules.test.ts
+ ❯ src/member-rules.test.ts:5:1
+      3| import { ORG_ROLES } from './enums.js';
+      4| import type { OrgRole } from './enums.js';
+      5| import {
+       | ^
+      6|   EMAIL_VISIBLE_ROLES,
+      7|   OWNER_REVOKE_GRANT_FRESH_WINDOW_MS,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/audit-details.test.ts > AUDIT_ACTIONS and ORG_ROLES > are the four roles of spec §3.3 and the eight actions M2b-1, M2c-1 and M2c-2 emit
+AssertionError: expected [ 'org.created', 'member.added', …(3) ] to deeply equal [ 'org.created', 'member.added', …(6) ]
+
+- Expected
++ Received
+
+@@ -2,9 +2,6 @@
+    "org.created",
+    "member.added",
+    "org.updated",
+    "project.created",
+    "project.updated",
+-   "member.role_changed",
+-   "member.removed",
+-   "member.left",
+  ]
+
+ ❯ src/audit-details.test.ts:16:32
+     14|   it('are the four roles of spec §3.3 and the eight actions M2b-1, M2c…
+     15|     expect([...ORG_ROLES]).toEqual(['owner', 'admin', 'member', 'viewe…
+     16|     expect([...AUDIT_ACTIONS]).toEqual([
+       |                                ^
+     17|       'org.created',
+     18|       'member.added',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/audit-details.test.ts > AUDIT_DETAILS of the M2c-2 member actions: ids and role names only > member.role_changed carries the user and the two roles, which must differ
+TypeError: Cannot read properties of undefined (reading 'parse')
+ ❯ src/audit-details.test.ts:120:19
+    118|     const schema = AUDIT_DETAILS['member.role_changed'];
+    119|     const ok = { userId: USER, from: 'member', to: 'admin' };
+    120|     expect(schema.parse(ok)).toEqual(ok);
+       |                   ^
+    121|     for (const bad of [
+    122|       {},
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/audit-details.test.ts > AUDIT_DETAILS of the M2c-2 member actions: ids and role names only > member.removed carries the user and the role
+ FAIL  src/audit-details.test.ts > AUDIT_DETAILS of the M2c-2 member actions: ids and role names only > member.left carries the user and the role
+TypeError: Cannot read properties of undefined (reading 'parse')
+ ❯ src/audit-details.test.ts:137:19
+    135|     const schema = AUDIT_DETAILS[action];
+    136|     const ok = { userId: USER, role: 'viewer' };
+    137|     expect(schema.parse(ok)).toEqual(ok);
+       |                   ^
+    138|     for (const bad of [
+    139|       {},
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 9 passed (11)
+      Tests  4 failed | 154 passed (158)
+   Start at  16:49:29
+   Duration  713ms (tests 56%, import 31%, transform 9%, worker 4%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/core
+

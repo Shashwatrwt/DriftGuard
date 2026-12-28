@@ -85,6 +85,20 @@
       "when": 1798470953177,
       "tag": "0011_m2c1_audit_actions",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798476625518,
+      "tag": "0012_m2c2_member_audit_actions",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798476895399,
+      "tag": "0013_m2c2_auth_users_co_member_read",
+      "breakpoints": true
     }
   ]
 }

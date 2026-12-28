@@ -1,0 +1,1294 @@
+SABOTAGE S1: s1-lock-removed-repo-level
+applied edit 0 to packages/db/src/tenant/with-tenant.ts
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts test/integration/member-concurrency.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32886 start attempts=1 readiness retries=0; t+ms start=1851 ready=1870 roles=1906 bootstrap=1931 migrate=2053
+ ❯ test/integration/members-repo.test.ts (202 tests | 6 failed) 6728ms
+   ❯ statement order of a member mutation (the lock comes first, the re-reads follow it) (5)
+     × changeRole: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 17ms
+     × remove: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 12ms
+     × leave: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 12ms
+   ❯ the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind (2)
+     × a mutation that cannot get the lock within memberLockTimeoutMs (400) fails with OrgBusyError after about that long 20ms
+     × the lock_timeout does not leak to the pooled connection (after success, last_owner and org_busy the setting is back to 0) 22ms
+   ❯ S20: freshness is judged at the moment the lock is held, not at the start of the transaction (2)
+     × after waiting 1.2 s for the lock, the same session is stale: reauth_required (timing-based by construction) 5007ms
+ ❯ test/integration/member-concurrency.test.ts (22 tests | 19 failed) 86294ms
+   ❯ S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) (3)
+     × commit order A, B 5066ms
+     × commit order B, A 5037ms
+     × the trace of the A, B schedule, written out by hand 5032ms
+   ❯ S2 cross-demote: each owner demotes the other; the loser has become an admin and is refused (403) (2)
+     × commit order A, B 5040ms
+     × commit order B, A 5029ms
+   ❯ S3 cross-remove: each owner removes the other; the loser is no longer a member (404) (2)
+     × commit order A, B 5045ms
+     × commit order B, A 5041ms
+   ❯ S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders (6)
+     × commit order A, B, C 10045ms
+     × commit order A, C, B 5058ms
+     × commit order B, A, C 5045ms
+     × commit order B, C, A 10049ms
+     × commit order C, A, B 10033ms
+     × commit order C, B, A 5053ms
+   ❯ S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) (3)
+     × 2 owners, 20 repetitions: exactly 1 leave, one gets 409, one owner remains 22ms
+     × 3 owners, 20 repetitions: exactly 2 leave, one gets 409, one owner remains 38ms
+     × 5 owners, 20 repetitions: exactly 4 leave, one gets 409, one owner remains 35ms
+   ❯ S6 stale target (plan §10): the actor read "admin", the target became an owner, the last other owner left (1)
+     × the removal is refused (403) after waiting for the leaving owner; one owner remains and nothing from A was written 68ms
+   ❯ S8 scope of the lock (1)
+     × another org is not blocked, project and audit inserts of the SAME org are not blocked, an org rename of the same org is 5039ms
+   ❯ SUPPLEMENTARY stress (uncontrolled; it can pass by luck and is NOT part of the proof) (1)
+     × 200 random member operations from 8 connections on a 3-owner org: at least one owner at the end, no unexpected error, every audit row valid 362ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/member-concurrency.test.ts [ test/integration/member-concurrency.test.ts ]
+Error: SP5 guard: db:audit found 13 violation(s): A1 orgs 01a2bdb0-2be5-7379-bba4-c9929413b841; A1 orgs 01a2bdb0-3faf-7409-9999-b5a49d0bf16f; A1 orgs 01a2bdb0-535c-76ca-a264-44e6f3d9c4a7; A1 orgs 01a2bdb0-6705-7686-af34-16a5e30ab70d; A1 orgs 01a2bdb0-7ab5-730f-a5e6-b1a8b5b36ad5; A1 orgs 01a2bdb0-8e5a-72bf-bcd4-8b7ba3840dab; A1 orgs 01a2bdb0-a20f-72a2-99a0-a0150e5ea349; A1 orgs 01a2bdb0-b5c1-7611-b6fc-6ae9b5bdeede; A1 orgs 01a2bdb1-0474-7776-a1a2-d6d40563daee; A1 orgs 01a2bdb1-2bb4-71a3-b333-31d224fa0b6e
+ ❯ auditGuard test/harness/test-db.ts:110:11
+    108|       return violations.length === 0
+    109|         ? undefined
+    110|         : new Error(
+       |           ^
+    111|             `SP5 guard: db:audit found ${String(violations.length)} vi…
+    112|           );
+ ❯ Object.drop test/harness/test-db.ts:162:19
+ ❯ test/integration/member-concurrency.test.ts:61:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/58]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 25 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order A, B
+AssertionError: schedule S1 AB: B was not blocked by A: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:360:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order A, B
+AssertionError: owners >= 1 (safety): schedule S1 AB; trace: A:read > B:read > A:holds-lock > B:NOT-BLOCKED > A:ok > B:holds-lock > B:ok: expected 0 to be greater than or equal to 1
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:300:73
+    298|   const detail = `schedule ${name}; trace: ${trace.join(' > ')}`;
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+       |                                                                         ^
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+    302|   expect(
+ ❯ test/integration/member-concurrency.test.ts:360:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order A, B
+AssertionError: schedule S1 AB; trace: A:read > B:read > A:holds-lock > B:NOT-BLOCKED > A:ok > B:holds-lock > B:ok: expected [ 'A:read', 'B:read', …(5) ] to deeply equal [ 'A:read', 'B:read', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "A:read",
+    "B:read",
+    "A:holds-lock",
+-   "B:blocked-by-A",
++   "B:NOT-BLOCKED",
+    "A:ok",
+-   "B:last_owner",
++   "B:holds-lock",
++   "B:ok",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:360:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order B, A
+AssertionError: schedule S1 BA: A was not blocked by B: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:360:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order B, A
+AssertionError: owners >= 1 (safety): schedule S1 BA; trace: B:read > A:read > B:holds-lock > A:NOT-BLOCKED > B:ok > A:holds-lock > A:ok: expected 0 to be greater than or equal to 1
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:300:73
+    298|   const detail = `schedule ${name}; trace: ${trace.join(' > ')}`;
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+       |                                                                         ^
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+    302|   expect(
+ ❯ test/integration/member-concurrency.test.ts:360:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order B, A
+AssertionError: schedule S1 BA; trace: B:read > A:read > B:holds-lock > A:NOT-BLOCKED > B:ok > A:holds-lock > A:ok: expected [ 'B:read', 'A:read', …(5) ] to deeply equal [ 'B:read', 'A:read', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "B:read",
+    "A:read",
+    "B:holds-lock",
+-   "A:blocked-by-B",
++   "A:NOT-BLOCKED",
+    "B:ok",
+-   "A:last_owner",
++   "A:holds-lock",
++   "A:ok",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:360:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > the trace of the A, B schedule, written out by hand
+AssertionError: schedule S1 literal: B was not blocked by A: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ test/integration/member-concurrency.test.ts:371:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > the trace of the A, B schedule, written out by hand
+AssertionError: expected [ 'A:read', 'B:read', …(5) ] to deeply equal [ 'A:read', 'B:read', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "A:read",
+    "B:read",
+    "A:holds-lock",
+-   "B:blocked-by-A",
++   "B:NOT-BLOCKED",
+    "A:ok",
+-   "B:last_owner",
++   "B:holds-lock",
++   "B:ok",
+  ]
+
+ ❯ test/integration/member-concurrency.test.ts:372:19
+    370|     const b = new Party('B', orgId, { kind: 'leave', actor: 'u2' }, { …
+    371|     const { trace } = await runInOrder('S1 literal', [a, b]);
+    372|     expect(trace).toEqual(['A:read', 'B:read', 'A:holds-lock', 'B:bloc…
+       |                   ^
+    373|     expect(await ownersOf(orgId)).toBe(1);
+    374|   }, 60_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S2 cross-demote: each owner demotes the other; the loser has become an admin and is refused (403) > commit order A, B
+AssertionError: schedule S2 AB: B was not blocked by A: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:387:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S2 cross-demote: each owner demotes the other; the loser has become an admin and is refused (403) > commit order A, B
+AssertionError: owners >= 1 (safety): schedule S2 AB; trace: A:read > B:read > A:holds-lock > B:NOT-BLOCKED > A:ok > B:holds-lock > B:ok: expected 0 to be greater than or equal to 1
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:300:73
+    298|   const detail = `schedule ${name}; trace: ${trace.join(' > ')}`;
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+       |                                                                         ^
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+    302|   expect(
+ ❯ test/integration/member-concurrency.test.ts:387:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S2 cross-demote: each owner demotes the other; the loser has become an admin and is refused (403) > commit order A, B
+AssertionError: schedule S2 AB; trace: A:read > B:read > A:holds-lock > B:NOT-BLOCKED > A:ok > B:holds-lock > B:ok: expected [ 'A:read', 'B:read', …(5) ] to deeply equal [ 'A:read', 'B:read', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "A:read",
+    "B:read",
+    "A:holds-lock",
+-   "B:blocked-by-A",
++   "B:NOT-BLOCKED",
+    "A:ok",
+-   "B:forbidden",
++   "B:holds-lock",
++   "B:ok",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:387:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S2 cross-demote: each owner demotes the other; the loser has become an admin and is refused (403) > commit order B, A
+AssertionError: schedule S2 BA: A was not blocked by B: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:387:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S2 cross-demote: each owner demotes the other; the loser has become an admin and is refused (403) > commit order B, A
+AssertionError: owners >= 1 (safety): schedule S2 BA; trace: B:read > A:read > B:holds-lock > A:NOT-BLOCKED > B:ok > A:holds-lock > A:ok: expected 0 to be greater than or equal to 1
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:300:73
+    298|   const detail = `schedule ${name}; trace: ${trace.join(' > ')}`;
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+       |                                                                         ^
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+    302|   expect(
+ ❯ test/integration/member-concurrency.test.ts:387:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S2 cross-demote: each owner demotes the other; the loser has become an admin and is refused (403) > commit order B, A
+AssertionError: schedule S2 BA; trace: B:read > A:read > B:holds-lock > A:NOT-BLOCKED > B:ok > A:holds-lock > A:ok: expected [ 'B:read', 'A:read', …(5) ] to deeply equal [ 'B:read', 'A:read', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "B:read",
+    "A:read",
+    "B:holds-lock",
+-   "A:blocked-by-B",
++   "A:NOT-BLOCKED",
+    "B:ok",
+-   "A:forbidden",
++   "A:holds-lock",
++   "A:ok",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:387:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S3 cross-remove: each owner removes the other; the loser is no longer a member (404) > commit order A, B
+AssertionError: schedule S3 AB: B was not blocked by A: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:409:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S3 cross-remove: each owner removes the other; the loser is no longer a member (404) > commit order A, B
+AssertionError: owners >= 1 (safety): schedule S3 AB; trace: A:read > B:read > A:holds-lock > B:NOT-BLOCKED > A:ok > B:holds-lock > B:ok: expected 0 to be greater than or equal to 1
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:300:73
+    298|   const detail = `schedule ${name}; trace: ${trace.join(' > ')}`;
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+       |                                                                         ^
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+    302|   expect(
+ ❯ test/integration/member-concurrency.test.ts:409:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S3 cross-remove: each owner removes the other; the loser is no longer a member (404) > commit order A, B
+AssertionError: schedule S3 AB; trace: A:read > B:read > A:holds-lock > B:NOT-BLOCKED > A:ok > B:holds-lock > B:ok: expected [ 'A:read', 'B:read', …(5) ] to deeply equal [ 'A:read', 'B:read', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "A:read",
+    "B:read",
+    "A:holds-lock",
+-   "B:blocked-by-A",
++   "B:NOT-BLOCKED",
+    "A:ok",
+-   "B:not_found",
++   "B:holds-lock",
++   "B:ok",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:409:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S3 cross-remove: each owner removes the other; the loser is no longer a member (404) > commit order B, A
+AssertionError: schedule S3 BA: A was not blocked by B: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:409:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S3 cross-remove: each owner removes the other; the loser is no longer a member (404) > commit order B, A
+AssertionError: owners >= 1 (safety): schedule S3 BA; trace: B:read > A:read > B:holds-lock > A:NOT-BLOCKED > B:ok > A:holds-lock > A:ok: expected 0 to be greater than or equal to 1
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:300:73
+    298|   const detail = `schedule ${name}; trace: ${trace.join(' > ')}`;
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+       |                                                                         ^
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+    302|   expect(
+ ❯ test/integration/member-concurrency.test.ts:409:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S3 cross-remove: each owner removes the other; the loser is no longer a member (404) > commit order B, A
+AssertionError: schedule S3 BA; trace: B:read > A:read > B:holds-lock > A:NOT-BLOCKED > B:ok > A:holds-lock > A:ok: expected [ 'B:read', 'A:read', …(5) ] to deeply equal [ 'B:read', 'A:read', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "B:read",
+    "A:read",
+    "B:holds-lock",
+-   "A:blocked-by-B",
++   "A:NOT-BLOCKED",
+    "B:ok",
+-   "A:not_found",
++   "A:holds-lock",
++   "A:ok",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:409:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order A, B, C
+AssertionError: schedule S4 ABC: B was not blocked by A: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order A, B, C
+AssertionError: schedule S4 ABC: C was not blocked by B: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order A, B, C
+AssertionError: owners >= 1 (safety): schedule S4 ABC; trace: A:read > B:read > C:read > A:holds-lock > B:NOT-BLOCKED > A:ok > B:holds-lock > C:NOT-BLOCKED > B:ok > C:holds-lock > C:ok: expected 0 to be greater than or equal to 1
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:300:73
+    298|   const detail = `schedule ${name}; trace: ${trace.join(' > ')}`;
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+       |                                                                         ^
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+    302|   expect(
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order A, B, C
+AssertionError: schedule S4 ABC; trace: A:read > B:read > C:read > A:holds-lock > B:NOT-BLOCKED > A:ok > B:holds-lock > C:NOT-BLOCKED > B:ok > C:holds-lock > C:ok: expected [ 'A:read', 'B:read', 'C:read', …(8) ] to deeply equal [ 'A:read', 'B:read', 'C:read', …(6) ]
+
+- Expected
++ Received
+
+  [
+    "A:read",
+    "B:read",
+    "C:read",
+    "A:holds-lock",
+-   "B:blocked-by-A",
++   "B:NOT-BLOCKED",
+    "A:ok",
+-   "B:forbidden",
++   "B:holds-lock",
++   "C:NOT-BLOCKED",
++   "B:ok",
+    "C:holds-lock",
+    "C:ok",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order A, C, B
+AssertionError: schedule S4 ACB: C was not blocked by A: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order A, C, B
+AssertionError: schedule S4 ACB: B was not blocked by C: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order A, C, B
+AssertionError: schedule S4 ACB; trace: A:read > C:read > B:read > A:holds-lock > C:NOT-BLOCKED > A:ok > C:holds-lock > B:NOT-BLOCKED > C:ok > B:forbidden: expected [ 'A:read', 'C:read', 'B:read', …(7) ] to deeply equal [ 'A:read', 'C:read', 'B:read', …(7) ]
+
+- Expected
++ Received
+
+  [
+    "A:read",
+    "C:read",
+    "B:read",
+    "A:holds-lock",
+-   "C:blocked-by-A",
++   "C:NOT-BLOCKED",
+    "A:ok",
+    "C:holds-lock",
+-   "B:blocked-by-C",
++   "B:NOT-BLOCKED",
+    "C:ok",
+    "B:forbidden",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order B, A, C
+AssertionError: schedule S4 BAC: A was not blocked by B: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order B, A, C
+AssertionError: schedule S4 BAC: C was not blocked by A: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order B, A, C
+AssertionError: schedule S4 BAC; trace: B:read > A:read > C:read > B:holds-lock > A:NOT-BLOCKED > B:ok > A:holds-lock > C:NOT-BLOCKED > A:ok > C:forbidden: expected [ 'B:read', 'A:read', 'C:read', …(7) ] to deeply equal [ 'B:read', 'A:read', 'C:read', …(7) ]
+
+- Expected
++ Received
+
+  [
+    "B:read",
+    "A:read",
+    "C:read",
+    "B:holds-lock",
+-   "A:blocked-by-B",
++   "A:NOT-BLOCKED",
+    "B:ok",
+    "A:holds-lock",
+-   "C:blocked-by-A",
++   "C:NOT-BLOCKED",
+    "A:ok",
+    "C:forbidden",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order B, C, A
+AssertionError: schedule S4 BCA: C was not blocked by B: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order B, C, A
+AssertionError: schedule S4 BCA: A was not blocked by C: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order B, C, A
+AssertionError: owners >= 1 (safety): schedule S4 BCA; trace: B:read > C:read > A:read > B:holds-lock > C:NOT-BLOCKED > B:ok > C:holds-lock > A:NOT-BLOCKED > C:ok > A:holds-lock > A:ok: expected 0 to be greater than or equal to 1
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:300:73
+    298|   const detail = `schedule ${name}; trace: ${trace.join(' > ')}`;
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+       |                                                                         ^
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+    302|   expect(
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order B, C, A
+AssertionError: schedule S4 BCA; trace: B:read > C:read > A:read > B:holds-lock > C:NOT-BLOCKED > B:ok > C:holds-lock > A:NOT-BLOCKED > C:ok > A:holds-lock > A:ok: expected [ 'B:read', 'C:read', 'A:read', …(8) ] to deeply equal [ 'B:read', 'C:read', 'A:read', …(6) ]
+
+- Expected
++ Received
+
+  [
+    "B:read",
+    "C:read",
+    "A:read",
+    "B:holds-lock",
+-   "C:blocked-by-B",
++   "C:NOT-BLOCKED",
+    "B:ok",
+-   "C:forbidden",
++   "C:holds-lock",
++   "A:NOT-BLOCKED",
++   "C:ok",
+    "A:holds-lock",
+    "A:ok",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order C, A, B
+AssertionError: schedule S4 CAB: A was not blocked by C: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order C, A, B
+AssertionError: schedule S4 CAB: B was not blocked by A: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order C, A, B
+AssertionError: owners >= 1 (safety): schedule S4 CAB; trace: C:read > A:read > B:read > C:holds-lock > A:NOT-BLOCKED > C:ok > A:holds-lock > B:NOT-BLOCKED > A:ok > B:holds-lock > B:ok: expected 0 to be greater than or equal to 1
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:300:73
+    298|   const detail = `schedule ${name}; trace: ${trace.join(' > ')}`;
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+       |                                                                         ^
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+    302|   expect(
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order C, A, B
+AssertionError: schedule S4 CAB; trace: C:read > A:read > B:read > C:holds-lock > A:NOT-BLOCKED > C:ok > A:holds-lock > B:NOT-BLOCKED > A:ok > B:holds-lock > B:ok: expected [ 'C:read', 'A:read', 'B:read', …(8) ] to deeply equal [ 'C:read', 'A:read', 'B:read', …(6) ]
+
+- Expected
++ Received
+
+  [
+    "C:read",
+    "A:read",
+    "B:read",
+    "C:holds-lock",
+-   "A:blocked-by-C",
++   "A:NOT-BLOCKED",
+    "C:ok",
+-   "A:forbidden",
++   "A:holds-lock",
++   "B:NOT-BLOCKED",
++   "A:ok",
+    "B:holds-lock",
+    "B:ok",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order C, B, A
+AssertionError: schedule S4 CBA: B was not blocked by C: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order C, B, A
+AssertionError: schedule S4 CBA: A was not blocked by B: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ runInOrder test/integration/member-concurrency.test.ts:244:95
+    242|       const blocked = await isBlockedBy(p, holder);
+    243|       trace.push(blocked ? `${p.label}:blocked-by-${holder.label}` : `…
+    244|       expect.soft(blocked, `schedule ${name}: ${p.label} was not block…
+       |                                                                                               ^
+    245|       await finish(holder);
+    246|       holder = undefined;
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:293:31
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order C, B, A
+AssertionError: schedule S4 CBA; trace: C:read > B:read > A:read > C:holds-lock > B:NOT-BLOCKED > C:ok > B:holds-lock > A:NOT-BLOCKED > B:ok > A:forbidden: expected [ 'C:read', 'B:read', 'A:read', …(7) ] to deeply equal [ 'C:read', 'B:read', 'A:read', …(7) ]
+
+- Expected
++ Received
+
+  [
+    "C:read",
+    "B:read",
+    "A:read",
+    "C:holds-lock",
+-   "B:blocked-by-C",
++   "B:NOT-BLOCKED",
+    "C:ok",
+    "B:holds-lock",
+-   "A:blocked-by-B",
++   "A:NOT-BLOCKED",
+    "B:ok",
+    "A:forbidden",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:429:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 2 owners, 20 repetitions: exactly 1 leave, one gets 409, one owner remains
+AssertionError: owners >= 1 (safety): n=2 rep=0 outcomes=ok,ok: expected 0 to be greater than or equal to 1
+ ❯ test/integration/member-concurrency.test.ts:458:76
+    456|         const rejected = outcomes.filter((o) => o === 'last_owner').le…
+    457|         const ctx = `n=${String(n)} rep=${String(rep)} outcomes=${outc…
+    458|         expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${ct…
+       |                                                                            ^
+    459|         expect(ok, ctx).toBe(n - 1);
+    460|         expect(rejected, ctx).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 2 owners, 20 repetitions: exactly 1 leave, one gets 409, one owner remains
+AssertionError: n=2 rep=0 outcomes=ok,ok: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ test/integration/member-concurrency.test.ts:459:25
+    457|         const ctx = `n=${String(n)} rep=${String(rep)} outcomes=${outc…
+    458|         expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${ct…
+    459|         expect(ok, ctx).toBe(n - 1);
+       |                         ^
+    460|         expect(rejected, ctx).toBe(1);
+    461|         expect(await ownersOf(orgId), `exactly one owner left: ${ctx}`…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 3 owners, 20 repetitions: exactly 2 leave, one gets 409, one owner remains
+AssertionError: owners >= 1 (safety): n=3 rep=0 outcomes=ok,ok,ok: expected 0 to be greater than or equal to 1
+ ❯ test/integration/member-concurrency.test.ts:458:76
+    456|         const rejected = outcomes.filter((o) => o === 'last_owner').le…
+    457|         const ctx = `n=${String(n)} rep=${String(rep)} outcomes=${outc…
+    458|         expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${ct…
+       |                                                                            ^
+    459|         expect(ok, ctx).toBe(n - 1);
+    460|         expect(rejected, ctx).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 3 owners, 20 repetitions: exactly 2 leave, one gets 409, one owner remains
+AssertionError: n=3 rep=0 outcomes=ok,ok,ok: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ test/integration/member-concurrency.test.ts:459:25
+    457|         const ctx = `n=${String(n)} rep=${String(rep)} outcomes=${outc…
+    458|         expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${ct…
+    459|         expect(ok, ctx).toBe(n - 1);
+       |                         ^
+    460|         expect(rejected, ctx).toBe(1);
+    461|         expect(await ownersOf(orgId), `exactly one owner left: ${ctx}`…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 5 owners, 20 repetitions: exactly 4 leave, one gets 409, one owner remains
+AssertionError: owners >= 1 (safety): n=5 rep=0 outcomes=ok,ok,ok,ok,ok: expected 0 to be greater than or equal to 1
+ ❯ test/integration/member-concurrency.test.ts:458:76
+    456|         const rejected = outcomes.filter((o) => o === 'last_owner').le…
+    457|         const ctx = `n=${String(n)} rep=${String(rep)} outcomes=${outc…
+    458|         expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${ct…
+       |                                                                            ^
+    459|         expect(ok, ctx).toBe(n - 1);
+    460|         expect(rejected, ctx).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 5 owners, 20 repetitions: exactly 4 leave, one gets 409, one owner remains
+AssertionError: n=5 rep=0 outcomes=ok,ok,ok,ok,ok: expected 5 to be 4 // Object.is equality
+
+- Expected
++ Received
+
+- 4
++ 5
+
+ ❯ test/integration/member-concurrency.test.ts:459:25
+    457|         const ctx = `n=${String(n)} rep=${String(rep)} outcomes=${outc…
+    458|         expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${ct…
+    459|         expect(ok, ctx).toBe(n - 1);
+       |                         ^
+    460|         expect(rejected, ctx).toBe(1);
+    461|         expect(await ownersOf(orgId), `exactly one owner left: ${ctx}`…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S6 stale target (plan §10): the actor read "admin", the target became an owner, the last other owner left > the removal is refused (403) after waiting for the leaving owner; one owner remains and nothing from A was written
+AssertionError: schedule S6: A was not blocked by Q: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/integration/member-concurrency.test.ts:500:65
+    498|     const blocked = await isBlockedBy(a, q);
+    499|     trace.push(blocked ? 'A:blocked-by-Q' : 'A:NOT-BLOCKED');
+    500|     expect.soft(blocked, 'schedule S6: A was not blocked by Q').toBe(t…
+       |                                                                 ^
+    501|     q.commit?.release();
+    502|     trace.push(`Q:${(await q.outcome) ?? ''}`);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S6 stale target (plan §10): the actor read "admin", the target became an owner, the last other owner left > the removal is refused (403) after waiting for the leaving owner; one owner remains and nothing from A was written
+AssertionError: trace: A:read > P:ok > Q:holds-lock > A:NOT-BLOCKED > Q:ok > A:forbidden: expected [ 'A:read', 'P:ok', …(4) ] to deeply equal [ 'A:read', 'P:ok', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "A:read",
+    "P:ok",
+    "Q:holds-lock",
+-   "A:blocked-by-Q",
++   "A:NOT-BLOCKED",
+    "Q:ok",
+    "A:forbidden",
+  ]
+
+ ❯ test/integration/member-concurrency.test.ts:520:27
+    518|     ];
+    519|     expect(serial).toEqual(['ok', 'ok', 'forbidden']);
+    520|     expect(trace, detail).toEqual(['A:read', 'P:ok', 'Q:holds-lock', '…
+       |                           ^
+    521|     expect(await finalRoles(orgId), detail).toEqual(Object.fromEntries…
+    522|     expect(await auditCount(orgId), detail).toBe(2); // P and Q only
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S8 scope of the lock > another org is not blocked, project and audit inserts of the SAME org are not blocked, an org rename of the same org is
+AssertionError: the rename was not blocked by the member mutation: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/integration/member-concurrency.test.ts:624:80
+    622|       return false;
+    623|     })();
+    624|     expect(blockedRename, 'the rename was not blocked by the member mu…
+       |                                                                                ^
+    625|     holder.commit?.release();
+    626|     expect(await holder.outcome).toBe('ok');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/58]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > SUPPLEMENTARY stress (uncontrolled; it can pass by luck and is NOT part of the proof) > 200 random member operations from 8 connections on a 3-owner org: at least one owner at the end, no unexpected error, every audit row valid
+AssertionError: {"ok":52,"forbidden":74,"not_found":49,"conflict":25}: expected [ 'conflict' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "conflict",
++ ]
+
+ ❯ test/integration/member-concurrency.test.ts:694:91
+    692|     expect(await ownersOf(orgId), `owners at the end; outcomes ${summa…
+    693|     // with the lock nothing may conflict or time out (the CAS conflic…
+    694|     expect([...seen.keys()].filter((k) => k === 'org_busy' || k === 'c…
+       |                                                                                           ^
+    695|     // not vacuous: the operations really did things (observed share i…
+    696|     expect(seen.get('ok') ?? 0, summary).toBeGreaterThanOrEqual(20);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/58]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > changeRole: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+AssertionError: begin
+select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)
+select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select set_config('lock_timeout', $1, true)
+select "id" from "orgs" where "orgs"."id" = $1
+select (extract(epoch from clock_timestamp()) * 1000)::float8 as ms
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+update "memberships" set "role" = $1 where ("memberships"."org_id" = $2 and "memberships"."id" = $3 and "memberships"."removed_at" is null and "memberships"."role" = $4) returning "id"
+select count(*) from "memberships" where ("memberships"."org_id" = $1 and "memberships"."role" = $2 and "memberships"."removed_at" is null)
+insert into "audit_events" ("org_id", "id", "occurred_at", "actor", "action", "target_type", "target_id", "request_id", "details") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+commit: expected -1 to be greater than 0
+ ❯ test/integration/members-repo.test.ts:685:26
+    683|       const text = s.join('\n');
+    684|       const lock = idx(s, /\bfor no key update\b/);
+    685|       expect(lock, text).toBeGreaterThan(0);
+       |                          ^
+    686|       expect(s[lock]).toMatch(/from "orgs"/);
+    687|       expect(s[lock - 1], text).toMatch(/set_config\('lock_timeout'/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[53/58]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > remove: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+AssertionError: begin
+select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)
+select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select set_config('lock_timeout', $1, true)
+select "id" from "orgs" where "orgs"."id" = $1
+select (extract(epoch from clock_timestamp()) * 1000)::float8 as ms
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+update "memberships" set "removed_at" = now(), "removed_by" = $1 where ("memberships"."org_id" = $2 and "memberships"."id" = $3 and "memberships"."removed_at" is null and "memberships"."role" = $4) returning "id"
+select count(*) from "memberships" where ("memberships"."org_id" = $1 and "memberships"."role" = $2 and "memberships"."removed_at" is null)
+insert into "audit_events" ("org_id", "id", "occurred_at", "actor", "action", "target_type", "target_id", "request_id", "details") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+commit: expected -1 to be greater than 0
+ ❯ test/integration/members-repo.test.ts:685:26
+    683|       const text = s.join('\n');
+    684|       const lock = idx(s, /\bfor no key update\b/);
+    685|       expect(lock, text).toBeGreaterThan(0);
+       |                          ^
+    686|       expect(s[lock]).toMatch(/from "orgs"/);
+    687|       expect(s[lock - 1], text).toMatch(/set_config\('lock_timeout'/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[54/58]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > leave: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+AssertionError: begin
+select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)
+select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select set_config('lock_timeout', $1, true)
+select "id" from "orgs" where "orgs"."id" = $1
+select (extract(epoch from clock_timestamp()) * 1000)::float8 as ms
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+update "memberships" set "removed_at" = now(), "removed_by" = $1 where ("memberships"."org_id" = $2 and "memberships"."id" = $3 and "memberships"."removed_at" is null and "memberships"."role" = $4) returning "id"
+select count(*) from "memberships" where ("memberships"."org_id" = $1 and "memberships"."role" = $2 and "memberships"."removed_at" is null)
+insert into "audit_events" ("org_id", "id", "occurred_at", "actor", "action", "target_type", "target_id", "request_id", "details") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+commit: expected -1 to be greater than 0
+ ❯ test/integration/members-repo.test.ts:685:26
+    683|       const text = s.join('\n');
+    684|       const lock = idx(s, /\bfor no key update\b/);
+    685|       expect(lock, text).toBeGreaterThan(0);
+       |                          ^
+    686|       expect(s[lock]).toMatch(/from "orgs"/);
+    687|       expect(s[lock - 1], text).toMatch(/set_config\('lock_timeout'/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[55/58]⎯
+
+ FAIL  test/integration/members-repo.test.ts > the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind > a mutation that cannot get the lock within memberLockTimeoutMs (400) fails with OrgBusyError after about that long
+AssertionError: expected OrgBusyError, got a result after 10 ms: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/integration/members-repo.test.ts:936:91
+    934|       }
+    935|       const elapsed = Date.now() - started;
+    936|       expect(resolved, `expected OrgBusyError, got a result after ${St…
+       |                                                                                           ^
+    937|       expect(error).toBeInstanceOf(OrgBusyError);
+    938|       expect((error as OrgBusyError).code).toBe('org_busy');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[56/58]⎯
+
+ FAIL  test/integration/members-repo.test.ts > the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind > the lock_timeout does not leak to the pooled connection (after success, last_owner and org_busy the setting is back to 0)
+AssertionError: promise resolved "{ member: { …(2) } }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "member": {
++     "role": "owner",
++     "userId": "01a2bdb0-2be2-753b-87b2-2f01835c411c",
++   },
+  }
+
+ ❯ test/integration/members-repo.test.ts:1006:10
+    1004|             opts,
+    1005|           ),
+    1006|         ).rejects.toBeInstanceOf(OrgBusyError);
+       |          ^
+    1007|       } finally {
+    1008|         clearTimeout(cap);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[57/58]⎯
+
+ FAIL  test/integration/members-repo.test.ts > S20: freshness is judged at the moment the lock is held, not at the start of the transaction > after waiting 1.2 s for the lock, the same session is stale: reauth_required (timing-based by construction)
+Error: timed out after 5000 ms waiting for 1 session(s) to block on a lock: the changeRole waits for the org lock. Sessions seen: [{"state":null,"wait_event_type":null,"wait_event":null,"query":"<insufficient privilege>"},{"state":"idle","wait_event_type":"Client","wait_event":"ClientRead","query":"commit"},{"state":null,"wait_event_type":null,"wait_event":null,"query":"<insufficient privilege>"}]
+ ❯ waitForLockWaiters test/harness/wait.ts:34:13
+     32|          WHERE datname = current_database() AND pid <> pg_backend_pid(…
+     33|       );
+     34|       throw new Error(
+       |             ^
+     35|         `timed out after ${String(timeoutMs)} ms waiting for ${String(…
+     36|           `Sessions seen: ${JSON.stringify(seen.rows)}`,
+ ❯ test/integration/members-repo.test.ts:1040:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[58/58]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  25 failed | 199 passed (224)
+   Start at  17:26:06
+   Duration  88.84s (tests 100%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/src/tenant/with-tenant.ts: byte-identical to the backup

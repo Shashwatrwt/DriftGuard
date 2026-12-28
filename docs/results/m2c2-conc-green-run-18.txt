@@ -1,0 +1,17 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32995 start attempts=1 readiness retries=0; t+ms start=2010 ready=2028 roles=2060 bootstrap=2095 migrate=2310
+ ✓ test/integration/member-concurrency.test.ts (23 tests | 1 skipped) 4113ms
+   ✓ S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) (3)
+     ✓ 2 owners, 20 repetitions: exactly 1 leave, one gets 409, one owner remains 503ms
+     ✓ 3 owners, 20 repetitions: exactly 2 leave, one gets 409, one owner remains 767ms
+     ✓ 5 owners, 20 repetitions: exactly 4 leave, one gets 409, one owner remains 1222ms
+   ✓ SUPPLEMENTARY stress (uncontrolled; it can pass by luck and is NOT part of the proof) (1)
+     ✓ 200 random member operations from 8 connections on a 3-owner org: at least one owner at the end, no unexpected error, every audit row valid 472ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed | 1 skipped (23)
+   Start at  18:19:32
+   Duration  7.24s (tests 92%, import 6%, transform 2%)
+

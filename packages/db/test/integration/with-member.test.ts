@@ -6,12 +6,14 @@ import { createDatabase } from '../../src/database.js';
 import type { Database } from '../../src/database.js';
 import { ForbiddenError, NotFoundError } from '../../src/errors.js';
 import { buildRepos } from '../../src/repo/build-repos.js';
-import type { MemberContext } from '../../src/repo/types.js';
+import type { MemberContext, MemberRepos, TenantRepos } from '../../src/repo/types.js';
 import { withMember } from '../../src/tenant/with-member.js';
+import { withTenant } from '../../src/tenant/with-tenant.js';
 import {
   ALL_TABLES,
   createTestDatabase,
   freshId,
+  recordingPool,
   seedMember,
   seedOrg,
   seedUser,
@@ -374,19 +376,92 @@ describe('I1 / N07 (DB level): authorisation is re-read on every call, never cac
   });
 });
 
-describe('the callback offers no membership write (hand-off: first_owner_guard is INSERT-only)', () => {
-  it('types: MemberContext is read-only facts, and the repositories have no membership repository', () => {
+describe('membership writes exist only on the withMember door, only as members.{list,changeRole,remove,leave} (M2c-2 pin; replaces the M2b "offers no membership write" pin)', () => {
+  const WRITE_NAMES = /member|role|audit/i;
+
+  it('types: the context is read-only facts; TenantRepos has no members; the members repository has exactly four methods', () => {
     expectTypeOf<keyof MemberContext>().toEqualTypeOf<'role' | 'actor' | 'userId'>();
+    expectTypeOf<keyof TenantRepos>().toEqualTypeOf<
+      | 'orgs'
+      | 'projects'
+      | 'datasets'
+      | 'cases'
+      | 'agents'
+      | 'agentVersions'
+      | 'runs'
+      | 'runAttempts'
+      | 'results'
+      | 'scores'
+    >();
+    expectTypeOf<keyof MemberRepos['members']>().toEqualTypeOf<
+      'list' | 'changeRole' | 'remove' | 'leave'
+    >();
+    expectTypeOf<keyof MemberRepos>().toEqualTypeOf<keyof TenantRepos | 'members'>();
   });
 
-  it('runtime: neither the repositories nor the context expose anything about members', async () => {
-    const keys = await api.withMember(
+  it('runtime, withMember door: the context has three keys; `members` is the only key matching member|role|audit; it has exactly the four methods', async () => {
+    const seen = await api.withMember(
       { userId: users.owner, orgId: orgA.orgId, action: 'org:read' },
       (repos, member) =>
-        Promise.resolve({ repos: Object.keys(repos), member: Object.keys(member) }),
+        Promise.resolve({
+          member: Object.keys(member),
+          repos: Object.keys(repos),
+          members: Object.keys(repos.members),
+        }),
     );
-    expect(keys.member.sort()).toEqual(['actor', 'role', 'userId']);
-    expect(keys.repos.filter((k) => /member|role|audit/i.test(k))).toEqual([]);
+    expect(seen.member.sort()).toEqual(['actor', 'role', 'userId']);
+    expect(seen.repos.filter((k) => WRITE_NAMES.test(k))).toEqual(['members']);
+    expect(seen.members.sort()).toEqual(['changeRole', 'leave', 'list', 'remove']);
+  });
+
+  it('runtime, withTenant door (workers, fixtures): no repository key and no repository METHOD name matches member|role|audit', async () => {
+    const seen = await api.withTenant(orgA.orgId, (repos) =>
+      Promise.resolve(
+        Object.entries(repos).map(([name, impl]) => ({
+          name,
+          methods: Object.keys(impl as object),
+        })),
+      ),
+    );
+    expect(seen.map((r) => r.name).filter((k) => WRITE_NAMES.test(k))).toEqual([]);
+    for (const { name, methods } of seen) {
+      expect(
+        methods.filter((m) => WRITE_NAMES.test(m)),
+        `withTenant repository ${name}`,
+      ).toEqual([]);
+    }
+    expect(seen.length).toBe(10);
+  });
+
+  it('behaviour, withTenant door: calling every repository method with an unknown id never sends a statement that mentions "memberships"', async () => {
+    const rec = recordingPool(db.appUrl);
+    try {
+      const names = await withTenant(rec.pool, orgA.orgId, (tx) =>
+        Promise.resolve(
+          Object.entries(buildRepos(tx, orgA.orgId)).flatMap(([repo, impl]) =>
+            Object.keys(impl as object).map((method) => ({ repo, method })),
+          ),
+        ),
+      );
+      expect(names.length).toBeGreaterThan(30); // not vacuous
+      for (const { repo, method } of names) {
+        // a fresh transaction per call: a failing statement aborts only its own
+        await withTenant(rec.pool, orgA.orgId, async (tx) => {
+          const impl = (
+            buildRepos(tx, orgA.orgId) as unknown as Record<
+              string,
+              Record<string, (...a: unknown[]) => Promise<unknown>>
+            >
+          )[repo];
+          await impl?.[method]?.(freshId(), {}).catch(() => undefined);
+        }).catch(() => undefined);
+      }
+      const mentioning = rec.statements.filter((s) => s.includes('"memberships"'));
+      expect(mentioning, mentioning.join(' | ')).toEqual([]);
+      expect(rec.statements.some((s) => /^select|^insert|^update/.test(s))).toBe(true);
+    } finally {
+      await rec.pool.end();
+    }
   });
 });
 

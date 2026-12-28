@@ -1,0 +1,231 @@
+SABOTAGE S5: s5-r2-removed
+applied edit 0 to packages/core/src/member-rules.ts
+applied edit 1 to packages/core/src/member-rules.ts
+
+$ pnpm --filter @driftguard/core build
+$ tsc -p tsconfig.build.json
+
+[exit code 0]
+
+$ pnpm --filter @driftguard/core exec vitest run src/member-rules.test.ts
+
+ RUN  v5.1.2 <repo>/packages/core
+
+ ❯ src/member-rules.test.ts (176 tests | 12 failed) 19ms
+   ❯ checkRoleChange against the hand-written grid (R0-R4) (130)
+     × admin changes admin -> admin, fresh session 4ms
+     × admin changes admin -> admin, stale session 1ms
+     × admin changes admin -> member, fresh session 0ms
+     × admin changes admin -> member, stale session 0ms
+     × admin changes admin -> viewer, fresh session 0ms
+     × admin changes admin -> viewer, stale session 0ms
+     × admin changes member -> admin, fresh session 0ms
+     × admin changes member -> admin, stale session 0ms
+     × admin changes viewer -> admin, fresh session 0ms
+     × admin changes viewer -> admin, stale session 0ms
+   ❯ checkRemoval against the hand-written grid (33)
+     × admin removes admin, fresh session 0ms
+     × admin removes admin, stale session 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes admin -> admin, fresh session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes admin -> admin, stale session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes admin -> member, fresh session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes admin -> member, stale session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes admin -> viewer, fresh session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes admin -> viewer, stale session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes member -> admin, fresh session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes member -> admin, stale session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes viewer -> admin, fresh session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes viewer -> admin, stale session
+AssertionError: expected 'ok' to be 'forbidden' // Object.is equality
+
+Expected: "forbidden"
+Received: "ok"
+
+ ❯ src/member-rules.test.ts:56:80
+     54|             const want = expectedFor(ROLE_CHANGE[actor][target][i], fr…
+     55|             seen.add(want);
+     56|             expect(checkRoleChange({ actor, target, to, self: false, f…
+       |                                                                                ^
+     57|           });
+     58|         }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/member-rules.test.ts > checkRemoval against the hand-written grid > admin removes admin, fresh session
+ FAIL  src/member-rules.test.ts > checkRemoval against the hand-written grid > admin removes admin, stale session
+AssertionError: expected 'ok' to be 'forbidden' // Object.is equality
+
+Expected: "forbidden"
+Received: "ok"
+
+ ❯ src/member-rules.test.ts:85:71
+     83|       for (const fresh of [true, false]) {
+     84|         it(`${actor} removes ${target}, ${fresh ? 'fresh' : 'stale'} s…
+     85|           expect(checkRemoval({ actor, target, self: false, fresh })).…
+       |                                                                       ^
+     86|             expectedFor(REMOVAL[actor][i], fresh),
+     87|           );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed | 164 passed (176)
+   Start at  17:28:44
+   Duration  147ms (import 42%, transform 29%, tests 25%, worker 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/core
+
+
+[exit code 1]
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts test/integration/member-concurrency.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32892 start attempts=1 readiness retries=0; t+ms start=1854 ready=1868 roles=1894 bootstrap=1918 migrate=2035
+ ❯ test/integration/member-concurrency.test.ts (22 tests | 1 failed) 3101ms
+   ❯ S7 stale actor: O2 read "owner" and removes an admin; meanwhile O1 demoted O2 (1)
+     × the removal is refused (403): the actor is re-read under the lock, the admin is still a member 22ms
+ ❯ test/integration/members-repo.test.ts (202 tests | 14 failed) 4138ms
+   ❯ changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows (129)
+     × admin changes admin -> admin, fresh session 13ms
+     × admin changes admin -> admin, stale session 8ms
+     × admin changes admin -> member, fresh session 7ms
+     × admin changes admin -> member, stale session 7ms
+     × admin changes admin -> viewer, fresh session 7ms
+     × admin changes admin -> viewer, stale session 7ms
+     × admin changes member -> admin, fresh session 11ms
+     × admin changes member -> admin, stale session 10ms
+     × admin changes viewer -> admin, fresh session 7ms
+     × admin changes viewer -> admin, stale session 9ms
+   ❯ remove: every (actor, target, session) row against the hand-written grid, with real rows (32)
+     × admin removes admin, fresh session 11ms
+     × admin removes admin, stale session 10ms
+   ❯ changeRole to the current role is a no-op: 200 changed:false, no UPDATE, no audit event (2)
+     × writes nothing, also after the rules ran (a denied no-op stays denied) 13ms
+   ❯ F2: the repository re-reads the actor and the target UNDER the lock (deterministic, no concurrency) (3)
+     × a target promoted to admin after the caller looked is judged on the CURRENT role (R2), not a stale one 13ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S7 stale actor: O2 read "owner" and removes an admin; meanwhile O1 demoted O2 > the removal is refused (403): the actor is re-read under the lock, the admin is still a member
+AssertionError: trace: A:read > B:ok > A:ok: expected [ 'A:read', 'B:ok', 'A:ok' ] to deeply equal [ 'A:read', 'B:ok', 'A:forbidden' ]
+
+- Expected
++ Received
+
+  [
+    "A:read",
+    "B:ok",
+-   "A:forbidden",
++   "A:ok",
+  ]
+
+ ❯ test/integration/member-concurrency.test.ts:547:27
+    545|     trace.push(`A:${(await a.outcome) ?? ''}`);
+    546|     const detail = `trace: ${trace.join(' > ')}`;
+    547|     expect(trace, detail).toEqual(['A:read', 'B:ok', 'A:forbidden']);
+       |                           ^
+    548|     expect(await finalRoles(orgId), detail).toEqual({ u1: 'owner', u2:…
+    549|     expect(await ownersOf(orgId)).toBeGreaterThanOrEqual(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> admin, stale session
+AssertionError: expected 'ok' to be 'forbidden' // Object.is equality
+
+Expected: "forbidden"
+Received: "ok"
+
+ ❯ test/integration/members-repo.test.ts:234:25
+    232|               );
+    233|             });
+    234|             expect(got).toBe(want);
+       |                         ^
+    235|             const after = await stateOf(w.orgId);
+    236|             if (want === 'ok' && target !== to) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes admin, stale session
+AssertionError: expected 'ok' to be 'forbidden' // Object.is equality
+
+Expected: "forbidden"
+Received: "ok"
+
+ ❯ test/integration/members-repo.test.ts:290:23
+    288|             ),
+    289|           );
+    290|           expect(got).toBe(want);
+       |                       ^
+    291|           if (want === 'ok') {
+    292|             expect(await roleOf(w.orgId, targetUser)).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/integration/members-repo.test.ts > changeRole to the current role is a no-op: 200 changed:false, no UPDATE, no audit event > writes nothing, also after the rules ran (a denied no-op stays denied)
+AssertionError: expected 'ok' to be 'forbidden' // Object.is equality
+
+Expected: "forbidden"
+Received: "ok"
+
+ ❯ test/integration/members-repo.test.ts:418:7
+    416|         ),
+    417|       ),
+    418|     ).toBe('forbidden');
+       |       ^
+    419|   });
+    420|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/integration/members-repo.test.ts > F2: the repository re-reads the actor and the target UNDER the lock (deterministic, no concurrency) > a target promoted to admin after the caller looked is judged on the CURRENT role (R2), not a stale one
+AssertionError: expected 'ok' to be 'forbidden' // Object.is equality
+
+Expected: "forbidden"
+Received: "ok"
+
+ ❯ test/integration/members-repo.test.ts:606:17
+    604|       }),
+    605|     );
+    606|     expect(got).toBe('forbidden');
+       |                 ^
+    607|     expect(await roleOf(w.orgId, targetUser)).toBe('admin');
+    608|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  15 failed | 209 passed (224)
+   Start at  17:28:44
+   Duration  6.69s (tests 95%, import 3%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+
+$ pnpm --filter @driftguard/core build
+$ tsc -p tsconfig.build.json
+
+[exit code 0]
+RESTORE CHECK packages/core/src/member-rules.ts: byte-identical to the backup

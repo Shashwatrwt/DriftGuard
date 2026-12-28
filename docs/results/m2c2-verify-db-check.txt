@@ -1,0 +1,5 @@
+$ tsx scripts/check-migrations.ts
+No config path provided, using default 'drizzle.config.ts'
+Reading config file '<repo>/packages/db/drizzle.config.ts'
+Everything's fine 🐶🔥
+db:check ok: history consistent, generate produces no diff

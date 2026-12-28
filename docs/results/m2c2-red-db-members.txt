@@ -1,0 +1,1031 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32853 start attempts=1 readiness retries=0; t+ms start=2224 ready=2240 roles=2283 bootstrap=2311 migrate=2459
+ ❯ test/integration/audit-actions-produced.test.ts (1 test | 1 failed) 433ms
+   ❯ N24: the registry and the emitters agree (1)
+     × driving every emitter once produces exactly the actions of AUDIT_ACTIONS 98ms
+ ❯ test/integration/member-repos-audit.test.ts (19 tests | 3 failed) 798ms
+   ❯ generated: every write method of the withMember door is audited or explicitly pending (9)
+     × members.leave adds exactly one event, of its own action 22ms
+     × members.changeRole adds exactly one event, of its own action 12ms
+     × members.remove adds exactly one event, of its own action 14ms
+ ❯ test/integration/members-repo.test.ts (199 tests | 198 failed) 6871ms
+   ❯ changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows (129)
+     × owner changes owner -> owner, fresh session 41ms
+     × owner changes owner -> owner, stale session 11ms
+     × owner changes owner -> admin, fresh session 6ms
+     × owner changes owner -> admin, stale session 7ms
+     × owner changes owner -> member, fresh session 6ms
+     × owner changes owner -> member, stale session 5ms
+     × owner changes owner -> viewer, fresh session 5ms
+     × owner changes owner -> viewer, stale session 5ms
+     × owner changes admin -> owner, fresh session 6ms
+     × owner changes admin -> owner, stale session 7ms
+     × owner changes admin -> admin, fresh session 5ms
+     × owner changes admin -> admin, stale session 6ms
+     × owner changes admin -> member, fresh session 5ms
+     × owner changes admin -> member, stale session 6ms
+     × owner changes admin -> viewer, fresh session 8ms
+     × owner changes admin -> viewer, stale session 6ms
+     × owner changes member -> owner, fresh session 7ms
+     × owner changes member -> owner, stale session 6ms
+     × owner changes member -> admin, fresh session 7ms
+     × owner changes member -> admin, stale session 6ms
+     × owner changes member -> member, fresh session 5ms
+     × owner changes member -> member, stale session 5ms
+     × owner changes member -> viewer, fresh session 6ms
+     × owner changes member -> viewer, stale session 5ms
+     × owner changes viewer -> owner, fresh session 6ms
+     × owner changes viewer -> owner, stale session 6ms
+     × owner changes viewer -> admin, fresh session 6ms
+     × owner changes viewer -> admin, stale session 6ms
+     × owner changes viewer -> member, fresh session 6ms
+     × owner changes viewer -> member, stale session 7ms
+     × owner changes viewer -> viewer, fresh session 5ms
+     × owner changes viewer -> viewer, stale session 6ms
+     × admin changes owner -> owner, fresh session 6ms
+     × admin changes owner -> owner, stale session 9ms
+     × admin changes owner -> admin, fresh session 6ms
+     × admin changes owner -> admin, stale session 7ms
+     × admin changes owner -> member, fresh session 7ms
+     × admin changes owner -> member, stale session 8ms
+     × admin changes owner -> viewer, fresh session 5ms
+     × admin changes owner -> viewer, stale session 7ms
+     × admin changes admin -> owner, fresh session 9ms
+     × admin changes admin -> owner, stale session 10ms
+     × admin changes admin -> admin, fresh session 8ms
+     × admin changes admin -> admin, stale session 8ms
+     × admin changes admin -> member, fresh session 5ms
+     × admin changes admin -> member, stale session 8ms
+     × admin changes admin -> viewer, fresh session 8ms
+     × admin changes admin -> viewer, stale session 6ms
+     × admin changes member -> owner, fresh session 5ms
+     × admin changes member -> owner, stale session 8ms
+     × admin changes member -> admin, fresh session 8ms
+     × admin changes member -> admin, stale session 6ms
+     × admin changes member -> member, fresh session 6ms
+     × admin changes member -> member, stale session 5ms
+     × admin changes member -> viewer, fresh session 5ms
+     × admin changes member -> viewer, stale session 5ms
+     × admin changes viewer -> owner, fresh session 9ms
+     × admin changes viewer -> owner, stale session 5ms
+     × admin changes viewer -> admin, fresh session 6ms
+     × admin changes viewer -> admin, stale session 8ms
+     × admin changes viewer -> member, fresh session 5ms
+     × admin changes viewer -> member, stale session 5ms
+     × admin changes viewer -> viewer, fresh session 11ms
+     × admin changes viewer -> viewer, stale session 6ms
+     × member changes owner -> owner, fresh session 5ms
+     × member changes owner -> owner, stale session 4ms
+     × member changes owner -> admin, fresh session 4ms
+     × member changes owner -> admin, stale session 5ms
+     × member changes owner -> member, fresh session 6ms
+     × member changes owner -> member, stale session 5ms
+     × member changes owner -> viewer, fresh session 4ms
+     × member changes owner -> viewer, stale session 4ms
+     × member changes admin -> owner, fresh session 6ms
+     × member changes admin -> owner, stale session 11ms
+     × member changes admin -> admin, fresh session 7ms
+     × member changes admin -> admin, stale session 5ms
+     × member changes admin -> member, fresh session 8ms
+     × member changes admin -> member, stale session 9ms
+     × member changes admin -> viewer, fresh session 9ms
+     × member changes admin -> viewer, stale session 21ms
+     × member changes member -> owner, fresh session 13ms
+     × member changes member -> owner, stale session 24ms
+     × member changes member -> admin, fresh session 10ms
+     × member changes member -> admin, stale session 24ms
+     × member changes member -> member, fresh session 20ms
+     × member changes member -> member, stale session 7ms
+     × member changes member -> viewer, fresh session 5ms
+     × member changes member -> viewer, stale session 6ms
+     × member changes viewer -> owner, fresh session 6ms
+     × member changes viewer -> owner, stale session 5ms
+     × member changes viewer -> admin, fresh session 6ms
+     × member changes viewer -> admin, stale session 8ms
+     × member changes viewer -> member, fresh session 9ms
+     × member changes viewer -> member, stale session 6ms
+     × member changes viewer -> viewer, fresh session 6ms
+     × member changes viewer -> viewer, stale session 5ms
+     × viewer changes owner -> owner, fresh session 5ms
+     × viewer changes owner -> owner, stale session 5ms
+     × viewer changes owner -> admin, fresh session 4ms
+     × viewer changes owner -> admin, stale session 5ms
+     × viewer changes owner -> member, fresh session 8ms
+     × viewer changes owner -> member, stale session 11ms
+     × viewer changes owner -> viewer, fresh session 12ms
+     × viewer changes owner -> viewer, stale session 8ms
+     × viewer changes admin -> owner, fresh session 6ms
+     × viewer changes admin -> owner, stale session 8ms
+     × viewer changes admin -> admin, fresh session 6ms
+     × viewer changes admin -> admin, stale session 20ms
+     × viewer changes admin -> member, fresh session 14ms
+     × viewer changes admin -> member, stale session 51ms
+     × viewer changes admin -> viewer, fresh session 9ms
+     × viewer changes admin -> viewer, stale session 9ms
+     × viewer changes member -> owner, fresh session 15ms
+     × viewer changes member -> owner, stale session 12ms
+     × viewer changes member -> admin, fresh session 8ms
+     × viewer changes member -> admin, stale session 7ms
+     × viewer changes member -> member, fresh session 8ms
+     × viewer changes member -> member, stale session 9ms
+     × viewer changes member -> viewer, fresh session 8ms
+     × viewer changes member -> viewer, stale session 9ms
+     × viewer changes viewer -> owner, fresh session 6ms
+     × viewer changes viewer -> owner, stale session 8ms
+     × viewer changes viewer -> admin, fresh session 7ms
+     × viewer changes viewer -> admin, stale session 5ms
+     × viewer changes viewer -> member, fresh session 5ms
+     × viewer changes viewer -> member, stale session 6ms
+     × viewer changes viewer -> viewer, fresh session 7ms
+     × viewer changes viewer -> viewer, stale session 9ms
+   ❯ remove: every (actor, target, session) row against the hand-written grid, with real rows (32)
+     × owner removes owner, fresh session 13ms
+     × owner removes owner, stale session 6ms
+     × owner removes admin, fresh session 7ms
+     × owner removes admin, stale session 7ms
+     × owner removes member, fresh session 5ms
+     × owner removes member, stale session 7ms
+     × owner removes viewer, fresh session 9ms
+     × owner removes viewer, stale session 7ms
+     × admin removes owner, fresh session 7ms
+     × admin removes owner, stale session 7ms
+     × admin removes admin, fresh session 6ms
+     × admin removes admin, stale session 5ms
+     × admin removes member, fresh session 6ms
+     × admin removes member, stale session 5ms
+     × admin removes viewer, fresh session 4ms
+     × admin removes viewer, stale session 5ms
+     × member removes owner, fresh session 15ms
+     × member removes owner, stale session 10ms
+     × member removes admin, fresh session 9ms
+     × member removes admin, stale session 10ms
+     × member removes member, fresh session 8ms
+     × member removes member, stale session 6ms
+     × member removes viewer, fresh session 5ms
+     × member removes viewer, stale session 7ms
+     × viewer removes owner, fresh session 10ms
+     × viewer removes owner, stale session 12ms
+     × viewer removes admin, fresh session 5ms
+     × viewer removes admin, stale session 11ms
+     × viewer removes member, fresh session 7ms
+     × viewer removes member, stale session 5ms
+     × viewer removes viewer, fresh session 5ms
+     × viewer removes viewer, stale session 4ms
+   ❯ R0: nobody targets themselves with changeRole or remove (use leave) (4)
+     × owner: changeRole on self (to every role) and remove on self are forbidden, nothing changes 8ms
+     × admin: changeRole on self (to every role) and remove on self are forbidden, nothing changes 5ms
+     × member: changeRole on self (to every role) and remove on self are forbidden, nothing changes 6ms
+     × viewer: changeRole on self (to every role) and remove on self are forbidden, nothing changes 6ms
+   ❯ the target must be an active member of THIS org (the same NotFoundError for every other case) (2)
+     × unknown user, removed member, member of another org only, and a malformed id are all NotFound; nothing is written 12ms
+     × a user removed and added again has a new row: the active row is the target, the old row is never touched 7ms
+   ❯ changeRole to the current role is a no-op: 200 changed:false, no UPDATE, no audit event (2)
+     × writes nothing, also after the rules ran (a denied no-op stays denied) 6ms
+     × the no-op issues no UPDATE statement and no audit insert (statement recorder) 30ms
+   ❯ leave: every role may leave (member:leave), only the last-owner rule applies (5)
+     × owner leaves: soft-removed, removed_by is the actor, one member.left event 14ms
+     × admin leaves: soft-removed, removed_by is the actor, one member.left event 10ms
+     × member leaves: soft-removed, removed_by is the actor, one member.left event 11ms
+     × viewer leaves: soft-removed, removed_by is the actor, one member.left event 6ms
+     × leaving a second time is NotFound (the membership is gone), and writes nothing 8ms
+   ❯ N05: the last active owner can neither leave nor be removed, and a refusal writes nothing (3)
+     × a sole owner leaving is last_owner (409), although an admin exists; the whole transaction rolled back 7ms
+     × with a second owner: the first may leave, the second may not; a soft-removed owner does not count 7ms
+     × owner demotes the other owner (fresh): the demoted one is an admin and can no longer touch the owner; the owner is then the last 5ms
+   ❯ F2: the repository re-reads the actor and the target UNDER the lock (deterministic, no concurrency) (3)
+     × an actor demoted after the door verified them is refused by the method (the door said admin, the table says viewer) 9ms
+     × an actor removed after the door verified them is NotFound, the target is untouched 4ms
+     × a target promoted to admin after the caller looked is judged on the CURRENT role (R2), not a stale one 5ms
+   ❯ statement order of a member mutation (the lock comes first, the re-reads follow it) (5)
+     × changeRole: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 14ms
+     × remove: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 15ms
+     × leave: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 26ms
+     × the update is a compare-and-set: it filters on the role that was read (a stale target matches 0 rows) 30ms
+     × input validation and the permission re-check come before any lock is taken 48ms
+   ❯ members.list: who is listed, and who sees an email (6)
+     × as lo: the 4 active members, oldest first; email only for owner and admin 1ms
+     × as la: the 4 active members, oldest first; email only for owner and admin 2ms
+     × as lm: the 4 active members, oldest first; email only for owner and admin 1ms
+     × as lv: the 4 active members, oldest first; email only for owner and admin 1ms
+     × a member or viewer never selects the email column at all (statement recorder); owner and admin do 7ms
+     × listing writes nothing and removes nothing from view for others (owner snapshot unchanged) 7ms
+   ❯ N24 part 2 for members: a fault after the audit insert rolls back BOTH the change and the event (3)
+     × member.role_changed: control, then an immediate fault, then a fault deferred to COMMIT 5ms
+     × member.removed: control, then an immediate fault, then a fault deferred to COMMIT 3ms
+     × member.left: control, then an immediate fault, then a fault deferred to COMMIT 4ms
+   ❯ the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind (2)
+     × a mutation that cannot get the lock within memberLockTimeoutMs (400) fails with OrgBusyError after about that long 18ms
+     × the lock_timeout does not leak to the pooled connection (after success, last_owner and org_busy the setting is back to 0) 18ms
+   ❯ S20: freshness is judged at the moment the lock is held, not at the start of the transaction (2)
+     × control: a session 600 ms inside the window is fresh when the lock is free 4ms
+     × after waiting 1.2 s for the lock, the same session is stale: reauth_required (timing-based by construction) 5015ms
+   ❯ the audit details carry ids and role names only (1)
+     × no name or email of anyone appears in the member events 10ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 202 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/audit-actions-produced.test.ts > N24: the registry and the emitters agree > driving every emitter once produces exactly the actions of AUDIT_ACTIONS
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ test/integration/audit-actions-produced.test.ts:56:17
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/audit-actions-produced.test.ts:55:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/35]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > members.leave adds exactly one event, of its own action
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.leave src/repo/member-repos.ts:34:34
+ ❯ test/integration/member-repos-audit.test.ts:337:19
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ Object.run test/integration/member-repos-audit.test.ts:336:7
+ ❯ test/integration/member-repos-audit.test.ts:436:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/35]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > members.changeRole adds exactly one event, of its own action
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ test/integration/member-repos-audit.test.ts:347:25
+ ❯ memberProbe test/integration/member-repos-audit.test.ts:320:10
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/member-repos-audit.test.ts:435:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/35]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > members.remove adds exactly one event, of its own action
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.remove src/repo/member-repos.ts:33:35
+ ❯ test/integration/member-repos-audit.test.ts:361:25
+ ❯ memberProbe test/integration/member-repos-audit.test.ts:320:10
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/member-repos-audit.test.ts:435:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> owner, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> viewer, stale session
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ test/integration/members-repo.test.ts:226:27
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:225:24
+ ❯ outcome test/integration/members-repo.test.ts:192:5
+ ❯ test/integration/members-repo.test.ts:224:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes owner, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes admin, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes member, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes member, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes owner, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes admin, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes member, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes member, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes owner, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes admin, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes member, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes member, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes owner, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes admin, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes member, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes member, stale session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes viewer, stale session
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.remove src/repo/member-repos.ts:33:35
+ ❯ test/integration/members-repo.test.ts:286:25
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ outcome test/integration/members-repo.test.ts:192:5
+ ❯ test/integration/members-repo.test.ts:284:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > R0: nobody targets themselves with changeRole or remove (use leave) > owner: changeRole on self (to every role) and remove on self are forbidden, nothing changes
+ FAIL  test/integration/members-repo.test.ts > R0: nobody targets themselves with changeRole or remove (use leave) > admin: changeRole on self (to every role) and remove on self are forbidden, nothing changes
+ FAIL  test/integration/members-repo.test.ts > R0: nobody targets themselves with changeRole or remove (use leave) > member: changeRole on self (to every role) and remove on self are forbidden, nothing changes
+ FAIL  test/integration/members-repo.test.ts > R0: nobody targets themselves with changeRole or remove (use leave) > viewer: changeRole on self (to every role) and remove on self are forbidden, nothing changes
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ test/integration/members-repo.test.ts:328:27
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ outcome test/integration/members-repo.test.ts:192:5
+ ❯ test/integration/members-repo.test.ts:326:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > the target must be an active member of THIS org (the same NotFoundError for every other case) > unknown user, removed member, member of another org only, and a malformed id are all NotFound; nothing is written
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ test/integration/members-repo.test.ts:360:23
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ outcome test/integration/members-repo.test.ts:192:5
+ ❯ test/integration/members-repo.test.ts:358:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > the target must be an active member of THIS org (the same NotFoundError for every other case) > a user removed and added again has a new row: the active row is the target, the old row is never touched
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.remove src/repo/member-repos.ts:33:35
+ ❯ test/integration/members-repo.test.ts:381:17
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:380:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > changeRole to the current role is a no-op: 200 changed:false, no UPDATE, no audit event > writes nothing, also after the rules ran (a denied no-op stays denied)
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ test/integration/members-repo.test.ts:405:17
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:404:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > changeRole to the current role is a no-op: 200 changed:false, no UPDATE, no audit event > the no-op issues no UPDATE statement and no audit insert (statement recorder)
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ lockTimeoutMs test/integration/members-repo.test.ts:427:26
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:424:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > leave: every role may leave (member:leave), only the last-owner rule applies > owner leaves: soft-removed, removed_by is the actor, one member.left event
+ FAIL  test/integration/members-repo.test.ts > leave: every role may leave (member:leave), only the last-owner rule applies > admin leaves: soft-removed, removed_by is the actor, one member.left event
+ FAIL  test/integration/members-repo.test.ts > leave: every role may leave (member:leave), only the last-owner rule applies > member leaves: soft-removed, removed_by is the actor, one member.left event
+ FAIL  test/integration/members-repo.test.ts > leave: every role may leave (member:leave), only the last-owner rule applies > viewer leaves: soft-removed, removed_by is the actor, one member.left event
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.leave src/repo/member-repos.ts:34:34
+ ❯ test/integration/members-repo.test.ts:442:70
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:442:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > leave: every role may leave (member:leave), only the last-owner rule applies > leaving a second time is NotFound (the membership is gone), and writes nothing
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.leave src/repo/member-repos.ts:34:34
+ ❯ test/integration/members-repo.test.ts:471:53
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:471:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > N05: the last active owner can neither leave nor be removed, and a refusal writes nothing > a sole owner leaving is last_owner (409), although an admin exists; the whole transaction rolled back
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.leave src/repo/member-repos.ts:34:34
+ ❯ test/integration/members-repo.test.ts:492:67
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ outcome test/integration/members-repo.test.ts:192:5
+ ❯ test/integration/members-repo.test.ts:492:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > N05: the last active owner can neither leave nor be removed, and a refusal writes nothing > with a second owner: the first may leave, the second may not; a soft-removed owner does not count
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.leave src/repo/member-repos.ts:34:34
+ ❯ test/integration/members-repo.test.ts:525:51
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:525:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > N05: the last active owner can neither leave nor be removed, and a refusal writes nothing > owner demotes the other owner (fresh): the demoted one is an admin and can no longer touch the owner; the owner is then the last
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ test/integration/members-repo.test.ts:541:17
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:540:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > F2: the repository re-reads the actor and the target UNDER the lock (deterministic, no concurrency) > an actor demoted after the door verified them is refused by the method (the door said admin, the table says viewer)
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.remove src/repo/member-repos.ts:33:35
+ ❯ test/integration/members-repo.test.ts:569:25
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ outcome test/integration/members-repo.test.ts:192:5
+ ❯ test/integration/members-repo.test.ts:562:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > F2: the repository re-reads the actor and the target UNDER the lock (deterministic, no concurrency) > an actor removed after the door verified them is NotFound, the target is untouched
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ test/integration/members-repo.test.ts:586:25
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ outcome test/integration/members-repo.test.ts:192:5
+ ❯ test/integration/members-repo.test.ts:580:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > F2: the repository re-reads the actor and the target UNDER the lock (deterministic, no concurrency) > a target promoted to admin after the caller looked is judged on the CURRENT role (R2), not a stale one
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.remove src/repo/member-repos.ts:33:35
+ ❯ test/integration/members-repo.test.ts:602:25
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ outcome test/integration/members-repo.test.ts:192:5
+ ❯ test/integration/members-repo.test.ts:599:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > changeRole: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ lockTimeoutMs test/integration/members-repo.test.ts:646:23
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ trace test/integration/members-repo.test.ts:622:7
+ ❯ test/integration/members-repo.test.ts:681:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > remove: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.remove src/repo/member-repos.ts:33:35
+ ❯ lockTimeoutMs test/integration/members-repo.test.ts:659:28
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ trace test/integration/members-repo.test.ts:622:7
+ ❯ test/integration/members-repo.test.ts:681:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > leave: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.leave src/repo/member-repos.ts:34:34
+ ❯ lockTimeoutMs test/integration/members-repo.test.ts:672:28
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ trace test/integration/members-repo.test.ts:622:7
+ ❯ test/integration/members-repo.test.ts:681:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > the update is a compare-and-set: it filters on the role that was read (a stale target matches 0 rows)
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ lockTimeoutMs test/integration/members-repo.test.ts:646:23
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ trace test/integration/members-repo.test.ts:622:7
+ ❯ test/integration/members-repo.test.ts:709:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > input validation and the permission re-check come before any lock is taken
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ lockTimeoutMs test/integration/members-repo.test.ts:726:25
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ outcome test/integration/members-repo.test.ts:192:5
+ ❯ test/integration/members-repo.test.ts:730:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as lo: the 4 active members, oldest first; email only for owner and admin
+ FAIL  test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as la: the 4 active members, oldest first; email only for owner and admin
+ FAIL  test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as lm: the 4 active members, oldest first; email only for owner and admin
+ FAIL  test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as lv: the 4 active members, oldest first; email only for owner and admin
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.list src/repo/member-repos.ts:31:33
+ ❯ test/integration/members-repo.test.ts:781:65
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:781:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > a member or viewer never selects the email column at all (statement recorder); owner and admin do
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.list src/repo/member-repos.ts:31:33
+ ❯ lockTimeoutMs test/integration/members-repo.test.ts:808:28
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:805:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > listing writes nothing and removes nothing from view for others (owner snapshot unchanged)
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.list src/repo/member-repos.ts:31:33
+ ❯ test/integration/members-repo.test.ts:828:48
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:828:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > N24 part 2 for members: a fault after the audit insert rolls back BOTH the change and the event > member.role_changed: control, then an immediate fault, then a fault deferred to COMMIT
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ test/integration/members-repo.test.ts:852:21
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:874:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > N24 part 2 for members: a fault after the audit insert rolls back BOTH the change and the event > member.removed: control, then an immediate fault, then a fault deferred to COMMIT
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.remove src/repo/member-repos.ts:33:35
+ ❯ test/integration/members-repo.test.ts:861:21
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:874:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > N24 part 2 for members: a fault after the audit insert rolls back BOTH the change and the event > member.left: control, then an immediate fault, then a fault deferred to COMMIT
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.leave src/repo/member-repos.ts:34:34
+ ❯ test/integration/members-repo.test.ts:868:63
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:874:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind > a mutation that cannot get the lock within memberLockTimeoutMs (400) fails with OrgBusyError after about that long
+AssertionError: expected Error: not implemented to be an instance of OrgBusyError
+ ❯ test/integration/members-repo.test.ts:937:21
+    935|       const elapsed = Date.now() - started;
+    936|       expect(resolved, `expected OrgBusyError, got a result after ${St…
+    937|       expect(error).toBeInstanceOf(OrgBusyError);
+       |                     ^
+    938|       expect((error as OrgBusyError).code).toBe('org_busy');
+    939|       expect(elapsed).toBeGreaterThanOrEqual(350);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind > the lock_timeout does not leak to the pooled connection (after success, last_owner and org_busy the setting is back to 0)
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ test/integration/members-repo.test.ts:978:26
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:975:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > S20: freshness is judged at the moment the lock is held, not at the start of the transaction > control: a session 600 ms inside the window is fresh when the lock is free
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ test/integration/members-repo.test.ts:1020:17
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:1019:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > S20: freshness is judged at the moment the lock is held, not at the start of the transaction > after waiting 1.2 s for the lock, the same session is stale: reauth_required (timing-based by construction)
+Error: timed out after 5000 ms waiting for 1 session(s) to block on a lock: the changeRole waits for the org lock. Sessions seen: [{"state":null,"wait_event_type":null,"wait_event":null,"query":"<insufficient privilege>"},{"state":"idle","wait_event_type":"Client","wait_event":"ClientRead","query":"rollback"},{"state":null,"wait_event_type":null,"wait_event":null,"query":"<insufficient privilege>"}]
+ ❯ waitForLockWaiters test/harness/wait.ts:34:13
+     32|          WHERE datname = current_database() AND pid <> pg_backend_pid(…
+     33|       );
+     34|       throw new Error(
+       |             ^
+     35|         `timed out after ${String(timeoutMs)} ms waiting for ${String(…
+     36|           `Sessions seen: ${JSON.stringify(seen.rows)}`,
+ ❯ test/integration/members-repo.test.ts:1037:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/35]⎯
+
+ FAIL  test/integration/members-repo.test.ts > the audit details carry ids and role names only > no name or email of anyone appears in the member events
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ test/integration/members-repo.test.ts:1053:17
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:1052:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/35]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: not implemented
+ ❯ todo src/repo/member-repos.ts:28:11
+     26| ): MemberRepo {
+     27|   const todo = (): never => {
+     28|     throw new Error('not implemented');
+       |           ^
+     29|   };
+     30|   return {
+ ❯ Object.changeRole src/repo/member-repos.ts:32:39
+ ❯ test/integration/members-repo.test.ts:1033:19
+ ❯ src/tenant/with-member.ts:60:12
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:186:22
+ ❯ outcome test/integration/members-repo.test.ts:192:5
+
+This error originated in "test/integration/members-repo.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "after waiting 1.2 s for the lock, the same session is stale: reauth_required (timing-based by construction)". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  3 failed | 2 passed (5)
+      Tests  202 failed | 51 passed (253)
+     Errors  1 error
+   Start at  17:04:47
+   Duration  10.15s (tests 87%, import 9%, transform 4%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+

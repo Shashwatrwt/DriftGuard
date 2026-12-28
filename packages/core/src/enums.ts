@@ -19,7 +19,7 @@ export const ORG_ROLES = ['owner', 'admin', 'member', 'viewer'] as const;
 /**
  * Audit actions (M2 spec §7), mirrored by `audit_events_action_check`. Only actions that some code emits are
  * listed: M2b-1 emits the first two; M2c-1 adds `org.updated`, `project.created` and `project.updated` (migration 0011,
- * ADR 0017); M2c-2 adds the `member.*` actions with a further forward-only migration.
+ * ADR 0017); M2c-2 adds `member.role_changed`, `member.removed` and `member.left` (migration 0012).
  */
 export const AUDIT_ACTIONS = [
   'org.created',
@@ -27,6 +27,9 @@ export const AUDIT_ACTIONS = [
   'org.updated',
   'project.created',
   'project.updated',
+  'member.role_changed',
+  'member.removed',
+  'member.left',
 ] as const;
 
 export type GateMode = (typeof GATE_MODES)[number];

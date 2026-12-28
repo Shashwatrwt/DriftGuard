@@ -149,16 +149,16 @@ describe('privileges equal the committed snapshot (derived from M2 spec §3.2)',
   });
 
   it.each(GLOBAL_TABLE_NAMES)(
-    '%s, driftguard_app: no privilege at table or column level',
+    '%s, driftguard_app: exactly the snapshot (no table-level privilege; column SELECT only where the snapshot says so)',
     async (table) => {
+      const row = snapshot.driftguard_app[table];
       const h = await held(appPool, table);
-      expect(h.tableLevel, `${table} table-level`).toEqual([
-        ...snapshot.driftguard_app[table].tableLevel,
-      ]);
+      expect(h.tableLevel, `${table} table-level`).toEqual([...row.tableLevel]);
       expect(h.tableLevel, `${table} table-level`).toEqual([]);
       expect(h.all.length, `${table} has columns`).toBeGreaterThan(0);
       for (const priv of COLUMN_PRIVILEGES) {
-        expect(h.effective(priv), `${table} ${priv} columns`).toEqual([]);
+        const want = priv === 'SELECT' ? [...row.selectColumns].sort() : [];
+        expect(h.effective(priv), `${table} ${priv} columns`).toEqual(want);
       }
     },
   );
@@ -194,11 +194,13 @@ describe('privileges equal the committed snapshot (derived from M2 spec §3.2)',
 
 describe('N02 negatives: privileges are enforced, not just listed', () => {
   it.each(GLOBAL_TABLE_NAMES)(
-    'driftguard_app: SELECT, INSERT, UPDATE and DELETE on %s fail with 42501',
+    'driftguard_app: SELECT (all columns), INSERT, UPDATE and DELETE on %s fail with 42501',
     async (table) => {
       const t = `"${table}"`;
+      // `SELECT count(*)` needs a privilege on SOME column, so it would succeed on auth_users since migration 0013
+      // (column SELECT on id, name, email). `SELECT *` needs every column and still fails there.
       for (const [what, statement] of [
-        ['SELECT', `SELECT count(*) FROM ${t}`],
+        ['SELECT', `SELECT * FROM ${t}`],
         ['INSERT', `INSERT INTO ${t} DEFAULT VALUES`],
         ['UPDATE', `UPDATE ${t} SET id = id WHERE false`],
         ['DELETE', `DELETE FROM ${t} WHERE false`],
@@ -215,7 +217,10 @@ describe('N02 negatives: privileges are enforced, not just listed', () => {
       'SELECT password FROM auth_accounts',
       'SELECT access_token, refresh_token, id_token FROM auth_accounts',
       'SELECT value FROM auth_verifications',
-      'SELECT id FROM auth_users', // M2c adds a column-level SELECT; until then even this is denied
+      // auth_users: id, name and email are readable since migration 0013 (see auth-users-co-member.test.ts); the rest is not.
+      'SELECT email_verified FROM auth_users',
+      'SELECT image FROM auth_users',
+      'SELECT created_at, updated_at FROM auth_users',
     ];
     for (const statement of targets) {
       const bare = await pgError(() => appPool.query(statement));
@@ -400,8 +405,8 @@ describe('U8 (table level): what Better Auth needs works as driftguard_auth', ()
   });
 });
 
-describe('RLS on auth_users (spec §3.1: the only auth table with a policy)', () => {
-  it('is enabled and forced, with exactly one permissive ALL policy for driftguard_auth, USING and WITH CHECK true', async () => {
+describe('RLS on auth_users (spec §3.1, §4.6): forced, one policy per role', () => {
+  it('is enabled and forced; auth_role_all is unchanged and the co-member policy is for driftguard_app only (migration 0013)', async () => {
     const flags = await ownerPool.query<{ relrowsecurity: boolean; relforcerowsecurity: boolean }>(
       `SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = 'public.auth_users'::regclass`,
     );
@@ -415,21 +420,36 @@ describe('RLS on auth_users (spec §3.1: the only auth table with a policy)', ()
       with_check: string | null;
     }>(
       `SELECT policyname, permissive, roles::text[] AS roles, cmd, qual, with_check
-       FROM pg_policies WHERE schemaname = 'public' AND tablename = 'auth_users'`,
+       FROM pg_policies WHERE schemaname = 'public' AND tablename = 'auth_users' ORDER BY policyname`,
     );
-    expect(policies.rows).toEqual([
-      {
-        policyname: 'auth_role_all',
-        permissive: 'PERMISSIVE',
-        roles: ['driftguard_auth'],
-        cmd: 'ALL',
-        qual: 'true',
-        with_check: 'true',
-      },
+    expect(policies.rows.map((p) => p.policyname)).toEqual([
+      'auth_role_all',
+      'auth_users_co_member',
     ]);
+    const [authAll, coMember] = policies.rows;
+    // Better Auth's connection role: byte-identical to M2a-1 (0006).
+    expect(authAll).toEqual({
+      policyname: 'auth_role_all',
+      permissive: 'PERMISSIVE',
+      roles: ['driftguard_auth'],
+      cmd: 'ALL',
+      qual: 'true',
+      with_check: 'true',
+    });
+    // The app role's policy: SELECT only, current org only, active members only (spec §4.6).
+    expect(coMember).toMatchObject({
+      permissive: 'PERMISSIVE',
+      roles: ['driftguard_app'],
+      cmd: 'SELECT',
+      with_check: null,
+    });
+    const qual = (coMember?.qual ?? '').replace(/\s+/g, ' ');
+    expect(qual).toContain('m.user_id = auth_users.id');
+    expect(qual).toContain('m.org_id = app_current_org()');
+    expect(qual).toContain('m.removed_at IS NULL');
   });
 
-  it('fails closed for any other role: a SELECT grant without a policy returns no row (owner-role exception, reverted)', async () => {
+  it('fails closed for the app role: with the column grant but no tenant set, a user row exists and is invisible', async () => {
     const id = newId();
     await authPool.query('INSERT INTO auth_users (id, name, email) VALUES ($1, $2, $3)', [
       id,
@@ -441,15 +461,10 @@ describe('RLS on auth_users (spec §3.1: the only auth table with a policy)', ()
       [id],
     );
     expect(seenByAuth.rows[0]?.n).toBe('1');
-
-    await ownerPool.query('GRANT SELECT ON auth_users TO driftguard_app');
-    try {
-      const seenByApp = await appPool.query<{ n: string }>('SELECT count(*) AS n FROM auth_users');
-      expect(seenByApp.rows[0]?.n).toBe('0');
-    } finally {
-      await ownerPool.query('REVOKE ALL ON auth_users FROM driftguard_app');
-    }
-    const after = await pgError(() => appPool.query('SELECT count(*) FROM auth_users'));
-    expect(after?.code).toBe('42501');
+    // The app role may read id (column grant); with no app.org_id there is no co-member, so no row.
+    const seenByApp = await appPool.query<{ n: string }>('SELECT count(id) AS n FROM auth_users');
+    expect(seenByApp.rows[0]?.n).toBe('0');
+    const byId = await appPool.query('SELECT id FROM auth_users WHERE id = $1', [id]);
+    expect(byId.rows).toEqual([]);
   });
 });

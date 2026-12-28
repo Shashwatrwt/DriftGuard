@@ -1,0 +1,48 @@
+SABOTAGE S12: s12-members-on-withtenant-door
+applied edit 0 to packages/db/src/repo/build-repos.ts
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/with-member.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32910 start attempts=1 readiness retries=0; t+ms start=1829 ready=1844 roles=1876 bootstrap=1903 migrate=2022
+ ❯ test/integration/with-member.test.ts (29 tests | 1 failed) 509ms
+   ❯ membership writes exist only on the withMember door, only as members.{list,changeRole,remove,leave} (M2c-2 pin; replaces the M2b "offers no membership write" pin) (4)
+     × runtime, withTenant door (workers, fixtures): no repository key and no repository METHOD name matches member|role|audit 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/with-member.test.ts > membership writes exist only on the withMember door, only as members.{list,changeRole,remove,leave} (M2c-2 pin; replaces the M2b "offers no membership write" pin) > runtime, withTenant door (workers, fixtures): no repository key and no repository METHOD name matches member|role|audit
+AssertionError: expected [ 'members' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "members",
++ ]
+
+ ❯ test/integration/with-member.test.ts:426:72
+    424|       ),
+    425|     );
+    426|     expect(seen.map((r) => r.name).filter((k) => WRITE_NAMES.test(k)))…
+       |                                                                        ^
+    427|     for (const { name, methods } of seen) {
+    428|       expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 28 passed (29)
+   Start at  17:33:04
+   Duration  2.99s (tests 78%, import 15%, transform 7%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/src/repo/build-repos.ts: byte-identical to the backup

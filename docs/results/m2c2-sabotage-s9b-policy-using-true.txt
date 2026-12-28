@@ -1,0 +1,234 @@
+SABOTAGE S9b: s9b-policy-using-true
+applied edit 0 to packages/db/drizzle/0013_m2c2_auth_users_co_member_read.sql
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/auth-users-co-member.test.ts test/integration/auth-role-and-privileges.test.ts test/integration/tenant-meta.test.ts test/integration/members-repo.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32898 start attempts=1 readiness retries=0; t+ms start=1567 ready=1581 roles=1611 bootstrap=1636 migrate=1758
+ ❯ test/integration/auth-users-co-member.test.ts (12 tests | 7 failed) 562ms
+   ❯ what the app role sees of auth_users (7)
+     × under org A: exactly the active members of A (owner, viewer, and the user who is in both orgs) 10ms
+     × under org B: exactly the active members of B 5ms
+     × a user who shares no org with the current one is invisible even when selected by id 6ms
+     × a soft-removed member is invisible, also when selected by id 6ms
+     × with no tenant set, or a tenant that does not exist, nothing is visible (fails closed) 9ms
+     × removal takes effect on the very next read (owner-role removal of ue from A) 6ms
+     × the member-list join (memberships to auth_users, active rows) returns the same people as the policy 4ms
+ ❯ test/integration/auth-role-and-privileges.test.ts (46 tests | 2 failed) 1102ms
+   ❯ RLS on auth_users (spec §3.1, §4.6): forced, one policy per role (2)
+     × is enabled and forced; auth_role_all is unchanged and the co-member policy is for driftguard_app only (migration 0013) 8ms
+     × fails closed for the app role: with the column grant but no tenant set, a user row exists and is invisible 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/auth-role-and-privileges.test.ts > RLS on auth_users (spec §3.1, §4.6): forced, one policy per role > is enabled and forced; auth_role_all is unchanged and the co-member policy is for driftguard_app only (migration 0013)
+AssertionError: expected 'true' to contain 'm.user_id = auth_users.id'
+
+Expected: "m.user_id = auth_users.id"
+Received: "true"
+
+ ❯ test/integration/auth-role-and-privileges.test.ts:444:18
+    442|     });
+    443|     const qual = (coMember?.qual ?? '').replace(/\s+/g, ' ');
+    444|     expect(qual).toContain('m.user_id = auth_users.id');
+       |                  ^
+    445|     expect(qual).toContain('m.org_id = app_current_org()');
+    446|     expect(qual).toContain('m.removed_at IS NULL');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  test/integration/auth-role-and-privileges.test.ts > RLS on auth_users (spec §3.1, §4.6): forced, one policy per role > fails closed for the app role: with the column grant but no tenant set, a user row exists and is invisible
+AssertionError: expected '1' to be '0' // Object.is equality
+
+Expected: "0"
+Received: "1"
+
+ ❯ test/integration/auth-role-and-privileges.test.ts:463:34
+    461|     // The app role may read id (column grant); with no app.org_id the…
+    462|     const seenByApp = await appPool.query<{ n: string }>('SELECT count…
+    463|     expect(seenByApp.rows[0]?.n).toBe('0');
+       |                                  ^
+    464|     const byId = await appPool.query('SELECT id FROM auth_users WHERE …
+    465|     expect(byId.rows).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > under org A: exactly the active members of A (owner, viewer, and the user who is in both orgs)
+AssertionError: expected [ …(6) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    "01a2bdb3-7bd6-740f-9d4e-23d9a148b1a8",
++   "01a2bdb3-7be5-72dd-82a1-6c1308c4ffd2",
+    "01a2bdb3-7be6-702c-9663-cdd910271b8d",
++   "01a2bdb3-7be6-702c-9663-d3d802958e72",
+    "01a2bdb3-7be7-71da-910c-05576ac109a8",
++   "01a2bdb3-7be9-7729-b9e5-ee0489ae3a8b",
+  ]
+
+ ❯ test/integration/auth-users-co-member.test.ts:63:44
+     61| describe('what the app role sees of auth_users', () => {
+     62|   it('under org A: exactly the active members of A (owner, viewer, and…
+     63|     expect(await readIds({ orgId: orgA })).toEqual(sorted([u.a, u.c, u…
+       |                                            ^
+     64|   });
+     65|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > under org B: exactly the active members of B
+AssertionError: expected [ …(6) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
++   "01a2bdb3-7bd6-740f-9d4e-23d9a148b1a8",
+    "01a2bdb3-7be5-72dd-82a1-6c1308c4ffd2",
++   "01a2bdb3-7be6-702c-9663-cdd910271b8d",
++   "01a2bdb3-7be6-702c-9663-d3d802958e72",
+    "01a2bdb3-7be7-71da-910c-05576ac109a8",
++   "01a2bdb3-7be9-7729-b9e5-ee0489ae3a8b",
+  ]
+
+ ❯ test/integration/auth-users-co-member.test.ts:67:44
+     65|
+     66|   it('under org B: exactly the active members of B', async () => {
+     67|     expect(await readIds({ orgId: orgB })).toEqual(sorted([u.b, u.e]));
+       |                                            ^
+     68|   });
+     69|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > a user who shares no org with the current one is invisible even when selected by id
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "01a2bdb3-7be5-72dd-82a1-6c1308c4ffd2",
++ ]
+
+ ❯ test/integration/auth-users-co-member.test.ts:71:67
+     69|
+     70|   it('a user who shares no org with the current one is invisible even …
+     71|     expect(await readIds({ orgId: orgA }, `WHERE id = '${u.b}'`)).toEq…
+       |                                                                   ^
+     72|     expect(await readIds({ orgId: orgA }, `WHERE id = '${u.x}'`)).toEq…
+     73|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > a soft-removed member is invisible, also when selected by id
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "01a2bdb3-7be6-702c-9663-d3d802958e72",
++ ]
+
+ ❯ test/integration/auth-users-co-member.test.ts:76:67
+     74|
+     75|   it('a soft-removed member is invisible, also when selected by id', a…
+     76|     expect(await readIds({ orgId: orgA }, `WHERE id = '${u.d}'`)).toEq…
+       |                                                                   ^
+     77|   });
+     78|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > with no tenant set, or a tenant that does not exist, nothing is visible (fails closed)
+AssertionError: expected [ …(6) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "01a2bdb3-7bd6-740f-9d4e-23d9a148b1a8",
++   "01a2bdb3-7be5-72dd-82a1-6c1308c4ffd2",
++   "01a2bdb3-7be6-702c-9663-cdd910271b8d",
++   "01a2bdb3-7be6-702c-9663-d3d802958e72",
++   "01a2bdb3-7be7-71da-910c-05576ac109a8",
++   "01a2bdb3-7be9-7729-b9e5-ee0489ae3a8b",
++ ]
+
+ ❯ test/integration/auth-users-co-member.test.ts:80:31
+     78|
+     79|   it('with no tenant set, or a tenant that does not exist, nothing is …
+     80|     expect(await readIds({})).toEqual([]);
+       |                               ^
+     81|     expect(await readIds({ orgId: '00000000-0000-4000-8000-00000000000…
+     82|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > removal takes effect on the very next read (owner-role removal of ue from A)
+AssertionError: expected [ …(6) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+  [
+    "01a2bdb3-7bd6-740f-9d4e-23d9a148b1a8",
++   "01a2bdb3-7be5-72dd-82a1-6c1308c4ffd2",
+    "01a2bdb3-7be6-702c-9663-cdd910271b8d",
++   "01a2bdb3-7be6-702c-9663-d3d802958e72",
++   "01a2bdb3-7be7-71da-910c-05576ac109a8",
++   "01a2bdb3-7be9-7729-b9e5-ee0489ae3a8b",
+  ]
+
+ ❯ test/integration/auth-users-co-member.test.ts:91:44
+     89|       [orgA, u.e],
+     90|     );
+     91|     expect(await readIds({ orgId: orgA })).toEqual(sorted([u.a, u.c]));
+       |                                            ^
+     92|     // Still visible under B, where ue is active.
+     93|     expect(await readIds({ orgId: orgB })).toEqual(sorted([u.b, u.e]));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > the member-list join (memberships to auth_users, active rows) returns the same people as the policy
+AssertionError: expected [ …(2) ] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+  [
+    "01a2bdb3-7bd6-740f-9d4e-23d9a148b1a8",
+    "01a2bdb3-7be6-702c-9663-cdd910271b8d",
+-   "01a2bdb3-7be7-71da-910c-05576ac109a8",
+  ]
+
+ ❯ test/integration/auth-users-co-member.test.ts:107:39
+    105|     });
+    106|     expect(error).toBeNull();
+    107|     expect(out.map((r) => r.user_id)).toEqual(sorted([u.a, u.c, u.e]));
+       |                                       ^
+    108|     expect(out.find((r) => r.user_id === u.a)).toMatchObject({ role: '…
+    109|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  9 failed | 266 passed (275)
+   Start at  17:29:43
+   Duration  6.56s (tests 88%, import 10%, transform 2%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/drizzle/0013_m2c2_auth_users_co_member_read.sql: byte-identical to the backup

@@ -1,0 +1,137 @@
+SABOTAGE S7: s7-reauth-not-for-revoke
+applied edit 0 to packages/core/src/member-rules.ts
+applied edit 1 to packages/core/src/member-rules.ts
+
+$ pnpm --filter @driftguard/core build
+$ tsc -p tsconfig.build.json
+
+[exit code 0]
+
+$ pnpm --filter @driftguard/core exec vitest run src/member-rules.test.ts
+
+ RUN  v5.1.2 <repo>/packages/core
+
+ ❯ src/member-rules.test.ts (176 tests | 4 failed) 17ms
+   ❯ checkRoleChange against the hand-written grid (R0-R4) (130)
+     × owner changes owner -> admin, stale session 4ms
+     × owner changes owner -> member, stale session 1ms
+     × owner changes owner -> viewer, stale session 0ms
+   ❯ checkRemoval against the hand-written grid (33)
+     × owner removes owner, stale session 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > owner changes owner -> admin, stale session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > owner changes owner -> member, stale session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > owner changes owner -> viewer, stale session
+AssertionError: expected 'ok' to be 'reauth_required' // Object.is equality
+
+Expected: "reauth_required"
+Received: "ok"
+
+ ❯ src/member-rules.test.ts:56:80
+     54|             const want = expectedFor(ROLE_CHANGE[actor][target][i], fr…
+     55|             seen.add(want);
+     56|             expect(checkRoleChange({ actor, target, to, self: false, f…
+       |                                                                                ^
+     57|           });
+     58|         }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/member-rules.test.ts > checkRemoval against the hand-written grid > owner removes owner, stale session
+AssertionError: expected 'ok' to be 'reauth_required' // Object.is equality
+
+Expected: "reauth_required"
+Received: "ok"
+
+ ❯ src/member-rules.test.ts:85:71
+     83|       for (const fresh of [true, false]) {
+     84|         it(`${actor} removes ${target}, ${fresh ? 'fresh' : 'stale'} s…
+     85|           expect(checkRemoval({ actor, target, self: false, fresh })).…
+       |                                                                       ^
+     86|             expectedFor(REMOVAL[actor][i], fresh),
+     87|           );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 172 passed (176)
+   Start at  17:29:13
+   Duration  146ms (import 43%, transform 32%, tests 23%, worker 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/core
+
+
+[exit code 1]
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32895 start attempts=1 readiness retries=0; t+ms start=1887 ready=1903 roles=1934 bootstrap=1958 migrate=2074
+ ❯ test/integration/members-repo.test.ts (202 tests | 4 failed) 4566ms
+   ❯ changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows (129)
+     × owner changes owner -> admin, stale session 17ms
+     × owner changes owner -> member, stale session 10ms
+     × owner changes owner -> viewer, stale session 9ms
+   ❯ remove: every (actor, target, session) row against the hand-written grid, with real rows (32)
+     × owner removes owner, stale session 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> viewer, stale session
+AssertionError: expected 'ok' to be 'reauth_required' // Object.is equality
+
+Expected: "reauth_required"
+Received: "ok"
+
+ ❯ test/integration/members-repo.test.ts:234:25
+    232|               );
+    233|             });
+    234|             expect(got).toBe(want);
+       |                         ^
+    235|             const after = await stateOf(w.orgId);
+    236|             if (want === 'ok' && target !== to) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes owner, stale session
+AssertionError: expected 'ok' to be 'reauth_required' // Object.is equality
+
+Expected: "reauth_required"
+Received: "ok"
+
+ ❯ test/integration/members-repo.test.ts:290:23
+    288|             ),
+    289|           );
+    290|           expect(got).toBe(want);
+       |                       ^
+    291|           if (want === 'ok') {
+    292|             expect(await roleOf(w.orgId, targetUser)).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 198 passed (202)
+   Start at  17:29:13
+   Duration  7.26s (tests 94%, import 4%, transform 2%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+
+$ pnpm --filter @driftguard/core build
+$ tsc -p tsconfig.build.json
+
+[exit code 0]
+RESTORE CHECK packages/core/src/member-rules.ts: byte-identical to the backup

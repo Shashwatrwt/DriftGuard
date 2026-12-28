@@ -265,6 +265,74 @@ liveEvictions }`. A live eviction is a **fail-open for that one user** (their co
     other org is not a 404 for a member of the path org. Header and query naming the other org change nothing on a valid write.
 38. **Still deferred:** idempotency keys for `POST .../projects` (M3, item 12), rate limit and cap on project writes (M9), optimistic concurrency (last write wins).
 
+### Delivered in M2c-2 (member management and the last-owner lock, DB layer; evidence `docs/results/m2c2-*`; routes are M2c-3)
+
+39. **Last-owner invariant: one org row lock, taken first, unconditionally** (`lockOrgForMembershipChange` in `tenant/with-tenant.ts`; `members.changeRole`, `members.remove`
+    and `members.leave` call it before reading anything). It is `SELECT ... FOR NO KEY UPDATE` on the `orgs` row, inside RLS (an org A transaction cannot lock org B's
+    row: U7 probe, `m2c2-probe-u7-run1.txt`, 5 of 5). `NO KEY UPDATE` does not block foreign-key inserts (projects, audit events), blocks other member mutations of the same
+    org, and does serialise with an org rename (documented contention, not measured as latency). **Why this and not the others.** Failure model: under READ COMMITTED two
+    owners demote or remove each other, each recount sees the other's uncommitted owner row, both commit, zero owners (write skew on different rows). Rejected: (a) a
+    `pg_advisory_xact_lock` on a hash of the org id: same serialisation, but outside RLS and the privilege model, global key space, hash collisions across orgs; kept as the
+    fallback if the U7 probe had failed (it did not); (b) SERIALIZABLE with retry: protects only transactions that opt in, adds 40001 retries and a second door variant;
+    (c) a trigger or constraint: a plain recount trigger has the same skew, and a correct one must take this same lock inside the trigger; it also breaks the owner-role
+    harness that has to be able to create an ownerless org to prove A1 (item 46), and contradicts the M1 decision that the repository decides and the audit detects. A
+    trigger that takes this lock remains the only DB-enforced option and is listed as a hardening step, not built. **Honest limit:** the lock protects only writers that
+    take it. `createOrgWithOwner` (a new row nobody can lock) and a future invitation accept (adds only) cannot reduce owners; a writer outside the repository can, and is
+    caught only by A1 after the fact.
+40. **The lock is unconditional (amendment A26), and the reason is simplicity plus defence in depth, not the owner count.** The spec wording "lock when the change touches an
+    owner" decides "touches an owner" from a read taken before the lock. With the compare-and-set of item 42 that stale read cannot produce zero owners (sabotage S2f
+    below proves it), so the conditional rule would still be safe for the count. What it loses is the re-read of the actor under the lock (S7 in the concurrency suite: a
+    demoted owner removing an admin). One code path with no pre-lock classification is easier to keep correct, and every mutation re-verifies the actor's authority.
+    **Cost:** all member mutations of one org serialise (rare operations).
+41. **Order inside every member mutation, after the lock:** (1) `clock_timestamp()` (freshness is judged when the lock is held, not at transaction start, which a long
+    lock wait would make stale); (2) re-read the actor's membership (none: `NotFoundError`; the method's own `can()` fails on the fresh role: 403); (3) read the target
+    (non-UUID or not active: the same 404 as everything else); (4) pure rules from `@driftguard/core` `member-rules.ts` (`checkRoleChange`, `checkRemoval`), first failure wins:
+    R0 self (403; for remove this is an owner decision, leaving is `leave`), R2 an admin may only touch member/viewer and assign member/viewer, R3 only an owner grants or
+    revokes owner, R4 fresh session for granting **or revoking** owner (item 43); (5) a role change to the current role is `changed: false` with no write and no audit
+    (authorisation first); (6) CAS update; (7) owner recount; (8) audit. Input validation and the malformed-id 404 happen **before** the lock so an invalid call never
+    takes it. The rule order puts forbidden before reauth, so an admin never learns that re-authenticating would help. The expectation grids in `member-rules.test.ts`
+    are hand-written from the rule table and never call the module.
+42. **Compare-and-set write and recount.** `UPDATE memberships SET ... WHERE id = $target AND removed_at IS NULL AND role = <observed>`: zero rows is `ConflictError`
+    (409), never a silent no-op. After the write the active owners are counted in the same transaction; zero is `LastOwnerError` (409 `last_owner`) and the whole
+    transaction rolls back, audit row included (fault test: a failure after the audit insert rolls back both). Audit: `member.role_changed {userId, from, to}`,
+    `member.removed {userId, role}`, `member.left {userId, role}` (strict Zod, ids and role names only; `targetType 'member'`, `targetId` the membership row id).
+43. **Re-authentication gate extended to revoking an owner (amendment A28; owner decision).** The spec gates only granting owner. A stolen cookie could otherwise demote or
+    remove every owner. Fresh means `-60 s <= now - session.createdAt <= 15 min` (both inclusive); older, or more than 60 s in the future, or an invalid date is **stale**
+    (fail closed, A36). `isFreshSession` is pure and takes the clock from the database after the lock. The 15 min window and the 60 s skew are design parameters, not measured.
+    Leave is not gated. The repository cannot verify the session; it compares what the route passes (a route that passes the wrong date is sabotage S17, M2c-3).
+44. **Errors and the lock timeout.** `LastOwnerError` (`last_owner`), `FreshSessionRequiredError` (HTTP code `reauth_required`; the class is not called `ReauthRequiredError`
+    because the public-API pin forbids the substring "auth" in `index.ts` exports), `OrgBusyError` (SQLSTATE `55P03` mapped in `guard()`). `lock_timeout` is set with
+    `set_config(..., true)` (transaction-local, only allowed in `with-tenant.ts`) before the lock, from the door option `createDatabase(url, { memberLockTimeoutMs })`: default
+    3000 ms (a design parameter, not measured), integer 1..60 000, anything else (including `null`, `NaN`, `'3000'`) is a `TypeError`. Tests use 15 s for forced schedules and
+    400 ms for the timeout test. No retry in the API: the client gets 503 `org_busy` (mapping is M2c-3).
+45. **`GET /members` data source: migration 0013** (separate file so a privilege change is reviewed alone). `auth_users` already had RLS enabled and forced (0006) and one policy
+    `auth_role_all` for the Better Auth role; 0013 does not touch the flags or that policy. It adds `GRANT SELECT (id, name, email) ON auth_users TO driftguard_app` and
+    policy `auth_users_co_member` (app role, `SELECT`, visible only for users with an active membership in `app_current_org()`). `email_verified`, `image` and timestamps stay
+    unreadable; writes stay 42501. Policies are per role, so Better Auth's connection is unaffected (tests: flags, exactly two policies, auth role still counts every user
+    with and without `app.org_id`; whole auth and api integration suites unchanged at 20 and 121 tests). **Email projection (A27, owner decision):** owner and admin see
+    emails, member and viewer do not; the member/viewer statement does not select `email` at all (proved with a statement recorder), it is not nulled afterwards.
+    `EMAIL_VISIBLE_ROLES` is pinned by a literal and must equal the set of roles holding `member:role_change`. **Limit:** the column grant allows `email` for every role, so
+    only the statement shape stops it; the HTTP shape and log tests are M2c-3.
+46. **`db:audit` rule A1: every org with membership rows has an active owner** (detective backstop; `audit.ts`). An org whose only owner is soft-removed is reported; an org with
+    no membership rows is not. `allowAuditViolations` in tests; N22 plus three non-reported shapes. The existing SP5 teardown check (audit after every integration file)
+    did not trip on any existing file.
+47. **Migration 0012** extends `audit_events_action_check` to eight actions, plain `DROP` + `ADD CONSTRAINT`, not `NOT VALID`: the runner executes all pending files in one transaction,
+    so `NOT VALID` plus `VALIDATE` in one run holds the same lock to commit, and `NOT VALID` alone would leave an unvalidated constraint forever. The scan is fine while the
+    table is small; the real fix for a large table is two transactions (runner change, out of scope). Run only on fresh test databases here, no existing database migrated.
+48. **The `withMember` pin was rewritten, not weakened.** The old assertion "the callback offers no membership write" is replaced by: `TenantRepos` has no `members` key, the
+    `members` door keys equal a literal list (`list`, `changeRole`, `remove`, `leave`), no `withTenant` repository method name matches `/member|role/`, and a statement
+    recorder shows no `withTenant` repository statement mentions `"memberships"`. Sabotage S12 (expose `members` on the worker door) fails it.
+49. **What the sabotage runs showed** (`docs/results/m2c2-predictions.md`, `m2c2-sabotage-*.txt`; one change each, byte-compared restores). The forced-schedule suite (`Gate`
+    pools plus `pg_blocking_pids` plus a hand-written serial model) kills: lock removed (S1: 19 concurrency tests fail, `owners >= 1` observed 0), recount removed (S4), actor
+    re-read removed (S3). Findings against my own predictions: (a) **S2 (conditional lock) keeps the owner count safe** and is killed by stale-actor tests rather than by the owner count,
+    as item 40 says (S2 fails S7, S8 and the stress test, not S6: the S6 schedule parks before the stale read, so a faithful mutant S2f and a parked-later schedule S6m were needed to show it); (b) **S18 (CAS removed) survives every forced schedule** because the lock already covers them; it is killed only by a statement-text test, which is
+    weak; (c) the S6 schedule _can_ reach zero owners: with the CAS and the lock for owner targets both removed it ends `owners >= 1 ... expected 0`, so each of the two
+    is necessary there (the S6m mutant schedule, env-gated, parks after the pre-lock target read). (d) S16 failed for the wrong reason (ZodError), S6 (R3 on the new role
+    only) is an equivalent mutant given R2. Two runs were invalid and are kept labelled (S9a syntax error, S12 Testcontainers reaper failure) and rerun.
+50. **Still deferred (to M2c-3 or later):** the four routes and `mapRepoError` cases, the `member` fixture and the generated HTTP suites, S13 and S17, idempotency keys for member
+    routes (deviation approved, A35: a retried `DELETE` or `leave` answers 404), the `DELETE` JSON-body caveat (the CSRF guard requires a JSON content type on every non-safe
+    method), removal of `orgs.create` from the member door, session revocation for removed members (M6), pagination of the member list.
+
 ### Planned for 2c (written here so the ADR carries the whole slice; amended when built)
 
 12. **Owner decisions for this slice.** Audit actions `org.updated`, `project.created`, `project.updated` plus a forward-only migration (2c, with the

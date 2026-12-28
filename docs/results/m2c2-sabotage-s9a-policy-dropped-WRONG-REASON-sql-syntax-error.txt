@@ -1,0 +1,104 @@
+SABOTAGE S9a: s9a-policy-dropped
+applied edit 0 to packages/db/drizzle/0013_m2c2_auth_users_co_member_read.sql
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/auth-users-co-member.test.ts test/integration/auth-role-and-privileges.test.ts test/integration/tenant-meta.test.ts test/integration/members-repo.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32897 start attempts=1 readiness retries=0; t+ms start=1558 ready=1573 roles=1603 bootstrap=1627; failed at apply migrations
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+StepError: runMigrations: step "apply migrations" failed: Failed query: 
+-- SABOTAGE: policy dropped
+-- CREATE POLICY "auth_users_co_member" ON "auth_users" AS PERMISSIVE FOR SELECT TO driftguard_app USING (
+  EXISTS (
+    SELECT 1 FROM "memberships" m
+    WHERE m."user_id" = "auth_users"."id"
+      AND m."org_id" = app_current_org()
+      AND m."removed_at" IS NULL
+  )
+);
+
+params: 
+ ❯ Object.step src/pg-steps.ts:95:15
+     93|         const connectionError = deadNow();
+     94|         if (connectionError === undefined && isStatementError(error)) …
+     95|         throw new StepError(scope, name, connectionError ?? error);
+       |               ^
+     96|       } finally {
+     97|         rejectCurrent = undefined;
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+ ❯ runMigrations src/migrate/migrate.ts:25:5
+ ❯ prepareCluster test/harness/prepare-cluster.ts:91:5
+ ❯ Object.setup test/harness/global-setup.ts:28:3
+ ❯ TestProject._initializeGlobalSetup ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6711:21
+ ❯ Vitest.initializeGlobalSetup ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13853:35
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13652:7
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13689:11
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13542:45
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { scope: 'runMigrations', step: 'apply migrations', code: undefined }
+Caused by: Error: Failed query: 
+-- SABOTAGE: policy dropped
+-- CREATE POLICY "auth_users_co_member" ON "auth_users" AS PERMISSIVE FOR SELECT TO driftguard_app USING (
+  EXISTS (
+    SELECT 1 FROM "memberships" m
+    WHERE m."user_id" = "auth_users"."id"
+      AND m."org_id" = app_current_org()
+      AND m."removed_at" IS NULL
+  )
+);
+
+params: 
+ ❯ NodePgPreparedQuery.queryWithCache ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/drizzle-orm/pg-core/session.js:41:15
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+ ❯ ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/drizzle-orm/pg-core/dialect.js:64:13
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:186:22
+ ❯ PgDialect.migrate ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/drizzle-orm/pg-core/dialect.js:60:5
+ ❯ migrate ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/drizzle-orm/node-postgres/migrator.js:4:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { query: '
+-- SABOTAGE: policy dropped
+-- CREATE POLICY "auth_users_co_member" ON "auth_users" AS PERMISSIVE FOR SELECT TO driftguard_app USING (
+  EXISTS (
+    SELECT 1 FROM "memberships" m
+    WHERE m."user_id" = "auth_users"."id"
+      AND m."org_id" = app_current_org()
+      AND m."removed_at" IS NULL
+  )
+);
+', params: [] }
+Caused by: error: syntax error at or near "EXISTS"
+ ❯ ../../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:694:17
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+ ❯ ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:113:20
+ ❯ NodePgPreparedQuery.queryWithCache ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/drizzle-orm/pg-core/session.js:39:16
+ ❯ ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/drizzle-orm/pg-core/dialect.js:64:13
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/drizzle-orm/node-postgres/session.js:186:22
+ ❯ PgDialect.migrate ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/drizzle-orm/pg-core/dialect.js:60:5
+ ❯ migrate ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/drizzle-orm/node-postgres/migrator.js:4:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 96, severity: 'ERROR', code: '42601', detail: undefined, hint: undefined, position: '139', internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'scan.l', routine: 'scanner_yyerror' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  no tests
+      Tests  no tests
+     Errors  1 error
+   Start at  17:29:39
+   Duration  1.97s
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/drizzle/0013_m2c2_auth_users_co_member_read.sql: byte-identical to the backup

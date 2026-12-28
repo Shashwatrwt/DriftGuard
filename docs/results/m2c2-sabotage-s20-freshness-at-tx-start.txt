@@ -1,0 +1,115 @@
+SABOTAGE S20: s20-freshness-at-tx-start
+applied edit 0 to packages/db/src/repo/member-repos.ts
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32915 start attempts=1 readiness retries=0; t+ms start=1871 ready=1885 roles=1915 bootstrap=1940 migrate=2069
+ ❯ test/integration/members-repo.test.ts (202 tests | 4 failed) 3852ms
+   ❯ statement order of a member mutation (the lock comes first, the re-reads follow it) (5)
+     × changeRole: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 16ms
+     × remove: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 15ms
+     × leave: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 14ms
+   ❯ S20: freshness is judged at the moment the lock is held, not at the start of the transaction (2)
+     × after waiting 1.2 s for the lock, the same session is stale: reauth_required (timing-based by construction) 1221ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > changeRole: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+AssertionError: begin
+select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)
+select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select set_config('lock_timeout', $1, true)
+select "id" from "orgs" where "orgs"."id" = $1 for no key update
+select (extract(epoch from now()) * 1000)::float8 as ms
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+update "memberships" set "role" = $1 where ("memberships"."org_id" = $2 and "memberships"."id" = $3 and "memberships"."removed_at" is null and "memberships"."role" = $4) returning "id"
+select count(*) from "memberships" where ("memberships"."org_id" = $1 and "memberships"."role" = $2 and "memberships"."removed_at" is null)
+insert into "audit_events" ("org_id", "id", "occurred_at", "actor", "action", "target_type", "target_id", "request_id", "details") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+commit: expected -1 to be greater than 4
+ ❯ test/integration/members-repo.test.ts:693:27
+    691|       expect(doorRead).toBeLessThan(lock);
+    692|       const clock = idx(s, /clock_timestamp\(\)/, lock);
+    693|       expect(clock, text).toBeGreaterThan(lock);
+       |                           ^
+    694|       const update = idx(s, /^update "memberships"/);
+    695|       expect(update, text).toBeGreaterThan(clock);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > remove: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+AssertionError: begin
+select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)
+select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select set_config('lock_timeout', $1, true)
+select "id" from "orgs" where "orgs"."id" = $1 for no key update
+select (extract(epoch from now()) * 1000)::float8 as ms
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+update "memberships" set "removed_at" = now(), "removed_by" = $1 where ("memberships"."org_id" = $2 and "memberships"."id" = $3 and "memberships"."removed_at" is null and "memberships"."role" = $4) returning "id"
+select count(*) from "memberships" where ("memberships"."org_id" = $1 and "memberships"."role" = $2 and "memberships"."removed_at" is null)
+insert into "audit_events" ("org_id", "id", "occurred_at", "actor", "action", "target_type", "target_id", "request_id", "details") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+commit: expected -1 to be greater than 4
+ ❯ test/integration/members-repo.test.ts:693:27
+    691|       expect(doorRead).toBeLessThan(lock);
+    692|       const clock = idx(s, /clock_timestamp\(\)/, lock);
+    693|       expect(clock, text).toBeGreaterThan(lock);
+       |                           ^
+    694|       const update = idx(s, /^update "memberships"/);
+    695|       expect(update, text).toBeGreaterThan(clock);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > leave: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+AssertionError: begin
+select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)
+select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select set_config('lock_timeout', $1, true)
+select "id" from "orgs" where "orgs"."id" = $1 for no key update
+select (extract(epoch from now()) * 1000)::float8 as ms
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+update "memberships" set "removed_at" = now(), "removed_by" = $1 where ("memberships"."org_id" = $2 and "memberships"."id" = $3 and "memberships"."removed_at" is null and "memberships"."role" = $4) returning "id"
+select count(*) from "memberships" where ("memberships"."org_id" = $1 and "memberships"."role" = $2 and "memberships"."removed_at" is null)
+insert into "audit_events" ("org_id", "id", "occurred_at", "actor", "action", "target_type", "target_id", "request_id", "details") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+commit: expected -1 to be greater than 4
+ ❯ test/integration/members-repo.test.ts:693:27
+    691|       expect(doorRead).toBeLessThan(lock);
+    692|       const clock = idx(s, /clock_timestamp\(\)/, lock);
+    693|       expect(clock, text).toBeGreaterThan(lock);
+       |                           ^
+    694|       const update = idx(s, /^update "memberships"/);
+    695|       expect(update, text).toBeGreaterThan(clock);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/integration/members-repo.test.ts > S20: freshness is judged at the moment the lock is held, not at the start of the transaction > after waiting 1.2 s for the lock, the same session is stale: reauth_required (timing-based by construction)
+AssertionError: expected 'ok' to be 'reauth_required' // Object.is equality
+
+Expected: "reauth_required"
+Received: "ok"
+
+ ❯ test/integration/members-repo.test.ts:1046:24
+    1044|       holder.release();
+    1045|     }
+    1046|     expect(await call).toBe('reauth_required');
+       |                        ^
+    1047|     expect(await roleOf(w.orgId, targetUser)).toBe('member');
+    1048|     expect((await auditRows(w.orgId)).length).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 198 passed (202)
+   Start at  17:36:42
+   Duration  6.44s (tests 96%, import 2%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/src/repo/member-repos.ts: byte-identical to the backup

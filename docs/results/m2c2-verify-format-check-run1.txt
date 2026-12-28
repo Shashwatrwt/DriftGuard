@@ -1,0 +1,20 @@
+$ prettier --check .
+Checking formatting...
+[warn] packages/core/src/audit-details.test.ts
+[warn] packages/db/drizzle/meta/_journal.json
+[warn] packages/db/drizzle/meta/0012_snapshot.json
+[warn] packages/db/drizzle/meta/0013_snapshot.json
+[warn] packages/db/src/repo/member-repos.ts
+[warn] packages/db/src/tenant/with-tenant.ts
+[warn] packages/db/test/harness/gating-pool.ts
+[warn] packages/db/test/integration/audit-a1-active-owner.test.ts
+[warn] packages/db/test/integration/auth-role-and-privileges.test.ts
+[warn] packages/db/test/integration/auth-users-co-member.test.ts
+[warn] packages/db/test/integration/member-concurrency.test.ts
+[warn] packages/db/test/integration/member-repos-audit.test.ts
+[warn] packages/db/test/integration/members-repo.test.ts
+[warn] packages/db/test/integration/u7-org-lock-probe.test.ts
+[warn] packages/db/test/integration/with-member.test.ts
+[warn] PROJECT_PLAN.md
+[warn] Code style issues found in 16 files. Run Prettier with --write to fix.
+[ELIFECYCLE] Command failed with exit code 1.

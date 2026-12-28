@@ -1,0 +1,47 @@
+SABOTAGE S12: s12-members-on-withtenant-door
+applied edit 0 to packages/db/src/repo/build-repos.ts
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/with-member.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: Failed to connect to Reaper
+ ❯ ../../node_modules/.pnpm/testcontainers@12.2.2_bare-buffer@3.7.4/node_modules/testcontainers/build/reaper/reaper.js:127:16
+ ❯ IntervalRetry.retryUntil ../../node_modules/.pnpm/testcontainers@12.2.2_bare-buffer@3.7.4/node_modules/testcontainers/build/common/retry.js:29:24
+ ❯ connectToReaperSocket ../../node_modules/.pnpm/testcontainers@12.2.2_bare-buffer@3.7.4/node_modules/testcontainers/build/reaper/reaper.js:102:25
+ ❯ createNewReaper ../../node_modules/.pnpm/testcontainers@12.2.2_bare-buffer@3.7.4/node_modules/testcontainers/build/reaper/reaper.js:98:20
+ ❯ ../../node_modules/.pnpm/testcontainers@12.2.2_bare-buffer@3.7.4/node_modules/testcontainers/build/reaper/reaper.js:51:16
+ ❯ withFileLock ../../node_modules/.pnpm/testcontainers@12.2.2_bare-buffer@3.7.4/node_modules/testcontainers/build/common/file-lock.js:21:16
+ ❯ getReaper ../../node_modules/.pnpm/testcontainers@12.2.2_bare-buffer@3.7.4/node_modules/testcontainers/build/reaper/reaper.js:32:14
+ ❯ PostgreSqlContainer.start ../../node_modules/.pnpm/testcontainers@12.2.2_bare-buffer@3.7.4/node_modules/testcontainers/build/generic-container/generic-container.js:95:28
+ ❯ PostgreSqlContainer.start ../../node_modules/.pnpm/@testcontainers+postgresql@12.2.2_bare-buffer@3.7.4/node_modules/@testcontainers/postgresql/build/postgresql-container.js:123:47
+ ❯ startWithRetry test/harness/start-retry.ts:97:23
+     95|     const attemptBegun = now();
+     96|     try {
+     97|       return { value: await startFn(attempt), attempts: n };
+       |                       ^
+     98|     } catch (error) {
+     99|       const kind = classifyStartError(error);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  no tests
+      Tests  no tests
+     Errors  1 error
+   Start at  17:31:08
+   Duration  4.66s
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/src/repo/build-repos.ts: byte-identical to the backup

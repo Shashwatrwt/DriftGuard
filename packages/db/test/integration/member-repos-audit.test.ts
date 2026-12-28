@@ -5,7 +5,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { ConflictError, NotFoundError, ValidationError, createDatabase } from '../../src/index.js';
 import type { Database, MemberRepos } from '../../src/index.js';
-import { createTestDatabase, newId, pgError, seedUser, snapshotAll } from '../harness/index.js';
+import {
+  createTestDatabase,
+  newId,
+  pgError,
+  seedMember,
+  seedUser,
+  snapshotAll,
+} from '../harness/index.js';
 import type { TestDb } from '../harness/index.js';
 
 /**
@@ -272,6 +279,7 @@ describe('N24 part 2: a fault after the audit insert rolls back BOTH the change 
  * classified method that no longer exists, fails.
  */
 const READ_ONLY = new Set([
+  'members.list',
   'orgs.get',
   'projects.get',
   'projects.getBySlug',
@@ -299,10 +307,60 @@ const READ_ONLY = new Set([
   'scores.hardGateFindings',
 ]);
 
+/** Fresh disposable members for the member probes (owner-role seeding; the probes run as the org's owner). */
+const memberProbe = async (
+  role: 'member' | 'admin',
+  fn: (r: MemberRepos, target: string) => Promise<unknown>,
+  r: MemberRepos,
+): Promise<unknown> => {
+  const auth = new pg.Pool({ connectionString: db.authUrl, max: 1 });
+  const target = await seedUser(auth, 'probe');
+  await auth.end();
+  await seedMember(owner, orgId, target, role);
+  return fn(r, target);
+};
+
+/** `run` replaces the door call for a method that needs another caller (leave: the caller is the one who leaves). */
 const AUDITED: Record<
   string,
-  { action: AuditAction; probe: (r: MemberRepos) => Promise<unknown> }
+  { action: AuditAction; probe: (r: MemberRepos) => Promise<unknown>; run?: () => Promise<unknown> }
 > = {
+  'members.leave': {
+    action: 'member.left',
+    probe: () => Promise.resolve(),
+    run: async () => {
+      const auth = new pg.Pool({ connectionString: db.authUrl, max: 1 });
+      const leaver = await seedUser(auth, 'leaver');
+      await auth.end();
+      await seedMember(owner, orgId, leaver, 'viewer');
+      await database.withMember({ userId: leaver, orgId, action: 'member:leave' }, (r) =>
+        r.members.leave(),
+      );
+    },
+  },
+  'members.changeRole': {
+    action: 'member.role_changed',
+    probe: (r) =>
+      memberProbe(
+        'member',
+        (repos, target) =>
+          repos.members.changeRole({
+            userId: target,
+            role: 'viewer',
+            sessionCreatedAt: new Date(),
+          }),
+        r,
+      ),
+  },
+  'members.remove': {
+    action: 'member.removed',
+    probe: (r) =>
+      memberProbe(
+        'member',
+        (repos, target) => repos.members.remove({ userId: target, sessionCreatedAt: new Date() }),
+        r,
+      ),
+  },
   'orgs.update': { action: 'org.updated', probe: (r) => r.orgs.update({ name: 'Meta probe' }) },
   'projects.create': {
     action: 'project.created',
@@ -355,7 +413,7 @@ describe('generated: every write method of the withMember door is audited or exp
   });
 
   it('every audited method maps to an action that exists, and the registry is not vacuous', () => {
-    expect(Object.keys(AUDITED).length).toBeGreaterThanOrEqual(3);
+    expect(Object.keys(AUDITED).length).toBeGreaterThanOrEqual(6);
     for (const { action } of Object.values(AUDITED)) {
       expect(Object.hasOwn(AUDIT_DETAILS, action), action).toBe(true);
     }
@@ -373,7 +431,8 @@ describe('generated: every write method of the withMember door is audited or exp
           ).rows.map((r) => [r.action, r.n]),
         ) as Record<string, number>;
       const before = await counts();
-      await door('project:update', entry.probe);
+      if (entry.run === undefined) await door('project:update', entry.probe);
+      else await entry.run();
       const after = await counts();
       const delta = Object.fromEntries(
         [...new Set([...Object.keys(before), ...Object.keys(after)])]

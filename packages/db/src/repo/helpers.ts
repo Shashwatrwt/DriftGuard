@@ -4,6 +4,7 @@ import {
   ConflictError,
   ConstraintViolationError,
   NotFoundError,
+  OrgBusyError,
   RepoError,
   ValidationError,
 } from '../errors.js';
@@ -41,7 +42,7 @@ function pgErrorOf(error: unknown): { code: string; constraint: string | undefin
 /**
  * Runs a repository operation and maps the database errors callers can act on to typed errors:
  * 23505 unique -> ConflictError, 23503 missing parent (composite FK) -> NotFoundError, 23514 CHECK ->
- * ConstraintViolationError. Anything else (including 42501 privilege/RLS and trigger errors) is rethrown as is.
+ * ConstraintViolationError, 55P03 lock timeout -> OrgBusyError. Anything else (including 42501 privilege/RLS and trigger errors) is rethrown as is.
  * The transaction is already aborted at that point; `withTenant` rolls it back.
  */
 export async function guard<T>(operation: () => Promise<T>): Promise<T> {
@@ -61,6 +62,9 @@ export async function guard<T>(operation: () => Promise<T>): Promise<T> {
           'a database CHECK constraint rejected the row',
           pg.constraint,
         );
+      case '55P03':
+        // lock_not_available: only the per-org membership lock sets a lock_timeout (with-tenant.ts).
+        throw new OrgBusyError();
       default:
         throw error;
     }

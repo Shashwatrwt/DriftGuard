@@ -1,0 +1,118 @@
+SABOTAGE S16: s16-noop-writes-audit
+applied edit 0 to packages/db/src/repo/member-repos.ts
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32908 start attempts=1 readiness retries=0; t+ms start=1527 ready=1543 roles=1584 bootstrap=1608 migrate=1714
+ ❯ test/integration/members-repo.test.ts (202 tests | 13 failed) 3671ms
+   ❯ changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows (129)
+     × owner changes owner -> owner, fresh session 34ms
+     × owner changes admin -> admin, fresh session 6ms
+     × owner changes admin -> admin, stale session 6ms
+     × owner changes member -> member, fresh session 7ms
+     × owner changes member -> member, stale session 7ms
+     × owner changes viewer -> viewer, fresh session 6ms
+     × owner changes viewer -> viewer, stale session 5ms
+     × admin changes member -> member, fresh session 5ms
+     × admin changes member -> member, stale session 5ms
+     × admin changes viewer -> viewer, fresh session 5ms
+     × admin changes viewer -> viewer, stale session 5ms
+   ❯ changeRole to the current role is a no-op: 200 changed:false, no UPDATE, no audit event (2)
+     × writes nothing, also after the rules ran (a denied no-op stays denied) 5ms
+     × the no-op issues no UPDATE statement and no audit insert (statement recorder) 10ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> owner, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> admin, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> admin, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> viewer, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> member, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> member, stale session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> viewer, fresh session
+ FAIL  test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> viewer, stale session
+ZodError: [
+  {
+    "code": "custom",
+    "path": [],
+    "message": "from and to must differ"
+  }
+]
+ ❯ emitAudit src/repo/audit-emit.ts:26:54
+     24|   row: AuditRow<A>,
+     25| ): Promise<void> {
+     26|   const details: unknown = AUDIT_DETAILS[row.action].parse(row.details…
+       |                                                      ^
+     27|   await tx.insert(auditEvents).values({
+     28|     orgId: row.orgId,
+ ❯ src/repo/member-repos.ts:202:17
+ ❯ guard src/repo/helpers.ts:50:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:226:24
+ ❯ outcome test/integration/members-repo.test.ts:193:5
+ ❯ test/integration/members-repo.test.ts:225:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/integration/members-repo.test.ts > changeRole to the current role is a no-op: 200 changed:false, no UPDATE, no audit event > writes nothing, also after the rules ran (a denied no-op stays denied)
+ZodError: [
+  {
+    "code": "custom",
+    "path": [],
+    "message": "from and to must differ"
+  }
+]
+ ❯ emitAudit src/repo/audit-emit.ts:26:54
+     24|   row: AuditRow<A>,
+     25| ): Promise<void> {
+     26|   const details: unknown = AUDIT_DETAILS[row.action].parse(row.details…
+       |                                                      ^
+     27|   await tx.insert(auditEvents).values({
+     28|     orgId: row.orgId,
+ ❯ src/repo/member-repos.ts:202:17
+ ❯ guard src/repo/helpers.ts:50:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:405:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/integration/members-repo.test.ts > changeRole to the current role is a no-op: 200 changed:false, no UPDATE, no audit event > the no-op issues no UPDATE statement and no audit insert (statement recorder)
+ZodError: [
+  {
+    "code": "custom",
+    "path": [],
+    "message": "from and to must differ"
+  }
+]
+ ❯ emitAudit src/repo/audit-emit.ts:26:54
+     24|   row: AuditRow<A>,
+     25| ): Promise<void> {
+     26|   const details: unknown = AUDIT_DETAILS[row.action].parse(row.details…
+       |                                                      ^
+     27|   await tx.insert(auditEvents).values({
+     28|     orgId: row.orgId,
+ ❯ src/repo/member-repos.ts:202:17
+ ❯ guard src/repo/helpers.ts:50:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/members-repo.test.ts:425:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  13 failed | 189 passed (202)
+   Start at  17:31:42
+   Duration  5.86s (tests 96%, import 2%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/src/repo/member-repos.ts: byte-identical to the backup

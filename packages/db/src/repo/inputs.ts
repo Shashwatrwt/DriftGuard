@@ -5,6 +5,7 @@ import {
   cleanText,
   gateModeSchema,
   gatePolicySchema,
+  orgRoleSchema,
   resultStatusSchema,
   runModeSchema,
   runStatusSchema,
@@ -24,6 +25,18 @@ const description = cleanText.max(10_000).nullable();
 export const createOrgInput = z.strictObject({ slug, name });
 /** Org rename (M2c-1): the name only. The slug is immutable and the app role holds `UPDATE (name)` alone. */
 export const updateOrgInput = z.strictObject({ name });
+
+/**
+ * Member management (M2c-2). A `userId` that is not a UUID never reaches this schema: the repository answers NotFound
+ * for it first, like `withMember` does for a malformed org id. `sessionCreatedAt` must be a valid Date.
+ */
+const sessionCreatedAt = z.date().refine((d) => !Number.isNaN(d.getTime()), 'invalid date');
+export const changeRoleInput = z.strictObject({
+  userId: idSchema,
+  role: orgRoleSchema,
+  sessionCreatedAt,
+});
+export const removeMemberInput = z.strictObject({ userId: idSchema, sessionCreatedAt });
 
 export const createProjectInput = z.strictObject({
   slug,
