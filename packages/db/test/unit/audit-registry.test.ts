@@ -12,19 +12,28 @@ import {
  */
 describe('db:audit rule registry', () => {
   it('has exactly the rules the spec defines, once each', () => {
-    expect(AUDIT_RULES.map((r) => r.id).sort()).toEqual(['P1', 'P2', 'P3', 'P4', 'R1', 'R2', 'R3']);
+    expect(AUDIT_RULES.map((r) => r.id).sort()).toEqual([
+      'A1',
+      'P1',
+      'P2',
+      'P3',
+      'P4',
+      'R1',
+      'R2',
+      'R3',
+    ]);
   });
 
   it('every rule names its table and says what it checks', () => {
     for (const rule of AUDIT_RULES) {
-      expect(['runs', 'run_attempts', 'cases']).toContain(rule.table);
+      expect(['runs', 'run_attempts', 'cases', 'orgs']).toContain(rule.table);
       expect(rule.description.length, rule.id).toBeGreaterThan(20);
     }
   });
 
   it('every SQL rule is a read-only SELECT/WITH that returns org_id and id', () => {
     const sqlRules = AUDIT_RULES.filter((r) => r.sql !== null);
-    expect(sqlRules.map((r) => r.id).sort()).toEqual(['P1', 'P2', 'P3', 'R1', 'R2', 'R3']);
+    expect(sqlRules.map((r) => r.id).sort()).toEqual(['A1', 'P1', 'P2', 'P3', 'R1', 'R2', 'R3']);
     for (const rule of sqlRules) {
       const text = rule.sql ?? '';
       expect(text.trimStart(), rule.id).toMatch(/^(SELECT|WITH)\b/i);

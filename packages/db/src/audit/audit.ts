@@ -7,16 +7,18 @@ import pg from 'pg';
  *
  * - R1-R3: the same-project rules (org-only tenancy, ADR 0007).
  * - P1-P4: the run-pinning invariants (sealed manifest; content-bound suite and case hashes).
+ * - A1: every organisation that has memberships has at least one ACTIVE owner (M2c-2). The repository prevents the
+ *   state; nothing in the database does (no trigger), so this is the detective backstop for writers that bypass it.
  *
  * It must see every tenant, so it needs a role that bypasses row-level security; it refuses to run as any
  * other role (see `assertSeesAllTenants`). It is NOT exported from the package index: an application must never
  * hold the owner role (spec §6, §11). ADR 0010 records the design.
  */
-export type AuditRuleId = 'R1' | 'R2' | 'R3' | 'P1' | 'P2' | 'P3' | 'P4';
+export type AuditRuleId = 'R1' | 'R2' | 'R3' | 'P1' | 'P2' | 'P3' | 'P4' | 'A1';
 
 export interface AuditRule {
   id: AuditRuleId;
-  table: 'runs' | 'run_attempts' | 'cases';
+  table: 'runs' | 'run_attempts' | 'cases' | 'orgs';
   description: string;
   /**
    * A read-only query returning `org_id`, `id` (and optionally `detail`) per violating row. P4 is computed in
@@ -137,6 +139,25 @@ WHERE t.recomputed IS DISTINCT FROM t.stored`,
     description:
       'P4: cases.content_hash must equal the hash recomputed from the stored input, expected, checks, gate_mode and tags (computed in TypeScript).',
     sql: null,
+  },
+  {
+    id: 'A1',
+    table: 'orgs',
+    description:
+      'A1: an organisation with at least one membership row (removed rows count) must have at least one active owner (M2 spec section 4.4, last-owner invariant).',
+    // An org with no membership row at all is not reported. The detail is counts only: no user id, name or email.
+    sql: `
+SELECT o.id AS org_id, o.id,
+  'memberships ' || m.total || ', active ' || m.active || ', active owners ' || m.owners AS detail
+FROM orgs o
+JOIN (
+  SELECT org_id,
+    count(*) AS total,
+    count(*) FILTER (WHERE removed_at IS NULL) AS active,
+    count(*) FILTER (WHERE removed_at IS NULL AND role = 'owner') AS owners
+  FROM memberships GROUP BY org_id
+) m ON m.org_id = o.id
+WHERE m.owners = 0`,
   },
 ];
 
