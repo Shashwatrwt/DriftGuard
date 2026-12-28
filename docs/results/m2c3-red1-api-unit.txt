@@ -1,0 +1,415 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/members-route.test.ts (34 tests | 16 failed) 140ms
+   ❯ what the handler passes to the repository (5)
+     × PATCH: the user id from the PATH, the role from the body, and the principal sessionCreatedAt as the very same instant 6ms
+     × DELETE: the user id from the PATH and the principal sessionCreatedAt, nothing else 3ms
+     × POST leave: the repository is called with no argument (the caller leaves, nobody else), under member:leave 2ms
+     × the org and the user come from the path: headers and query naming another org or user change nothing 3ms
+     × a path user id that is not a UUID is passed on as it is: refusing it (the same 404) is the repository, before the lock 2ms
+   ❯ the answers are exact key sets, built field by field (4)
+     × GET: { members: [{ userId, name, email, role, joinedAt }] }, a Date as an ISO string, extra repository keys not published 3ms
+     × GET: an email the repository withheld is a null that stays in the answer (the key is always present) 2ms
+     × PATCH: { member: { userId, role }, changed } and nothing from the repository beyond that 2ms
+     × DELETE and POST leave: { member: { userId, role } } and nothing more 3ms
+   ❯ domain errors from the repository become a fixed status and code (no message, no id) (7)
+     × PATCH: LastOwnerError 3ms
+     × PATCH: FreshSessionRequiredError 6ms
+     × PATCH: OrgBusyError 2ms
+     × PATCH: ForbiddenError 2ms
+     × PATCH: NotFoundError 2ms
+     × PATCH: ConflictError (the compare-and-set) 2ms
+     × DELETE and POST leave map the same way (a sole owner leaving is 409 last_owner) 3ms
+ ❯ test/unit/errors.test.ts (12 tests | 4 failed) 24ms
+   ❯ mapRepoError: the member errors (M2c-3) (3)
+     × LastOwnerError maps to its own status and code 16ms
+     × FreshSessionRequiredError maps to its own status and code 1ms
+     × OrgBusyError maps to its own status and code 1ms
+   ❯ mapRepoError: what was already mapped keeps its answer (regression pins) (9)
+     × the answer carries a status and a code and nothing else (no message, entity, action or constraint) 2ms
+ ❯ test/unit/route-cases.test.ts (37 tests | 1 failed) 33ms
+   ❯ VALID_REQUESTS for the M2c-3 member routes (5)
+     × the generator never produces a write that could succeed with a shared fixture member id (amendment 1) 6ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/errors.test.ts > mapRepoError: the member errors (M2c-3) > LastOwnerError maps to its own status and code
+AssertionError: expected undefined to deeply equal { status: 409, code: 'last_owner' }
+
+- Expected:
+{
+  "code": "last_owner",
+  "status": 409,
+}
+
++ Received:
+undefined
+
+ ❯ test/unit/errors.test.ts:30:33
+     28|     ['OrgBusyError', new OrgBusyError(), { status: 503, code: 'org_bus…
+     29|   ])('%s maps to its own status and code', (_name, error, expected) =>…
+     30|     expect(mapRepoError(error)).toEqual(expected);
+       |                                 ^
+     31|   });
+     32| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  test/unit/errors.test.ts > mapRepoError: the member errors (M2c-3) > FreshSessionRequiredError maps to its own status and code
+AssertionError: expected undefined to deeply equal { Object (status, code) }
+
+- Expected:
+{
+  "code": "reauth_required",
+  "status": 403,
+}
+
++ Received:
+undefined
+
+ ❯ test/unit/errors.test.ts:30:33
+     28|     ['OrgBusyError', new OrgBusyError(), { status: 503, code: 'org_bus…
+     29|   ])('%s maps to its own status and code', (_name, error, expected) =>…
+     30|     expect(mapRepoError(error)).toEqual(expected);
+       |                                 ^
+     31|   });
+     32| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  test/unit/errors.test.ts > mapRepoError: the member errors (M2c-3) > OrgBusyError maps to its own status and code
+AssertionError: expected undefined to deeply equal { status: 503, code: 'org_busy' }
+
+- Expected:
+{
+  "code": "org_busy",
+  "status": 503,
+}
+
++ Received:
+undefined
+
+ ❯ test/unit/errors.test.ts:30:33
+     28|     ['OrgBusyError', new OrgBusyError(), { status: 503, code: 'org_bus…
+     29|   ])('%s maps to its own status and code', (_name, error, expected) =>…
+     30|     expect(mapRepoError(error)).toEqual(expected);
+       |                                 ^
+     31|   });
+     32| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  test/unit/errors.test.ts > mapRepoError: what was already mapped keeps its answer (regression pins) > the answer carries a status and a code and nothing else (no message, entity, action or constraint)
+AssertionError: Error: expected [] to deeply equal [ 'code', 'status' ]
+
+- Expected
++ Received
+
+- [
+-   "code",
+-   "status",
+- ]
++ []
+
+ ❯ test/unit/errors.test.ts:77:73
+     75|       new NotFoundError('member', 'secret-detail'),
+     76|     ]) {
+     77|       expect(Object.keys(mapRepoError(error) ?? {}).sort(), error.name…
+       |                                                                         ^
+     78|     }
+     79|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > what the handler passes to the repository > PATCH: the user id from the PATH, the role from the body, and the principal sessionCreatedAt as the very same instant
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/members-route.test.ts:207:24
+    205|       role: 'admin',
+    206|     });
+    207|     expect(res.status).toBe(200);
+       |                        ^
+    208|     expect(calls.changeRole).toHaveLength(1);
+    209|     const input = calls.changeRole[0] as { userId: string; role: strin…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > what the handler passes to the repository > DELETE: the user id from the PATH and the principal sessionCreatedAt, nothing else
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/members-route.test.ts:220:24
+    218|     const { app: opened, calls } = await open(memberRemove);
+    219|     const res = await send(opened, 'DELETE', `/api/orgs/${ORG_ID}/memb…
+    220|     expect(res.status).toBe(200);
+       |                        ^
+    221|     const input = calls.remove[0] as { userId: string; sessionCreatedA…
+    222|     expect(Object.keys(input).sort()).toEqual(['sessionCreatedAt', 'us…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > what the handler passes to the repository > POST leave: the repository is called with no argument (the caller leaves, nobody else), under member:leave
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/members-route.test.ts:231:24
+    229|     const { app: opened, calls } = await open(memberLeave);
+    230|     const res = await send(opened, 'POST', `/api/orgs/${ORG_ID}/leave`…
+    231|     expect(res.status).toBe(200);
+       |                        ^
+    232|     expect(calls.leave).toEqual([[]]);
+    233|     expect(calls.input).toEqual({ userId: ACTOR, orgId: ORG_ID, action…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > what the handler passes to the repository > the org and the user come from the path: headers and query naming another org or user change nothing
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/members-route.test.ts:245:24
+    243|       { 'x-org-id': OTHER_ORG, 'x-user-id': OTHER_ORG },
+    244|     );
+    245|     expect(res.status).toBe(200);
+       |                        ^
+    246|     expect(calls.input).toMatchObject({ orgId: ORG_ID });
+    247|     expect((calls.changeRole[0] as { userId: string }).userId).toBe(TA…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > what the handler passes to the repository > a path user id that is not a UUID is passed on as it is: refusing it (the same 404) is the repository, before the lock
+TypeError: Cannot read properties of undefined (reading 'userId')
+ ❯ test/unit/members-route.test.ts:253:52
+    251|     const { app: opened, calls } = await open(memberRemove);
+    252|     await send(opened, 'DELETE', `/api/orgs/${ORG_ID}/members/not-a-uu…
+    253|     expect((calls.remove[0] as { userId: string }).userId).toBe('not-a…
+       |                                                    ^
+    254|   });
+    255| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > the answers are exact key sets, built field by field > GET: { members: [{ userId, name, email, role, joinedAt }] }, a Date as an ISO string, extra repository keys not published
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/members-route.test.ts:276:24
+    274|     });
+    275|     const res = await send(opened, 'GET', `/api/orgs/${ORG_ID}/members…
+    276|     expect(res.status).toBe(200);
+       |                        ^
+    277|     expect(calls.list).toBe(1);
+    278|     const body = parseJson(res) as { members: Record<string, unknown>[…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > the answers are exact key sets, built field by field > GET: an email the repository withheld is a null that stays in the answer (the key is always present)
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ test/unit/members-route.test.ts:310:17
+    308|     const res = await send(opened, 'GET', `/api/orgs/${ORG_ID}/members…
+    309|     const body = parseJson(res) as { members: { email: unknown }[] };
+    310|     expect(body.members[0]).toHaveProperty('email', null);
+       |                 ^
+    311|     expect(res.text).not.toContain('@');
+    312|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > the answers are exact key sets, built field by field > PATCH: { member: { userId, role }, changed } and nothing from the repository beyond that
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/members-route.test.ts:326:24
+    324|       role: 'admin',
+    325|     });
+    326|     expect(res.status).toBe(200);
+       |                        ^
+    327|     expect(parseJson(res)).toEqual({ member: { userId: TARGET, role: '…
+    328|     expect(res.text).not.toContain('must-not-leak');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > the answers are exact key sets, built field by field > DELETE and POST leave: { member: { userId, role } } and nothing more
+AssertionError: expected { error: { code: 'not_implemented' } } to deeply equal { member: { …(2) } }
+
+- Expected
++ Received
+
+  {
+-   "member": {
+-     "role": "viewer",
+-     "userId": "0190dddd-0000-7000-8000-000000000003",
++   "error": {
++     "code": "not_implemented",
+    },
+  }
+
+ ❯ test/unit/members-route.test.ts:337:32
+    335|     });
+    336|     const removed = await send(del.app, 'DELETE', `/api/orgs/${ORG_ID}…
+    337|     expect(parseJson(removed)).toEqual({ member: { userId: TARGET, rol…
+       |                                ^
+    338|     expect(removed.text).not.toContain('must-not-leak');
+    339|     await del.app.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > domain errors from the repository become a fixed status and code (no message, no id) > PATCH: LastOwnerError
+ FAIL  test/unit/members-route.test.ts > domain errors from the repository become a fixed status and code (no message, no id) > PATCH: ConflictError (the compare-and-set)
+AssertionError: expected 501 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 501
+
+ ❯ test/unit/members-route.test.ts:373:24
+    371|       role: 'admin',
+    372|     });
+    373|     expect(res.status).toBe(status);
+       |                        ^
+    374|     expect(res.text).toBe(exact(code, res));
+    375|     expect(res.text).not.toContain(TARGET);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > domain errors from the repository become a fixed status and code (no message, no id) > PATCH: FreshSessionRequiredError
+ FAIL  test/unit/members-route.test.ts > domain errors from the repository become a fixed status and code (no message, no id) > PATCH: ForbiddenError
+AssertionError: expected 501 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 501
+
+ ❯ test/unit/members-route.test.ts:373:24
+    371|       role: 'admin',
+    372|     });
+    373|     expect(res.status).toBe(status);
+       |                        ^
+    374|     expect(res.text).toBe(exact(code, res));
+    375|     expect(res.text).not.toContain(TARGET);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > domain errors from the repository become a fixed status and code (no message, no id) > PATCH: OrgBusyError
+AssertionError: expected 501 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 501
+
+ ❯ test/unit/members-route.test.ts:373:24
+    371|       role: 'admin',
+    372|     });
+    373|     expect(res.status).toBe(status);
+       |                        ^
+    374|     expect(res.text).toBe(exact(code, res));
+    375|     expect(res.text).not.toContain(TARGET);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > domain errors from the repository become a fixed status and code (no message, no id) > PATCH: NotFoundError
+AssertionError: expected 501 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 501
+
+ ❯ test/unit/members-route.test.ts:373:24
+    371|       role: 'admin',
+    372|     });
+    373|     expect(res.status).toBe(status);
+       |                        ^
+    374|     expect(res.text).toBe(exact(code, res));
+    375|     expect(res.text).not.toContain(TARGET);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯
+
+ FAIL  test/unit/members-route.test.ts > domain errors from the repository become a fixed status and code (no message, no id) > DELETE and POST leave map the same way (a sole owner leaving is 409 last_owner)
+AssertionError: expected [ 501, …(1) ] to deeply equal [ 503, …(1) ]
+
+- Expected
++ Received
+
+  [
+-   503,
+-   "{\"error\":{\"code\":\"org_busy\",\"requestId\":\"89kraMg7k3RC0i7v\"}}",
++   501,
++   "{\"error\":{\"code\":\"not_implemented\"}}",
+  ]
+
+ ❯ test/unit/members-route.test.ts:382:38
+    380|     const del = await open(memberRemove, { remove: () => Promise.rejec…
+    381|     const busy = await send(del.app, 'DELETE', `/api/orgs/${ORG_ID}/me…
+    382|     expect([busy.status, busy.text]).toEqual([503, exact('org_busy', b…
+       |                                      ^
+    383|     await del.app.close();
+    384|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯
+
+ FAIL  test/unit/route-cases.test.ts > VALID_REQUESTS for the M2c-3 member routes > the generator never produces a write that could succeed with a shared fixture member id (amendment 1)
+AssertionError: PATCH /api/orgs/:orgId/members/:userId [unauthenticated] no session of A: a write naming a shared member must be unable to succeed: expected [ 'foreign-org', 'mixed-id', …(1) ] to include 'unauthenticated'
+ ❯ test/unit/route-cases.test.ts:266:9
+    264|         ['foreign-org', 'mixed-id', 'malformed-org'],
+    265|         `${c.label}: a write naming a shared member must be unable to …
+    266|       ).toContain(c.kind);
+       |         ^
+    267|     }
+    268|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯
+
+
+ Test Files  3 failed | 22 passed (25)
+      Tests  21 failed | 474 passed (495)
+   Start at  19:56:53
+   Duration  4.99s (import 69%, tests 27%, transform 4%, worker 1%)
+
+    Isolate  25 workers spawned · ~88ms startup each (spawn + environment, per file)
+             at least ~646ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+
