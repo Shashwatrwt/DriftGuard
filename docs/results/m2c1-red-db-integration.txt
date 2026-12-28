@@ -1,0 +1,256 @@
+$ vitest run --config vitest.integration.config.ts member-repos-audit audit-actions-produced repo-tenant-filter-without-rls app-role-m2c1-writes update-ledger org-creation-and-audit repo-enum-checks with-member
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32777 start attempts=1 readiness retries=0; t+ms start=4736 ready=4768 roles=4832 bootstrap=4905 migrate=5201
+ ❯ test/integration/member-repos-audit.test.ts (16 tests | 11 failed) 1722ms
+   ❯ org.updated (2)
+     × orgs.update renames the org and writes one org.updated row with field names only 48ms
+     × refuses a patch with any other key (the slug is immutable) and writes nothing 29ms
+   ❯ project.created and project.updated (3)
+     × projects.create writes the project and one project.created row (slug only) 5ms
+     × projects.update derives the field list from the patch, with the archive direction 6ms
+     × failed writes leave no audit row: duplicate slug, unknown project id, empty patch 6ms
+   ❯ N24 part 2: a fault after the audit insert rolls back BOTH the change and the event (3)
+     × org.updated: immediate fault, then fault deferred to COMMIT 24ms
+     × project.created: immediate fault, then fault deferred to COMMIT 11ms
+     × project.updated: immediate fault, then fault deferred to COMMIT 7ms
+   ❯ generated: every write method of the withMember door is audited or explicitly pending (6)
+     × orgs.update adds exactly one event, of its own action 9ms
+     × projects.create adds exactly one event, of its own action 11ms
+     × projects.update adds exactly one event, of its own action 30ms
+ ❯ test/integration/audit-actions-produced.test.ts (1 test | 1 failed) 632ms
+   ❯ N24: the registry and the emitters agree (1)
+     × driving every emitter once produces exactly the actions of AUDIT_ACTIONS 121ms
+ ❯ test/integration/repo-tenant-filter-without-rls.test.ts (4 tests | 1 failed) 659ms
+   ❯ projectRepo of org A, no RLS, org B ids and slugs (3)
+     × the audited update of org A on B project id is NotFoundError and writes no audit row 27ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/audit-actions-produced.test.ts > N24: the registry and the emitters agree > driving every emitter once produces exactly the actions of AUDIT_ACTIONS
+Error: not implemented
+ ❯ Object.notYet [as update] src/repo/member-repos.ts:11:11
+      9|   const base = buildRepos(tx, orgId);
+     10|   const notYet = (): never => {
+     11|     throw new Error('not implemented');
+       |           ^
+     12|   };
+     13|   return {
+ ❯ test/integration/audit-actions-produced.test.ts:38:14
+ ❯ src/tenant/with-member.ts:58:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/audit-actions-produced.test.ts:37:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > org.updated > orgs.update renames the org and writes one org.updated row with field names only
+Error: not implemented
+ ❯ Object.notYet [as update] src/repo/member-repos.ts:11:11
+      9|   const base = buildRepos(tx, orgId);
+     10|   const notYet = (): never => {
+     11|     throw new Error('not implemented');
+       |           ^
+     12|   };
+     13|   return {
+ ❯ test/integration/member-repos-audit.test.ts:67:56
+ ❯ test/integration/member-repos-audit.test.ts:62:76
+ ❯ src/tenant/with-member.ts:58:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/member-repos-audit.test.ts:67:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > org.updated > refuses a patch with any other key (the slug is immutable) and writes nothing
+AssertionError: expected [Function] to throw error matching /invalid input/ but got 'not implemented'
+
+- Expected:
+/invalid input/
+
++ Received:
+"not implemented"
+
+ ❯ test/integration/member-repos-audit.test.ts:90:6
+     88|         r.orgs.update({ name: 'x', slug: 'hijack' } as unknown as { na…
+     89|       ),
+     90|     ).rejects.toThrow(/invalid input/);
+       |      ^
+     91|     expect(await snapshotAll(owner, ['orgs', 'audit_events'])).toEqual…
+     92|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > project.created and project.updated > projects.create writes the project and one project.created row (slug only)
+Error: not implemented
+ ❯ Object.notYet src/repo/member-repos.ts:11:11
+      9|   const base = buildRepos(tx, orgId);
+     10|   const notYet = (): never => {
+     11|     throw new Error('not implemented');
+       |           ^
+     12|   };
+     13|   return {
+ ❯ test/integration/member-repos-audit.test.ts:100:18
+ ❯ test/integration/member-repos-audit.test.ts:62:76
+ ❯ src/tenant/with-member.ts:58:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/member-repos-audit.test.ts:99:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > project.created and project.updated > projects.update derives the field list from the patch, with the archive direction
+Error: not implemented
+ ❯ Object.notYet src/repo/member-repos.ts:11:11
+      9|   const base = buildRepos(tx, orgId);
+     10|   const notYet = (): never => {
+     11|     throw new Error('not implemented');
+       |           ^
+     12|   };
+     13|   return {
+ ❯ test/integration/member-repos-audit.test.ts:117:18
+ ❯ test/integration/member-repos-audit.test.ts:62:76
+ ❯ src/tenant/with-member.ts:58:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/member-repos-audit.test.ts:116:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > project.created and project.updated > failed writes leave no audit row: duplicate slug, unknown project id, empty patch
+Error: not implemented
+ ❯ Object.notYet src/repo/member-repos.ts:11:11
+      9|   const base = buildRepos(tx, orgId);
+     10|   const notYet = (): never => {
+     11|     throw new Error('not implemented');
+       |           ^
+     12|   };
+     13|   return {
+ ❯ test/integration/member-repos-audit.test.ts:141:18
+ ❯ test/integration/member-repos-audit.test.ts:62:76
+ ❯ src/tenant/with-member.ts:58:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/member-repos-audit.test.ts:140:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > N24 part 2: a fault after the audit insert rolls back BOTH the change and the event > org.updated: immediate fault, then fault deferred to COMMIT
+Error: not implemented
+ ❯ Object.notYet [as update] src/repo/member-repos.ts:11:11
+      9|   const base = buildRepos(tx, orgId);
+     10|   const notYet = (): never => {
+     11|     throw new Error('not implemented');
+       |           ^
+     12|   };
+     13|   return {
+ ❯ test/integration/member-repos-audit.test.ts:213:18
+ ❯ src/tenant/with-member.ts:58:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ pgError test/harness/seed.ts:160:5
+ ❯ test/integration/member-repos-audit.test.ts:234:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > N24 part 2: a fault after the audit insert rolls back BOTH the change and the event > project.created: immediate fault, then fault deferred to COMMIT
+Error: not implemented
+ ❯ Object.notYet src/repo/member-repos.ts:11:11
+      9|   const base = buildRepos(tx, orgId);
+     10|   const notYet = (): never => {
+     11|     throw new Error('not implemented');
+       |           ^
+     12|   };
+     13|   return {
+ ❯ test/integration/member-repos-audit.test.ts:220:22
+ ❯ src/tenant/with-member.ts:58:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ pgError test/harness/seed.ts:160:5
+ ❯ test/integration/member-repos-audit.test.ts:234:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > N24 part 2: a fault after the audit insert rolls back BOTH the change and the event > project.updated: immediate fault, then fault deferred to COMMIT
+Error: not implemented
+ ❯ Object.notYet src/repo/member-repos.ts:11:11
+      9|   const base = buildRepos(tx, orgId);
+     10|   const notYet = (): never => {
+     11|     throw new Error('not implemented');
+       |           ^
+     12|   };
+     13|   return {
+ ❯ test/integration/member-repos-audit.test.ts:227:22
+ ❯ src/tenant/with-member.ts:58:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ pgError test/harness/seed.ts:160:5
+ ❯ test/integration/member-repos-audit.test.ts:234:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > orgs.update adds exactly one event, of its own action
+Error: not implemented
+ ❯ Object.notYet [as update] src/repo/member-repos.ts:11:11
+      9|   const base = buildRepos(tx, orgId);
+     10|   const notYet = (): never => {
+     11|     throw new Error('not implemented');
+       |           ^
+     12|   };
+     13|   return {
+ ❯ probe test/integration/member-repos-audit.test.ts:300:66
+ ❯ test/integration/member-repos-audit.test.ts:62:76
+ ❯ src/tenant/with-member.ts:58:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/member-repos-audit.test.ts:371:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > projects.create adds exactly one event, of its own action
+Error: not implemented
+ ❯ Object.notYet src/repo/member-repos.ts:11:11
+      9|   const base = buildRepos(tx, orgId);
+     10|   const notYet = (): never => {
+     11|     throw new Error('not implemented');
+       |           ^
+     12|   };
+     13|   return {
+ ❯ probe test/integration/member-repos-audit.test.ts:303:32
+ ❯ test/integration/member-repos-audit.test.ts:62:76
+ ❯ src/tenant/with-member.ts:58:12
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/member-repos-audit.test.ts:371:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > projects.update adds exactly one event, of its own action
+Error: not implemented
+ ❯ Object.notYet src/repo/member-repos.ts:11:11
+      9|   const base = buildRepos(tx, orgId);
+     10|   const notYet = (): never => {
+     11|     throw new Error('not implemented');
+       |           ^
+     12|   };
+     13|   return {
+ ❯ probe test/integration/member-repos-audit.test.ts:310:27
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/member-repos-audit.test.ts:371:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  test/integration/repo-tenant-filter-without-rls.test.ts > projectRepo of org A, no RLS, org B ids and slugs > the audited update of org A on B project id is NotFoundError and writes no audit row
+AssertionError: expected Error: not implemented to be an instance of NotFoundError
+ ❯ test/integration/repo-tenant-filter-without-rls.test.ts:87:6
+     85|         buildMemberRepos(tx, orgA, `user:${userA}`).projects.update(pr…
+     86|       ),
+     87|     ).rejects.toBeInstanceOf(NotFoundError);
+       |      ^
+     88|     expect(await snapshotAll(owner, ['projects', 'audit_events'])).toE…
+     89|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  3 failed | 5 passed (8)
+      Tests  13 failed | 62 passed (75)
+   Start at  15:24:09
+   Duration  11.25s (tests 70%, import 26%, transform 4%, worker 1%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/db
+

@@ -1,0 +1,12 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] container start attempt 1/2 failed after 40798 ms [host-port timeout]: Port 32790 not bound after 40000ms; leftover container: none; retrying
+[global-setup] postgres localhost:32791 start attempts=2 readiness retries=0; t+ms start=42260 ready=42275 roles=42307 bootstrap=42331 migrate=42434
+
+ Test Files  20 passed (20)
+      Tests  121 passed (121)
+   Start at  15:38:03
+   Duration  74.75s (tests 81%, import 19%, transform 1%)
+

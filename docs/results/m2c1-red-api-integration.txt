@@ -1,0 +1,205 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32783 start attempts=1 readiness retries=0; t+ms start=4612 ready=4652 roles=4744 bootstrap=4797 migrate=5075
+ ❯ test/integration/n17-path-only-org.test.ts (8 tests | 2 failed) 5209ms
+   ❯ N17 over HTTP: the org id is taken from the path only (4)
+     × own org in the path, the OTHER org named in a header or query: the response is the one without it 607ms
+   ❯ N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says (4)
+     × a header or query naming the other org on a VALID write changes nothing: the row lands in the path org 17ms
+ ❯ test/integration/path-variants.test.ts (12 tests | 2 failed) 3043ms
+   ❯ path variants: the same guarantees as the canonical path (12)
+     ❯ trailing slash (5)
+       × own org: served (200), and the org route still names the path org 80ms
+     ❯ upper-case path (5)
+       × own org: served (200), and the org route still names the path org 65ms
+ ❯ test/integration/n01-cross-tenant.test.ts (8 tests | 2 failed) 2856ms
+   ❯ N01: org A and org B cannot see each other (7)
+     × control: a member reads their OWN org and own child (so the 404s below are about the foreign ids) 105ms
+     × mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 11ms
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 2 failed) 1853ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200) 121ms
+     × exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number 46ms
+ ❯ test/integration/e1-happy-path.test.ts (1 test | 1 failed) 701ms
+   ❯ E1: sign up -> verify -> create org -> create project -> change both (1)
+     × every step answers what the contract says, and the trail holds exactly the events this journey caused 495ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/e1-happy-path.test.ts > E1: sign up -> verify -> create org -> create project -> change both > every step answers what the contract says, and the trail holds exactly the events this journey caused
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/integration/e1-happy-path.test.ts:55:25
+     53|       cookie,
+     54|     );
+     55|     expect(made.status).toBe(201);
+       |                         ^
+     56|     const project = (parseJson(made) as { project: Record<string, unkn…
+     57|     expect(Object.keys(project).sort()).toEqual([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > control: a member reads their OWN org and own child (so the 404s below are about the foreign ids)
+AssertionError: GET /api/orgs/:orgId/projects [own] owner of A: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/n01-cross-tenant.test.ts:93:35
+     91|     for (const c of own) {
+     92|       const res = await perform(stack, c.request, c.actor);
+     93|       expect(res.status, c.label).toBe(200);
+       |                                   ^
+     94|       if (c.def.path === '/api/orgs/:orgId') {
+     95|         // The answer names the caller's own org and their real role (…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id)
+AssertionError: GET /api/orgs/:orgId/projects/:projectId [mixed-id] owner of A: expected 501 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 501
+
+ ❯ test/integration/n01-cross-tenant.test.ts:123:37
+    121|         const res = await perform(stack, c.request, c.actor);
+    122|         const nowhere = await perform(stack, c.baseline, c.actor);
+    123|         expect(res.status, c.label).toBe(404);
+       |                                     ^
+    124|         expect(nowhere.status, `${c.label} (baseline)`).toBe(404);
+    125|         const body = parseJson(res) as { error: { code: string } };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200)
+AssertionError: PATCH /api/orgs/:orgId as owner of A (valid body: the control that the handler is reachable): expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/n03-matrix-http.test.ts:133:13
+    131|             valid.status,
+    132|             `${c.label} (valid body: the control that the handler is r…
+    133|           ).toBe(declared.status);
+       |             ^
+    134|           const key = `${c.def.method} ${c.def.path}`;
+    135|           succeeded.set(key, (succeeded.get(key) ?? 0) + 1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number
+AssertionError: no declared write: this check would assert nothing: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n03-matrix-http.test.ts:180:7
+    178|       expectedRows.size,
+    179|       'no declared write: this check would assert nothing',
+    180|     ).toBeGreaterThanOrEqual(1);
+       |       ^
+    181|     for (const table of SNAPSHOT_TABLES) {
+    182|       const b = before[table];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  test/integration/n17-path-only-org.test.ts > N17 over HTTP: the org id is taken from the path only > own org in the path, the OTHER org named in a header or query: the response is the one without it
+AssertionError: GET /api/orgs/:orgId/projects [own] owner of A (baseline): expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/n17-path-only-org.test.ts:93:56
+     91|       const other = orgIdOf(c.home === 'A' ? 'B' : 'A');
+     92|       const baseline = await perform(stack, c.request, c.actor);
+     93|       expect(baseline.status, `${c.label} (baseline)`).toBe(200);
+       |                                                        ^
+     94|       if (c.def.path === '/api/orgs/:orgId') {
+     95|         const body = parseJson(baseline) as { org: { id: string }; rol…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  test/integration/n17-path-only-org.test.ts > N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says > a header or query naming the other org on a VALID write changes nothing: the row lands in the path org
+AssertionError: PATCH /api/orgs/:orgId + header x-org-id: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/n17-path-only-org.test.ts:219:35
+    217|         const res = await perform(stack, { method: def.method, path, b…
+    218|         const label = `${def.method} ${def.path} + ${v.name}`;
+    219|         expect(res.status, label).toBe(def.method === 'POST' ? 201 : 2…
+       |                                   ^
+    220|         const rowsAfter = await snapshotRowsByUrl(stack.db.ownerUrl, t…
+    221|         const changed = (table: string): string[] =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > trailing slash > own org: served (200), and the org route still names the path org
+AssertionError: trailing slash GET /api/orgs/:orgId/projects [own] owner of A: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/path-variants.test.ts:140:60
+    138|         for (const c of list) {
+    139|           const res = await perform(stack, vary(c.request, variant.app…
+    140|           expect(res.status, `${variant.name} ${c.label}`).toBe(200);
+       |                                                            ^
+    141|           if (c.def.path === '/api/orgs/:orgId') {
+    142|             const home = c.home === 'A' ? actors.A.orgId : actors.B.or…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > upper-case path > own org: served (200), and the org route still names the path org
+AssertionError: upper-case path GET /api/orgs/:orgId/projects [own] owner of A: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/path-variants.test.ts:140:60
+    138|         for (const c of list) {
+    139|           const res = await perform(stack, vary(c.request, variant.app…
+    140|           expect(res.status, `${variant.name} ${c.label}`).toBe(200);
+       |                                                            ^
+    141|           if (c.def.path === '/api/orgs/:orgId') {
+    142|             const home = c.home === 'A' ? actors.A.orgId : actors.B.or…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  5 failed | 15 passed (20)
+      Tests  9 failed | 112 passed (121)
+   Start at  15:34:22
+   Duration  52.67s (tests 79%, import 20%, transform 1%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

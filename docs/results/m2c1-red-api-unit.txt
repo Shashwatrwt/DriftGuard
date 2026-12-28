@@ -1,0 +1,400 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/projects-route.test.ts (39 tests | 17 failed) 450ms
+   ❯ GET list and GET one (4)
+     × list answers { projects: [...] } with every project (archived included) as the DTO, nothing else 78ms
+     × an empty org answers { projects: [] } 21ms
+     × read answers { project } as the DTO with exact values 20ms
+     × a project that is not there is the same 404 as an unknown path 55ms
+   ❯ POST /api/orgs/:orgId/projects (15)
+     × 201 with { project } built from the row the repo returned; the input is the strict body, nothing else 35ms
+     × gatePolicy is optional: absent stays absent (the db applies the defaults) 9ms
+     × projects_org_slug_unique is 409 project_slug_taken, the body is EXACTLY that error and names no constraint 7ms
+     × orgs_slug_unique (the other org constraint) is NOT project_slug_taken here 10ms
+   ❯ PATCH /api/orgs/:orgId/projects/:projectId (18)
+     × a name-only patch passes ONLY name to the repo (no archivedAt, no gatePolicy), answers { project } 7ms
+     × gatePolicy replaces the whole object: the repo gets the parsed policy and nothing else 4ms
+     × archived: true on a live project sets archivedAt to a Date (the SERVER clock), the client supplies none 3ms
+     × archived: true on an already archived project KEEPS the first timestamp 4ms
+     × archived: false clears archivedAt to null 9ms
+     × a patch that does not mention archived never touches archivedAt 10ms
+     × a project that is not there is the 404 of an unknown path, and nothing is updated 10ms
+     × a NotFoundError from the repo update is the same 404 (a project that vanished between read and write) 12ms
+     × the org id handed to withMember is the PATH even when the body names another org (which is itself a 400) 11ms
+ ❯ test/unit/org-update-route.test.ts (13 tests | 2 failed) 262ms
+   ❯ PATCH /api/orgs/:orgId: success (2)
+     × 200 with { org: { id, slug, name, createdAt }, role } built field by field; the role is the membership role 17ms
+     × the org id handed to withMember is the PATH, whatever the headers or query say 11ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/org-update-route.test.ts > PATCH /api/orgs/:orgId: success > 200 with { org: { id, slug, name, createdAt }, role } built field by field; the role is the membership role
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/org-update-route.test.ts:127:24
+    125|     const { app: opened, seen } = await open('admin');
+    126|     const res = await patch(opened, { name: 'Renamed' });
+    127|     expect(res.status).toBe(200);
+       |                        ^
+    128|     const body = parseJson(res) as { org: Record<string, unknown>; rol…
+    129|     expect(Object.keys(body).sort()).toEqual(['org', 'role']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  test/unit/org-update-route.test.ts > PATCH /api/orgs/:orgId: success > the org id handed to withMember is the PATH, whatever the headers or query say
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/org-update-route.test.ts:148:24
+    146|       body: JSON.stringify({ name: 'Renamed' }),
+    147|     });
+    148|     expect(res.status).toBe(200);
+       |                        ^
+    149|     expect(seen.input).toMatchObject({ orgId: ORG_ID });
+    150|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > GET list and GET one > list answers { projects: [...] } with every project (archived included) as the DTO, nothing else
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/projects-route.test.ts:179:24
+    177|     });
+    178|     const res = await send(opened, 'GET', projectsPath);
+    179|     expect(res.status).toBe(200);
+       |                        ^
+    180|     const body = parseJson(res) as { projects: Record<string, unknown>…
+    181|     expect(Object.keys(body)).toEqual(['projects']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > GET list and GET one > an empty org answers { projects: [] }
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/projects-route.test.ts:195:24
+    193|     const { app: opened } = await open({ list: () => Promise.resolve([…
+    194|     const res = await send(opened, 'GET', projectsPath);
+    195|     expect(res.status).toBe(200);
+       |                        ^
+    196|     expect(parseJson(res)).toEqual({ projects: [] });
+    197|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > GET list and GET one > read answers { project } as the DTO with exact values
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/projects-route.test.ts:202:24
+    200|     const { app: opened, seen } = await open();
+    201|     const res = await send(opened, 'GET', onePath);
+    202|     expect(res.status).toBe(200);
+       |                        ^
+    203|     expect(parseJson(res)).toEqual({
+    204|       project: {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > GET list and GET one > a project that is not there is the same 404 as an unknown path
+AssertionError: expected 501 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 501
+
+ ❯ test/unit/projects-route.test.ts:221:24
+    219|     const res = await send(opened, 'GET', onePath);
+    220|     const unknown = await send(opened, 'GET', '/api/nothing-here');
+    221|     expect(res.status).toBe(404);
+       |                        ^
+    222|     expect(unknown.status).toBe(404);
+    223|     expect((parseJson(res) as { error: { code: string } }).error.code)…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > POST /api/orgs/:orgId/projects > 201 with { project } built from the row the repo returned; the input is the strict body, nothing else
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/unit/projects-route.test.ts:236:24
+    234|       gatePolicy: { on_inconclusive: 'block' },
+    235|     });
+    236|     expect(res.status).toBe(201);
+       |                        ^
+    237|     const body = parseJson(res) as { project: Record<string, unknown> …
+    238|     expect(Object.keys(body)).toEqual(['project']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > POST /api/orgs/:orgId/projects > gatePolicy is optional: absent stays absent (the db applies the defaults)
+AssertionError: expected 501 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 501
+
+ ❯ test/unit/projects-route.test.ts:253:24
+    251|     const { app: opened, seen } = await open();
+    252|     const res = await send(opened, 'POST', projectsPath, { slug: 'alph…
+    253|     expect(res.status).toBe(201);
+       |                        ^
+    254|     expect(seen.calls[0]?.args).toEqual([{ slug: 'alpha', name: 'Alpha…
+    255|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > POST /api/orgs/:orgId/projects > projects_org_slug_unique is 409 project_slug_taken, the body is EXACTLY that error and names no constraint
+AssertionError: expected 501 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 501
+
+ ❯ test/unit/projects-route.test.ts:294:24
+    292|     });
+    293|     const res = await send(opened, 'POST', projectsPath, { slug: 'alph…
+    294|     expect(res.status).toBe(409);
+       |                        ^
+    295|     expect(res.text).toBe(exact('project_slug_taken', res));
+    296|     expect(res.text).not.toContain('projects_org_slug_unique');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > POST /api/orgs/:orgId/projects > orgs_slug_unique (the other org constraint) is NOT project_slug_taken here
+AssertionError: expected 501 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 501
+
+ ❯ test/unit/projects-route.test.ts:304:24
+    302|     });
+    303|     const res = await send(opened, 'POST', projectsPath, { slug: 'alph…
+    304|     expect(res.status).toBe(409);
+       |                        ^
+    305|     expect(res.text).not.toContain('project_slug_taken');
+    306|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > PATCH /api/orgs/:orgId/projects/:projectId > a name-only patch passes ONLY name to the repo (no archivedAt, no gatePolicy), answers { project }
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/projects-route.test.ts:313:24
+    311|     const { app: opened, seen } = await open();
+    312|     const res = await send(opened, 'PATCH', onePath, { name: 'Renamed'…
+    313|     expect(res.status).toBe(200);
+       |                        ^
+    314|     expect(Object.keys(parseJson(res) as object)).toEqual(['project']);
+    315|     const updates = seen.calls.filter((c) => c.method === 'update');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > PATCH /api/orgs/:orgId/projects/:projectId > gatePolicy replaces the whole object: the repo gets the parsed policy and nothing else
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ test/unit/projects-route.test.ts:323:24
+    321|     const { app: opened, seen } = await open();
+    322|     const res = await send(opened, 'PATCH', onePath, { gatePolicy: { o…
+    323|     expect(res.status).toBe(200);
+       |                        ^
+    324|     const updates = seen.calls.filter((c) => c.method === 'update');
+    325|     expect(updates).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > PATCH /api/orgs/:orgId/projects/:projectId > archived: true on a live project sets archivedAt to a Date (the SERVER clock), the client supplies none
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/projects-route.test.ts:336:24
+    334|     const res = await send(opened, 'PATCH', onePath, { archived: true …
+    335|     const after = Date.now();
+    336|     expect(res.status).toBe(200);
+       |                        ^
+    337|     const patch = seen.calls.find((c) => c.method === 'update')?.args[…
+    338|       archivedAt: Date;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > PATCH /api/orgs/:orgId/projects/:projectId > archived: true on an already archived project KEEPS the first timestamp
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/projects-route.test.ts:350:24
+    348|     });
+    349|     const res = await send(opened, 'PATCH', onePath, { archived: true …
+    350|     expect(res.status).toBe(200);
+       |                        ^
+    351|     const patch = seen.calls.find((c) => c.method === 'update')?.args[…
+    352|     expect(patch.archivedAt.getTime()).toBe(ARCHIVED_FIRST.getTime());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > PATCH /api/orgs/:orgId/projects/:projectId > archived: false clears archivedAt to null
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/projects-route.test.ts:360:24
+    358|     });
+    359|     const res = await send(opened, 'PATCH', onePath, { archived: false…
+    360|     expect(res.status).toBe(200);
+       |                        ^
+    361|     const patch = seen.calls.find((c) => c.method === 'update')?.args[…
+    362|     expect(patch).toEqual({ archivedAt: null });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > PATCH /api/orgs/:orgId/projects/:projectId > a patch that does not mention archived never touches archivedAt
+TypeError: Cannot convert undefined or null to object
+ ❯ test/unit/projects-route.test.ts:371:19
+    369|     await send(opened, 'PATCH', onePath, { name: 'Renamed' });
+    370|     const patch = seen.calls.find((c) => c.method === 'update')?.args[…
+    371|     expect(Object.hasOwn(patch, 'archivedAt')).toBe(false);
+       |                   ^
+    372|   });
+    373|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > PATCH /api/orgs/:orgId/projects/:projectId > a project that is not there is the 404 of an unknown path, and nothing is updated
+AssertionError: expected 501 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 501
+
+ ❯ test/unit/projects-route.test.ts:404:24
+    402|     const { app: opened, seen } = await open({ get: () => Promise.reso…
+    403|     const res = await send(opened, 'PATCH', onePath, { name: 'Renamed'…
+    404|     expect(res.status).toBe(404);
+       |                        ^
+    405|     expect(res.text).toBe(exact('not_found', res));
+    406|     expect(seen.calls.some((c) => c.method === 'update')).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > PATCH /api/orgs/:orgId/projects/:projectId > a NotFoundError from the repo update is the same 404 (a project that vanished between read and write)
+AssertionError: expected 501 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 501
+
+ ❯ test/unit/projects-route.test.ts:414:24
+    412|     });
+    413|     const res = await send(opened, 'PATCH', onePath, { name: 'Renamed'…
+    414|     expect(res.status).toBe(404);
+       |                        ^
+    415|     expect(res.text).toBe(exact('not_found', res));
+    416|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯
+
+ FAIL  test/unit/projects-route.test.ts > PATCH /api/orgs/:orgId/projects/:projectId > the org id handed to withMember is the PATH even when the body names another org (which is itself a 400)
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/unit/projects-route.test.ts:425:23
+    423|     expect(seen.calls).toEqual([]);
+    424|     const ok = await send(opened, 'PATCH', onePath, { name: 'Renamed' …
+    425|     expect(ok.status).toBe(200);
+       |                       ^
+    426|     expect(seen.input).toMatchObject({ orgId: ORG_ID });
+    427|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯
+
+
+ Test Files  2 failed | 20 passed (22)
+      Tests  19 failed | 408 passed (427)
+   Start at  15:30:52
+   Duration  10.11s (import 69%, tests 26%, transform 4%, worker 1%)
+
+    Isolate  22 workers spawned · ~197ms startup each (spawn + environment, per file)
+             at least ~1.25s faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+
