@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { buildRouteTable, defineRoute, registerRoutes } from '../../src/http/define-route.js';
 import type { RouteDeps, RouteTable } from '../../src/http/define-route.js';
+import type { Logger } from '../../src/logging/logger.js';
 
 /**
  * TEST-ONLY routes (never in the production `ROUTES`; N10 proves the production stack has none). They exist so that,
@@ -46,6 +47,21 @@ export const probeProjectPatch = defineRoute({
 });
 
 export const PROBE_ROUTES: RouteTable = buildRouteTable([probeProjectGet, probeProjectPatch]);
+
+/**
+ * N19 POSITIVE CONTROL (test-only, raw): a route that deliberately logs the parsed request body with the app logger. If a
+ * canary sent to it does not show up in the capture, then its absence elsewhere proves nothing. Mounted only through the
+ * `mountRoutes` seam; N10 proves production has no route at this path and reports it when it is mounted.
+ */
+export const BODY_LOG_PROBE_PATH = '/__probe/log-body';
+
+export function mountBodyLoggingProbe(app: Express, getLogger: () => Logger): void {
+  app.post(BODY_LOG_PROBE_PATH, (req, res) => {
+    // Deliberately wrong, and only here: the body goes into the log line. `body` is not a redacted key.
+    getLogger().info({ body: req.body as unknown }, 'n19 body probe');
+    res.json({ probe: true });
+  });
+}
 
 /** Mounts the probe routes through the raw test seam with the same pipeline as production. */
 export function mountProbeRoutes(app: Express, deps: RouteDeps): void {
