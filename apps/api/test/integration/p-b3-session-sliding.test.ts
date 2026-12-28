@@ -6,7 +6,7 @@ import {
   setNewestSessionExpiryByUrl,
   setSessionExpiryByUrl,
 } from '../../../../packages/db/test/harness/owner-url.js';
-import { openActors, ROLES } from '../support/actors.js';
+import { assertSharedActorsIntact, openActors, ROLES } from '../support/actors.js';
 import type { Actor, Actors } from '../support/actors.js';
 import { parseJson } from '../support/http.js';
 import { recordProbe } from '../support/probe-log.js';
@@ -42,8 +42,12 @@ beforeAll(async () => {
   actors = await openActors(stack, 23);
 });
 afterAll(async () => {
-  await actors.close();
-  await stack.close();
+  try {
+    await assertSharedActorsIntact(stack, actors);
+  } finally {
+    await actors.close();
+    await stack.close();
+  }
 });
 
 const sessions = (actor: Actor) => readSessionsByUrl(stack.db.ownerUrl, actor.userId);

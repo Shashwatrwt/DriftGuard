@@ -3,20 +3,27 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { snapshotRowsByUrl } from '../../../../packages/db/test/harness/owner-url.js';
 import { buildRouteTable } from '../../src/http/define-route.js';
 import { ROUTES } from '../../src/routes/index.js';
-import { openActors } from '../support/actors.js';
+import {
+  assertSharedActorsIntact,
+  openActors,
+  provisionActor,
+  provisionTarget,
+} from '../support/actors.js';
 import type { Actors } from '../support/actors.js';
 import { parseJson } from '../support/http.js';
 import { PROBE_ROUTES } from '../support/probe-routes.js';
 import {
+  fillPath,
   orgIdInjections,
   perform,
   sameResponse,
   snapshot,
   tenantCases,
   validBodyFor,
+  validRequestFor,
 } from '../support/route-cases.js';
 import type { CaseRequest, TenantCase } from '../support/route-cases.js';
-import { openStack } from '../support/stack.js';
+import { addressBook, openStack } from '../support/stack.js';
 import type { Stack } from '../support/stack.js';
 
 /**
@@ -45,8 +52,12 @@ beforeAll(async () => {
   cases = tenantCases(TABLE, actors);
 });
 afterAll(async () => {
-  await actors.close();
-  await stack.close();
+  try {
+    await assertSharedActorsIntact(stack, actors);
+  } finally {
+    await actors.close();
+    await stack.close();
+  }
 });
 
 const orgIdOf = (label: 'A' | 'B'): string => (label === 'A' ? actors.A.orgId : actors.B.orgId);
@@ -148,8 +159,11 @@ const WRITE_ROUTES = TABLE.filter(
 describe("N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says", () => {
   it('vacuity: the real org write routes are all here, and one of them has a nested object in its body', () => {
     expect(WRITE_ROUTES.map((d) => `${d.method} ${d.path}`).sort()).toEqual([
+      'DELETE /api/orgs/:orgId/members/:userId',
       'PATCH /api/orgs/:orgId',
+      'PATCH /api/orgs/:orgId/members/:userId',
       'PATCH /api/orgs/:orgId/projects/:projectId',
+      'POST /api/orgs/:orgId/leave',
       'POST /api/orgs/:orgId/projects',
     ]);
     const post = WRITE_ROUTES.find((d) => d.method === 'POST');
@@ -170,9 +184,10 @@ describe("N17 over HTTP, write routes: the org id is the path's, whatever the bo
           : validBodyFor(def);
       for (const role of ['owner', 'admin'] as const) {
         const actor = actors.A.users[role];
-        const path = def.path
-          .replace(':orgId', actors.A.orgId)
-          .replace(':projectId', actors.A.fixtures.project);
+        // The shared fixture ids (a project, the viewer actor as the member) are safe here: every body below is invalid
+        // by construction, so the strict parse answers 400 before any lookup. `perform()` fails if one ever succeeds.
+        const path = fillPath(def, actors.A.orgId, actors.A.fixtures);
+        expect(path, 'an unfilled path parameter would make this test vacuous').not.toContain(':');
         for (const injection of orgIdInjections(valid, actors.B.orgId)) {
           const res = await perform(
             stack,
@@ -188,7 +203,9 @@ describe("N17 over HTTP, write routes: the org id is the path's, whatever the bo
         }
       }
     }
-    expect(sent, 'no injection was sent').toBeGreaterThanOrEqual(3 * 2 * 4);
+    // Hand count: 4 key names x (object nodes of the valid body) x 2 roles. Object nodes: PATCH org 1, POST projects 2
+    // (body + gatePolicy), PATCH project 2 (name + gatePolicy), PATCH member 1, DELETE member 1, leave 1 = 8 nodes.
+    expect(sent, 'injections sent').toBe(4 * 8 * 2);
     expect(await snapshot(stack), 'a refused body must write nothing, in either org').toEqual(
       before,
     );
@@ -217,24 +234,38 @@ describe("N17 over HTTP, write routes: the org id is the path's, whatever the bo
       })),
       { name: 'query orgId', headers: {}, query: `?orgId=${actors.B.orgId}` },
     ];
-    const tables = ['orgs', 'projects'];
+    const tables = ['orgs', 'projects', 'memberships'];
+    const next = addressBook(39);
     let sent = 0;
     for (const def of WRITE_ROUTES) {
+      const key = `${def.method} ${def.path}`;
+      const isMemberRoute = def.path.includes('/members/') || def.path.endsWith('/leave');
       for (const v of headerVariants) {
-        const owner = actors.A.users.owner;
-        const path =
-          def.path
-            .replace(':orgId', actors.A.orgId)
-            .replace(':projectId', actors.A.fixtures.project) + v.query;
+        // Amendment 1: a request that CAN succeed never carries the shared fixture member. A member route gets a
+        // disposable target (PATCH, DELETE) or a disposable non-owner actor (leave) per variant.
+        let actor = actors.A.users.owner;
+        let ids: { project: string; member: string } = actors.A.fixtures;
+        let ownRow: string | undefined;
+        if (key.endsWith('/members/:userId')) {
+          const target = await provisionTarget(stack, actors.A, 'viewer');
+          ids = { ...ids, member: target.userId };
+          ownRow = target.membershipId;
+        } else if (def.path.endsWith('/leave')) {
+          const leaver = await provisionActor(stack, actors.A, 'member', next());
+          actor = leaver;
+          ownRow = leaver.membershipId;
+        }
+        const path = fillPath(def, actors.A.orgId, ids) + v.query;
+        expect(path, 'an unfilled path parameter').not.toContain(':');
         const rowsBefore = await snapshotRowsByUrl(stack.db.ownerUrl, tables);
         const res = await perform(
           stack,
           { method: def.method, path, body: validBodyFor(def) },
-          owner,
+          actor,
           v.headers,
         );
         const label = `${def.method} ${def.path} + ${v.name}`;
-        expect(res.status, label).toBe(def.method === 'POST' ? 201 : 200);
+        expect(res.status, label).toBe(validRequestFor(def)?.status);
         const rowsAfter = await snapshotRowsByUrl(stack.db.ownerUrl, tables);
         const changed = (table: string): string[] =>
           Object.keys(rowsBefore[table] ?? {}).filter(
@@ -247,7 +278,12 @@ describe("N17 over HTTP, write routes: the org id is the path's, whatever the bo
         expect(rowsAfter.projects?.[actors.B.fixtures.project], `${label}: project of B`).toBe(
           rowsBefore.projects?.[actors.B.fixtures.project],
         );
-        if (def.method === 'PATCH') {
+        if (isMemberRoute) {
+          // Exactly the disposable membership row changed; no other membership row of either org did.
+          expect(changed('memberships'), label).toEqual([ownRow]);
+          expect(changed('orgs'), label).toEqual([]);
+          expect(changed('projects'), label).toEqual([]);
+        } else if (def.method === 'PATCH') {
           const target = def.path.endsWith(':projectId')
             ? { table: 'projects', id: actors.A.fixtures.project }
             : { table: 'orgs', id: actors.A.orgId };
@@ -258,7 +294,7 @@ describe("N17 over HTTP, write routes: the org id is the path's, whatever the bo
           const inA = await perform(
             stack,
             { method: 'GET', path: `/api/orgs/${actors.A.orgId}/projects/${id}`, body: undefined },
-            owner,
+            actors.A.users.owner,
           );
           const inB = await perform(
             stack,

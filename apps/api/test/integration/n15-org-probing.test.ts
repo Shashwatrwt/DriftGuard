@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { freshId } from '../../../../packages/db/test/harness/owner-url.js';
 import { buildRouteTable } from '../../src/http/define-route.js';
 import { ROUTES } from '../../src/routes/index.js';
-import { openActors, ROLES } from '../support/actors.js';
+import { assertSharedActorsIntact, openActors, ROLES } from '../support/actors.js';
 import type { Actors } from '../support/actors.js';
 import { parseJson } from '../support/http.js';
 import type { HttpResult } from '../support/http.js';
@@ -27,8 +27,12 @@ beforeAll(async () => {
   actors = await openActors(stack, 21);
 });
 afterAll(async () => {
-  await actors.close();
-  await stack.close();
+  try {
+    await assertSharedActorsIntact(stack, actors);
+  } finally {
+    await actors.close();
+    await stack.close();
+  }
 });
 
 const get = (path: string, actor: (typeof actors.A.users)['owner']): Promise<HttpResult> =>

@@ -1,5 +1,6 @@
 import { buildRouteTable } from '../http/define-route.js';
 import { me } from './me.js';
+import { memberLeave, memberList, memberRemove, memberRoleChange } from './members.js';
 import { orgRead } from './org.js';
 import { orgCreate } from './org-create.js';
 import { orgUpdate } from './org-update.js';
@@ -19,4 +20,8 @@ export const ROUTES = buildRouteTable([
   projectCreate,
   projectRead,
   projectUpdate,
+  memberList,
+  memberRoleChange,
+  memberRemove,
+  memberLeave,
 ]);

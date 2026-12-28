@@ -17,6 +17,7 @@ import {
   matrixLimiterBudget,
   orgIdInjections,
   perform,
+  provisionMatrix,
   sameResponse,
   tenantCases,
   validBodyFor,
@@ -34,6 +35,8 @@ function org(label: 'A' | 'B'): OrgFixture {
       {
         role,
         userId: `user-${label}-${role}`,
+        email: `${role}-${label}@example.test`,
+        password: 'unit-test-password',
         cookie: `c=${label}${role}`,
         address: `127.9.${label === 'A' ? '1' : '2'}.${String(i + 1)}`,
       },
@@ -42,7 +45,10 @@ function org(label: 'A' | 'B'): OrgFixture {
   return {
     label,
     orgId: `0190aaaa-0000-7000-8000-00000000000${label === 'A' ? '1' : '2'}`,
-    fixtures: { project: `0190bbbb-0000-7000-8000-00000000000${label === 'A' ? '1' : '2'}` },
+    fixtures: {
+      project: `0190bbbb-0000-7000-8000-00000000000${label === 'A' ? '1' : '2'}`,
+      member: `0190cccc-0000-7000-8000-00000000000${label === 'A' ? '1' : '2'}`,
+    },
     users,
   };
 }
@@ -146,6 +152,8 @@ describe('VALID_REQUESTS for the M2c-1 write routes', () => {
     const granted: Record<string, readonly string[]> = {
       orgs: ['name'],
       projects: ['name', 'gate_policy', 'archived_at'],
+      // M2c-2: the app role holds UPDATE (role, removed_at, removed_by) on memberships (ADR 0017 item 5)
+      memberships: ['role', 'removed_at', 'removed_by'],
     };
     for (const [key, entry] of Object.entries(VALID_REQUESTS)) {
       for (const [table, columns] of Object.entries(entry.updates ?? {})) {
@@ -170,6 +178,95 @@ describe('VALID_REQUESTS for the M2c-1 write routes', () => {
     const b = validBodyFor(create) as { slug: string };
     expect(a.slug).not.toBe(b.slug);
     expect(a.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+});
+
+describe('VALID_REQUESTS for the M2c-3 member routes', () => {
+  const key = (method: string, path: string): string => `${method} ${path}`;
+  const MEMBER_WRITES = [
+    key('PATCH', '/api/orgs/:orgId/members/:userId'),
+    key('DELETE', '/api/orgs/:orgId/members/:userId'),
+    key('POST', '/api/orgs/:orgId/leave'),
+  ];
+
+  it('declares, by hand, one UPDATE-only write each (no inserted row), the audit action and a provision', () => {
+    const expected: Record<string, { audit: string; columns: string[] }> = {
+      [MEMBER_WRITES[0] ?? '']: { audit: 'member.role_changed', columns: ['role'] },
+      [MEMBER_WRITES[1] ?? '']: { audit: 'member.removed', columns: ['removed_at', 'removed_by'] },
+      [MEMBER_WRITES[2] ?? '']: { audit: 'member.left', columns: ['removed_at', 'removed_by'] },
+    };
+    for (const k of MEMBER_WRITES) {
+      const entry = VALID_REQUESTS[k];
+      expect(entry, k).toBeDefined();
+      expect(entry?.status, k).toBe(200);
+      expect(entry?.writes, k).toEqual({ audit_events: 1 });
+      expect(entry?.auditActions, k).toEqual({ [expected[k]?.audit ?? '']: 1 });
+      expect(entry?.updates, k).toEqual({ memberships: expected[k]?.columns });
+      expect(
+        entry?.provision,
+        `${k}: a consuming route must declare its provisioning`,
+      ).toBeDefined();
+    }
+  });
+
+  it('every non-GET route with a member path parameter declares a provision (the shared fixture member is never consumed)', () => {
+    for (const def of TABLE) {
+      if (def.method === 'GET' || !Object.values(def.params).includes('member')) continue;
+      expect(validRequestFor(def)?.provision, `${def.method} ${def.path}`).toBeDefined();
+    }
+  });
+
+  it('provisionMatrix refuses a write with a member parameter and no provision, and passes cells that need none through', async () => {
+    // The probe PATCH keeps its real key (so it has a VALID_REQUESTS entry, with no provision) but its parameter is now of
+    // kind `member`: exactly the situation a future route would create by forgetting to declare provisioning.
+    const orphan = { ...probeProjectPatch, params: { projectId: 'member' } } as unknown as RouteDef;
+    const hand = matrixCases(TABLE, actors);
+    const cell = hand.find((c) => c.def === probeProjectPatch);
+    expect(cell).toBeDefined();
+    if (cell === undefined) return;
+    await expect(
+      provisionMatrix({} as Stack, [{ ...cell, def: orphan }], () => '127.0.0.1'),
+    ).rejects.toThrow(/member path parameter and no provision/);
+    const gets = hand.filter((c) => c.def === probeProjectGet);
+    expect(await provisionMatrix({} as Stack, gets, () => '127.0.0.1')).toEqual(gets);
+  });
+
+  it('tenant cases for the member routes: 36 per side (hand count: list 13, PATCH 7, DELETE 7, leave 9), and the mixed-id baseline never names a shared member', () => {
+    const cases = tenantCases(TABLE, actors);
+    const memberCases = cases.filter(
+      (c) =>
+        c.def.path.endsWith('/members') ||
+        c.def.path.includes('/members/') ||
+        c.def.path.endsWith('/leave'),
+    );
+    for (const home of ['A', 'B'] as const) {
+      expect(memberCases.filter((c) => c.home === home)).toHaveLength(36);
+    }
+    const byRoute = (path: string, method: string): number =>
+      memberCases.filter((c) => c.home === 'A' && c.def.path === path && c.def.method === method)
+        .length;
+    expect(byRoute('/api/orgs/:orgId/members', 'GET')).toBe(13);
+    expect(byRoute('/api/orgs/:orgId/members/:userId', 'PATCH')).toBe(7);
+    expect(byRoute('/api/orgs/:orgId/members/:userId', 'DELETE')).toBe(7);
+    expect(byRoute('/api/orgs/:orgId/leave', 'POST')).toBe(9);
+    for (const c of memberCases.filter((x) => x.kind === 'mixed-id')) {
+      expect(c.baseline?.path, c.label).not.toContain(actors.A.fixtures.member);
+      expect(c.baseline?.path, c.label).not.toContain(actors.B.fixtures.member);
+    }
+  });
+
+  it('the generator never produces a write that could succeed with a shared fixture member id (amendment 1)', () => {
+    const shared = new Set([actors.A.fixtures.member, actors.B.fixtures.member]);
+    for (const c of tenantCases(TABLE, actors)) {
+      const names = [...shared].some((id) => c.request.path.includes(id));
+      if (!names || c.request.method === 'GET') continue;
+      expect(
+        ['unauthenticated', 'foreign-org', 'mixed-id', 'malformed-org'],
+        `${c.label}: a write naming a shared member must be unable to succeed`,
+      ).toContain(c.kind);
+      // an unauthenticated case can only be refused because it carries no session at all
+      if (c.kind === 'unauthenticated') expect(c.actor, c.label).toBeUndefined();
+    }
   });
 });
 

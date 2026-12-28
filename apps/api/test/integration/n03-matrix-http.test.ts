@@ -8,7 +8,7 @@ import {
 } from '../../../../packages/db/test/harness/owner-url.js';
 import { buildRouteTable } from '../../src/http/define-route.js';
 import { ROUTES } from '../../src/routes/index.js';
-import { openActors } from '../support/actors.js';
+import { assertSharedActorsIntact, openActors } from '../support/actors.js';
 import type { Actors } from '../support/actors.js';
 import { PROBE_ROUTES } from '../support/probe-routes.js';
 import {
@@ -16,11 +16,12 @@ import {
   VALID_REQUESTS,
   matrixCases,
   perform,
+  provisionMatrix,
   snapshot,
   validRequestFor,
 } from '../support/route-cases.js';
 import type { MatrixCase } from '../support/route-cases.js';
-import { openStack } from '../support/stack.js';
+import { addressBook, openStack } from '../support/stack.js';
 import type { Stack } from '../support/stack.js';
 
 /**
@@ -41,6 +42,11 @@ const ORACLE: Readonly<Record<string, readonly string[]>> = {
   // M2c-1 (spec §4.3, written by hand): only owner and admin rename the org and create projects.
   'org:update': ['owner', 'admin'],
   'project:create': ['owner', 'admin'],
+  // M2c-3 (spec §4.3, written by hand): everyone lists the members and may leave; only owner and admin change a role or remove.
+  'member:read': ALL,
+  'member:role_change': ['owner', 'admin'],
+  'member:remove': ['owner', 'admin'],
+  'member:leave': ALL,
 };
 
 let stack: Stack;
@@ -58,11 +64,18 @@ beforeAll(async () => {
   // Test-only update ledger (harness, owner role, a separate schema the app role cannot reach), installed AFTER the actors
   // exist so their setup writes are not in it: every UPDATE below is then recorded with its exact changed columns.
   await installUpdateLedgerByUrl(stack.db.ownerUrl, UPDATE_TABLES);
-  cases = matrixCases(TABLE, actors);
+  // M2c-3: the disposable targets and actors of the consuming routes are created HERE, in the top-level hook, which vitest
+  // runs BEFORE the describe-level hook that takes the "before" snapshots. So the provisioned users, sessions and
+  // memberships are part of "before", and the declared deltas count only what the requests under test wrote.
+  cases = await provisionMatrix(stack, matrixCases(TABLE, actors), addressBook(31));
 });
 afterAll(async () => {
-  await actors.close();
-  await stack.close();
+  try {
+    await assertSharedActorsIntact(stack, actors);
+  } finally {
+    await actors.close();
+    await stack.close();
+  }
 });
 
 const allowed = (c: MatrixCase): boolean => ORACLE[c.def.action]?.includes(c.actor.role) === true;
@@ -145,9 +158,14 @@ describe('N03 over HTTP: oracle against the live API', () => {
       'PATCH /api/orgs/:orgId',
       'POST /api/orgs/:orgId/projects',
       'PATCH /api/orgs/:orgId/projects/:projectId',
+      // M2c-3: owner and admin of both orgs change a role and remove a member: 2 x 2 = 4 each.
+      'PATCH /api/orgs/:orgId/members/:userId',
+      'DELETE /api/orgs/:orgId/members/:userId',
     ]) {
       expect(succeeded.get(key), key).toBe(4);
     }
+    // All four roles of both orgs leave (each with its own disposable actor): 4 x 2 = 8.
+    expect(succeeded.get('POST /api/orgs/:orgId/leave')).toBe(8);
   });
 
   it('exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number', async () => {
@@ -214,9 +232,13 @@ describe('N03 over HTTP: oracle against the live API', () => {
       'UPDATEs by table and changed columns',
     ).toEqual(Object.fromEntries([...expectedUpdates].sort()));
     // Every ledger row is one of the four fixture rows, and per-row md5: exactly those rows changed, no other row did.
+    // memberships: ONLY the rows that were provisioned for a cell (disposable targets and leaving actors). A shared actor's
+    // row in this set would mean a request consumed it, and `touched` below must equal the rows whose md5 changed.
+    const provisionedMemberships = new Set(cases.flatMap((c) => [...(c.membershipIds ?? [])]));
     const fixtureIds = new Map([
       ['orgs', new Set([actors.A.orgId, actors.B.orgId])],
       ['projects', new Set([actors.A.fixtures.project, actors.B.fixtures.project])],
+      ['memberships', provisionedMemberships],
     ]);
     const rowsAfter = await snapshotRowsByUrl(stack.db.ownerUrl, UPDATE_TABLES);
     for (const table of UPDATE_TABLES) {
