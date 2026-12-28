@@ -1,0 +1,64 @@
+$ turbo run lint --concurrency=1
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/api, @driftguard/auth, @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/stats, @driftguard/tsconfig
+   • Running lint in 7 packages
+   • Remote caching disabled
+
+@driftguard/core:lint: cache miss, executing 3d388ef8abaa6190
+@driftguard/core:lint: $ eslint . --max-warnings 0
+@driftguard/core:build: cache miss, executing 0283b210d58793db
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/db:build: cache miss, executing 908f4ea03de23f70
+@driftguard/db:build: $ tsc -p tsconfig.build.json
+@driftguard/stats:lint: cache miss, executing ab7f57f96557882b
+@driftguard/stats:lint: $ eslint . --max-warnings 0
+@driftguard/db:lint: cache miss, executing 1a95d38797ac5ebf
+@driftguard/db:lint: $ eslint . --max-warnings 0
+@driftguard/db:lint: 
+@driftguard/db:lint: <repo>/packages/db/src/database.ts
+@driftguard/db:lint:   55:5   error  Prefer using nullish coalescing operator (`??`) instead of a ternary expression, as it is simpler to read  @typescript-eslint/prefer-nullish-coalescing
+@driftguard/db:lint:   64:54  error  Invalid type "1" of template literal expression                                                            @typescript-eslint/restrict-template-expressions
+@driftguard/db:lint:   64:87  error  Invalid type "60000" of template literal expression                                                        @typescript-eslint/restrict-template-expressions
+@driftguard/db:lint: 
+@driftguard/db:lint: <repo>/packages/db/src/tenant/with-tenant.ts
+@driftguard/db:lint:   75:27  error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+@driftguard/db:lint: 
+@driftguard/db:lint: <repo>/packages/db/test/integration/auth-users-co-member.test.ts
+@driftguard/db:lint:   181:24  error  Unsafe argument of type `any` assigned to a parameter of type `{}`  @typescript-eslint/no-unsafe-argument
+@driftguard/db:lint: 
+@driftguard/db:lint: <repo>/packages/db/test/integration/member-concurrency.test.ts
+@driftguard/db:lint:   205:10  error  Unnecessary conditional, value is always truthy                                                                     @typescript-eslint/no-unnecessary-condition
+@driftguard/db:lint:   359:43  error  This assertion is unnecessary since it does not change the type of the expression                                   @typescript-eslint/no-unnecessary-type-assertion
+@driftguard/db:lint:   456:44  error  Unexpected iterable of non-Promise (non-"Thenable") values passed to promise aggregator                             @typescript-eslint/await-thenable
+@driftguard/db:lint:   597:71  error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function  @typescript-eslint/no-confusing-void-expression
+@driftguard/db:lint: 
+@driftguard/db:lint: <repo>/packages/db/test/integration/members-repo.test.ts
+@driftguard/db:lint:   431:43  error  Use 'String#startsWith' method instead                                                                              @typescript-eslint/prefer-string-starts-ends-with
+@driftguard/db:lint:   432:43  error  Use `String#includes()` method with a string instead                                                                @typescript-eslint/prefer-includes
+@driftguard/db:lint:   696:66  error  Use `String#includes()` method with a string instead                                                                @typescript-eslint/prefer-includes
+@driftguard/db:lint:   704:30  error  Use 'String#startsWith' method instead                                                                              @typescript-eslint/prefer-string-starts-ends-with
+@driftguard/db:lint:   705:30  error  Use `String#includes()` method with a string instead                                                                @typescript-eslint/prefer-includes
+@driftguard/db:lint:   711:34  error  Use 'String#startsWith' method instead                                                                              @typescript-eslint/prefer-string-starts-ends-with
+@driftguard/db:lint:   744:43  error  Use 'String#startsWith' method instead                                                                              @typescript-eslint/prefer-string-starts-ends-with
+@driftguard/db:lint:   908:54  error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function  @typescript-eslint/no-confusing-void-expression
+@driftguard/db:lint: 
+@driftguard/db:lint: <repo>/packages/db/test/integration/u7-org-lock-probe.test.ts
+@driftguard/db:lint:   43:74  error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function  @typescript-eslint/no-confusing-void-expression
+@driftguard/db:lint:   96:33  error  Template literal expression is unnecessary and can be simplified                                                    @typescript-eslint/no-unnecessary-template-expression
+@driftguard/db:lint: 
+@driftguard/db:lint: ✖ 19 problems (19 errors, 0 warnings)
+@driftguard/db:lint:   12 errors and 0 warnings potentially fixable with the `--fix` option.
+@driftguard/db:lint: 
+@driftguard/db:lint: [ELIFECYCLE] Command failed with exit code 1.
+@driftguard/auth:lint: cache miss, executing 7874b9f96e52fcae
+@driftguard/auth:build: cache miss, executing 35ba1d5bc0b405df
+@driftguard/db#lint:  ERROR  command (<repo>/packages/db) <home>/.nvm/versions/node/v26.15.0/bin/pnpm run lint exited (1)
+
+ Tasks:    4 successful, 7 total
+Cached:    0 cached, 7 total
+  Time:    14.337s 
+Failed:    @driftguard/db#lint
+
+ ERROR  run failed: command  exited (1)
+[ELIFECYCLE] Command failed with exit code 1.

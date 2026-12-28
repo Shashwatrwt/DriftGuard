@@ -1,0 +1,11 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32936 start attempts=1 readiness retries=0; t+ms start=3043 ready=3075 roles=3120 bootstrap=3167 migrate=3458
+
+ Test Files  20 passed (20)
+      Tests  121 passed (121)
+   Start at  17:50:28
+   Duration  45.33s (tests 81%, import 18%, transform 1%)
+

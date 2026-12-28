@@ -1,0 +1,30 @@
+$ turbo run lint --concurrency=1
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/api, @driftguard/auth, @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/stats, @driftguard/tsconfig
+   • Running lint in 7 packages
+   • Remote caching disabled
+
+@driftguard/core:build: cache miss, executing 3a5a3cf51275d827
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/core:lint: cache miss, executing a6b4c1db393558a1
+@driftguard/core:lint: $ eslint . --max-warnings 0
+@driftguard/core:lint: 
+@driftguard/core:lint: <repo>/packages/core/src/member-rules.test.ts
+@driftguard/core:lint:   21:6  error  'Code' is defined but never used  @typescript-eslint/no-unused-vars
+@driftguard/core:lint: 
+@driftguard/core:lint: ✖ 1 problem (1 error, 0 warnings)
+@driftguard/core:lint: 
+@driftguard/core:lint: [ELIFECYCLE] Command failed with exit code 1.
+@driftguard/stats:lint: cache miss, executing 6a6b50d67781c87f
+@driftguard/db:build: cache miss, executing bd1ebc90c7f6bf4e
+@driftguard/db:lint: cache miss, executing f0315b33d72a01fc
+@driftguard/core#lint:  ERROR  command (<repo>/packages/core) <home>/.nvm/versions/node/v26.15.0/bin/pnpm run lint exited (1)
+
+ Tasks:    1 successful, 5 total
+Cached:    0 cached, 5 total
+  Time:    2.767s 
+Failed:    @driftguard/core#lint
+
+ ERROR  run failed: command  exited (1)
+[ELIFECYCLE] Command failed with exit code 1.
