@@ -1,0 +1,55 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32790 start attempts=1 readiness retries=0; t+ms start=1820 ready=1834 roles=1863 bootstrap=1887 migrate=1997
+ ❯ test/integration/p-b4-malformed-body.test.ts (10 tests | 2 failed) 319ms
+   ❯ P-B4: every answer is the fixed envelope and echoes nothing (3)
+     × anon caller: body equals the envelope byte for byte, code from the fixed set, no input byte 3ms
+     × authed caller: body equals the envelope byte for byte, code from the fixed set, no input byte 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: every answer is the fixed envelope and echoes nothing > anon caller: body equals the envelope byte for byte, code from the fixed set, no input byte
+AssertionError: malformed-json (anon): expected '{"error":{"code":"bad_request","reque…' to be '{"error":{"code":"bad_request","reque…' // Object.is equality
+
+Expected: "{"error":{"code":"bad_request","requestId":"mZiHcXqerFLl60nF"}}"
+Received: "{"error":{"code":"bad_request","requestId":"mZiHcXqerFLl60nF","message":"Unterminated string in JSON at position 52 (line 1 column 53)"}}"
+
+ ❯ test/integration/p-b4-malformed-body.test.ts:268:33
+    266|         const res = pair(row.id)[who];
+    267|         const label = `${row.id} (${who})`;
+    268|         expect(res.text, label).toBe(exactError(codeOf(res), res)); //…
+       |                                 ^
+    269|         expect(FIXED_CODES, label).toContain(codeOf(res));
+    270|         expect(res.headers['x-request-id'], label).toMatch(/^[A-Za-z0-…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: every answer is the fixed envelope and echoes nothing > authed caller: body equals the envelope byte for byte, code from the fixed set, no input byte
+AssertionError: malformed-json (authed): expected '{"error":{"code":"bad_request","reque…' to be '{"error":{"code":"bad_request","reque…' // Object.is equality
+
+Expected: "{"error":{"code":"bad_request","requestId":"XQbDE5MBLL9p_hxC"}}"
+Received: "{"error":{"code":"bad_request","requestId":"XQbDE5MBLL9p_hxC","message":"Unterminated string in JSON at position 52 (line 1 column 53)"}}"
+
+ ❯ test/integration/p-b4-malformed-body.test.ts:268:33
+    266|         const res = pair(row.id)[who];
+    267|         const label = `${row.id} (${who})`;
+    268|         expect(res.text, label).toBe(exactError(codeOf(res), res)); //…
+       |                                 ^
+    269|         expect(FIXED_CODES, label).toContain(codeOf(res));
+    270|         expect(res.headers['x-request-id'], label).toMatch(/^[A-Za-z0-…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 18 passed (19)
+      Tests  2 failed | 111 passed (113)
+   Start at  08:36:32
+   Duration  29.29s (tests 80%, import 20%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

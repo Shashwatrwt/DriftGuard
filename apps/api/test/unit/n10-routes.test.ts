@@ -14,7 +14,12 @@ import type { RouteDeps } from '../../src/http/define-route.js';
 import { ROUTES } from '../../src/routes/index.js';
 import { captureLogs, testConfig } from '../support/capture.js';
 import { recordProbe } from '../support/probe-log.js';
-import { PROBE_ROUTES, mountProbeRoutes } from '../support/probe-routes.js';
+import {
+  BODY_LOG_PROBE_PATH,
+  PROBE_ROUTES,
+  mountBodyLoggingProbe,
+  mountProbeRoutes,
+} from '../support/probe-routes.js';
 import {
   AUTH_MOUNT_CHAIN,
   EXPECTED_HEAD,
@@ -254,6 +259,35 @@ describe('N10: test-only probe routes never reach production', () => {
     }
   });
 
+  it('the N19 body-logging probe (a raw seam route) is not on the production stack', () => {
+    const { services } = build();
+    const report = checkStack(services.app, ROUTES);
+    expect(report.problems).toEqual([]);
+    expect(BODY_LOG_PROBE_PATH).toBe('/__probe/log-body'); // the path the checks below look for
+    expect(report.routes.some((route) => route.path === BODY_LOG_PROBE_PATH)).toBe(false);
+    expect(report.layers.some((layer) => layer.includes(BODY_LOG_PROBE_PATH))).toBe(false);
+  });
+
+  it('canary: mounted through the raw test seam, the body-logging probe is reported as an untagged route', () => {
+    const logs = captureLogs();
+    const services = buildServices(
+      testConfig({ databaseAuthUrl: 'postgres://placeholder@127.0.0.1:9/none' }),
+      {
+        emailSink: new MemorySink(),
+        logDestination: logs,
+        mountRoutes: (app) => {
+          mountBodyLoggingProbe(app, () => services.logger);
+        },
+      },
+    );
+    open.push(services);
+    expect(
+      problemsOf(services.app).some((p) =>
+        p.startsWith(`(a) untagged route POST ${BODY_LOG_PROBE_PATH}`),
+      ),
+    ).toBe(true);
+  });
+
   it('no file under apps/api/src mentions the probe routes or imports from test/', () => {
     const srcRoot = fileURLToPath(new URL('../../src', import.meta.url));
     const files = (dir: string): string[] =>
@@ -264,7 +298,9 @@ describe('N10: test-only probe routes never reach production', () => {
     expect(sources.length, 'found no source file to scan').toBeGreaterThanOrEqual(10);
     for (const file of sources) {
       const text = readFileSync(file, 'utf8');
-      expect(text, file).not.toMatch(/probe-routes|probe-projects|PROBE_ROUTES/);
+      expect(text, file).not.toMatch(
+        /probe-routes|probe-projects|PROBE_ROUTES|BODY_LOG_PROBE|mountBodyLoggingProbe|__probe/,
+      );
       expect(text, file).not.toMatch(/from\s+['"][^'"]*\/test\//);
     }
   });

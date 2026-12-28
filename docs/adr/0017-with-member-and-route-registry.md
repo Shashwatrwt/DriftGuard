@@ -4,7 +4,7 @@ Status: **proposed** (M2b-2a delivered the matrix and `withMember`; M2b-2b is de
 the generated tenant suites, 2b-3a org creation with its per-user limiter, 2b-3b the generated CSRF suite, the body-logging control and the
 malformed-JSON probe; 2c finishes and accepts it). Spec: `docs/M2_SPEC.md` §2 T1, T2, T4, T12, T13, T16, §4.1-4.5, §5.3, I1-I5, D-M2-9,
 N01, N03, N07, N08, N10-N12, N15, N16, N17. Evidence: `docs/results/m2b2-a-*`, `docs/results/m2b2-b-1-*`, `docs/results/m2b2-b-2-*`,
-`docs/results/m2b2-b-3a-*`.
+`docs/results/m2b2-b-3a-*`, `docs/results/m2b2-b-3b-*`.
 
 ## Context
 
@@ -77,9 +77,10 @@ audit?, params?, run }`. There is **no `public` scope**: M2 has no unauthenticat
 
    The CSRF guard therefore **covers `/api/auth/*`**: it runs inside layer 4, after the allowlist and before Better Auth, even though layer 4 sits before
    `express.json()`. N10 asserts that inner chain by handler identity; sabotage S14 (guard removed from the chain) fails N10 and 7 of 12 of the
-   **unchanged** M2a-3 N13 tests. Consequences of this order, derived from the code and **not yet exercised** (2b-1 ships no write route; probe P-B4 and the
-   generated CSRF suite in 2b-3 will): a cross-site write to one of our routes is refused 403 by layer 6 **before** authentication (so 403 can precede
-   401); a malformed JSON body is refused 400 by layer 5 before both. Recorded, not restructured.
+   **unchanged** M2a-3 N13 tests. Consequences of this order, **exercised in 2b-3b** (items 28 and 30): a cross-site write to one of our routes is refused 403
+   by layer 6 **before** authentication (so 403 precedes 401, which spec §4.1's step order does not say: proposed amendment A13); a JSON body the parser
+   refuses (malformed, top-level `null` or string, over 100 kB) is refused 400 or 413 by layer 5 before both, **even for a cross-site caller**
+   (current behaviour, decision pending: A5/A13). Recorded, not restructured.
 
 10. **N10 enumerates the real stack.** `apps/api/test/support/route-enumerator.ts` walks `app.router.stack`. Probe U6 (Express 5.3.0) fixed the shape it
     relies on: `app.router` and each `layer.handle` are functions carrying properties; a layer has `handle, matchers, name, rawPath, route, slash`; for
@@ -202,7 +203,41 @@ liveEvictions }`. A live eviction is a **fail-open for that one user** (their co
     their own count (2 of 5) the same way. (d) A generated check over `ROUTES` requires every non-GET self route to declare `rateLimit`, with a negative
     control; sabotage S9 (the declaration removed from `org-create`) fails it on `expected [ 'POST /api/orgs' ] to deeply equal []`.
 
-### Planned for 2b-3b and 2c (written here so the ADR carries the whole slice; amended when built)
+### Delivered in M2b-2b-3b (HTTP hardening suites; evidence `docs/results/m2b2-b-3b-*`)
+
+28. **Generated CSRF suite** (`test/support/csrf-cases.ts`; unit `csrf-generated.test.ts`, integration `csrf-generated.test.ts`). Targets: every non-GET
+    `ROUTES` entry and every non-GET Better Auth endpoint on the allowlist (4). Each target is sent with 13 refused variants (cross-origin; no Origin with
+    cross-site, same-site or no Fetch Metadata; `Origin: null`; four near misses of the trusted origin: host prefix, other port, other scheme, userinfo
+    form; `text/plain`, urlencoded, multipart and no Content-Type under the trusted origin), with and without a session. Bodies parse, so the result does not depend on the
+    parser/guard order. Pinned: **403 with the byte-exact fixed envelope before authentication** (an unauthenticated cross-site write is 403, the same
+    request from the trusted origin is 401); an owner-role snapshot of every tenant and identity table (and the mail count) is unchanged; **never charged**
+    (eight cross-site `POST /api/orgs` with a valid session, then exactly five creations and a 429); same-origin requests pass. The negative control runs the same function
+    against a registry mounted without the guard and must find violations. A Docker-free test-only row covers POST, PATCH and DELETE through fixture
+    routes and PUT through a raw route (`HttpMethod` has no PUT, so the registry cannot hold one). **Observed, not asserted** (the spec is silent): a trusted
+    `Origin` with `Sec-Fetch-Site: cross-site` passes the guard. Sabotages S1, S2, S6, S7 each fail a named assertion (notes file).
+29. **N19 for create-org** (`n19-org-create-logs.test.ts`). A canary in the body of `POST /api/orgs` for a 201, two 400s, a 409 and a 429 appears in no log
+    line. **Positive control:** a test-only route mounted through the raw `mountRoutes` seam logs its body, and the same canary appears in the same capture.
+    The canary is under 32 characters, has no `@` or `dgt_`, and is not under a redacted key: the value scrubber (`scrub`) and Pino redaction cannot hide it,
+    so its absence elsewhere is the logger's discipline and not the scrubber's. N10 proves production has no route at the probe path and reports it when mounted.
+    Sabotage S3 (the request logger adds `body`) fails the absence test.
+30. **P-B4** (`p-b4-malformed-body.test.ts`, rows in `m2b2-b-3b-probes-run.txt`). On `POST /api/orgs`, 16 body cases for an anonymous and a signed-in caller. The
+    parser is `express.json({ limit: '100kb' })` and parses `application/json` only. Asserted: every answer is the fixed envelope byte for byte (no parser
+    message, no input byte, header or log), `__proto__` and `constructor` keys give 400 `invalid_body` and leave `Object.prototype` unchanged. Recorded as
+    **current behaviour, decision pending (A5/A13)**: parser failures (malformed, `null`, string, oversize, `charset=utf-16`) answer 400 or 413 for both callers before
+    the guard, so a cross-site malformed or oversize body is 400 or 413, not 403; `text/plain` and form are skipped by the parser and refused 403 by the guard;
+    `[]` and an empty body reach the pipeline (401 anonymous, 400 `invalid_body` signed in). Only the three rows that reach the pipeline spend a limiter attempt.
+    Finding: body-parser accepts any charset starting with `utf-`, so `utf-16` fails to decode (400); a non-`utf-` charset is 415, and its own message quotes the charset (a
+    canary there shows the response does not echo it). Sabotage S5 (the handler adds the parser message) fails the byte-exact envelope assertion.
+31. **Strictness tripwire** (`test/support/schema-walk.ts`, unit `body-strictness.test.ts`; `RouteDef.body` exposes the declared schema). It walks every non-GET
+    route's body at every level through Zod's public `z.toJSONSchema(..., { io: 'input' })` (probe P-B7 fixed what is emitted: strict objects carry
+    `additionalProperties: false`, stripping ones omit it, loose ones carry `{}`), through properties, arrays, tuples, union and intersection branches, wrappers, map values and
+    `$ref`s (once each). **Fail closed:** an object that strips or keeps unknown keys, a `z.record`, `z.unknown`/`z.any`, an unknown node shape or an unconvertible schema is
+    reported with the route and the schema path. The only admission is an entry of `OPEN_KEY_EXCEPTIONS`, keyed `METHOD path#/schema/path`, each with a reason;
+    an entry with an empty reason or one that no longer matches an open node fails. The list is empty. Negative controls: a nested non-strict fixture that `defineRoute`
+    accepts, an unlisted record, a stale entry. Sabotage S4a (an optional nested `z.object` on org-create) fails the generated check; S4b (a top-level `z.object`) fails at import
+    through the 2b-1 definition rule, not on an assertion. This is a test, not a definition-time rule; promoting it into `defineRoute` is an open option.
+
+### Planned for 2c (written here so the ADR carries the whole slice; amended when built)
 
 12. **Owner decisions for this slice.** Audit actions `org.updated`, `project.created`, `project.updated` plus a forward-only migration (2c, with the
     code that emits them). Idempotency keys for `POST /api/orgs` and `POST /api/orgs/:orgId/projects` are **deferred to M3** (see "Deviations").
@@ -211,13 +246,14 @@ liveEvictions }`. A live eviction is a **fail-open for that one user** (their co
       belongs to org B must get a 404 **identical** to a nonexistent child id (status, body shape, headers apart from the request id). Delivered in
       2b-2 against the test-only probe routes (item 15); **2c must run it against the real project routes** (a route with a child fixture and a
       `VALID_BODIES` entry is picked up by the generator automatically).
-    - **Generated CSRF suite** over every non-GET route in `ROUTES` (cross-origin, missing origin, `text/plain`: 403 and no write). (**2b-3b**; it is
-      no longer vacuous, `POST /api/orgs` is a non-GET route, and a cross-site POST is refused by layer 6 before authentication, so before the limiter.)
+    - **Generated CSRF suite** over every non-GET route in `ROUTES` (cross-origin, missing origin, `text/plain`: 403 and no write). (**delivered in
+      2b-3b**, item 28: a cross-site POST is refused by layer 6 before authentication, so before the limiter.)
     - **Request body schemas use `.strict()`**: unknown fields (including `orgId`, `id`, `ownerId`) are rejected. Definition-time check delivered in
       2b-1 (item 6); it proves the **top level only**. A per-schema unknown-key test, **including nested keys**, is required for every real body
       schema when it is added. `POST /api/orgs` has a flat body (`slug`, `name`), so it has no nested keys to test: top-level unknown keys
       (`id`, `orgId`, `ownerId`, `role`, `userId`, an arbitrary key) and object-valued fields are tested in 2b-3a; the nested requirement stays for 2c
-      project routes (a body with a nested object, such as `gatePolicy`) and for any other nested schema.
+      project routes (a body with a nested object, such as `gatePolicy`) and for any other nested schema. Since 2b-3b (item 31) the generated tripwire
+      walks every level of every non-GET route's body, so a 2c schema with a non-strict nested object, or an open map, fails until it is fixed or listed with a reason.
     - **Self-scoped mutating routes declare their audit action too** (`POST /api/orgs` declares `org.created`), enforced by item 6 with no exception.
       Delivered in 2b-3a.
     - 2b was re-planned and split because it would have exceeded about 20 files.
@@ -257,11 +293,12 @@ and must reveal only "slug taken".
 Not established as of M2b-2b-1 (`docs/results/m2b2-b-1-*`):
 
 - **Nested body strictness.** The definition-time check probes the top level only; a strict object with a loose child is accepted (pinned by a test).
-  Each real body schema needs its own unknown-key test with nested keys (2b-3, 2c).
+  Each real body schema needs its own unknown-key test with nested keys (2b-3, 2c). **Superseded by item 31:** a generated tripwire walks every level of
+  every non-GET route's body (a test; `defineRoute` itself still probes the top level only).
 - **N12 is syntactic.** `const a = app; a.get(...)` and `this.app.get(...)` are not seen by lint; only N10 catches them.
 - **The response-after-commit ordering** is tested with a gated fake database; no targeted sabotage was run for it.
 - **P-B6 is one observation** (300 ms with closed-port URLs, no pool error); it shows pools connect lazily on this version, not that they never will.
-- Malformed-JSON-before-authentication (layer order) and timing equality of 404 responses are not asserted.
+- Timing equality of 404 responses is not asserted. (The malformed-JSON-before-authentication layer order, listed here in 2b-1, is established by P-B4, item 30.)
 
 Not established as of M2b-2b-2 (`docs/results/m2b2-b-2-*`):
 
@@ -292,4 +329,17 @@ Not established as of M2b-2b-3a (`docs/results/m2b2-b-3a-*`):
 - **E1 in full** needs project creation (2c); N08 shows POST then GET with role `owner`.
 - **S8 shows the concurrent-burst assertion fails when charging moves after the handler (twice in two runs); it is a timing-dependent mechanism**, so
   the assertion could in principle pass by luck if the requests were serialised. N16 would then not catch that sabotage on that run.
-- **Nested-key strictness** for `POST /api/orgs` does not apply (flat body); it is open for 2c's nested schemas.
+- **Nested-key strictness** for `POST /api/orgs` does not apply (flat body); it is open for 2c's nested schemas. (Covered from 2b-3b by item 31.)
+
+Not established as of M2b-2b-3b (`docs/results/m2b2-b-3b-*`):
+
+- **Parser versus guard order for a cross-site request with a body the parser refuses.** Recorded (400 or 413, not 403), not decided: current behaviour,
+  decision pending (A5/A13). The generated CSRF suite uses bodies that parse, so it does not depend on it.
+- **Trusted `Origin` with `Sec-Fetch-Site: cross-site`** passes the guard; the spec is silent, so it is an observation and not a requirement.
+- **Malformed bodies sent to Better Auth's own endpoints** (its parser runs after our guard): not probed. Only `POST /api/orgs` has P-B4 rows.
+- **The tripwire is a test.** A schema outside `ROUTES` and the test-only probe routes is not walked, and `defineRoute` still checks the top level only.
+  The walker depends on Zod 4.6.7's `toJSONSchema` input-mode output (probe P-B7); a Zod upgrade that changes it fails the walker catalogue.
+- **PUT** cannot be a registry route (`HttpMethod` has none); the guard's method coverage for PUT is shown with a raw test-only route only.
+- **No browser** was used: the CSRF rows are raw HTTP requests with hand-set headers. Timing and cross-instance limiter state are as in the 3a list.
+- **The S2 sabotage** (guard after authentication) leaves the authenticated rows, the limiter test and the Better Auth rows green by construction; only the
+  unauthenticated 403-before-401 assertions catch it.

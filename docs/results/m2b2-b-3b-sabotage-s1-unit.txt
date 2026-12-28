@@ -1,0 +1,273 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/csrf-generated.test.ts (10 tests | 2 failed) 200ms
+   ❯ the suite against the real createApp (stub Better Auth): no violation, and every row was sent (1)
+     × every cross-site row is a 403 with the fixed envelope and no Set-Cookie 109ms
+   ❯ TEST-ONLY method coverage: POST, PUT, PATCH, DELETE are all refused cross-site (fixtures, never in ROUTES) (2)
+     × cross-site: 403, nothing reaches authentication or the handler; same-origin: reaches it 3ms
+ ❯ test/unit/csrf-guard.test.ts (33 tests | 11 failed) 67ms
+   ❯ the guard in the real app (13)
+     × our route, cross-origin Origin: 403 and nothing written 23ms
+     × our route, no Origin, cross-site: 403 and nothing written 3ms
+     × our route, text/plain: 403 and nothing written 2ms
+     × our route, form: 403 and nothing written 2ms
+     × our route, no headers at all: 403 and nothing written 3ms
+     × /api/auth/*, cross-origin Origin: 403 from our guard before the handler 3ms
+     × /api/auth/*, no Origin, cross-site: 403 from our guard before the handler 2ms
+     × /api/auth/*, text/plain: 403 from our guard before the handler 2ms
+     × /api/auth/*, form: 403 from our guard before the handler 4ms
+     × /api/auth/*, no headers at all: 403 from our guard before the handler 1ms
+     × an empty-body POST still needs the JSON content type (sign-out has no body of its own) 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/csrf-generated.test.ts > the suite against the real createApp (stub Better Auth): no violation, and every row was sent > every cross-site row is a 403 with the fixed envelope and no Set-Cookie
+AssertionError: expected [ …(130) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /api/orgs [cross-origin Origin] with a session: expected 403, got 401",
++   "POST /api/orgs [cross-origin Origin] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site cross-site] with a session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site same-site] with a session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, no Fetch Metadata (header-less client)] with a session: expected 403, got 401",
++   "POST /api/orgs [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 401",
++   "POST /api/orgs [Origin: null] with a session: expected 403, got 401",
++   "POST /api/orgs [Origin: null] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host, different port] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host, different port] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host and port, different scheme] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host and port, different scheme] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, text/plain] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, text/plain] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, multipart/form-data] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, multipart/form-data] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, no Content-Type] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, no Content-Type] no session: expected 403, got 401",
++   "POST /api/auth/send-verification-email [cross-origin Origin] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [cross-origin Origin] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [no Origin, Sec-Fetch-Site cross-site] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [no Origin, Sec-Fetch-Site same-site] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [no Origin, no Fetch Metadata (header-less client)] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [Origin: null] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [Origin: null] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: same host, different port] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: same host, different port] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: same host and port, different scheme] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: same host and port, different scheme] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, text/plain] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, text/plain] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, multipart/form-data] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, multipart/form-data] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, no Content-Type] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, no Content-Type] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [cross-origin Origin] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [cross-origin Origin] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [no Origin, Sec-Fetch-Site cross-site] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [no Origin, Sec-Fetch-Site same-site] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [no Origin, no Fetch Metadata (header-less client)] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [Origin: null] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [Origin: null] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: same host, different port] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: same host, different port] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: same host and port, different scheme] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: same host and port, different scheme] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, text/plain] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, text/plain] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, multipart/form-data] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, multipart/form-data] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, no Content-Type] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, no Content-Type] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [cross-origin Origin] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [cross-origin Origin] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [no Origin, Sec-Fetch-Site cross-site] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [no Origin, Sec-Fetch-Site same-site] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [no Origin, no Fetch Metadata (header-less client)] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [Origin: null] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [Origin: null] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: same host, different port] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: same host, different port] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: same host and port, different scheme] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: same host and port, different scheme] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, text/plain] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, text/plain] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, multipart/form-data] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, multipart/form-data] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, no Content-Type] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, no Content-Type] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [cross-origin Origin] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [cross-origin Origin] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [no Origin, Sec-Fetch-Site cross-site] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [no Origin, Sec-Fetch-Site same-site] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [no Origin, no Fetch Metadata (header-less client)] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [Origin: null] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [Origin: null] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: same host, different port] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: same host, different port] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: same host and port, different scheme] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: same host and port, different scheme] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, text/plain] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, text/plain] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, multipart/form-data] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, multipart/form-data] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, no Content-Type] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, no Content-Type] no session: expected 403, got 200",
++ ]
+
+ ❯ test/unit/csrf-generated.test.ts:127:61
+    125|         return stub.server.request(spec);
+    126|       };
+    127|       expect(await crossSiteViolations(send, targets, run)).toEqual([]…
+       |                                                             ^
+    128|       expect(sent).toBe(expectedRowCount(targets));
+    129|       expect(stub.handled).toEqual([]); // the stub Better Auth handle…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/unit/csrf-generated.test.ts > TEST-ONLY method coverage: POST, PUT, PATCH, DELETE are all refused cross-site (fixtures, never in ROUTES) > cross-site: 403, nothing reaches authentication or the handler; same-origin: reaches it
+AssertionError: POST cross-site: expected 401 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 401
+
+ ❯ test/unit/csrf-generated.test.ts:246:52
+    244|           body: '{"name":"x"}',
+    245|         });
+    246|         expect(res.status, `${method} cross-site`).toBe(403);
+       |                                                    ^
+    247|         expect(parseJson(res), method).toMatchObject({ error: { code: …
+    248|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > our route, cross-origin Origin: 403 and nothing written
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > our route, no Origin, cross-site: 403 and nothing written
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > our route, text/plain: 403 and nothing written
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > our route, form: 403 and nothing written
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > our route, no headers at all: 403 and nothing written
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ test/unit/csrf-guard.test.ts:133:24
+    131|       body: '{}',
+    132|     });
+    133|     expect(res.status).toBe(403);
+       |                        ^
+    134|     expect(parseJson(res)).toMatchObject({ error: { code: 'csrf_reject…
+    135|     expect(writes).toBe(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > /api/auth/*, cross-origin Origin: 403 from our guard before the handler
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > /api/auth/*, no Origin, cross-site: 403 from our guard before the handler
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > /api/auth/*, text/plain: 403 from our guard before the handler
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > /api/auth/*, form: 403 from our guard before the handler
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > /api/auth/*, no headers at all: 403 from our guard before the handler
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ test/unit/csrf-guard.test.ts:148:26
+    146|         body: '{}',
+    147|       });
+    148|       expect(res.status).toBe(403);
+       |                          ^
+    149|       expect(parseJson(res)).toMatchObject({ error: { code: 'csrf_reje…
+    150|       expect(stub.handled.length).toBe(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > an empty-body POST still needs the JSON content type (sign-out has no body of its own)
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ test/unit/csrf-guard.test.ts:161:28
+    159|       headers: { origin: ORIGIN },
+    160|     });
+    161|     expect(refused.status).toBe(403);
+       |                            ^
+    162|     const allowed = await stub.server.request({
+    163|       method: 'POST',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed | 18 passed (20)
+      Tests  13 failed | 354 passed (367)
+   Start at  08:32:40
+   Duration  3.41s (import 69%, tests 28%, transform 2%, worker 1%)
+
+    Isolate  20 workers spawned · ~80ms startup each (spawn + environment, per file)
+             at least ~455ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

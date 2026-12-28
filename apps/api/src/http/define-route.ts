@@ -94,6 +94,8 @@ export interface RouteDef {
   readonly audit: AuditAction | undefined;
   readonly params: Readonly<Record<string, FixtureKind>>;
   readonly hasBody: boolean;
+  /** The declared body schema (`undefined` on a GET). Read by the generated strictness tripwire; the pipeline parses with the closure copy. */
+  readonly body: z.ZodType | undefined;
   readonly requireVerifiedEmail: boolean;
   readonly rateLimit: RateLimitPolicy | undefined;
   readonly execute: (call: ExecuteCall) => Promise<RouteResult>;
@@ -163,8 +165,9 @@ function fail(method: string, path: string, reason: string): never {
 /**
  * Strictness is checked by behaviour, not by reading Zod internals: a strict object rejects a key it does not know
  * with an `unrecognized_keys` issue. `z.object` (strips), `.loose()`, `.passthrough()` and non-objects all fail this.
- * LIMIT: only the TOP level is probed. A nested object that strips unknown keys passes; every real body schema needs
- * its own unknown-key test including nested keys (ADR 0017, "not established").
+ * LIMIT: only the TOP level is probed here. A nested object that strips unknown keys passes this check; the nested
+ * levels are covered by the generated tripwire `test/unit/body-strictness.test.ts` (ADR 0017, M2b-2b-3b), which walks
+ * every declared body schema and fails closed. That tripwire is a test, not a definition-time rule.
  */
 function isStrictAtTopLevel(schema: z.ZodType): boolean {
   const result = schema.safeParse({ [UNKNOWN_KEY]: true });
@@ -217,7 +220,13 @@ export function defineRoute<S extends z.ZodType | undefined = undefined>(
   }
 
   const schema: z.ZodType | undefined = input.body;
-  const base = { method, path, audit: input.audit, hasBody: schema !== undefined } as const;
+  const base = {
+    method,
+    path,
+    audit: input.audit,
+    hasBody: schema !== undefined,
+    body: schema,
+  } as const;
 
   if (input.scope === 'self') {
     if (!SELF.has(action)) fail(method, path, `a self route needs a self action, got ${action}`);

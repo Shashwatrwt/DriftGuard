@@ -1,0 +1,459 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/csrf-generated.test.ts (10 tests | 2 failed) 73ms
+   ❯ the suite against the real createApp (stub Better Auth): no violation, and every row was sent (1)
+     × every cross-site row is a 403 with the fixed envelope and no Set-Cookie 13ms
+   ❯ NEGATIVE CONTROL: an app whose routes lack the guard (1)
+     × the same function reports violations, naming the unguarded route 2ms
+ ❯ test/unit/body-strictness.test.ts (31 tests | 22 failed) 35ms
+   ❯ the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) (22)
+     × top level strips 10ms
+     × top level loose 1ms
+     × nested strip 1ms
+     × nested loose 1ms
+     × strip inside optional 1ms
+     × strip inside nullable 1ms
+     × array of stripping objects 1ms
+     × one union member strips 1ms
+     × one discriminated-union member strips 1ms
+     × intersection with a stripping side (emitted merged: fail closed) 1ms
+     × stripping object inside a tuple 1ms
+     × stripping object behind a transform 0ms
+     × stripping object behind z.lazy 0ms
+     × a record is an open map 0ms
+     × a record of stripping objects reports the map and its value 2ms
+     × z.unknown() accepts anything 0ms
+     × z.any() accepts anything 0ms
+     × every open node carries a reason that names what is open 2ms
+   ❯ negative controls: the tripwire can fail (6)
+     × a strict top level with a non-strict nested object is accepted by defineRoute and reported by the tripwire 1ms
+     × an unlisted z.record fails 1ms
+     × a listed z.record passes, and only the listed one 1ms
+     × an exception with an empty reason fails 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 24 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > top level strips
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > top level loose
+AssertionError: expected [] to deeply equal [ '#' ]
+
+- Expected
++ Received
+
+- [
+-   "#",
+- ]
++ []
+
+ ❯ test/unit/body-strictness.test.ts:116:27
+    114|
+    115|   it.each(cases)('%s', (_label, schema, expected) => {
+    116|     expect(paths(schema)).toEqual(expected);
+       |                           ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > nested strip
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > nested loose
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > strip inside optional
+AssertionError: expected [] to deeply equal [ '#/properties/inner' ]
+
+- Expected
++ Received
+
+- [
+-   "#/properties/inner",
+- ]
++ []
+
+ ❯ test/unit/body-strictness.test.ts:116:27
+    114|
+    115|   it.each(cases)('%s', (_label, schema, expected) => {
+    116|     expect(paths(schema)).toEqual(expected);
+       |                           ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > strip inside nullable
+AssertionError: expected [] to deeply equal [ '#/properties/inner/anyOf/0' ]
+
+- Expected
++ Received
+
+- [
+-   "#/properties/inner/anyOf/0",
+- ]
++ []
+
+ ❯ test/unit/body-strictness.test.ts:116:27
+    114|
+    115|   it.each(cases)('%s', (_label, schema, expected) => {
+    116|     expect(paths(schema)).toEqual(expected);
+       |                           ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > array of stripping objects
+AssertionError: expected [] to deeply equal [ '#/properties/list/items' ]
+
+- Expected
++ Received
+
+- [
+-   "#/properties/list/items",
+- ]
++ []
+
+ ❯ test/unit/body-strictness.test.ts:116:27
+    114|
+    115|   it.each(cases)('%s', (_label, schema, expected) => {
+    116|     expect(paths(schema)).toEqual(expected);
+       |                           ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > one union member strips
+AssertionError: expected [] to deeply equal [ '#/properties/u/anyOf/1' ]
+
+- Expected
++ Received
+
+- [
+-   "#/properties/u/anyOf/1",
+- ]
++ []
+
+ ❯ test/unit/body-strictness.test.ts:116:27
+    114|
+    115|   it.each(cases)('%s', (_label, schema, expected) => {
+    116|     expect(paths(schema)).toEqual(expected);
+       |                           ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > one discriminated-union member strips
+AssertionError: expected [] to deeply equal [ '#/properties/d/oneOf/1' ]
+
+- Expected
++ Received
+
+- [
+-   "#/properties/d/oneOf/1",
+- ]
++ []
+
+ ❯ test/unit/body-strictness.test.ts:116:27
+    114|
+    115|   it.each(cases)('%s', (_label, schema, expected) => {
+    116|     expect(paths(schema)).toEqual(expected);
+       |                           ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > intersection with a stripping side (emitted merged: fail closed)
+AssertionError: expected [] to deeply equal [ '#/properties/i' ]
+
+- Expected
++ Received
+
+- [
+-   "#/properties/i",
+- ]
++ []
+
+ ❯ test/unit/body-strictness.test.ts:116:27
+    114|
+    115|   it.each(cases)('%s', (_label, schema, expected) => {
+    116|     expect(paths(schema)).toEqual(expected);
+       |                           ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > stripping object inside a tuple
+AssertionError: expected [] to deeply equal [ '#/properties/t/prefixItems/0' ]
+
+- Expected
++ Received
+
+- [
+-   "#/properties/t/prefixItems/0",
+- ]
++ []
+
+ ❯ test/unit/body-strictness.test.ts:116:27
+    114|
+    115|   it.each(cases)('%s', (_label, schema, expected) => {
+    116|     expect(paths(schema)).toEqual(expected);
+       |                           ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > stripping object behind a transform
+AssertionError: expected [] to deeply equal [ '#/properties/p' ]
+
+- Expected
++ Received
+
+- [
+-   "#/properties/p",
+- ]
++ []
+
+ ❯ test/unit/body-strictness.test.ts:116:27
+    114|
+    115|   it.each(cases)('%s', (_label, schema, expected) => {
+    116|     expect(paths(schema)).toEqual(expected);
+       |                           ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > stripping object behind z.lazy
+AssertionError: expected [] to deeply equal [ '#/properties/l' ]
+
+- Expected
++ Received
+
+- [
+-   "#/properties/l",
+- ]
++ []
+
+ ❯ test/unit/body-strictness.test.ts:116:27
+    114|
+    115|   it.each(cases)('%s', (_label, schema, expected) => {
+    116|     expect(paths(schema)).toEqual(expected);
+       |                           ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > a record is an open map
+AssertionError: expected [] to deeply equal [ '#/properties/r' ]
+
+- Expected
++ Received
+
+- [
+-   "#/properties/r",
+- ]
++ []
+
+ ❯ test/unit/body-strictness.test.ts:116:27
+    114|
+    115|   it.each(cases)('%s', (_label, schema, expected) => {
+    116|     expect(paths(schema)).toEqual(expected);
+       |                           ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > a record of stripping objects reports the map and its value
+AssertionError: expected [] to deeply equal [ '#/properties/r', …(1) ]
+
+- Expected
++ Received
+
+- [
+-   "#/properties/r",
+-   "#/properties/r/additionalProperties",
+- ]
++ []
+
+ ❯ test/unit/body-strictness.test.ts:116:27
+    114|
+    115|   it.each(cases)('%s', (_label, schema, expected) => {
+    116|     expect(paths(schema)).toEqual(expected);
+       |                           ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > z.unknown() accepts anything
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > z.any() accepts anything
+AssertionError: expected [] to deeply equal [ '#/properties/u' ]
+
+- Expected
++ Received
+
+- [
+-   "#/properties/u",
+- ]
++ []
+
+ ❯ test/unit/body-strictness.test.ts:116:27
+    114|
+    115|   it.each(cases)('%s', (_label, schema, expected) => {
+    116|     expect(paths(schema)).toEqual(expected);
+       |                           ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the walker: which nodes are not provably strict (probe P-B7 fixed the emitted shape) > every open node carries a reason that names what is open
+AssertionError: expected [] to have a length of 3 but got +0
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ test/unit/body-strictness.test.ts:127:19
+    125|       }),
+    126|     );
+    127|     expect(nodes).toHaveLength(3);
+       |                   ^
+    128|     for (const node of nodes) expect(node.reason.length).toBeGreaterTh…
+    129|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > negative controls: the tripwire can fail > a strict top level with a non-strict nested object is accepted by defineRoute and reported by the tripwire
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/unit/body-strictness.test.ts:175:31
+    173|     const result = checkBodies([def], []);
+    174|     expect(result.checked).toEqual(['PATCH /api/orgs/:orgId/fixture-th…
+    175|     expect(result.violations).toHaveLength(1);
+       |                               ^
+    176|     expect(result.violations[0]).toContain(
+    177|       'PATCH /api/orgs/:orgId/fixture-things #/properties/inner',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > negative controls: the tripwire can fail > an unlisted z.record fails
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/unit/body-strictness.test.ts:183:31
+    181|   it('an unlisted z.record fails', () => {
+    182|     const result = checkBodies([fixture(withRecord)], []);
+    183|     expect(result.violations).toHaveLength(1);
+       |                               ^
+    184|     expect(result.violations[0]).toContain('#/properties/params');
+    185|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > negative controls: the tripwire can fail > a listed z.record passes, and only the listed one
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "PATCH /api/orgs/:orgId/fixture-things#/properties/params: stale (no open node with this key exists)",
++ ]
+
+ ❯ test/unit/body-strictness.test.ts:195:78
+    193|     ];
+    194|     expect(checkBodies([fixture(withRecord)], exceptions).violations).…
+    195|     expect(checkBodies([fixture(withRecord)], exceptions).exceptionPro…
+       |                                                                              ^
+    196|     // the same exception does not admit a different open node on the …
+    197|     const both = z.strictObject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/20]⎯
+
+ FAIL  test/unit/body-strictness.test.ts > negative controls: the tripwire can fail > an exception with an empty reason fails
+AssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    "PATCH /api/orgs/:orgId/fixture-things#/properties/params: empty reason",
++   "PATCH /api/orgs/:orgId/fixture-things#/properties/params: stale (no open node with this key exists)",
+  ]
+
+ ❯ test/unit/body-strictness.test.ts:228:38
+    226|     ];
+    227|     const result = checkBodies([fixture(withRecord)], exceptions);
+    228|     expect(result.exceptionProblems).toEqual([
+       |                                      ^
+    229|       'PATCH /api/orgs/:orgId/fixture-things#/properties/params: empty…
+    230|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/20]⎯
+
+ FAIL  test/unit/csrf-generated.test.ts > the suite against the real createApp (stub Better Auth): no violation, and every row was sent > every cross-site row is a 403 with the fixed envelope and no Set-Cookie
+AssertionError: expected +0 to be 130 // Object.is equality
+
+- Expected
++ Received
+
+- 130
++ 0
+
+ ❯ test/unit/csrf-generated.test.ts:128:20
+    126|       };
+    127|       expect(await crossSiteViolations(send, targets, run)).toEqual([]…
+    128|       expect(sent).toBe(expectedRowCount(targets));
+       |                    ^
+    129|       expect(stub.handled).toEqual([]); // the stub Better Auth handle…
+    130|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/20]⎯
+
+ FAIL  test/unit/csrf-generated.test.ts > NEGATIVE CONTROL: an app whose routes lack the guard > the same function reports violations, naming the unguarded route
+AssertionError: expected 0 to be greater than 0
+ ❯ test/unit/csrf-generated.test.ts:161:31
+    159|       run,
+    160|     );
+    161|     expect(violations.length).toBeGreaterThan(0);
+       |                               ^
+    162|     expect(violations.some((v) => v.includes('POST /api/orgs'))).toBe(…
+    163|     expect(violations.some((v) => v.includes('expected 403'))).toBe(tr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/20]⎯
+
+
+ Test Files  2 failed | 18 passed (20)
+      Tests  24 failed | 343 passed (367)
+   Start at  08:29:51
+   Duration  3.66s (import 68%, tests 27%, transform 4%, worker 1%)
+
+    Isolate  20 workers spawned · ~86ms startup each (spawn + environment, per file)
+             at least ~490ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

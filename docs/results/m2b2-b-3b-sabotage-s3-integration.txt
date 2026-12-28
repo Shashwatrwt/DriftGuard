@@ -1,0 +1,135 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32784 start attempts=1 readiness retries=0; t+ms start=1830 ready=1845 roles=1877 bootstrap=1903 migrate=2030
+ ❯ test/integration/n19-org-create-logs.test.ts (5 tests | 1 failed) 577ms
+   ❯ N19 create-org: the canary is in no log line (3)
+     × no canary (each label, the common prefix, the random part) appears anywhere in the lines captured so far 6ms
+ ❯ test/integration/p-b4-malformed-body.test.ts (10 tests | 1 failed) 322ms
+   ❯ P-B4: every answer is the fixed envelope and echoes nothing (3)
+     × the logs hold no input byte either 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n19-org-create-logs.test.ts > N19 create-org: the canary is in no log line > no canary (each label, the common prefix, the random part) appears anywhere in the lines captured so far
+AssertionError: canary-n19-a06e5c8370e0-ok-s: expected '{"level":30,"time":1798274076836,"ser…' not to contain 'canary-n19-a06e5c8370e0-ok-s'
+
+- Expected
++ Received
+
+- canary-n19-a06e5c8370e0-ok-s
++ {"level":30,"time":1798274076836,"service":"api","reqId":"oBJLpIdLqm-kGX3Q","event":"auth.sign_up","method":"POST","path":"/api/auth/sign-up/email","status":200,"durationMs":81.34,"ip":"127.28.0.2","msg":"request"}
++ {"level":30,"time":1798274076846,"service":"api","reqId":"ipFjow8VqxMCxeO8","event":"auth.verify_email","method":"GET","path":"/api/auth/verify-email","status":302,"durationMs":8.034,"ip":"127.28.0.2","msg":"request"}
++ {"level":30,"time":1798274076918,"service":"api","reqId":"ZiwHhcv_raWXMIaa","event":"auth.sign_in","method":"POST","path":"/api/auth/sign-in/email","status":200,"durationMs":71.663,"ip":"127.28.0.2","msg":"request"}
++ {"level":30,"time":1798274076925,"service":"api","reqId":"x9zesBX3TsxUxOxa","method":"GET","path":"/api/me","status":200,"durationMs":4.973,"ip":"127.28.0.2","msg":"request"}
++ {"level":30,"time":1798274076945,"service":"api","reqId":"BTsrOuABZVAEbqNl","method":"POST","path":"/api/orgs","status":201,"durationMs":18.539,"ip":"127.28.0.2","body":{"slug":"canary-n19-a06e5c8370e0-ok-s","name":"canary-n19-a06e5c8370e0-ok-n"},"msg":"request"}
++ {"level":30,"time":1798274076948,"service":"api","reqId":"RjyXnOVNVUNAXZdS","method":"POST","path":"/api/orgs","status":400,"durationMs":2.379,"ip":"127.28.0.2","body":{"slug":"valid-slug-x","name":"ok","canary-n19-a06e5c8370e0-bad-k":"canary-n19-a06e5c8370e0-bad-v"},"msg":"request"}
++ {"level":30,"time":1798274076951,"service":"api","reqId":"AVUM9fQdU6fyM6Jm","method":"POST","path":"/api/orgs","status":400,"durationMs":1.893,"ip":"127.28.0.2","body":{"slug":"canary-n19-a06e5c8370e0-bad-s!","name":"canary-n19-a06e5c8370e0-bad-n"},"msg":"request"}
++ {"level":30,"time":1798274077004,"service":"api","reqId":"lGq5iUk0pYrQAkng","event":"auth.sign_up","method":"POST","path":"/api/auth/sign-up/email","status":200,"durationMs":52.495,"ip":"127.28.0.3","msg":"request"}
++ {"level":30,"time":1798274077008,"service":"api","reqId":"RGX0pI5qAtPzy832","event":"auth.verify_email","method":"GET","path":"/api/auth/verify-email","status":302,"durationMs":3.159,"ip":"127.28.0.3","msg":"request"}
++ {"level":30,"time":1798274077065,"service":"api","reqId":"lGiWvXwEMf8-Y2LD","event":"auth.sign_in","method":"POST","path":"/api/auth/sign-in/email","status":200,"durationMs":56.271,"ip":"127.28.0.3","msg":"request"}
++ {"level":30,"time":1798274077069,"service":"api","reqId":"Rcqa39kNK7IvsVAG","method":"GET","path":"/api/me","status":200,"durationMs":2.677,"ip":"127.28.0.3","msg":"request"}
++ {"level":30,"time":1798274077074,"service":"api","reqId":"k0gfL0ET7eF3tzG-","method":"POST","path":"/api/orgs","status":409,"durationMs":3.786,"ip":"127.28.0.3","body":{"slug":"canary-n19-a06e5c8370e0-ok-s","name":"canary-n19-a06e5c8370e0-dup-n"},"msg":"request"}
++ {"level":30,"time":1798274077128,"service":"api","reqId":"f-v9CZybzweoPVk3","event":"auth.sign_up","method":"POST","path":"/api/auth/sign-up/email","status":200,"durationMs":53.482,"ip":"127.28.0.4","msg":"request"}
++ {"level":30,"time":1798274077132,"service":"api","reqId":"e1aJ744GraaSUJ_F","event":"auth.verify_email","method":"GET","path":"/api/auth/verify-email","status":302,"durationMs":3.046,"ip":"127.28.0.4","msg":"request"}
++ {"level":30,"time":1798274077191,"service":"api","reqId":"k_5HScnoTw_A-0kM","event":"auth.sign_in","method":"POST","path":"/api/auth/sign-in/email","status":200,"durationMs":58.735,"ip":"127.28.0.4","msg":"request"}
++ {"level":30,"time":1798274077194,"service":"api","reqId":"Yi630EtyXrPucKWJ","method":"GET","path":"/api/me","status":200,"durationMs":2.031,"ip":"127.28.0.4","msg":"request"}
++ {"level":30,"time":1798274077200,"service":"api","reqId":"EHHL-Sgde-0HN4jj","method":"POST","path":"/api/orgs","status":201,"durationMs":5.138,"ip":"127.28.0.4","body":{"slug":"n19-be0f56606ba2","name":"quota"},"msg":"request"}
++ {"level":30,"time":1798274077206,"service":"api","reqId":"_f0hxmdG1n_dy6Qv","method":"POST","path":"/api/orgs","status":201,"durationMs":5.243,"ip":"127.28.0.4","body":{"slug":"n19-b79e7eb22b20","name":"quota"},"msg":"request"}
++ {"level":30,"time":1798274077214,"service":"api","reqId":"LEKh0kpTQPSt7--p","method":"POST","path":"/api/orgs","status":201,"durationMs":7.573,"ip":"127.28.0.4","body":{"slug":"n19-2e238d38ac77","name":"quota"},"msg":"request"}
++ {"level":30,"time":1798274077219,"service":"api","reqId":"jjxDSV-5_wO-tU0M","method":"POST","path":"/api/orgs","status":201,"durationMs":4.3,"ip":"127.28.0.4","body":{"slug":"n19-23d5ddf78270","name":"quota"},"msg":"request"}
++ {"level":30,"time":1798274077224,"service":"api","reqId":"u-VjlaJQSDV7ento","method":"POST","path":"/api/orgs","status":201,"durationMs":4.547,"ip":"127.28.0.4","body":{"slug":"n19-eae4889f46d4","name":"quota"},"msg":"request"}
++ {"level":30,"time":1798274077227,"service":"api","reqId":"wXSyo8CCTmmXZ65-","method":"POST","path":"/api/orgs","status":429,"durationMs":1.819,"ip":"127.28.0.4","body":{"slug":"canary-n19-a06e5c8370e0-lim-s","name":"canary-n19-a06e5c8370e0-lim-n"},"msg":"request"}
+
+ ❯ test/integration/n19-org-create-logs.test.ts:119:38
+    117|       'lim-n',
+    118|     ]) {
+    119|       expect(all, canary(label)).not.toContain(canary(label));
+       |                                      ^
+    120|     }
+    121|     expect(all).not.toContain(BASE);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: every answer is the fixed envelope and echoes nothing > the logs hold no input byte either
+AssertionError: expected '{"level":30,"time":1798274077734,"ser…' not to contain 'canary-p4-d70e9096de23'
+
+- Expected
++ Received
+
+- canary-p4-d70e9096de23
++ {"level":30,"time":1798274077734,"service":"api","reqid":"pc9qzockn6sexp3-","event":"auth.sign_up","method":"post","path":"/api/auth/sign-up/email","status":200,"durationms":77.726,"ip":"127.29.0.2","msg":"request"}
++ {"level":30,"time":1798274077744,"service":"api","reqid":"zbbirmnqvtq4c1sm","event":"auth.verify_email","method":"get","path":"/api/auth/verify-email","status":302,"durationms":7.866,"ip":"127.29.0.2","msg":"request"}
++ {"level":30,"time":1798274077815,"service":"api","reqid":"dwh589rlwe3diquj","event":"auth.sign_in","method":"post","path":"/api/auth/sign-in/email","status":200,"durationms":70.322,"ip":"127.29.0.2","msg":"request"}
++ {"level":30,"time":1798274077821,"service":"api","reqid":"v2pxxzf_f5d5-crm","method":"get","path":"/api/me","status":200,"durationms":4.372,"ip":"127.29.0.2","msg":"request"}
++ {"level":40,"time":1798274077825,"service":"api","reqid":"9tppwcfonr9lxxf5","errname":"syntaxerror","errcode":"entity.parse.failed","status":400,"msg":"rejected request"}
++ {"level":30,"time":1798274077825,"service":"api","reqid":"9tppwcfonr9lxxf5","method":"post","path":"/api/orgs","status":400,"durationms":3.848,"ip":"127.29.0.3","msg":"request"}
++ {"level":40,"time":1798274077826,"service":"api","reqid":"qcyqrhi5smzv69u4","errname":"syntaxerror","errcode":"entity.parse.failed","status":400,"msg":"rejected request"}
++ {"level":30,"time":1798274077827,"service":"api","reqid":"qcyqrhi5smzv69u4","method":"post","path":"/api/orgs","status":400,"durationms":0.393,"ip":"127.29.0.2","msg":"request"}
++ {"level":30,"time":1798274077828,"service":"api","reqid":"tjh2etjl9r2z1dmp","method":"post","path":"/api/orgs","status":401,"durationms":0.447,"ip":"127.29.0.4","body":{},"msg":"request"}
++ {"level":30,"time":1798274077830,"service":"api","reqid":"s5rmroio5d95k1bm","method":"post","path":"/api/orgs","status":400,"durationms":2.199,"ip":"127.29.0.2","body":{},"msg":"request"}
++ {"level":40,"time":1798274077831,"service":"api","reqid":"8rblmhbp2p6fya7b","errname":"syntaxerror","errcode":"entity.parse.failed","status":400,"msg":"rejected request"}
++ {"level":30,"time":1798274077832,"service":"api","reqid":"8rblmhbp2p6fya7b","method":"post","path":"/api/orgs","status":400,"durationms":0.471,"ip":"127.29.0.5","msg":"request"}
++ {"level":40,"time":1798274077832,"service":"api","reqid":"ntiwvd4llceoyk9n","errname":"syntaxerror","errcode":"entity.parse.failed","status":400,"msg":"rejected request"}
++ {"level":30,"time":1798274077833,"service":"api","reqid":"ntiwvd4llceoyk9n","method":"post","path":"/api/orgs","status":400,"durationms":0.358,"ip":"127.29.0.2","msg":"request"}
++ {"level":30,"time":1798274077834,"service":"api","reqid":"oubhwl9gsinokj-y","method":"post","path":"/api/orgs","status":401,"durationms":0.402,"ip":"127.29.0.6","body":[],"msg":"request"}
++ {"level":30,"time":1798274077837,"service":"api","reqid":"ohda7kw3hbm01mes","method":"post","path":"/api/orgs","status":400,"durationms":2.364,"ip":"127.29.0.2","body":[],"msg":"request"}
++ {"level":40,"time":1798274077837,"service":"api","reqid":"ifqv2-uteneblsql","errname":"syntaxerror","errcode":"entity.parse.failed","status":400,"msg":"rejected request"}
++ {"level":30,"time":1798274077837,"service":"api","reqid":"ifqv2-uteneblsql","method":"post","path":"/api/orgs","status":400,"durationms":0.407,"ip":"127.29.0.7","msg":"request"}
++ {"level":40,"time":1798274077838,"service":"api","reqid":"opqj19hbby9_6zmf","errname":"syntaxerror","errcode":"entity.parse.failed","status":400,"msg":"rejected request"}
++ {"level":30,"time":1798274077838,"service":"api","reqid":"opqj19hbby9_6zmf","method":"post","path":"/api/orgs","status":400,"durationms":0.364,"ip":"127.29.0.2","msg":"request"}
++ {"level":40,"time":1798274077839,"service":"api","reqid":"lzosmq-ofdglbf4b","errname":"payloadtoolargeerror","errcode":"entity.too.large","status":413,"msg":"rejected request"}
++ {"level":30,"time":1798274077839,"service":"api","reqid":"lzosmq-ofdglbf4b","method":"post","path":"/api/orgs","status":413,"durationms":0.623,"ip":"127.29.0.8","msg":"request"}
++ {"level":40,"time":1798274077840,"service":"api","reqid":"zbt3evgp_m2i4ypw","errname":"payloadtoolargeerror","errcode":"entity.too.large","status":413,"msg":"rejected request"}
++ {"level":30,"time":1798274077840,"service":"api","reqid":"zbt3evgp_m2i4ypw","method":"post","path":"/api/orgs","status":413,"durationms":0.259,"ip":"127.29.0.2","msg":"request"}
++ {"level":30,"time":1798274077841,"service":"api","reqid":"qlrj-631ryxcnu0b","method":"post","path":"/api/orgs","status":403,"durationms":0.119,"ip":"127.29.0.9","msg":"request"}
++ {"level":30,"time":1798274077842,"service":"api","reqid":"wmaup2hw46v-p_we","method":"post","path":"/api/orgs","status":403,"durationms":0.138,"ip":"127.29.0.2","msg":"request"}
++ {"level":30,"time":1798274077842,"service":"api","reqid":"5-egupmlvv-ffo6p","method":"post","path":"/api/orgs","status":403,"durationms":0.11,"ip":"127.29.0.10","msg":"request"}
++ {"level":30,"time":1798274077843,"service":"api","reqid":"doyycaalz6uadfgx","method":"post","path":"/api/orgs","status":403,"durationms":0.108,"ip":"127.29.0.2","msg":"request"}
++ {"level":40,"time":1798274077844,"service":"api","reqid":"l0uhvbknwgirsb9o","errname":"syntaxerror","errcode":"entity.parse.failed","status":400,"msg":"rejected request"}
++ {"level":30,"time":1798274077844,"service":"api","reqid":"l0uhvbknwgirsb9o","method":"post","path":"/api/orgs","status":400,"durationms":0.53,"ip":"127.29.0.11","msg":"request"}
++ {"level":40,"time":1798274077845,"service":"api","reqid":"mty6etmdzjrnogyi","errname":"syntaxerror","errcode":"entity.parse.failed","status":400,"msg":"rejected request"}
++ {"level":30,"time":1798274077845,"service":"api","reqid":"mty6etmdzjrnogyi","method":"post","path":"/api/orgs","status":400,"durationms":0.311,"ip":"127.29.0.2","msg":"request"}
++ {"level":40,"time":1798274077845,"service":"api","reqid":"sfagei-ugfvvc37q","errname":"unsupportedmediatypeerror","errcode":"charset.unsupported","status":415,"msg":"rejected request"}
++ {"level":30,"time":1798274077845,"service":"api","reqid":"sfagei-ugfvvc37q","method":"post","path":"/api/orgs","status":415,"durationms":0.207,"ip":"127.29.0.12","msg":"request"}
++ {"level":40,"time":1798274077846,"service":"api","reqid":"x5xhh66av0uvquky","errname":"unsupportedmediatypeerror","errcode":"charset.unsupported","status":415,"msg":"rejected request"}
++ {"level":30,"time":1798274077846,"service":"api","reqid":"x5xhh66av0uvquky","method":"post","path":"/api/orgs","status":415,"durationms":0.194,"ip":"127.29.0.2","msg":"request"}
++ {"level":30,"time":1798274077847,"service":"api","reqid":"rstgztnhvcgussjk","method":"post","path":"/api/orgs","status":401,"durationms":0.469,"ip":"127.29.0.13","body":{"constructor":{"prototype":{"polluted":"canary-p4-d70e9096de23"}},"slug":"valid-slug-x","name":"x"},"msg":"request"}
++ {"level":30,"time":1798274077850,"service":"api","reqid":"w_gbpwz3dwwhf52l","method":"post","path":"/api/orgs","status":400,"durationms":2.051,"ip":"127.29.0.2","body":{"constructor":{"prototype":{"polluted":"canary-p4-d70e9096de23"}},"slug":"valid-slug-x","name":"x"},"msg":"request"}
++ {"level":30,"time":1798274077850,"service":"api","reqid":"35eg7u0i0vzimj-7","method":"post","path":"/api/orgs","status":403,"durationms":0.149,"ip":"127.29.0.14","body":{"slug":"p4-491afc4aa0","name":"p-b4"},"msg":"request"}
++ {"level":30,"time":1798274077851,"service":"api","reqid":"gdr6fmhtvfl9ss-a","method":"post","path":"/api/orgs","status":403,"durationms":0.127,"ip":"127.29.0.2","body":{"slug":"p4-491afc4aa0","name":"p-b4"},"msg":"request"}
++ {"level":30,"time":1798274077851,"service":"api","reqid":"etz231tvt6u1eb6p","method":"post","path":"/api/orgs","status":403,"durationms":0.098,"ip":"127.29.0.15","msg":"request"}
++ {"level":30,"time":1798274077852,"service":"api","reqid":"huill_4woxzpt8ic","method":"post","path":"/api/orgs","status":403,"durationms":0.09,"ip":"127.29.0.2","msg":"request"}
++ {"level":30,"time":1798274077852,"service":"api","reqid":"sqpyzxcvxdnxrq8r","method":"post","path":"/api/orgs","status":403,"durationms":0.094,"ip":"127.29.0.16","msg":"request"}
++ {"level":30,"time":1798274077853,"service":"api","reqid":"_zd5ekcyzz7cmqwt","method":"post","path":"/api/orgs","status":403,"durationms":0.09,"ip":"127.29.0.2","msg":"request"}
++ {"level":40,"time":1798274077853,"service":"api","reqid":"ddl4fhy8iryv6gsc","errname":"syntaxerror","errcode":"entity.parse.failed","status":400,"msg":"rejected request"}
++ {"level":30,"time":1798274077854,"service":"api","reqid":"ddl4fhy8iryv6gsc","method":"post","path":"/api/orgs","status":400,"durationms":0.357,"ip":"127.29.0.17","msg":"request"}
++ {"level":40,"time":1798274077854,"service":"api","reqid":"d8xhdwfzr-tk7vho","errname":"syntaxerror","errcode":"entity.parse.failed","status":400,"msg":"rejected request"}
++ {"level":30,"time":1798274077854,"service":"api","reqid":"d8xhdwfzr-tk7vho","method":"post","path":"/api/orgs","status":400,"durationms":0.245,"ip":"127.29.0.2","msg":"request"}
++ {"level":40,"time":1798274077855,"service":"api","reqid":"360jx1pbrxhlzlld","errname":"payloadtoolargeerror","errcode":"entity.too.large","status":413,"msg":"rejected request"}
++ {"level":30,"time":1798274077855,"service":"api","reqid":"360jx1pbrxhlzlld","method":"post","path":"/api/orgs","status":413,"durationms":0.227,"ip":"127.29.0.18","msg":"request"}
++ {"level":40,"time":1798274077855,"service":"api","reqid":"sjcckeivgumfcu2j","errname":"payloadtoolargeerror","errcode":"entity.too.large","status":413,"msg":"rejected request"}
++ {"level":30,"time":1798274077855,"service":"api","reqid":"sjcckeivgumfcu2j","method":"post","path":"/api/orgs","status":413,"durationms":0.224,"ip":"127.29.0.2","msg":"request"}
+
+ ❯ test/integration/p-b4-malformed-body.test.ts:282:21
+    280|     const all = stack.logs.lines.join('\n').toLowerCase();
+    281|     expect(stack.logs.lines.length).toBeGreaterThan(10);
+    282|     expect(all).not.toContain(CANARY);
+       |                     ^
+    283|     expect(all).not.toContain(hex);
+    284|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 17 passed (19)
+      Tests  2 failed | 111 passed (113)
+   Start at  08:34:32
+   Duration  31.83s (tests 78%, import 21%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

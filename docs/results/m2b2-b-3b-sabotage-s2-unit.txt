@@ -1,0 +1,190 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/csrf-guard.test.ts (33 tests | 6 failed) 72ms
+   ❯ the guard in the real app (13)
+     × our route, cross-origin Origin: 403 and nothing written 25ms
+     × our route, no Origin, cross-site: 403 and nothing written 6ms
+     × our route, text/plain: 403 and nothing written 6ms
+     × our route, form: 403 and nothing written 1ms
+     × our route, no headers at all: 403 and nothing written 1ms
+     × same-origin JSON is allowed on our route and on /api/auth/*; safe methods are never guarded 2ms
+ ❯ test/unit/csrf-generated.test.ts (10 tests | 2 failed) 285ms
+   ❯ the suite against the real createApp (stub Better Auth): no violation, and every row was sent (1)
+     × every cross-site row is a 403 with the fixed envelope and no Set-Cookie 149ms
+   ❯ TEST-ONLY method coverage: POST, PUT, PATCH, DELETE are all refused cross-site (fixtures, never in ROUTES) (2)
+     × cross-site: 403, nothing reaches authentication or the handler; same-origin: reaches it 6ms
+ ❯ test/unit/auth-allowlist.test.ts (7 tests | 1 failed) 88ms
+   ❯ N18: through the real app and the real Better Auth handler (6)
+     × every spelling of an allowed path that is not byte-identical fails closed 12ms
+ ❯ test/unit/app.test.ts (11 tests | 1 failed) 58ms
+   ❯ request logger (2)
+     × logs method, path without the query string, status and request id: no body, no query, no header values 7ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/app.test.ts > request logger > logs method, path without the query string, status and request id: no body, no query, no header values
+AssertionError: expected { Object (level, time, ...) } to match object { method: 'POST', path: '/echo', …(1) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "method": "POST",
+    "path": "/echo",
+-   "status": 200,
++   "status": 401,
+  }
+
+ ❯ test/unit/app.test.ts:151:18
+    149|     });
+    150|     const line = stub.logs.records().findLast((r) => r.msg === 'reques…
+    151|     expect(line).toMatchObject({ method: 'POST', path: '/echo', status…
+       |                  ^
+    152|     expect(Object.keys(line ?? {}).sort()).toEqual(
+    153|       [
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/unit/auth-allowlist.test.ts > N18: through the real app and the real Better Auth handler > every spelling of an allowed path that is not byte-identical fails closed
+AssertionError: POST //api/auth/sign-up/email: expected 401 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 401
+
+ ❯ test/unit/auth-allowlist.test.ts:147:52
+    145|         tried += 1;
+    146|         const res = await send(method, variant);
+    147|         expect(res.status, `${method} ${variant}`).toBe(404);
+       |                                                    ^
+    148|       }
+    149|       // wrong methods on the right path
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/unit/csrf-generated.test.ts > the suite against the real createApp (stub Better Auth): no violation, and every row was sent > every cross-site row is a 403 with the fixed envelope and no Set-Cookie
+AssertionError: expected [ …(26) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /api/orgs [cross-origin Origin] with a session: expected 403, got 401",
++   "POST /api/orgs [cross-origin Origin] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site cross-site] with a session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site same-site] with a session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, no Fetch Metadata (header-less client)] with a session: expected 403, got 401",
++   "POST /api/orgs [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 401",
++   "POST /api/orgs [Origin: null] with a session: expected 403, got 401",
++   "POST /api/orgs [Origin: null] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host, different port] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host, different port] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host and port, different scheme] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host and port, different scheme] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, text/plain] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, text/plain] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, multipart/form-data] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, multipart/form-data] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, no Content-Type] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, no Content-Type] no session: expected 403, got 401",
++ ]
+
+ ❯ test/unit/csrf-generated.test.ts:127:61
+    125|         return stub.server.request(spec);
+    126|       };
+    127|       expect(await crossSiteViolations(send, targets, run)).toEqual([]…
+       |                                                             ^
+    128|       expect(sent).toBe(expectedRowCount(targets));
+    129|       expect(stub.handled).toEqual([]); // the stub Better Auth handle…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/unit/csrf-generated.test.ts > TEST-ONLY method coverage: POST, PUT, PATCH, DELETE are all refused cross-site (fixtures, never in ROUTES) > cross-site: 403, nothing reaches authentication or the handler; same-origin: reaches it
+AssertionError: POST cross-site: expected 401 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 401
+
+ ❯ test/unit/csrf-generated.test.ts:246:52
+    244|           body: '{"name":"x"}',
+    245|         });
+    246|         expect(res.status, `${method} cross-site`).toBe(403);
+       |                                                    ^
+    247|         expect(parseJson(res), method).toMatchObject({ error: { code: …
+    248|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > our route, cross-origin Origin: 403 and nothing written
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > our route, no Origin, cross-site: 403 and nothing written
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > our route, text/plain: 403 and nothing written
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > our route, form: 403 and nothing written
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > our route, no headers at all: 403 and nothing written
+AssertionError: expected 401 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 401
+
+ ❯ test/unit/csrf-guard.test.ts:133:24
+    131|       body: '{}',
+    132|     });
+    133|     expect(res.status).toBe(403);
+       |                        ^
+    134|     expect(parseJson(res)).toMatchObject({ error: { code: 'csrf_reject…
+    135|     expect(writes).toBe(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > same-origin JSON is allowed on our route and on /api/auth/*; safe methods are never guarded
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ test/unit/csrf-guard.test.ts:180:24
+    178|       body: '{}',
+    179|     });
+    180|     expect(own.status).toBe(200);
+       |                        ^
+    181|     expect(writes).toBe(before + 1);
+    182|     const viaFetchMetadata = await stub.server.request({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  4 failed | 16 passed (20)
+      Tests  10 failed | 357 passed (367)
+   Start at  08:33:40
+   Duration  3.48s (import 67%, tests 30%, transform 3%, worker 1%)
+
+    Isolate  20 workers spawned · ~82ms startup each (spawn + environment, per file)
+             at least ~462ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

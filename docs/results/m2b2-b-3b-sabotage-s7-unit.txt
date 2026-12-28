@@ -1,0 +1,85 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/csrf-guard.test.ts (33 tests | 2 failed) 67ms
+   ❯ checkCsrf (spec §5.2 layer 2) (20)
+     × trusted Origin with trailing slash 4ms
+     × trusted host as a prefix 1ms
+ ❯ test/unit/csrf-generated.test.ts (10 tests | 1 failed) 296ms
+   ❯ the suite against the real createApp (stub Better Auth): no violation, and every row was sent (1)
+     × every cross-site row is a 403 with the fixed envelope and no Set-Cookie 187ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/csrf-generated.test.ts > the suite against the real createApp (stub Better Auth): no violation, and every row was sent > every cross-site row is a 403 with the fixed envelope and no Set-Cookie
+AssertionError: expected [ …(20) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 401",
++   "POST /api/auth/send-verification-email [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++ ]
+
+ ❯ test/unit/csrf-generated.test.ts:127:61
+    125|         return stub.server.request(spec);
+    126|       };
+    127|       expect(await crossSiteViolations(send, targets, run)).toEqual([]…
+       |                                                             ^
+    128|       expect(sent).toBe(expectedRowCount(targets));
+    129|       expect(stub.handled).toEqual([]); // the stub Better Auth handle…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/unit/csrf-guard.test.ts > checkCsrf (spec §5.2 layer 2) > trusted Origin with trailing slash
+ FAIL  test/unit/csrf-guard.test.ts > checkCsrf (spec §5.2 layer 2) > trusted host as a prefix
+AssertionError: expected 'ok' to be 'origin' // Object.is equality
+
+Expected: "origin"
+Received: "ok"
+
+ ❯ test/unit/csrf-guard.test.ts:90:41
+     88|   ];
+     89|   it.each(cases)('%s', (_label, headers, expected) => {
+     90|     expect(checkCsrf(headers, TRUSTED)).toBe(expected);
+       |                                         ^
+     91|   });
+     92| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 18 passed (20)
+      Tests  3 failed | 364 passed (367)
+   Start at  08:37:59
+   Duration  3.58s (import 67%, tests 30%, transform 3%, worker 1%)
+
+    Isolate  20 workers spawned · ~82ms startup each (spawn + environment, per file)
+             at least ~465ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

@@ -1,0 +1,199 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32782 start attempts=1 readiness retries=0; t+ms start=1723 ready=1736 roles=1765 bootstrap=1789 migrate=1887
+ ❯ test/integration/csrf-generated.test.ts (7 tests | 3 failed) 1425ms
+   ❯ every cross-site request is refused and writes nothing (2)
+     × is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent 113ms
+     × 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards 118ms
+   ❯ 403 comes BEFORE authentication (2)
+     × a cross-site POST /api/orgs with no session is 403; the same request from the trusted origin is 401 1ms
+ ❯ test/integration/p-b4-malformed-body.test.ts (10 tests | 2 failed) 350ms
+   ❯ P-B4: statuses (4)
+     × anon caller gets the status and code the pipeline order gives, where the order does not matter 5ms
+     × a refusal before the pipeline is the same for both callers (same status, body shape and headers apart from the request id) 2ms
+ ❯ test/integration/n19-org-create-logs.test.ts (5 tests | 2 failed) 581ms
+   ❯ N19 create-org: positive control (the capture can show a body when a route logs one) (2)
+     × the control route answered, and the canary appears in the same capture 3ms
+     × the canary is not one the scrubber or the redaction would hide (so absence elsewhere is the logger discipline) 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+AssertionError: expected [ …(13) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /api/orgs [cross-origin Origin] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 401",
++   "POST /api/orgs [Origin: null] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host, different port] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host and port, different scheme] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, text/plain] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, multipart/form-data] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, no Content-Type] no session: expected 403, got 401",
++ ]
+
+ ❯ test/integration/csrf-generated.test.ts:77:24
+     75|     );
+     76|     expect(sent).toBe(expectedRowCount(targets));
+     77|     expect(violations).toEqual([]);
+       |                        ^
+     78|   });
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+AssertionError: expected [ …(13) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /api/orgs [cross-origin Origin] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 401",
++   "POST /api/orgs [Origin: null] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host, different port] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host and port, different scheme] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, text/plain] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, multipart/form-data] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, no Content-Type] no session: expected 403, got 401",
++ ]
+
+ ❯ test/integration/csrf-generated.test.ts:85:24
+     83|     const mails = stack.mail.messages.length;
+     84|     const violations = await crossSiteViolations((spec) => stack.reque…
+     85|     expect(violations).toEqual([]);
+       |                        ^
+     86|     expect(await snapshot(stack)).toEqual(before); // no user, session…
+     87|     expect(stack.mail.messages.length).toBe(mails); // and no verifica…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/integration/csrf-generated.test.ts > 403 comes BEFORE authentication > a cross-site POST /api/orgs with no session is 403; the same request from the trusted origin is 401
+AssertionError: expected 401 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 401
+
+ ❯ test/integration/csrf-generated.test.ts:105:27
+    103|       headers: { origin: 'https://evil.example' },
+    104|     });
+    105|     expect(attack.status).toBe(403);
+       |                           ^
+    106|     expect(attack.text).toBe(exactError('csrf_rejected', attack));
+    107|     const control = await stack.json('POST', '/api/orgs', body, { from…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/integration/n19-org-create-logs.test.ts > N19 create-org: positive control (the capture can show a body when a route logs one) > the control route answered, and the canary appears in the same capture
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ test/integration/n19-org-create-logs.test.ts:128:27
+    126| describe('N19 create-org: positive control (the capture can show a bod…
+    127|   it('the control route answered, and the canary appears in the same c…
+    128|     expect(controlStatus).toBe(200);
+       |                           ^
+    129|     const joined = controlLines.join('\n');
+    130|     expect(joined).toContain(canary('pos-s'));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/integration/n19-org-create-logs.test.ts > N19 create-org: positive control (the capture can show a body when a route logs one) > the canary is not one the scrubber or the redaction would hide (so absence elsewhere is the logger discipline)
+AssertionError: expected undefined to be defined
+ ❯ test/integration/n19-org-create-logs.test.ts:140:20
+    138|       .map((line) => JSON.parse(line) as Record<string, unknown>)
+    139|       .find((r) => r.msg === 'n19 body probe');
+    140|     expect(record).toBeDefined();
+       |                    ^
+    141|     expect(JSON.stringify(record)).not.toContain('[Redacted]');
+    142|     expect(JSON.stringify(record)).not.toContain('[redacted]');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > anon caller gets the status and code the pipeline order gives, where the order does not matter
+AssertionError: text-plain (anon): expected [ 401, 'unauthenticated' ] to deeply equal [ 403, 'csrf_rejected' ]
+
+- Expected
++ Received
+
+  [
+-   403,
+-   "csrf_rejected",
++   401,
++   "unauthenticated",
+  ]
+
+ ❯ test/integration/p-b4-malformed-body.test.ts:296:67
+    294|           expect(row.expect.allowed, `${row.id} (${who})`).toContain(r…
+    295|         } else {
+    296|           expect([res.status, codeOf(res)], `${row.id} (${who})`).toEq…
+       |                                                                   ^
+    297|         }
+    298|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > a refusal before the pipeline is the same for both callers (same status, body shape and headers apart from the request id)
+AssertionError: text-plain: expected { same: false, differences: [ …(3) ] } to deeply equal { same: true, differences: [] }
+
+- Expected
++ Received
+
+  {
+-   "differences": [],
+-   "same": true,
++   "differences": [
++     "status 401 vs 403",
++     "body {\"error\":{\"code\":\"unauthenticated\",\"requestId\":\"<requestId>\"}} vs {\"error\":{\"code\":\"csrf_rejected\",\"requestId\":\"<requestId>\"}}",
++     "header content-length: 67 vs 65",
++   ],
++   "same": false,
+  }
+
+ ❯ test/integration/p-b4-malformed-body.test.ts:305:52
+    303|     for (const row of ROWS.filter((r) => !r.charged)) {
+    304|       const { anon, authed: signedIn } = pair(row.id);
+    305|       expect(sameResponse(anon, signedIn), row.id).toEqual({ same: tru…
+       |                                                    ^
+    306|     }
+    307|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  3 failed | 16 passed (19)
+      Tests  7 failed | 106 passed (113)
+   Start at  08:33:45
+   Duration  29.36s (tests 80%, import 19%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

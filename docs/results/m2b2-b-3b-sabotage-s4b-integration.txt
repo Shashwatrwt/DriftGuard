@@ -1,0 +1,74 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32788 start attempts=1 readiness retries=0; t+ms start=1824 ready=1840 roles=1870 bootstrap=1894 migrate=2013
+ ❯ test/integration/n16-limiter.test.ts (0 test)
+ ❯ test/integration/n15-enumeration.test.ts (0 test)
+ ❯ test/integration/n17-path-only-org.test.ts (0 test)
+ ❯ test/integration/n08-org-create.test.ts (0 test)
+ ❯ test/integration/n26-client-ip.test.ts (0 test)
+ ❯ test/integration/csrf-generated.test.ts (0 test)
+ ❯ test/integration/n16-org-limiter.test.ts (0 test)
+ ❯ test/integration/p-b3-session-sliding.test.ts (0 test)
+ ❯ test/integration/path-variants.test.ts (0 test)
+ ❯ test/integration/n01-cross-tenant.test.ts (0 test)
+ ❯ test/integration/n03-matrix-http.test.ts (0 test)
+ ❯ test/integration/n15-org-probing.test.ts (0 test)
+ ❯ test/integration/n19-org-create-logs.test.ts (0 test)
+ ❯ test/integration/n23-cookies.test.ts (0 test)
+ ❯ test/integration/n13-csrf.test.ts (0 test)
+ ❯ test/integration/n14-fixation.test.ts (0 test)
+ ❯ test/integration/p-b4-malformed-body.test.ts (0 test)
+ ❯ test/integration/n19-logs.test.ts (0 test)
+ ❯ test/integration/n11-unauthenticated.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 19 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/csrf-generated.test.ts [ test/integration/csrf-generated.test.ts ]
+ FAIL  test/integration/n01-cross-tenant.test.ts [ test/integration/n01-cross-tenant.test.ts ]
+ FAIL  test/integration/n03-matrix-http.test.ts [ test/integration/n03-matrix-http.test.ts ]
+ FAIL  test/integration/n08-org-create.test.ts [ test/integration/n08-org-create.test.ts ]
+ FAIL  test/integration/n11-unauthenticated.test.ts [ test/integration/n11-unauthenticated.test.ts ]
+ FAIL  test/integration/n13-csrf.test.ts [ test/integration/n13-csrf.test.ts ]
+ FAIL  test/integration/n14-fixation.test.ts [ test/integration/n14-fixation.test.ts ]
+ FAIL  test/integration/n15-enumeration.test.ts [ test/integration/n15-enumeration.test.ts ]
+ FAIL  test/integration/n15-org-probing.test.ts [ test/integration/n15-org-probing.test.ts ]
+ FAIL  test/integration/n16-limiter.test.ts [ test/integration/n16-limiter.test.ts ]
+ FAIL  test/integration/n16-org-limiter.test.ts [ test/integration/n16-org-limiter.test.ts ]
+ FAIL  test/integration/n17-path-only-org.test.ts [ test/integration/n17-path-only-org.test.ts ]
+ FAIL  test/integration/n19-logs.test.ts [ test/integration/n19-logs.test.ts ]
+ FAIL  test/integration/n19-org-create-logs.test.ts [ test/integration/n19-org-create-logs.test.ts ]
+ FAIL  test/integration/n23-cookies.test.ts [ test/integration/n23-cookies.test.ts ]
+ FAIL  test/integration/n26-client-ip.test.ts [ test/integration/n26-client-ip.test.ts ]
+ FAIL  test/integration/p-b3-session-sliding.test.ts [ test/integration/p-b3-session-sliding.test.ts ]
+ FAIL  test/integration/p-b4-malformed-body.test.ts [ test/integration/p-b4-malformed-body.test.ts ]
+ FAIL  test/integration/path-variants.test.ts [ test/integration/path-variants.test.ts ]
+Error: defineRoute POST /api/orgs: the body schema must be a strict object
+ ❯ fail src/http/define-route.ts:162:9
+    160|
+    161| function fail(method: string, path: string, reason: string): never {
+    162|   throw new Error(`defineRoute ${method} ${path}: ${reason}`);
+       |         ^
+    163| }
+    164|
+ ❯ defineRoute src/http/define-route.ts:219:7
+ ❯ src/routes/org-create.ts:18:26
+ ❯ src/routes/index.ts:4:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  19 failed (19)
+      Tests  no tests
+   Start at  08:36:10
+   Duration  7.37s (worker 96%, environment 4%)
+
+    Isolate  19 workers spawned · ~60ms startup each (spawn + environment, per file)
+             at least ~1.07s faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+
