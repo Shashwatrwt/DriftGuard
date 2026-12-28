@@ -1,0 +1,435 @@
+$ turbo run test:unit test:integration --force
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/api, @driftguard/auth, @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/stats, @driftguard/tsconfig
+   • Running test:unit, test:integration in 7 packages
+   • Remote caching disabled
+
+@driftguard/core:build: cache bypass, force executing 45acfd6912fcf0fa
+@driftguard/core:test:unit: cache bypass, force executing 197b108a3e619f6f
+@driftguard/core:test:unit: $ vitest run
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit:  RUN  v5.1.2 <repo>/packages/core
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit:  ✓ src/permissions.test.ts (57 tests) 27ms
+@driftguard/core:test:unit:  ✓ src/jsonb-text.test.ts (6 tests) 118ms
+@driftguard/db:test:unit: cache bypass, force executing ce1f977d4c804be7
+@driftguard/db:test:integration: cache bypass, force executing f72911e52132e7ff
+@driftguard/stats:test:unit: cache bypass, force executing 0dcb0c4e192a33f7
+@driftguard/db:build: cache bypass, force executing 726f3e9dd3fa1dba
+@driftguard/core:test:unit:  ✓ src/hash.test.ts (19 tests) 21ms
+@driftguard/core:test:unit:  ✓ src/audit-details.test.ts (9 tests) 37ms
+@driftguard/db:test:integration: $ vitest run --config vitest.integration.config.ts
+@driftguard/db:test:unit: $ vitest run --config vitest.unit.config.ts
+@driftguard/stats:test:unit: $ vitest run
+@driftguard/db:build: $ tsc -p tsconfig.build.json
+@driftguard/core:test:unit:  ✓ src/canonical-json.test.ts (19 tests) 35ms
+@driftguard/core:test:unit:  ✓ src/text.test.ts (15 tests) 23ms
+@driftguard/core:test:unit:  ✓ src/schemas.test.ts (20 tests) 1142ms
+@driftguard/core:test:unit:    ✓ boundedJsonSchema (untrusted jsonb input) (7)
+@driftguard/core:test:unit:      ✓ accepts 1 MiB of compact JSON whose jsonb text form is the worst structural case (about 1.5x) 904ms
+@driftguard/core:test:unit:  ✓ src/result.test.ts (4 tests) 5ms
+@driftguard/core:test:unit:  ✓ src/principal.test.ts (3 tests) 4ms
+@driftguard/stats:test:unit: 
+@driftguard/stats:test:unit:  RUN  v5.1.2 <repo>/packages/stats
+@driftguard/stats:test:unit: 
+@driftguard/db:test:integration: 
+@driftguard/db:test:integration:  RUN  v5.1.2 <repo>/packages/db
+@driftguard/db:test:integration: 
+@driftguard/core:test:unit:  ✓ src/never.test.ts (3 tests) 5ms
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit:  Test Files  10 passed (10)
+@driftguard/core:test:unit:       Tests  155 passed (155)
+@driftguard/core:test:unit:    Start at  15:49:17
+@driftguard/core:test:unit:    Duration  1.91s (tests 60%, import 28%, transform 8%, worker 3%)
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit:     Isolate  10 workers spawned · ~255ms startup each (spawn + environment, per file)
+@driftguard/core:test:unit:              at least ~594ms faster with isolate: false — reuses workers across files instead of one per file
+@driftguard/core:test:unit: 
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit:  RUN  v5.1.2 <repo>/packages/db
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit:  ✓ test/unit/bench-helpers.test.ts (12 tests) 54ms
+@driftguard/db:test:unit:  ✓ test/unit/create-run-input.test.ts (32 tests) 49ms
+@driftguard/db:test:unit:  ✓ test/unit/start-retry.test.ts (37 tests) 41ms
+@driftguard/db:test:unit:  ✓ test/unit/privilege-snapshot-vs-spec.test.ts (16 tests) 28ms
+@driftguard/db:test:unit:  ✓ test/unit/boundary-lint.test.ts (76 tests) 518ms
+@driftguard/db:test:unit:  ✓ test/unit/source-guard.test.ts (4 tests) 34ms
+@driftguard/db:test:unit:  ✓ test/unit/audit-registry.test.ts (6 tests) 25ms
+@driftguard/auth:test:unit: cache bypass, force executing f7772d1171bf700d
+@driftguard/auth:test:integration: cache bypass, force executing 499122076e30e295
+@driftguard/auth:build: cache bypass, force executing 351ddf6ad5fc21f4
+@driftguard/auth:test:integration: $ vitest run --config vitest.integration.config.ts
+@driftguard/auth:build: $ tsc -p tsconfig.build.json
+@driftguard/db:test:unit:  ✓ test/unit/schema-limits.test.ts (1 test) 5ms
+@driftguard/auth:test:unit: $ vitest run --config vitest.unit.config.ts
+@driftguard/db:test:unit:  ✓ test/unit/public-api.test.ts (8 tests) 32ms
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit:  Test Files  9 passed (9)
+@driftguard/db:test:unit:       Tests  192 passed (192)
+@driftguard/db:test:unit:    Start at  15:49:19
+@driftguard/db:test:unit:    Duration  2.68s (import 61%, tests 19%, transform 18%, worker 2%)
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit:     Isolate  9 workers spawned · ~270ms startup each (spawn + environment, per file)
+@driftguard/db:test:unit:              at least ~540ms faster with isolate: false — reuses workers across files instead of one per file
+@driftguard/db:test:unit: 
+@driftguard/auth:test:integration: 
+@driftguard/auth:test:integration:  RUN  v5.1.2 <repo>/packages/auth
+@driftguard/auth:test:integration: 
+@driftguard/auth:test:unit: 
+@driftguard/auth:test:unit:  RUN  v5.1.2 <repo>/packages/auth
+@driftguard/auth:test:unit: 
+@driftguard/db:test:integration: [global-setup] postgres localhost:32821 start attempts=1 readiness retries=0; t+ms start=2693 ready=2714 roles=2761 bootstrap=2828 migrate=2977
+@driftguard/auth:test:unit:  ✓ test/unit/client-content-type.test.ts (3 tests) 118ms
+@driftguard/auth:test:unit:  ✓ test/unit/import-boundary.test.ts (5 tests) 1296ms
+@driftguard/auth:test:unit:    ✓ import boundary, checked on the files (5)
+@driftguard/auth:test:unit:      ✓ no file outside packages/auth imports better-auth, @better-auth/*, or the auth CLI package 572ms
+@driftguard/auth:test:unit:      ✓ no file outside packages/auth imports @driftguard/db/auth-schema 615ms
+@driftguard/stats:test:unit:  ✓ src/distributions/t-memo.test.ts (4 tests) 7423ms
+@driftguard/stats:test:unit:    ✓ t-quantile memo is bounded (4)
+@driftguard/stats:test:unit:      ✓ stays within its bound over many analyses with fractional df, as casesNeeded makes them 1180ms
+@driftguard/stats:test:unit:      ✓ stays within its bound over many distinct integer df 1461ms
+@driftguard/stats:test:unit:      ✓ a repeated call is served from the memo (no growth) and the bound never changes a value 1663ms
+@driftguard/stats:test:unit:      ✓ casesNeeded is unchanged by eviction 3117ms
+@driftguard/auth:test:unit:  ✓ test/unit/endpoint-inventory.test.ts (3 tests) 576ms
+@driftguard/auth:test:unit:  ✓ test/unit/schema-shape.test.ts (10 tests) 136ms
+@driftguard/api:test:unit: cache bypass, force executing c08c46cd0f6ca5ed
+@driftguard/api:test:integration: cache bypass, force executing 70bf23fa0de83e78
+@driftguard/api:test:unit: $ vitest run --config vitest.unit.config.ts
+@driftguard/api:test:integration: $ vitest run --config vitest.integration.config.ts
+@driftguard/auth:test:unit:  ✓ test/unit/schema-drift.test.ts (4 tests) 7682ms
+@driftguard/auth:test:unit: 
+@driftguard/auth:test:unit:  Test Files  5 passed (5)
+@driftguard/auth:test:unit:       Tests  25 passed (25)
+@driftguard/auth:test:unit:    Start at  15:49:23
+@driftguard/auth:test:unit:    Duration  8.36s (tests 64%, import 33%, transform 3%, worker 1%)
+@driftguard/auth:test:unit: 
+@driftguard/api:test:integration: 
+@driftguard/api:test:integration:  RUN  v5.1.2 <repo>/apps/api
+@driftguard/api:test:integration: 
+@driftguard/api:test:unit: 
+@driftguard/api:test:unit:  RUN  v5.1.2 <repo>/apps/api
+@driftguard/api:test:unit: 
+@driftguard/stats:test:unit:  ✓ src/analyze.test.ts (35 tests) 2916ms
+@driftguard/stats:test:unit:    ✓ invariants (9)
+@driftguard/stats:test:unit:      ✓ whenever every difference is ≥ 0 no method fails, over 150 seeded trials (hi ≥ mean ≥ 0 > −δ) 1829ms
+@driftguard/api:test:unit:  ✓ test/unit/body-strictness.test.ts (33 tests) 110ms
+@driftguard/stats:test:unit:  ✓ src/methods/methods.test.ts (30 tests) 851ms
+@driftguard/stats:test:unit:    ✓ M1: BCa bootstrap (12)
+@driftguard/stats:test:unit:      ✓ uses mid-rank ties for z0 (many exact zeros): matches the mid-rank NumPy value, not the strict-rank one 727ms
+@driftguard/stats:test:unit:  ✓ src/multiplicity.test.ts (13 tests) 488ms
+@driftguard/api:test:unit:  ✓ test/unit/projects-route.test.ts (39 tests) 326ms
+@driftguard/stats:test:unit:  ✓ sim/mcar-regression.test.ts (2 tests) 84ms
+@driftguard/api:test:unit:  ✓ test/unit/n12-lint.test.ts (29 tests) 4292ms
+@driftguard/stats:test:unit:  ✓ src/rng.test.ts (7 tests) 38ms
+@driftguard/stats:test:unit:  ✓ src/distributions/distributions.test.ts (15 tests) 77ms
+@driftguard/api:test:unit:  ✓ test/unit/n10-routes.test.ts (23 tests) 615ms
+@driftguard/api:test:unit:    ✓ probe P-B6: building the services needs no database (1)
+@driftguard/api:test:unit:      ✓ no connection is attempted at construction (closed-port URLs), and close() resolves 346ms
+@driftguard/api:test:unit:  ✓ test/unit/csrf-generated.test.ts (10 tests) 1595ms
+@driftguard/api:test:unit:    ✓ the suite against the real createApp (stub Better Auth): no violation, and every row was sent (1)
+@driftguard/api:test:unit:      ✓ every cross-site row is a 403 with the fixed envelope and no Set-Cookie 756ms
+@driftguard/api:test:unit:    ✓ NEGATIVE CONTROL: an app whose routes lack the guard (1)
+@driftguard/api:test:unit:      ✓ the same function reports violations, naming the unguarded route 532ms
+@driftguard/api:test:unit:  ✓ test/unit/sinks.test.ts (4 tests) 196ms
+@driftguard/stats:test:unit:  ✓ src/power.test.ts (11 tests) 33ms
+@driftguard/api:test:unit:  ✓ test/unit/route-pipeline.test.ts (19 tests) 412ms
+@driftguard/api:test:unit:  ✓ test/unit/auth-allowlist.test.ts (7 tests) 1386ms
+@driftguard/api:test:unit:    ✓ N18: through the real app and the real Better Auth handler (6)
+@driftguard/api:test:unit:      ✓ every Better Auth endpoint outside the six answers 404 and never reaches the handler 381ms
+@driftguard/api:test:unit:      ✓ every spelling of an allowed path that is not byte-identical fails closed 686ms
+@driftguard/stats:test:unit:  ✓ src/public-api.test.ts (2 tests) 109ms
+@driftguard/db:test:integration:  ✓ test/integration/container-start.test.ts (2 tests) 15395ms
+@driftguard/db:test:integration:    ✓ container start retry (real Docker) (2)
+@driftguard/db:test:integration:      ✓ (C1) a start that times out is retried on a fresh container and the failed one is gone 8627ms
+@driftguard/db:test:integration:      ✓ (C2) cleanup() itself stops and removes a running container labelled for the attempt 6766ms
+@driftguard/api:test:integration: [global-setup] postgres localhost:32826 start attempts=1 readiness retries=0; t+ms start=6094 ready=6172 roles=6242 bootstrap=6401 migrate=7125
+@driftguard/stats:test:unit:  ✓ sim/analysis.test.ts (9 tests) 29ms
+@driftguard/api:test:unit:  ✓ test/unit/route-guards.test.ts (12 tests) 507ms
+@driftguard/api:test:unit:  ✓ test/unit/app.test.ts (11 tests) 100ms
+@driftguard/api:test:unit:  ✓ test/unit/org-create-route.test.ts (20 tests) 249ms
+@driftguard/api:test:unit:  ✓ test/unit/org-update-route.test.ts (13 tests) 183ms
+@driftguard/api:test:unit:  ✓ test/unit/csrf-guard.test.ts (33 tests) 154ms
+@driftguard/api:test:unit:  ✓ test/unit/client-ip.test.ts (4 tests) 128ms
+@driftguard/api:test:unit:  ✓ test/unit/rate-limit.test.ts (23 tests) 112ms
+@driftguard/api:test:unit:  ✓ test/unit/define-route.test.ts (62 tests) 46ms
+@driftguard/api:test:unit:  ✓ test/unit/org-route.test.ts (3 tests) 111ms
+@driftguard/db:test:integration:  ✓ test/integration/run-large-and-bind-limit.test.ts (3 tests) 19594ms
+@driftguard/db:test:integration:    ✓ PostgreSQL bind-parameter limit (characterisation on this server + driver) (2)
+@driftguard/db:test:integration:      ✓ 65,535 parameters work and 65,536 are rejected 1047ms
+@driftguard/db:test:integration:    ✓ large manifest (1)
+@driftguard/db:test:integration:      ✓ 100 cases x 250 repeats = 25,000 attempts: all written, once, in one atomic createRun 13601ms
+@driftguard/api:test:unit:  ✓ test/unit/logger.test.ts (13 tests) 29ms
+@driftguard/api:test:unit:  ✓ test/unit/route-cases.test.ts (32 tests) 61ms
+@driftguard/api:test:unit:  ✓ test/unit/env.test.ts (19 tests) 28ms
+@driftguard/stats:test:unit:  ✓ sim/sim.test.ts (12 tests) 26309ms
+@driftguard/stats:test:unit:    ✓ smoke tier (breakage guard; it validates nothing statistically) (1)
+@driftguard/stats:test:unit:      ✓ reproduces its golden fingerprint inline, and the harness checks hold 26002ms
+@driftguard/db:test:integration: [seed] large org catalog (repositories): 0.2 s
+@driftguard/db:test:integration: [seed] large org: 4 runs with attempts and results: 0.1 s
+@driftguard/api:test:unit:  ✓ test/unit/u6-express-stack.test.ts (5 tests) 13ms
+@driftguard/db:test:integration: [seed] tiny runs 20/20
+@driftguard/db:test:integration: [seed] large org: 20 tiny runs (supplement): 0.0 s
+@driftguard/db:test:integration:  ✓ test/integration/connection-drop.test.ts (9 tests) 5095ms
+@driftguard/db:test:integration:    ✓ bootstrap() and runMigrations() on a dropped connection (3)
+@driftguard/db:test:integration:      ✓ (B) bootstrap: a drop right after the handshake rejects naming the step, with the cause kept 537ms
+@driftguard/db:test:integration:      ✓ (M) runMigrations: a drop right after the handshake rejects naming "apply migrations" 844ms
+@driftguard/db:test:integration:      ✓ (M) runMigrations: a drop before drizzle BEGINs its transaction rejects naming "apply migrations" 401ms
+@driftguard/db:test:integration:    ✓ global setup readiness (5)
+@driftguard/db:test:integration:      ✓ (G1) every connection dropped after the handshake: retried until the deadline, then rejected naming readiness 2778ms
+@driftguard/api:test:unit:  ✓ test/unit/production-safe.test.ts (13 tests) 26ms
+@driftguard/api:test:unit: 
+@driftguard/api:test:unit:  Test Files  22 passed (22)
+@driftguard/api:test:unit:       Tests  427 passed (427)
+@driftguard/db:test:integration: [seed] 2 small orgs: 0.2 s
+@driftguard/api:test:unit:    Start at  15:49:32
+@driftguard/api:test:unit:    Duration  14.93s (import 63%, tests 30%, transform 6%, worker 1%)
+@driftguard/api:test:unit: 
+@driftguard/api:test:unit:     Isolate  22 workers spawned · ~331ms startup each (spawn + environment, per file)
+@driftguard/api:test:unit:              at least ~2.10s faster with isolate: false — reuses workers across files instead of one per file
+@driftguard/api:test:unit: 
+@driftguard/db:test:integration: [seed] VACUUM (ANALYZE): 0.1 s
+@driftguard/db:test:integration: [seed] large org catalog (repositories): 0.1 s
+@driftguard/db:test:integration: [seed] large org: 4 runs with attempts and results: 0.1 s
+@driftguard/db:test:integration: [seed] tiny runs 20/20
+@driftguard/db:test:integration: [seed] large org: 20 tiny runs (supplement): 0.0 s
+@driftguard/db:test:integration: [seed] 2 small orgs: 0.2 s
+@driftguard/db:test:integration: [seed] VACUUM (ANALYZE): 0.2 s
+@driftguard/db:test:integration: [seed] large org catalog (repositories): 0.1 s
+@driftguard/db:test:integration: [seed] large org: 4 runs with attempts and results: 0.1 s
+@driftguard/db:test:integration: [seed] tiny runs 20/20
+@driftguard/db:test:integration: [seed] large org: 20 tiny runs (supplement): 0.0 s
+@driftguard/db:test:integration: [seed] 2 small orgs: 0.2 s
+@driftguard/db:test:integration: [seed] VACUUM (ANALYZE): 0.2 s
+@driftguard/db:test:integration:  ✓ test/integration/bench-seeder.test.ts (5 tests) 2947ms
+@driftguard/db:test:integration:    ✓ bench seeder (tier XS) (5)
+@driftguard/db:test:integration:      ✓ a different seed name changes the generated values 819ms
+@driftguard/api:test:integration:  ✓ test/integration/n16-limiter.test.ts (4 tests) 5388ms
+@driftguard/api:test:integration:    ✓ N16: sign-in limiter (1)
+@driftguard/api:test:integration:      ✓ the 4th sign-in within the window from one address is 429 with X-Retry-After 574ms
+@driftguard/api:test:integration:    ✓ U5: custom rules override the built-in ones (3)
+@driftguard/api:test:integration:      ✓ /sign-up/email: 5 per 600 s, not the built-in 3 per 10 s 1166ms
+@driftguard/api:test:integration:      ✓ /send-verification-email: 5 per 600 s, not the built-in 3 per 60 s 2541ms
+@driftguard/api:test:integration:      ✓ the limiter counts per path: sign-in on the same address is unaffected by sign-up exhaustion 638ms
+@driftguard/db:test:integration:  ✓ test/integration/audit.test.ts (24 tests) 24181ms
+@driftguard/db:test:integration:    ✓ safety of the audit itself (3)
+@driftguard/db:test:integration:      ✓ refuses to run as a role that RLS applies to (it would see nothing and report a false "clean") 3592ms
+@driftguard/db:test:integration:      ✓ accepts a connected client as well as a URL 1981ms
+@driftguard/db:test:integration:      ✓ its transaction is READ ONLY: a write inside it fails with 25006, and the client stays usable 358ms
+@driftguard/db:test:integration:    ✓ SP5 basis: data produced by the repository is clean (1)
+@driftguard/db:test:integration:      ✓ reports no violation for runs made by createRun (all rules) 920ms
+@driftguard/db:test:integration:    ✓ SP4: a privileged writer can create a mismatched run; the audit returns exactly that row (4)
+@driftguard/db:test:integration:      ✓ R1: the run points at a dataset of another project 953ms
+@driftguard/db:test:integration:      ✓ R2: the run points at an agent version of another project 610ms
+@driftguard/db:test:integration:      ✓ R3: an attempt's case belongs to another dataset of the run's project 1476ms
+@driftguard/db:test:integration:      ✓ the database itself accepts all three (documents the known limit, ADR 0007) 2664ms
+@driftguard/db:test:integration:    ✓ RP5: the manifest is sealed (4)
+@driftguard/db:test:integration:      ✓ the repository offers no way to add attempts to an existing run 937ms
+@driftguard/db:test:integration:      ✓ P1: an extra attempt for an existing case makes count(run_attempts) differ from planned_attempts 685ms
+@driftguard/db:test:integration:      ✓ an attempt for a NEW case also breaks the shape rule and the suite hash 526ms
+@driftguard/db:test:integration:      ✓ P2: count(distinct case) x repeats differs from planned_attempts although the counts match 931ms
+@driftguard/db:test:integration:    ✓ RP4: tampering with a pinned case is reported (3)
+@driftguard/db:test:integration:      ✓ variant 1: input changed, content_hash left alone -> P4 on that case only 412ms
+@driftguard/db:test:integration:      ✓ variant 2: content_hash changed -> P4 on the case and P3 on every run that pins it 594ms
+@driftguard/db:test:integration:      ✓ a tampered case that no run pins is still found (P4 scans all cases) 1208ms
+@driftguard/db:test:integration:    ✓ suite_hash parity: the SQL recomputation equals core suiteHash() (2)
+@driftguard/db:test:integration:      ✓ matches core and the stored value for repository-made runs (repeats > 1, subsets, many cases) 706ms
+@driftguard/db:test:integration:      ✓ matches core when content_hash needs JSON escaping and ids sort in a mixed order 604ms
+@driftguard/db:test:integration:    ✓ SP5 guard (TestDb.drop runs db:audit after every file) (4)
+@driftguard/db:test:integration:      ✓ allowAuditViolations needs a non-empty reason 624ms
+@driftguard/db:test:integration:      ✓ fails the file when a violation was left behind without being declared 350ms
+@driftguard/db:test:integration:      ✓ fails the file when violations were declared but there is nothing to allow 412ms
+@driftguard/db:test:integration:      ✓ passes when declared violations exist 664ms
+@driftguard/db:test:integration:    ✓ db:audit command (3)
+@driftguard/db:test:integration:      ✓ exits 0 and says so on a clean database 788ms
+@driftguard/db:test:integration:      ✓ exits 1 and lists rule, table and id (never row content) when violations exist 775ms
+@driftguard/db:test:integration:      ✓ exits 2 without DATABASE_MIGRATE_URL, and 2 when the role cannot see all tenants 1399ms
+@driftguard/db:test:integration:  ✓ test/integration/untrusted-data.test.ts (87 tests) 2868ms
+@driftguard/db:test:integration:    ✓ size limit (1 MiB of canonical JSON, spec §2.6) (11)
+@driftguard/db:test:integration:      ✓ 1 MiB of compact JSON at the limit round-trips (5)
+@driftguard/db:test:integration:        ✓ cases.input: an array of small numbers 1075ms
+@driftguard/db:test:integration:  ✓ test/integration/pooled-connection-leak.test.ts (10 tests) 2742ms
+@driftguard/db:test:integration:    ✓ P4: interleaving under concurrency (1)
+@driftguard/db:test:integration:      ✓ a few hundred overlapping calls for orgs A and B only ever see their own tenant and rows 1342ms
+@driftguard/db:test:integration:    ✓ P7: app.user_id is cleared with the transaction (withTenantUser) (4)
+@driftguard/db:test:integration:      ✓ P7e interleaving: overlapping calls for (A, userA) and (B, userB) only ever see their own pair 527ms
+@driftguard/db:test:integration:  ✓ test/integration/repositories.test.ts (12 tests) 2402ms
+@driftguard/db:test:integration:    ✓ cases (4)
+@driftguard/db:test:integration:      ✓ a value the old 1 MiB text limit refused (1 MiB of compact JSON, worst structural case) is now stored and read back 1349ms
+@driftguard/db:test:integration:  ✓ test/integration/lifecycle.test.ts (74 tests) 3636ms
+@driftguard/db:test:integration:  ✓ test/integration/repo-cross-tenant.test.ts (46 tests) 2116ms
+@driftguard/db:test:integration:  ✓ test/integration/auth-role-and-privileges.test.ts (46 tests) 1523ms
+@driftguard/db:test:integration:  ✓ test/integration/first-owner-guard.test.ts (24 tests) 1609ms
+@driftguard/db:test:integration:  ✓ test/integration/nesting-and-pairing.test.ts (9 tests) 1539ms
+@driftguard/db:test:integration:  ✓ test/integration/bootstrap-concurrency.test.ts (3 tests) 1593ms
+@driftguard/db:test:integration:    ✓ bootstrap under concurrency (3)
+@driftguard/db:test:integration:      ✓ (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 543ms
+@driftguard/db:test:integration:      ✓ (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 456ms
+@driftguard/db:test:integration:      ✓ (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 592ms
+@driftguard/db:test:integration:  ✓ test/integration/run-queries.test.ts (10 tests) 1443ms
+@driftguard/db:test:integration:    ✓ Q2: reusable baseline (3)
+@driftguard/db:test:integration:      ✓ returns the most recently FINISHED completed run that matches suite, agent version, mode and repeats 449ms
+@driftguard/db:test:integration:  ✓ test/integration/with-member.test.ts (27 tests) 1119ms
+@driftguard/db:test:integration:  ✓ test/integration/run-idempotency.test.ts (6 tests) 995ms
+@driftguard/db:test:integration:    ✓ createRun idempotency, concurrent (separate connections) (2)
+@driftguard/db:test:integration:      ✓ N parallel calls with the same key and request yield exactly one run, one manifest, one created:true 399ms
+@driftguard/api:test:integration:  ✓ test/integration/n17-path-only-org.test.ts (8 tests) 8305ms
+@driftguard/api:test:integration:    ✓ N17 over HTTP: the org id is taken from the path only (4)
+@driftguard/api:test:integration:      ✓ own org in the path, the OTHER org named in a header or query: the response is the one without it 2561ms
+@driftguard/api:test:integration:      ✓ a foreign org in the path, the user's OWN org named in a header or query: still 404 (a header cannot grant access) 2624ms
+@driftguard/api:test:integration:    ✓ N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says (4)
+@driftguard/api:test:integration:      ✓ an org id in the body (four key names, top level and every nested object) is refused 400 invalid_body, and nothing is written 380ms
+@driftguard/api:test:integration:      ✓ a header or query naming the other org on a VALID write changes nothing: the row lands in the path org 1143ms
+@driftguard/stats:test:unit:  ✓ sim/stages.test.ts (8 tests) 38943ms
+@driftguard/stats:test:unit:    ✓ resumable stage runs (3)
+@driftguard/stats:test:unit:      ✓ an interrupted run continues without redoing finished cells and ends with the same digest 27160ms
+@driftguard/stats:test:unit:      ✓ survives a truncated last line in the partial file (a crash mid-write) 8916ms
+@driftguard/stats:test:unit:      ✓ refuses to resume with a different cell list or different code, unless forced 2744ms
+@driftguard/stats:test:unit: 
+@driftguard/stats:test:unit:  Test Files  12 passed (12)
+@driftguard/stats:test:unit:       Tests  148 passed (148)
+@driftguard/stats:test:unit:    Start at  15:49:19
+@driftguard/stats:test:unit:    Duration  39.66s (tests 95%, import 4%, transform 1%)
+@driftguard/stats:test:unit: 
+@driftguard/db:test:integration:  ✓ test/integration/gate-mode-vs-tags.test.ts (10 tests) 688ms
+@driftguard/db:test:integration:  ✓ test/integration/member-repos-audit.test.ts (16 tests) 1035ms
+@driftguard/db:test:integration:  ✓ test/integration/org-creation-and-audit.test.ts (10 tests) 697ms
+@driftguard/db:test:integration:  ✓ test/integration/versioning.test.ts (9 tests) 857ms
+@driftguard/db:test:integration:  ✓ test/integration/constraints.test.ts (21 tests) 833ms
+@driftguard/db:test:integration:  ✓ test/integration/run-pinning.test.ts (17 tests) 907ms
+@driftguard/db:test:integration:  ✓ test/integration/fk-index-policy.test.ts (2 tests) 514ms
+@driftguard/db:test:integration:  ✓ test/integration/tenant-meta.test.ts (15 tests) 507ms
+@driftguard/db:test:integration:    ✓ canary: an unregistered table without org_id is caught (1)
+@driftguard/db:test:integration:      ✓ reports zz_canary as an unregistered table without org_id 328ms
+@driftguard/db:test:integration:  ✓ test/integration/migrations.test.ts (6 tests) 511ms
+@driftguard/db:test:integration:  ✓ test/integration/jsonb-text-parity.test.ts (8 tests) 413ms
+@driftguard/db:test:integration:  ✓ test/integration/force-rls-behavioural.test.ts (23 tests) 361ms
+@driftguard/db:test:integration:  ✓ test/integration/same-project-rules.test.ts (7 tests) 402ms
+@driftguard/api:test:integration:  ✓ test/integration/n15-enumeration.test.ts (5 tests) 3257ms
+@driftguard/api:test:integration:    ✓ N15 / U2: sign-in (2)
+@driftguard/api:test:integration:      ✓ unknown email, wrong password (verified) and wrong password (unverified) look identical 337ms
+@driftguard/api:test:integration:    ✓ N15 / U2: sign-up (2)
+@driftguard/api:test:integration:      ✓ an existing and a new address get the same status and body shape, and no session cookie 303ms
+@driftguard/api:test:integration:    ✓ N15 / U2: send-verification-email (1)
+@driftguard/api:test:integration:      ✓ unknown, unverified and verified addresses get the same status and body 1516ms
+@driftguard/db:test:integration:  ✓ test/integration/audit-actions-produced.test.ts (1 test) 372ms
+@driftguard/db:test:integration:  ✓ test/integration/repo-tenant-filter-without-rls.test.ts (4 tests) 379ms
+@driftguard/db:test:integration:  ✓ test/integration/update-ledger.test.ts (8 tests) 425ms
+@driftguard/db:test:integration:  ✓ test/integration/cross-tenant-structural.test.ts (3 tests) 633ms
+@driftguard/db:test:integration:  ✓ test/integration/memberships-audit-tenant.test.ts (11 tests) 647ms
+@driftguard/db:test:integration:  ✓ test/integration/00-roles-and-privileges.test.ts (29 tests) 654ms
+@driftguard/db:test:integration:  ✓ test/integration/repo-enum-checks.test.ts (2 tests) 229ms
+@driftguard/db:test:integration:  ✓ test/integration/rls-behaviour.test.ts (31 tests) 355ms
+@driftguard/db:test:integration:  ✓ test/integration/app-role-m2c1-writes.test.ts (7 tests) 274ms
+@driftguard/auth:test:integration: [global-setup] container start attempt 1/2 failed after 40838 ms [host-port timeout]: Port 32822 not bound after 40000ms; leftover container: none; retrying
+@driftguard/db:test:integration:  ✓ test/integration/audit-coverage.test.ts (3 tests) 220ms
+@driftguard/db:test:integration: 
+@driftguard/db:test:integration:  Test Files  39 passed (39)
+@driftguard/db:test:integration:       Tests  640 passed (640)
+@driftguard/db:test:integration:    Start at  15:49:19
+@driftguard/db:test:integration:    Duration  45.89s (tests 88%, import 10%, transform 2%)
+@driftguard/db:test:integration: 
+@driftguard/api:test:integration:  ✓ test/integration/n01-cross-tenant.test.ts (8 tests) 2888ms
+@driftguard/api:test:integration:    ✓ N01: org A and org B cannot see each other (7)
+@driftguard/api:test:integration:      ✓ foreign-org: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 622ms
+@driftguard/api:test:integration:      ✓ malformed-org: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 666ms
+@driftguard/auth:test:integration: [global-setup] postgres localhost:32827 start attempts=2 readiness retries=0; t+ms start=42971 ready=43005 roles=43066 bootstrap=43118 migrate=43423
+@driftguard/api:test:integration:  ✓ test/integration/path-variants.test.ts (12 tests) 1828ms
+@driftguard/api:test:integration:    ✓ path variants: the same guarantees as the canonical path (12)
+@driftguard/api:test:integration:      ✓ trailing slash (5)
+@driftguard/api:test:integration:        ✓ foreign org: the same 404 as an org that exists nowhere 362ms
+@driftguard/api:test:integration:  ✓ test/integration/csrf-generated.test.ts (7 tests) 1409ms
+@driftguard/api:test:integration:    ✓ a same-origin request passes the guard (2)
+@driftguard/api:test:integration:      ✓ every exposed auth POST from the trusted origin is not refused by the guard (and does its job) 619ms
+@driftguard/auth:test:integration: stderr | test/integration/step0-layer1-csrf.test.ts > Step 0: Better Auth layer 1 without a Cookie header (our guard bypassed) > records the same with a Cookie header present (layer 1 as the spec describes it)
+@driftguard/auth:test:integration: 2026-12-28T15:50:11.652Z ERROR [Better Auth]: Invalid origin
+@driftguard/auth:test:integration: 
+@driftguard/auth:test:integration: stderr | test/integration/step0-layer1-csrf.test.ts > Step 0: Better Auth layer 1 without a Cookie header (our guard bypassed) > records the same with a Cookie header present (layer 1 as the spec describes it)
+@driftguard/auth:test:integration: 2026-12-28T15:50:11.654Z ERROR [Better Auth]: Invalid origin
+@driftguard/auth:test:integration: 
+@driftguard/auth:test:integration: stderr | test/integration/step0-layer1-csrf.test.ts > Step 0: Better Auth layer 1 without a Cookie header (our guard bypassed) > records the same with a Cookie header present (layer 1 as the spec describes it)
+@driftguard/auth:test:integration: 2026-12-28T15:50:11.654Z ERROR [Better Auth]: Invalid origin
+@driftguard/auth:test:integration: 
+@driftguard/auth:test:integration: stderr | test/integration/step0-layer1-csrf.test.ts > Step 0: Better Auth layer 1 without a Cookie header (our guard bypassed) > records the same with a Cookie header present (layer 1 as the spec describes it)
+@driftguard/auth:test:integration: 2026-12-28T15:50:11.655Z ERROR [Better Auth]: Invalid origin
+@driftguard/auth:test:integration: 
+@driftguard/auth:test:integration:  ✓ test/integration/step0-layer1-csrf.test.ts (2 tests) 3573ms
+@driftguard/auth:test:integration:    ✓ Step 0: Better Auth layer 1 without a Cookie header (our guard bypassed) (2)
+@driftguard/auth:test:integration:      ✓ records statuses for cross-site and header-less POSTs, no cookie 3304ms
+@driftguard/api:test:integration:  ✓ test/integration/n08-org-create.test.ts (6 tests) 1802ms
+@driftguard/api:test:integration:    ✓ N08: the body cannot name an org, an id or an owner (2)
+@driftguard/api:test:integration:      ✓ id, orgId and ownerId (alone and together) are 400 invalid_body; an EXISTING org gains no member and nothing is written 483ms
+@driftguard/api:test:integration:    ✓ N08: a slug conflict reveals only slug_taken (T10 accepted oracle) (1)
+@driftguard/api:test:integration:      ✓ 409 with the byte-exact body; nothing about the other org, its owner or the slug; owner and stranger get the same answer 330ms
+@driftguard/api:test:integration:  ✓ test/integration/n26-client-ip.test.ts (5 tests) 1486ms
+@driftguard/api:test:integration:    ✓ N26: no trusted proxy (3)
+@driftguard/api:test:integration:      ✓ a second real address is unaffected, even when it sends the first one's address as its header 307ms
+@driftguard/api:test:integration:      ✓ a caller cannot exhaust a victim's bucket by spoofing the victim's address 342ms
+@driftguard/auth:test:integration:  ✓ test/integration/u3-database-hooks.test.ts (1 test) 2664ms
+@driftguard/auth:test:integration:    ✓ U3: database hooks on the login flows (1)
+@driftguard/auth:test:integration:      ✓ records which hooks fire per flow, and whether the "after" hook has finished when the response returns 2563ms
+@driftguard/api:test:integration:  ✓ test/integration/p-b3-session-sliding.test.ts (6 tests) 1852ms
+@driftguard/api:test:integration:    ✓ P-B3: an EXPIRED session cookie (Better Auth deletes the dead row: documented exception, pinned) (2)
+@driftguard/api:test:integration:      ✓ GET /api/orgs/:orgId: 401 identical to no cookie, only the presented row is deleted 311ms
+@driftguard/auth:test:integration:  ✓ test/integration/u8-column-usage.test.ts (3 tests) 2245ms
+@driftguard/auth:test:integration:    ✓ U8: columns Better Auth writes through the six exposed endpoints (3)
+@driftguard/auth:test:integration:      ✓ records per-table usage while every path runs, and every statement succeeds as driftguard_auth 1982ms
+@driftguard/auth:test:integration:  ✓ test/integration/u1-uuidv7-ids.test.ts (5 tests) 1130ms
+@driftguard/auth:test:integration:    ✓ U1: UUIDv7 ids end to end (3)
+@driftguard/auth:test:integration:      ✓ the email flows do not write auth_verifications (finding: spec §0 U1 wording) 646ms
+@driftguard/api:test:integration:  ✓ test/integration/n16-org-limiter.test.ts (5 tests) 1487ms
+@driftguard/api:test:integration:    ✓ N16: POST /api/orgs is limited to 5 per user per hour (5)
+@driftguard/api:test:integration:      ✓ the key is the USER: another address and another session do not help, another user is unaffected 380ms
+@driftguard/api:test:integration:      ✓ failed attempts count: five 409s, then a valid unique slug is 429 (the slug oracle is limited) 317ms
+@driftguard/auth:test:integration:  ✓ test/integration/resolve-principal-read-only.test.ts (4 tests) 1942ms
+@driftguard/auth:test:integration:    ✓ resolvePrincipal on a live session writes nothing (3)
+@driftguard/auth:test:integration:      ✓ fresh session, twice: principal found, row and SQL log untouched 509ms
+@driftguard/auth:test:integration:      ✓ control: Better Auth's own getSession on an aged session DOES slide (sliding is not disabled globally) 444ms
+@driftguard/auth:test:integration:    ✓ expired session: Better Auth deletes the presented dead row (documented exception, pinned) (1)
+@driftguard/auth:test:integration:      ✓ deletes exactly the presented row, and answers as it does for no cookie at all 622ms
+@driftguard/api:test:integration:  ✓ test/integration/n03-matrix-http.test.ts (5 tests) 1857ms
+@driftguard/api:test:integration:    ✓ N03 over HTTP: oracle against the live API (3)
+@driftguard/api:test:integration:      ✓ oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200) 423ms
+@driftguard/auth:test:integration:  ✓ test/integration/email-case.test.ts (3 tests) 548ms
+@driftguard/auth:test:integration:  ✓ test/integration/signup-atomicity.test.ts (1 test) 509ms
+@driftguard/auth:test:integration:    ✓ sign-up atomicity (1)
+@driftguard/auth:test:integration:      ✓ a failure writing the account leaves no user row, and the address can sign up afterwards 307ms
+@driftguard/api:test:integration:  ✓ test/integration/n15-org-probing.test.ts (4 tests) 1290ms
+@driftguard/api:test:integration:    ✓ N15 / P-B5: unknown org versus non-member org (4)
+@driftguard/api:test:integration:      ✓ the same holds for every generated org route, child routes included (org B ids versus ids that exist nowhere) 412ms
+@driftguard/auth:test:integration:  ✓ test/integration/p-b3-refresh-option.test.ts (1 test) 353ms
+@driftguard/auth:test:integration: 
+@driftguard/auth:test:integration:  Test Files  8 passed (8)
+@driftguard/auth:test:integration:       Tests  20 passed (20)
+@driftguard/auth:test:integration:    Start at  15:49:23
+@driftguard/auth:test:integration:    Duration  61.07s (tests 84%, import 16%, transform 1%)
+@driftguard/auth:test:integration: 
+@driftguard/api:test:integration:  ✓ test/integration/n23-cookies.test.ts (3 tests) 775ms
+@driftguard/api:test:integration:  ✓ test/integration/n19-org-create-logs.test.ts (5 tests) 570ms
+@driftguard/api:test:integration:  ✓ test/integration/n13-csrf.test.ts (12 tests) 469ms
+@driftguard/api:test:integration:  ✓ test/integration/n14-fixation.test.ts (3 tests) 442ms
+@driftguard/api:test:integration:  ✓ test/integration/e1-happy-path.test.ts (1 test) 400ms
+@driftguard/api:test:integration:    ✓ E1: sign up -> verify -> create org -> create project -> change both (1)
+@driftguard/api:test:integration:      ✓ every step answers what the contract says, and the trail holds exactly the events this journey caused 319ms
+@driftguard/api:test:integration:  ✓ test/integration/n19-logs.test.ts (7 tests) 336ms
+@driftguard/api:test:integration:  ✓ test/integration/p-b4-malformed-body.test.ts (10 tests) 1160ms
+@driftguard/api:test:integration:  ✓ test/integration/n11-unauthenticated.test.ts (5 tests) 1472ms
+@driftguard/api:test:integration:    ✓ N11: every enumerated route requires authentication (5)
+@driftguard/api:test:integration:      ✓ control: a real signed-in user gets 200 from GET /api/me (so the 401s above are about the missing session) 623ms
+@driftguard/api:test:integration: 
+@driftguard/api:test:integration:  Test Files  20 passed (20)
+@driftguard/api:test:integration:       Tests  121 passed (121)
+@driftguard/api:test:integration:    Start at  15:49:31
+@driftguard/api:test:integration:    Duration  61.79s (tests 78%, import 20%, transform 2%)
+@driftguard/api:test:integration: 
+
+ Tasks:    11 successful, 11 total
+Cached:    0 cached, 11 total
+  Time:    1m16.939s 
+
+ WARNING  no output files found for task @driftguard/api#test:unit. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @driftguard/auth#test:unit. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @driftguard/core#test:unit. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @driftguard/db#test:unit. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @driftguard/stats#test:unit. Please check your `outputs` key in `turbo.json`
