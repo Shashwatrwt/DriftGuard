@@ -1,0 +1,20 @@
+M2c-3 privacy check of docs/results/m2c3-* (run after the last evidence file was written)
+
+1. Sanitising (applied in place to m2c3-*.txt, m2c3-predictions.md, m2c3-notes.md):
+   sed -E -e 's#<home>/ ]+/DriftGuard#<repo>#g' -e 's#<home>/ ]+#<home>#g'
+
+2. Grep (case-insensitive), over docs/results/m2c3-*:
+   <home>//|password|@example|@geu
+
+3. Hits, each inspected:
+   - m2c3-baseline-api-integration-per-file.txt lines 18, 19, 116: the word "password" inside the TITLES of existing
+     tests (N15 sign-in, N19 logs). Test names, no value.
+   - m2c3-sab-S21-api-integration.txt lines 15, 21: one synthetic address of the form owner-<12 hex>@example.test,
+     printed by an assertion that failed on purpose under sabotage S21 (email shown to every role). It belongs to a
+     throwaway user created in a throwaway Testcontainers database for that run; it is not a real address and not
+     the owner's.
+   No hit for /home/ (after sanitising), shashwat, postgres:// or @geu. No cookie, token, password value or request
+   body is in any evidence file.
+
+4. Not covered by this grep: the Postgres host port in the global-setup line (e.g. localhost:33055) is an ephemeral
+   container port, not a secret.
