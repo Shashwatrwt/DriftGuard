@@ -36,6 +36,12 @@ export const AUDIT_DETAILS = {
     .refine((d) => (d.archived !== undefined) === d.fields.includes('archived'), {
       error: "archived is present exactly when fields contains 'archived'",
     }),
+  // M2c-2. Ids and role names only: never an email or a name (spec §3.3).
+  'member.role_changed': z
+    .strictObject({ userId: z.uuid(), from: orgRoleSchema, to: orgRoleSchema })
+    .refine((d) => d.from !== d.to, { error: 'from and to must differ' }),
+  'member.removed': z.strictObject({ userId: z.uuid(), role: orgRoleSchema }),
+  'member.left': z.strictObject({ userId: z.uuid(), role: orgRoleSchema }),
 } as const satisfies Record<AuditAction, z.ZodType>;
 
 export type AuditDetails<A extends AuditAction> = z.output<(typeof AUDIT_DETAILS)[A]>;

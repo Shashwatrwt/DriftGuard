@@ -11,7 +11,7 @@ describe('AUDIT_ACTIONS and ORG_ROLES', () => {
     expect(new Set(ORG_ROLES).size).toBe(ORG_ROLES.length);
   });
 
-  it('are the four roles of spec §3.3 and the five actions M2b-1 and M2c-1 emit', () => {
+  it('are the four roles of spec §3.3 and the eight actions M2b-1, M2c-1 and M2c-2 emit', () => {
     expect([...ORG_ROLES]).toEqual(['owner', 'admin', 'member', 'viewer']);
     expect([...AUDIT_ACTIONS]).toEqual([
       'org.created',
@@ -19,6 +19,9 @@ describe('AUDIT_ACTIONS and ORG_ROLES', () => {
       'org.updated',
       'project.created',
       'project.updated',
+      'member.role_changed',
+      'member.removed',
+      'member.left',
     ]);
   });
 });
@@ -108,4 +111,43 @@ describe('AUDIT_DETAILS of the M2c-1 actions: field names and flags only, never 
       expect(schema.safeParse(bad).success, JSON.stringify(bad)).toBe(false);
     }
   });
+});
+
+describe('AUDIT_DETAILS of the M2c-2 member actions: ids and role names only', () => {
+  it('member.role_changed carries the user and the two roles, which must differ', () => {
+    const schema = AUDIT_DETAILS['member.role_changed'];
+    const ok = { userId: USER, from: 'member', to: 'admin' };
+    expect(schema.parse(ok)).toEqual(ok);
+    for (const bad of [
+      {},
+      { userId: USER, from: 'member' },
+      { userId: USER, from: 'member', to: 'member' },
+      { userId: 'nope', from: 'member', to: 'admin' },
+      { userId: USER, from: 'member', to: 'root' },
+      { ...ok, email: 'a@b.test' },
+      { ...ok, name: 'Ada' },
+    ]) {
+      expect(schema.safeParse(bad).success, JSON.stringify(bad)).toBe(false);
+    }
+  });
+
+  it.each(['member.removed', 'member.left'] as const)(
+    '%s carries the user and the role',
+    (action) => {
+      const schema = AUDIT_DETAILS[action];
+      const ok = { userId: USER, role: 'viewer' };
+      expect(schema.parse(ok)).toEqual(ok);
+      for (const bad of [
+        {},
+        { userId: USER },
+        { role: 'viewer' },
+        { userId: 'nope', role: 'viewer' },
+        { userId: USER, role: 'root' },
+        { ...ok, email: 'a@b.test' },
+        { ...ok, name: 'Ada' },
+      ]) {
+        expect(schema.safeParse(bad).success, JSON.stringify(bad)).toBe(false);
+      }
+    },
+  );
 });
