@@ -333,6 +333,41 @@ liveEvictions }`. A live eviction is a **fail-open for that one user** (their co
     routes (deviation approved, A35: a retried `DELETE` or `leave` answers 404), the `DELETE` JSON-body caveat (the CSRF guard requires a JSON content type on every non-safe
     method), removal of `orgs.create` from the member door, session revocation for removed members (M6), pagination of the member list.
 
+### Delivered in M2c-3 (member HTTP routes and their generated suites; evidence `docs/results/m2c3-*`)
+
+51. **Four member routes, no rule in the handler.** `GET /members`, `PATCH /members/:userId`, `DELETE /members/:userId`, `POST /leave` (`routes/members.ts`). A handler forwards the
+    path's `userId`, the body's `role` and `principal.sessionCreatedAt` unchanged and builds the answer field by field. R0-R4, the org lock, the CAS and the owner recount stay in the
+    repository (M2c-2), so there is one place to get a rule wrong. Rejected: checking "may this admin touch an owner" in the route as well (a second copy of R2/R3 that can drift;
+    the sabotage runs S22-S24 show the repository rules are what N04/N05 exercise).
+52. **`mapRepoError` gains three cases, and two of them share a status.** `LastOwnerError` is 409 `last_owner`, `FreshSessionRequiredError` is 403 `reauth_required`, `OrgBusyError` is 503
+    `org_busy` (no `Retry-After`: the API never retries). `reauth_required` and `forbidden` are both 403, so a client and every test must switch on the **code** (proposed A40); every
+    N04 row asserts `status code` together. `conflict` (the CAS) is still unreachable over HTTP because the lock serialises it: mapped and unit-tested only.
+53. **DELETE carries `{}`.** The CSRF guard requires a JSON content type on every non-safe method, so DELETE has a strict empty body. Tested server-side only (no body: 400
+    `invalid_body`; `text/plain`: 403; array: 400; `{}`: 200). A client or proxy that drops DELETE bodies gets a 400, never a silent success.
+54. **The `member` fixture kind and amendment 1: the shared fixture member is never consumed.** `fixtures.member` is the org's viewer actor (no new rows). It is used only by requests
+    that cannot succeed. A request that can succeed uses state it owns: `VALID_REQUESTS[key].provision` declares the disposable target or actor, `provisionMatrix` creates it in
+    N03's top-level `beforeAll` (before the "before" snapshots, so the declared deltas stay exact) and refuses a member-param write with no `provision`. Three layers enforce it: a
+    guard in `perform()` (a 2xx non-GET on a path carrying a shared member id throws, naming the route and no id), `assertSharedActorsIntact` in every suite's `afterAll`, and
+    negative controls. Rejected: per-test seeding (a new route could skip it) and a separate N03 pass for member routes (two oracles to keep equal). **The first red run found a defect
+    in my integrity check:** the digest covered a user's memberships in ANY org, but N03 legitimately lets each shared actor `POST /api/orgs`; the digest is now scoped to the two
+    fixture orgs and a control pins the reason.
+55. **Session aging: disposable actors, one session row, one helper.** `setOnlySessionCreatedAtByUrl` (owner role, harness only) throws unless the user has exactly one session row.
+    Every aging test uses a disposable actor from `provisionActor`, which itself throws unless sign-up plus sign-in left exactly one row (it did); the first session is aged BEFORE
+    the second sign-in; `assertSessionAges` reads both `created_at` values and checks the intended ages (tolerance 30 s) before the request under test. Every stale N04 row has a
+    fresh twin, and three same-request controls send one request with a stale and a fresh cookie of the same user. Not modelled: skew between the API clock (Better Auth writes
+    `created_at`) and the database clock (the repository judges freshness).
+56. **N05's wording does not hold over HTTP (proposed A38).** Only `leave` of the sole owner is 409 `last_owner`; self demote or remove and an admin acting on the owner stop earlier
+    at R0/R2/R3 with 403 `forbidden`. N05 asserts the real order and that a refusal changes nothing (md5 of `memberships` and `audit_events`).
+57. **N06 over HTTP is supplementary, and it was stronger than I predicted.** One green run (3 schedules x 20 rounds, exactly one 200 each round, loser code per a hand-written serial
+    model, owners >= 1) and one run with the lock removed (S1). I predicted it would survive; it did not (two 200s in round 0 or 1 of every schedule, and the suite-end `db:audit` guard
+    reported 3 A1 violations). One observation each, no repetition, not a detection rate. The forced-schedule suite of M2c-2 remains the proof.
+58. **Two sabotage survivors are real blind spots of the HTTP oracle.** S16b (DELETE declared with `member:role_change`, the same role set) and S20 (the leave route declaring the wrong
+    audit action; the repository writes `member.left` itself) survive all 209 integration tests and are killed only by the literal declaration table in `members-route.test.ts`.
+    N03 derives its oracle from the declared action, so it cannot see a wrong declaration whose role set happens to match.
+59. **Generated suites now fill paths with `fillPath`.** N17 and path-variants used `.replace(':projectId', ...)`, which would have left `:userId` literal and passed vacuously (an
+    invalid body answers 400 before any lookup). Both now assert that no `:` remains in the path. The log scrubber also masks a UUID inside a logged path (a 36 character
+    "long url-safe string"), so a log test selects request lines by method, suffix and status, not by exact path.
+
 ### Planned for 2c (written here so the ADR carries the whole slice; amended when built)
 
 12. **Owner decisions for this slice.** Audit actions `org.updated`, `project.created`, `project.updated` plus a forward-only migration (2c, with the
