@@ -138,6 +138,21 @@ describe('E1: sign up -> verify -> create org -> create project -> change both',
       role: 'owner',
     });
 
+    // members (M2c-3): the only gate for migration 0013 (column grant and co-member policy) through the real sign-up flow.
+    // A GET writes nothing, so the exact row and audit counts below do not move.
+    const members = await stack.request({ path: `/api/orgs/${orgId}/members`, ...cookie });
+    expect(members.status).toBe(200);
+    const listed1 = (parseJson(members) as { members: Record<string, unknown>[] }).members;
+    expect(listed1).toHaveLength(1);
+    expect(listed1[0]).toMatchObject({ userId: user.userId, email: user.email, role: 'owner' });
+    expect(Object.keys(listed1[0] ?? {}).sort()).toEqual([
+      'email',
+      'joinedAt',
+      'name',
+      'role',
+      'userId',
+    ]);
+
     // read-back as the owner role: rows
     const after = await snapshot(stack);
     const added = (table: string): number =>
