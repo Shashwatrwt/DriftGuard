@@ -237,6 +237,34 @@ liveEvictions }`. A live eviction is a **fail-open for that one user** (their co
     accepts, an unlisted record, a stale entry. Sabotage S4a (an optional nested `z.object` on org-create) fails the generated check; S4b (a top-level `z.object`) fails at import
     through the 2b-1 definition rule, not on an assertion. This is a test, not a definition-time rule; promoting it into `defineRoute` is an open option.
 
+### Delivered in M2c-1 (org rename, project routes, three audit actions; evidence `docs/results/m2c1-*`)
+
+32. **Door-bound audited repositories** (`repo/member-repos.ts`, `repo/audit-emit.ts`). `withMember` hands out `MemberRepos`: the base repositories, except that
+    `orgs.update`, `projects.create` and `projects.update` write their `audit_events` row inside the method, on the same transaction, with the actor `withMember`
+    verified (I4). The same method names on `withTenant` repositories (workers, M1 fixtures) do **not** audit. **Trade-off, stated plainly:** one name means two
+    behaviours depending on the door, which a reader of the call site cannot see. It is contained by types (only `MemberRepos` has `orgs.update`) and by a generated test
+    (`member-repos-audit.test.ts`) that lists every write method of every repository of the door and fails for one that is neither audited nor explicitly pending with a
+    reason (datasets, agents and the like are pending until M3). Rejected: an explicit actor argument on the shared repositories (every M1 caller changes and a worker could
+    name any actor); an audit writer called from the route handler (I4 would be a convention a new route can forget); distinct names such as `createAudited` (the unaudited
+    method stays callable from the door, so the audit is optional again).
+33. **Contract** (proposed spec amendments A16/A17 in `docs/results/m2c1-notes.md`). `PATCH /api/orgs/:orgId` `{ name }` answers the same `{ org, role }` as `GET`.
+    Projects: list (all projects, archived included, with `archivedAt`, ordered by slug, unbounded), create `{ slug, name, gatePolicy? }` (201), read, and PATCH
+    `{ name?, gatePolicy?, archived? }` with at least one key. `archived` is a boolean; the server owns the timestamp and keeps the first one while archived. `gatePolicy`
+    replaces the whole object. The slug is immutable. A duplicate project slug is 409 `project_slug_taken`. A project id that is not a UUID is the same 404 as an unknown one.
+    Audit details carry ids and field names only (`org.updated {fields}`, `project.created {slug}`, `project.updated {fields, archived?}`), never a value.
+34. **Migration 0011** extends `audit_events_action_check` to five actions (drop and re-add). Adding a CHECK takes a lock on `audit_events` and scans it; that is fine
+    while the table is small. When it is large, add the constraint `NOT VALID` and then `VALIDATE CONSTRAINT`, which scans without blocking writes.
+35. **Test-only update ledger** (`dg_test_ledger` schema, harness only). A PATCH changes values, not row counts, so "exactly the declared writes" cannot see it. The
+    harness installs an `AFTER UPDATE ... FOR EACH ROW` `SECURITY DEFINER` trigger on `orgs` and `projects` that records (table, row id, sorted list of changed columns);
+    the app role has no privilege on the schema (`update-ledger.test.ts` proves it gets 42501 on read, insert, delete and calling the recorder). N03 compares the ledger with the
+    declared `updates` of each valid request by exact equality, and a per-row md5 snapshot says that no other row changed. Sabotage S8 (a name-only PATCH that also writes
+    `gate_policy`) and S7b (an extra UPDATE that changes nothing, recorded with an empty column set) fail it.
+36. **`own` cases are GET-only** in the generated tenant suites. An own-org write answers 200/201 and writes, so it breaks the "nothing written" snapshot of N01 and the
+    repeated variants of N17. Write routes get foreign-org, malformed-org and mixed-id cases with a valid body, and their own-org behaviour is N03 and E1.
+37. **N17 body variant**: an org id (four key names) at the top level and inside every nested object of a valid body is 400 `invalid_body`, nothing written; a body naming the
+    other org is not a 404 for a member of the path org. Header and query naming the other org change nothing on a valid write.
+38. **Still deferred:** idempotency keys for `POST .../projects` (M3, item 12), rate limit and cap on project writes (M9), optimistic concurrency (last write wins).
+
 ### Planned for 2c (written here so the ADR carries the whole slice; amended when built)
 
 12. **Owner decisions for this slice.** Audit actions `org.updated`, `project.created`, `project.updated` plus a forward-only migration (2c, with the

@@ -29,7 +29,8 @@ app_current_user()`, the row `orgs.id = app_current_org()` has `created_at = now
    role; details are validated by a strict Zod schema per action (`AUDIT_DETAILS` in core), so no email or content can be stored.
 5. **`AUDIT_ACTIONS` lists only what some code emits** (`org.created`, `member.added`), mirrored by `audit_events_action_check`; a parity test
    keeps the CHECK, the TS union and the Zod enum equal, and the integration tests assert every action has been produced. M2c adds its three
-   actions with a forward-only migration. Rejected: listing all M2 actions now (the CHECK would admit actions no code emits and N24 would need a
+   actions with a forward-only migration. _(Correction, M2c-1: M2c adds actions twice, `org.updated`, `project.created`, `project.updated` in
+   migration 0011 with slice 2c-1, and the `member.*` actions in a second migration with slice 2c-2; see ADR 0017 items 32-38.)_ Rejected: listing all M2 actions now (the CHECK would admit actions no code emits and N24 would need a
    "pending" list).
 6. **`memberships.user_id -> auth_users(id) ON DELETE RESTRICT` is hand-written SQL (migration 0010), not in the Drizzle schema.** Declaring it
    would make `schema/tenancy` import `schema/auth`, which only `src/auth-schema.ts` may do (`public-api.test.ts`). It is the registered
