@@ -1,0 +1,48 @@
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32990 start attempts=1 readiness retries=0; t+ms start=19146; failed at readiness
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+StepError: global-setup: step "readiness" failed: connect ECONNREFUSED 127.0.0.1:32990
+ ❯ waitForPostgres test/harness/readiness.ts:81:50
+     79|     } catch (error) {
+     80|       const elapsed = Date.now() - started;
+     81|       if (!isTransientConnectError(error)) throw new StepError('global…
+       |                                                  ^
+     82|       if (elapsed + backoff >= deadlineMs) {
+     83|         throw new StepError(
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:104:5
+ ❯ prepareCluster test/harness/prepare-cluster.ts:50:5
+ ❯ Object.setup test/harness/global-setup.ts:28:3
+ ❯ TestProject._initializeGlobalSetup ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6711:21
+ ❯ Vitest.initializeGlobalSetup ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13853:35
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13652:7
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13689:11
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13542:45
+ ❯ startVitest ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:14855:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { scope: 'global-setup', step: 'readiness', code: 'ECONNREFUSED' }
+Caused by: Error: connect ECONNREFUSED 127.0.0.1:32990
+ ❯ TCPConnectWrap.afterConnect [as oncomplete] node:net:2084:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -111, code: 'ECONNREFUSED', syscall: 'connect', address: '127.0.0.1', port: 32990 }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  no tests
+      Tests  no tests
+     Errors  1 error
+   Start at  18:18:36
+   Duration  19.44s
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
