@@ -1,5 +1,5 @@
 {
-  "_comment": "Hand-derived from docs/M2_SPEC.md section 3.2 as sequenced by section 9 (M2a-1 row) and narrowed by migration 0007 (M2a-2, probe U8, docs/results/m2a2-probes.md). NOT generated from the database. tableLevel = privileges held on the whole table; updateColumns = columns granted for UPDATE at column level (UPDATE is then NOT in tableLevel). Every other privilege, and every other column-level grant, must be absent. The two roles are listed per auth_* table; tenant tables are asserted as 'none for driftguard_auth' directly in the integration test.",
+  "_comment": "Hand-derived from docs/M2_SPEC.md section 3.2 as sequenced by section 9 (M2a-1 row) and narrowed by migration 0007 (M2a-2, probe U8, docs/results/m2a2-probes.md). NOT generated from the database. tableLevel = privileges held on the whole table; updateColumns = columns granted for UPDATE at column level (UPDATE is then NOT in tableLevel); selectColumns (driftguard_app only, M2c-2, migration 0013) = columns granted for SELECT at column level (SELECT is then NOT in tableLevel). Every other privilege, and every other column-level grant, must be absent. The two roles are listed per auth_* table; tenant tables are asserted as 'none for driftguard_auth' directly in the integration test.",
   "driftguard_auth": {
     "auth_users": {
       "tableLevel": ["INSERT", "SELECT"],
@@ -32,10 +32,11 @@
     "auth_users": {
       "tableLevel": [],
       "updateColumns": [],
-      "deferred": "M2c: SELECT (id, name, email) plus the co-member policy (spec section 9, M2a-1 row says the app role gets no auth_* privilege yet)"
+      "selectColumns": ["email", "id", "name"],
+      "granted": "M2c-2, migration 0013: SELECT (id, name, email) plus the co-member policy (spec section 3.2 and 4.6)"
     },
-    "auth_sessions": { "tableLevel": [], "updateColumns": [] },
-    "auth_accounts": { "tableLevel": [], "updateColumns": [] },
-    "auth_verifications": { "tableLevel": [], "updateColumns": [] }
+    "auth_sessions": { "tableLevel": [], "updateColumns": [], "selectColumns": [] },
+    "auth_accounts": { "tableLevel": [], "updateColumns": [], "selectColumns": [] },
+    "auth_verifications": { "tableLevel": [], "updateColumns": [], "selectColumns": [] }
   }
 }
