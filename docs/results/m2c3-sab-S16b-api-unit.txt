@@ -1,0 +1,75 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/members-route.test.ts (34 tests | 2 failed) 217ms
+   ❯ the declarations (a literal table, written from the spec) (4)
+     × 2: { method: 'DELETE', …(10) } DELETE 12ms
+   ❯ what the handler passes to the repository (5)
+     × DELETE: the user id from the PATH and the principal sessionCreatedAt, nothing else 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/members-route.test.ts > the declarations (a literal table, written from the spec) > 2: { method: 'DELETE', …(10) } DELETE
+AssertionError: expected { method: 'DELETE', …(10) } to match object { method: 'DELETE', …(4) }
+(10 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "action": "member:remove",
++   "action": "member:role_change",
+    "hasBody": true,
+    "method": "DELETE",
+    "path": "/api/orgs/:orgId/members/:userId",
+    "scope": "org",
+  }
+
+ ❯ test/unit/members-route.test.ts:154:19
+    152|     [memberLeave, 'POST', '/api/orgs/:orgId/leave', 'member:leave', 'm…
+    153|   ])('%#: %s %s', (route, method, path, action, audit, params, hasBody…
+    154|     expect(route).toMatchObject({ method, path, scope: 'org', action, …
+       |                   ^
+    155|     expect(route.audit).toBe(audit);
+    156|     expect(route.params).toEqual(params);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/unit/members-route.test.ts > what the handler passes to the repository > DELETE: the user id from the PATH and the principal sessionCreatedAt, nothing else
+AssertionError: expected { …(3) } to deeply equal { …(3) }
+
+- Expected
++ Received
+
+  {
+-   "action": "member:remove",
++   "action": "member:role_change",
+    "orgId": "0190aaaa-0000-7000-8000-000000000001",
+    "userId": "0190dddd-0000-7000-8000-000000000004",
+  }
+
+ ❯ test/unit/members-route.test.ts:225:25
+    223|     expect(input.userId).toBe(TARGET);
+    224|     expect(input.sessionCreatedAt.getTime()).toBe(SESSION_CREATED.getT…
+    225|     expect(calls.input).toEqual({ userId: ACTOR, orgId: ORG_ID, action…
+       |                         ^
+    226|   });
+    227|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 24 passed (25)
+      Tests  2 failed | 493 passed (495)
+   Start at  20:14:58
+   Duration  5.11s (import 70%, tests 27%, transform 3%, worker 1%)
+
+    Isolate  25 workers spawned · ~90ms startup each (spawn + environment, per file)
+             at least ~660ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

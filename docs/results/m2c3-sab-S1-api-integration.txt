@@ -1,0 +1,117 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:33065 start attempts=1 readiness retries=0; t+ms start=1614 ready=1629 roles=1660 bootstrap=1686 migrate=1802
+ ❯ test/integration/member-error-codes-http.test.ts (4 tests | 2 failed) 1025ms
+   ❯ org_busy (503) while the org lock is held elsewhere (3)
+     × PATCH waits for the lock, answers 503 org_busy with the fixed envelope, changes nothing, and works after release 269ms
+     × DELETE and POST /leave give the same 503 with the lock held 332ms
+ ❯ test/integration/n06-last-owner-race.test.ts (3 tests | 3 failed) 632ms
+   ❯ N06 (supplementary; the proof is member-concurrency.test.ts) (3)
+     × cross-demote (each demotes the other to admin): 20 rounds, exactly one 200, the loser as the serial model says, an owner remains 93ms
+     × cross-remove (each removes the other): 20 rounds, exactly one 200, the loser as the serial model says, an owner remains 40ms
+     × leave x leave: 20 rounds, exactly one 200, the loser as the serial model says, an owner remains 38ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n06-last-owner-race.test.ts [ test/integration/n06-last-owner-race.test.ts ]
+Error: SP5 guard: db:audit found 3 violation(s): A1 orgs 01a2be57-5fb1-75ce-b428-4a0dc9e092cd; A1 orgs 01a2be57-5fd8-759d-b72f-66b4103e146a; A1 orgs 01a2be57-6000-71f0-9a98-7d02e416ca1a
+ ❯ auditGuard ../../packages/db/test/harness/test-db.ts:110:11
+    108|       return violations.length === 0
+    109|         ? undefined
+    110|         : new Error(
+       |           ^
+    111|             `SP5 guard: db:audit found ${String(violations.length)} vi…
+    112|           );
+ ❯ Object.drop ../../packages/db/test/harness/test-db.ts:162:19
+ ❯ Object.close test/support/stack.ts:189:7
+ ❯ test/integration/n06-last-owner-race.test.ts:42:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/member-error-codes-http.test.ts > org_busy (503) while the org lock is held elsewhere > PATCH waits for the lock, answers 503 org_busy with the fixed envelope, changes nothing, and works after release
+AssertionError: expected '200 -' to be '503 org_busy' // Object.is equality
+
+Expected: "503 org_busy"
+Received: "200 -"
+
+ ❯ test/integration/member-error-codes-http.test.ts:57:28
+     55|     );
+     56|     const waited = Date.now() - started;
+     57|     expect(outcomeOf(res)).toBe('503 org_busy');
+       |                            ^
+     58|     expect(waited, 'the request did not wait for the lock').toBeGreate…
+     59|     expect(Object.keys((parseJson(res) as { error: object }).error).so…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/integration/member-error-codes-http.test.ts > org_busy (503) while the org lock is held elsewhere > DELETE and POST /leave give the same 503 with the lock held
+AssertionError: expected '200 -' to be '503 org_busy' // Object.is equality
+
+Expected: "503 org_busy"
+Received: "200 -"
+
+ ❯ test/integration/member-error-codes-http.test.ts:82:28
+     80|       ]),
+     81|     );
+     82|     expect(outcomeOf(del)).toBe('503 org_busy');
+       |                            ^
+     83|     expect(outcomeOf(leave)).toBe('503 org_busy');
+     84|     const rows = await readMembershipsByUrl(stack.db.ownerUrl, org.org…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/integration/n06-last-owner-race.test.ts > N06 (supplementary; the proof is member-concurrency.test.ts) > cross-demote (each demotes the other to admin): 20 rounds, exactly one 200, the loser as the serial model says, an owner remains
+AssertionError: round 1: 200 - | 200 -: expected [ '200 -', '200 -' ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ test/integration/n06-last-owner-race.test.ts:96:76
+     94|         const outcomes = [outcomeOf(fromA), outcomeOf(fromB)];
+     95|         const winners = outcomes.filter((o) => o === '200 -');
+     96|         expect(winners, `round ${String(round)}: ${outcomes.join(' | '…
+       |                                                                            ^
+     97|         const loser = outcomes.find((o) => o !== '200 -');
+     98|         expect(loser, `round ${String(round)}`).toBe(schedule.loser);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/integration/n06-last-owner-race.test.ts > N06 (supplementary; the proof is member-concurrency.test.ts) > cross-remove (each removes the other): 20 rounds, exactly one 200, the loser as the serial model says, an owner remains
+ FAIL  test/integration/n06-last-owner-race.test.ts > N06 (supplementary; the proof is member-concurrency.test.ts) > leave x leave: 20 rounds, exactly one 200, the loser as the serial model says, an owner remains
+AssertionError: round 0: 200 - | 200 -: expected [ '200 -', '200 -' ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ test/integration/n06-last-owner-race.test.ts:96:76
+     94|         const outcomes = [outcomeOf(fromA), outcomeOf(fromB)];
+     95|         const winners = outcomes.filter((o) => o === '200 -');
+     96|         expect(winners, `round ${String(round)}: ${outcomes.join(' | '…
+       |                                                                            ^
+     97|         const loser = outcomes.find((o) => o !== '200 -');
+     98|         expect(loser, `round ${String(round)}`).toBe(schedule.loser);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed | 26 passed (28)
+      Tests  5 failed | 204 passed (209)
+   Start at  20:28:24
+   Duration  55.15s (tests 84%, import 16%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

@@ -1,0 +1,37 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/core
+
+ ❯ src/member-rules.test.ts (176 tests | 1 failed) 21ms
+   ❯ checkRoleChange against the hand-written grid (R0-R4) (130)
+     × R0: nobody changes their own role, whatever the roles and the session 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > R0: nobody changes their own role, whatever the roles and the session
+AssertionError: expected 'ok' to be 'forbidden' // Object.is equality
+
+Expected: "forbidden"
+Received: "ok"
+
+ ❯ src/member-rules.test.ts:66:84
+     64|       for (const to of COLUMNS) {
+     65|         for (const fresh of [true, false]) {
+     66|           expect(checkRoleChange({ actor, target: actor, to, self: tru…
+       |                                                                                    ^
+     67|             'forbidden',
+     68|           );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  1 failed | 333 passed (334)
+   Start at  20:26:20
+   Duration  797ms (tests 49%, import 38%, transform 9%, worker 4%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/core
+

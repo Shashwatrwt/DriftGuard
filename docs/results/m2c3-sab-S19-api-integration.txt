@@ -1,0 +1,138 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:33058 start attempts=1 readiness retries=0; t+ms start=1587 ready=1605 roles=1683 bootstrap=1714 migrate=1849
+ ❯ test/integration/n17-path-only-org.test.ts (8 tests | 1 failed) 4829ms
+   ❯ N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says (4)
+     × a header or query naming the other org on a VALID write changes nothing: the row lands in the path org 922ms
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 1 failed) 2893ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200) 424ms
+ ❯ test/integration/n06-last-owner-race.test.ts (3 tests | 1 failed) 2185ms
+   ❯ N06 (supplementary; the proof is member-concurrency.test.ts) (3)
+     × leave x leave: 20 rounds, exactly one 200, the loser as the serial model says, an owner remains 35ms
+ ❯ test/integration/n05-sole-owner.test.ts (5 tests | 3 failed) 1313ms
+   ❯ N05: the sole owner (5)
+     × leave -> 409 last_owner, nothing written, the cookie still works, the org still has one owner 273ms
+     × with a second owner the first may leave (200); the remaining one may not (409) 291ms
+     × a soft-removed owner does not count: after the other owner is removed, the last one cannot leave 168ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200)
+AssertionError: POST /api/orgs/:orgId/leave as owner of A (valid body: the control that the handler is reachable): expected 403 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 403
+
+ ❯ test/integration/n03-matrix-http.test.ts:146:13
+    144|             valid.status,
+    145|             `${c.label} (valid body: the control that the handler is r…
+    146|           ).toBe(declared.status);
+       |             ^
+    147|           const key = `${c.def.method} ${c.def.path}`;
+    148|           succeeded.set(key, (succeeded.get(key) ?? 0) + 1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/integration/n05-sole-owner.test.ts > N05: the sole owner > leave -> 409 last_owner, nothing written, the cookie still works, the org still has one owner
+AssertionError: expected '403 forbidden' to be '409 last_owner' // Object.is equality
+
+Expected: "409 last_owner"
+Received: "403 forbidden"
+
+ ❯ test/integration/n05-sole-owner.test.ts:44:28
+     42|     const before = await snapshotByUrl(stack.db.ownerUrl, TABLES);
+     43|     const res = await leaveOrg(stack, org.owner, org.orgId);
+     44|     expect(outcomeOf(res)).toBe('409 last_owner');
+       |                            ^
+     45|     expect(await snapshotByUrl(stack.db.ownerUrl, TABLES)).toEqual(bef…
+     46|     expect(await activeOwnerCountByUrl(stack.db.ownerUrl, org.orgId)).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/integration/n05-sole-owner.test.ts > N05: the sole owner > with a second owner the first may leave (200); the remaining one may not (409)
+AssertionError: expected '403 forbidden' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "403 forbidden"
+
+ ❯ test/integration/n05-sole-owner.test.ts:91:30
+     89|     expect(await activeOwnerCountByUrl(stack.db.ownerUrl, org.orgId)).…
+     90|     const first = await leaveOrg(stack, org.owner, org.orgId);
+     91|     expect(outcomeOf(first)).toBe('200 -');
+       |                              ^
+     92|     expect(await activeOwnerCountByUrl(stack.db.ownerUrl, org.orgId)).…
+     93|     expect(outcomeOf(await leaveOrg(stack, second, org.orgId))).toBe('…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/integration/n05-sole-owner.test.ts > N05: the sole owner > a soft-removed owner does not count: after the other owner is removed, the last one cannot leave
+AssertionError: expected '403 forbidden' to be '409 last_owner' // Object.is equality
+
+Expected: "409 last_owner"
+Received: "403 forbidden"
+
+ ❯ test/integration/n05-sole-owner.test.ts:104:68
+    102|     expect(rows[0]?.removedAt).not.toBeNull();
+    103|     expect(await activeOwnerCountByUrl(stack.db.ownerUrl, org.orgId)).…
+    104|     expect(outcomeOf(await leaveOrg(stack, org.owner, org.orgId))).toB…
+       |                                                                    ^
+    105|   });
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/integration/n06-last-owner-race.test.ts > N06 (supplementary; the proof is member-concurrency.test.ts) > leave x leave: 20 rounds, exactly one 200, the loser as the serial model says, an owner remains
+AssertionError: round 0: 403 forbidden | 403 forbidden: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/integration/n06-last-owner-race.test.ts:96:76
+     94|         const outcomes = [outcomeOf(fromA), outcomeOf(fromB)];
+     95|         const winners = outcomes.filter((o) => o === '200 -');
+     96|         expect(winners, `round ${String(round)}: ${outcomes.join(' | '…
+       |                                                                            ^
+     97|         const loser = outcomes.find((o) => o !== '200 -');
+     98|         expect(loser, `round ${String(round)}`).toBe(schedule.loser);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/integration/n17-path-only-org.test.ts > N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says > a header or query naming the other org on a VALID write changes nothing: the row lands in the path org
+AssertionError: POST /api/orgs/:orgId/leave + header x-org-id: expected 403 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 403
+
+ ❯ test/integration/n17-path-only-org.test.ts:268:35
+    266|         );
+    267|         const label = `${def.method} ${def.path} + ${v.name}`;
+    268|         expect(res.status, label).toBe(validRequestFor(def)?.status);
+       |                                   ^
+    269|         const rowsAfter = await snapshotRowsByUrl(stack.db.ownerUrl, t…
+    270|         const changed = (table: string): string[] =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  4 failed | 24 passed (28)
+      Tests  6 failed | 203 passed (209)
+   Start at  20:17:51
+   Duration  65.15s (tests 87%, import 13%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

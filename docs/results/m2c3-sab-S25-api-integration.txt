@@ -1,0 +1,71 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:33064 start attempts=1 readiness retries=0; t+ms start=1502 ready=1516 roles=1542 bootstrap=1568 migrate=1710
+ ❯ test/integration/n04-escalation.test.ts (45 tests | 5 failed) 4947ms
+   ❯ N04: the table (36)
+     × owner removes owner (fresh) -> 200 - 53ms
+     × admin removes viewer -> 200 - 43ms
+     × admin removes member -> 200 - 39ms
+     × owner removes viewer (stale) -> 200 - 195ms
+     × owner removes viewer (fresh) -> 200 - 36ms
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 1 failed) 2685ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number
+AssertionError: audit_events: rows added: expected 40 to be 44 // Object.is equality
+
+- Expected
++ Received
+
+- 44
++ 40
+
+ ❯ test/integration/n03-matrix-http.test.ts:214:57
+    212|         expect(a, `${table}: rows/md5 changed with no declared delta`)…
+    213|       } else {
+    214|         expect(a.rows - b.rows, `${table}: rows added`).toBe(expected);
+       |                                                         ^
+    215|         expect(a.md5, `${table}: contents did not change`).not.toBe(b.…
+    216|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner removes owner (fresh) -> 200 -
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin removes viewer -> 200 -
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin removes member -> 200 -
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner removes viewer (stale) -> 200 -
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner removes viewer (fresh) -> 200 -
+AssertionError: one audit row for a real change: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/integration/n04-escalation.test.ts:448:58
+    446|       const delta = (auditAfter[action] ?? 0) - (auditBefore[action] ?…
+    447|       if (row.expect === OK) {
+    448|         expect(delta, 'one audit row for a real change').toBe(1);
+       |                                                          ^
+    449|         expect(after).toHaveLength(1);
+    450|         if (row.op === 'patch') expect(after[0]?.role).toBe(row.newRol…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 26 passed (28)
+      Tests  6 failed | 203 passed (209)
+   Start at  20:26:56
+   Duration  66.42s (tests 87%, import 13%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

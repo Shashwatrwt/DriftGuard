@@ -1,0 +1,116 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/errors.test.ts (12 tests | 2 failed) 29ms
+   ❯ mapRepoError: the member errors (M2c-3) (3)
+     × OrgBusyError maps to its own status and code 17ms
+   ❯ mapRepoError: what was already mapped keeps its answer (regression pins) (9)
+     × the answer carries a status and a code and nothing else (no message, entity, action or constraint) 2ms
+ ❯ test/unit/members-route.test.ts (34 tests | 2 failed) 381ms
+   ❯ domain errors from the repository become a fixed status and code (no message, no id) (7)
+     × PATCH: OrgBusyError 34ms
+     × DELETE and POST leave map the same way (a sole owner leaving is 409 last_owner) 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/errors.test.ts > mapRepoError: the member errors (M2c-3) > OrgBusyError maps to its own status and code
+AssertionError: expected undefined to deeply equal { status: 503, code: 'org_busy' }
+
+- Expected:
+{
+  "code": "org_busy",
+  "status": 503,
+}
+
++ Received:
+undefined
+
+ ❯ test/unit/errors.test.ts:30:33
+     28|     ['OrgBusyError', new OrgBusyError(), { status: 503, code: 'org_bus…
+     29|   ])('%s maps to its own status and code', (_name, error, expected) =>…
+     30|     expect(mapRepoError(error)).toEqual(expected);
+       |                                 ^
+     31|   });
+     32| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/unit/errors.test.ts > mapRepoError: what was already mapped keeps its answer (regression pins) > the answer carries a status and a code and nothing else (no message, entity, action or constraint)
+AssertionError: Error: expected [] to deeply equal [ 'code', 'status' ]
+
+- Expected
++ Received
+
+- [
+-   "code",
+-   "status",
+- ]
++ []
+
+ ❯ test/unit/errors.test.ts:77:73
+     75|       new NotFoundError('member', 'secret-detail'),
+     76|     ]) {
+     77|       expect(Object.keys(mapRepoError(error) ?? {}).sort(), error.name…
+       |                                                                         ^
+     78|     }
+     79|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/unit/members-route.test.ts > domain errors from the repository become a fixed status and code (no message, no id) > PATCH: OrgBusyError
+AssertionError: expected 500 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 500
+
+ ❯ test/unit/members-route.test.ts:373:24
+    371|       role: 'admin',
+    372|     });
+    373|     expect(res.status).toBe(status);
+       |                        ^
+    374|     expect(res.text).toBe(exact(code, res));
+    375|     expect(res.text).not.toContain(TARGET);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/unit/members-route.test.ts > domain errors from the repository become a fixed status and code (no message, no id) > DELETE and POST leave map the same way (a sole owner leaving is 409 last_owner)
+AssertionError: expected [ 500, …(1) ] to deeply equal [ 503, …(1) ]
+
+- Expected
++ Received
+
+  [
+-   503,
+-   "{\"error\":{\"code\":\"org_busy\",\"requestId\":\"xQWmnadxWmjW3wVH\"}}",
++   500,
++   "{\"error\":{\"code\":\"internal_error\",\"requestId\":\"xQWmnadxWmjW3wVH\"}}",
+  ]
+
+ ❯ test/unit/members-route.test.ts:382:38
+    380|     const del = await open(memberRemove, { remove: () => Promise.rejec…
+    381|     const busy = await send(del.app, 'DELETE', `/api/orgs/${ORG_ID}/me…
+    382|     expect([busy.status, busy.text]).toEqual([503, exact('org_busy', b…
+       |                                      ^
+    383|     await del.app.close();
+    384|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 23 passed (25)
+      Tests  4 failed | 491 passed (495)
+   Start at  20:12:02
+   Duration  7.64s (import 69%, tests 27%, transform 3%, worker 1%)
+
+    Isolate  25 workers spawned · ~127ms startup each (spawn + environment, per file)
+             at least ~929ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

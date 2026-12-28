@@ -1,0 +1,55 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:33054 start attempts=1 readiness retries=0; t+ms start=2183 ready=2197 roles=2225 bootstrap=2252 migrate=2392
+ ❯ test/integration/member-error-codes-http.test.ts (4 tests | 2 failed) 10027ms
+   ❯ org_busy (503) while the org lock is held elsewhere (3)
+     × PATCH waits for the lock, answers 503 org_busy with the fixed envelope, changes nothing, and works after release 3268ms
+     × DELETE and POST /leave give the same 503 with the lock held 6313ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/member-error-codes-http.test.ts > org_busy (503) while the org lock is held elsewhere > PATCH waits for the lock, answers 503 org_busy with the fixed envelope, changes nothing, and works after release
+AssertionError: expected '500 internal_error' to be '503 org_busy' // Object.is equality
+
+Expected: "503 org_busy"
+Received: "500 internal_error"
+
+ ❯ test/integration/member-error-codes-http.test.ts:57:28
+     55|     );
+     56|     const waited = Date.now() - started;
+     57|     expect(outcomeOf(res)).toBe('503 org_busy');
+       |                            ^
+     58|     expect(waited, 'the request did not wait for the lock').toBeGreate…
+     59|     expect(Object.keys((parseJson(res) as { error: object }).error).so…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/member-error-codes-http.test.ts > org_busy (503) while the org lock is held elsewhere > DELETE and POST /leave give the same 503 with the lock held
+AssertionError: expected '500 internal_error' to be '503 org_busy' // Object.is equality
+
+Expected: "503 org_busy"
+Received: "500 internal_error"
+
+ ❯ test/integration/member-error-codes-http.test.ts:82:28
+     80|       ]),
+     81|     );
+     82|     expect(outcomeOf(del)).toBe('503 org_busy');
+       |                            ^
+     83|     expect(outcomeOf(leave)).toBe('503 org_busy');
+     84|     const rows = await readMembershipsByUrl(stack.db.ownerUrl, org.org…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 27 passed (28)
+      Tests  2 failed | 207 passed (209)
+   Start at  20:12:13
+   Duration  67.73s (tests 87%, import 13%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

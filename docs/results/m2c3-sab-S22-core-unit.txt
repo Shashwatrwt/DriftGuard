@@ -1,0 +1,55 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/core
+
+ ❯ src/member-rules.test.ts (176 tests | 10 failed) 30ms
+   ❯ checkRoleChange against the hand-written grid (R0-R4) (130)
+     × admin changes admin -> admin, fresh session 6ms
+     × admin changes admin -> admin, stale session 1ms
+     × admin changes admin -> member, fresh session 0ms
+     × admin changes admin -> member, stale session 0ms
+     × admin changes admin -> viewer, fresh session 0ms
+     × admin changes admin -> viewer, stale session 0ms
+     × admin changes member -> admin, fresh session 1ms
+     × admin changes member -> admin, stale session 0ms
+     × admin changes viewer -> admin, fresh session 0ms
+     × admin changes viewer -> admin, stale session 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes admin -> admin, fresh session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes admin -> admin, stale session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes admin -> member, fresh session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes admin -> member, stale session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes admin -> viewer, fresh session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes admin -> viewer, stale session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes member -> admin, fresh session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes member -> admin, stale session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes viewer -> admin, fresh session
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > admin changes viewer -> admin, stale session
+AssertionError: expected 'ok' to be 'forbidden' // Object.is equality
+
+Expected: "forbidden"
+Received: "ok"
+
+ ❯ src/member-rules.test.ts:55:80
+     53|             const want = expectedFor(ROLE_CHANGE[actor][target][i], fr…
+     54|             seen.add(want);
+     55|             expect(checkRoleChange({ actor, target, to, self: false, f…
+       |                                                                                ^
+     56|           });
+     57|         }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  10 failed | 324 passed (334)
+   Start at  20:23:14
+   Duration  780ms (tests 52%, import 36%, transform 8%, worker 4%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/core
+

@@ -1,0 +1,43 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:33060 start attempts=1 readiness retries=0; t+ms start=1884 ready=1898 roles=1928 bootstrap=1953 migrate=2076
+ ❯ test/integration/members-list-http.test.ts (13 tests | 2 failed) 866ms
+   ❯ M1: exact key set, and who sees an email (5)
+     × member: 200, five keys per member, emails null 6ms
+     × viewer: 200, five keys per member, emails null 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/members-list-http.test.ts > M1: exact key set, and who sees an email > member: 200, five keys per member, emails null
+ FAIL  test/integration/members-list-http.test.ts > M1: exact key set, and who sees an email > viewer: 200, five keys per member, emails null
+AssertionError: owner email: expected 'owner-b10b1409b417@example.test' to be null
+
+- Expected:
+null
+
++ Received:
+"owner-b10b1409b417@example.test"
+
+ ❯ test/integration/members-list-http.test.ts:71:46
+     69|           expect(typeof m.email, `${m.role} email`).toBe('string');
+     70|         } else {
+     71|           expect(m.email, `${m.role} email`).toBeNull();
+       |                                              ^
+     72|         }
+     73|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 27 passed (28)
+      Tests  2 failed | 207 passed (209)
+   Start at  20:20:39
+   Duration  66.72s (tests 87%, import 13%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+
