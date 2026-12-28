@@ -11,6 +11,10 @@ export {
   snapshotByUrl,
 } from './owner-url.js';
 export type { MemberRole } from './owner-url.js';
+export { Gate } from './gating-pool.js';
+export type { Pause } from './gating-pool.js';
+export { normaliseStatement, queryText, recordingPool } from './recording-pool.js';
+export type { RecordingPool } from './recording-pool.js';
 export { copyRow, newId, pgError, seedMember, seedOrg, seedUser, snapshotAll } from './seed.js';
 export type { PgErrorInfo, SeedIds } from './seed.js';
 export {
