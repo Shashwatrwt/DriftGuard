@@ -1,0 +1,49 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/app.test.ts (11 tests | 1 failed) 83ms
+   ❯ request logger (2)
+     × logs method, path without the query string, status and request id: no body, no query, no header values 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/app.test.ts > request logger > logs method, path without the query string, status and request id: no body, no query, no header values
+AssertionError: expected [ 'body', 'durationMs', 'ip', …(8) ] to deeply equal [ 'durationMs', 'ip', 'level', …(7) ]
+
+- Expected
++ Received
+
+@@ -1,6 +1,7 @@
+  [
++   "body",
+    "durationMs",
+    "ip",
+    "level",
+    "method",
+    "msg",
+
+ ❯ test/unit/app.test.ts:152:44
+    150|     const line = stub.logs.records().findLast((r) => r.msg === 'reques…
+    151|     expect(line).toMatchObject({ method: 'POST', path: '/echo', status…
+    152|     expect(Object.keys(line ?? {}).sort()).toEqual(
+       |                                            ^
+    153|       [
+    154|         'durationMs',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 19 passed (20)
+      Tests  1 failed | 366 passed (367)
+   Start at  08:34:26
+   Duration  3.47s (import 67%, tests 29%, transform 3%, worker 1%)
+
+    Isolate  20 workers spawned · ~77ms startup each (spawn + environment, per file)
+             at least ~435ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

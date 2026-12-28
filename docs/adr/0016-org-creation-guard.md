@@ -55,7 +55,7 @@ app_current_user()`, the row `orgs.id = app_current_org()` has `created_at = now
    constraint name, and nothing from `error.message` or the Postgres `detail`. N08 compares the whole response text byte for byte, for a stranger and
    for the slug's own owner, and shows both are indistinguishable. The slug oracle itself is accepted (T10, ADR 0007); it is why the limiter counts
    attempts that fail.
-10. **Per-user limit** (5 per rolling hour, key = user id, 429 with `Retry-After`): ADR 0017 items 22-24.
+10. **Per-user limit** (5 per rolling hour, key = user id, 429 with `Retry-After`): ADR 0017 items 22-24. A cross-site request and a request the body parser refuses are never charged (ADR 0017 items 28 and 30).
 
 ## What was measured (probe U7, PostgreSQL 17)
 

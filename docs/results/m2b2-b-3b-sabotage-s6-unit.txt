@@ -1,0 +1,146 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/csrf-generated.test.ts (10 tests | 1 failed) 223ms
+   ❯ the suite against the real createApp (stub Better Auth): no violation, and every row was sent (1)
+     × every cross-site row is a 403 with the fixed envelope and no Set-Cookie 130ms
+ ❯ test/unit/csrf-guard.test.ts (33 tests | 9 failed) 56ms
+   ❯ checkCsrf (spec §5.2 layer 2) (20)
+     × trusted Origin, text/plain 4ms
+     × trusted Origin, urlencoded form 1ms
+     × trusted Origin, multipart form 0ms
+     × trusted Origin, look-alike type 0ms
+     × trusted Origin, json suffix type 0ms
+   ❯ the guard in the real app (13)
+     × our route, text/plain: 403 and nothing written 2ms
+     × our route, form: 403 and nothing written 2ms
+     × /api/auth/*, text/plain: 403 from our guard before the handler 1ms
+     × /api/auth/*, form: 403 from our guard before the handler 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/csrf-generated.test.ts > the suite against the real createApp (stub Better Auth): no violation, and every row was sent > every cross-site row is a 403 with the fixed envelope and no Set-Cookie
+AssertionError: expected [ …(30) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /api/orgs [trusted Origin, text/plain] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, text/plain] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, multipart/form-data] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, multipart/form-data] no session: expected 403, got 401",
++   "POST /api/auth/send-verification-email [trusted Origin, text/plain] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, text/plain] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, multipart/form-data] with a session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, multipart/form-data] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, text/plain] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, text/plain] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, multipart/form-data] with a session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [trusted Origin, multipart/form-data] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, text/plain] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, text/plain] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, multipart/form-data] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, multipart/form-data] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, text/plain] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, text/plain] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, multipart/form-data] with a session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [trusted Origin, multipart/form-data] no session: expected 403, got 200",
++ ]
+
+ ❯ test/unit/csrf-generated.test.ts:127:61
+    125|         return stub.server.request(spec);
+    126|       };
+    127|       expect(await crossSiteViolations(send, targets, run)).toEqual([]…
+       |                                                             ^
+    128|       expect(sent).toBe(expectedRowCount(targets));
+    129|       expect(stub.handled).toEqual([]); // the stub Better Auth handle…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/unit/csrf-guard.test.ts > checkCsrf (spec §5.2 layer 2) > trusted Origin, text/plain
+ FAIL  test/unit/csrf-guard.test.ts > checkCsrf (spec §5.2 layer 2) > trusted Origin, urlencoded form
+ FAIL  test/unit/csrf-guard.test.ts > checkCsrf (spec §5.2 layer 2) > trusted Origin, multipart form
+ FAIL  test/unit/csrf-guard.test.ts > checkCsrf (spec §5.2 layer 2) > trusted Origin, look-alike type
+ FAIL  test/unit/csrf-guard.test.ts > checkCsrf (spec §5.2 layer 2) > trusted Origin, json suffix type
+AssertionError: expected 'ok' to be 'content-type' // Object.is equality
+
+Expected: "content-type"
+Received: "ok"
+
+ ❯ test/unit/csrf-guard.test.ts:90:41
+     88|   ];
+     89|   it.each(cases)('%s', (_label, headers, expected) => {
+     90|     expect(checkCsrf(headers, TRUSTED)).toBe(expected);
+       |                                         ^
+     91|   });
+     92| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > our route, text/plain: 403 and nothing written
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > our route, form: 403 and nothing written
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ test/unit/csrf-guard.test.ts:133:24
+    131|       body: '{}',
+    132|     });
+    133|     expect(res.status).toBe(403);
+       |                        ^
+    134|     expect(parseJson(res)).toMatchObject({ error: { code: 'csrf_reject…
+    135|     expect(writes).toBe(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > /api/auth/*, text/plain: 403 from our guard before the handler
+ FAIL  test/unit/csrf-guard.test.ts > the guard in the real app > /api/auth/*, form: 403 from our guard before the handler
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ test/unit/csrf-guard.test.ts:148:26
+    146|         body: '{}',
+    147|       });
+    148|       expect(res.status).toBe(403);
+       |                          ^
+    149|       expect(parseJson(res)).toMatchObject({ error: { code: 'csrf_reje…
+    150|       expect(stub.handled.length).toBe(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 18 passed (20)
+      Tests  10 failed | 357 passed (367)
+   Start at  08:37:11
+   Duration  3.64s (import 68%, tests 28%, transform 3%, worker 1%)
+
+    Isolate  20 workers spawned · ~82ms startup each (spawn + environment, per file)
+             at least ~464ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

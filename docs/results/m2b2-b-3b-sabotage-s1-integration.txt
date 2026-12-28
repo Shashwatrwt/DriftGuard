@@ -1,0 +1,974 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32780 start attempts=1 readiness retries=0; t+ms start=1818 ready=1833 roles=1863 bootstrap=1888 migrate=2015
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:32:57.521Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:32:58.025Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:32:58.531Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:32:59.037Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:32:59.540Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:00.044Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:00.549Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:01.052Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:01.557Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.062Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.064Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.065Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.067Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.068Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.070Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.074Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.078Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.080Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.083Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.144Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.147Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.150Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.152Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.157Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.161Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.162Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.167Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.168Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.172Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.175Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.177Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.179Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.181Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.184Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.187Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.189Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.191Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.193Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.194Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.195Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.196Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.197Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.197Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.206Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.209Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.212Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.214Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.275Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.278Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.280Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.283Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.286Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.289Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.291Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.294Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:33:02.296Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:02.359Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:02.864Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:03.372Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:03.882Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:04.389Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:04.896Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:05.406Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:05.914Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:06.423Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:06.928Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:06.930Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:06.931Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:06.932Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:06.933Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:06.934Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:06.938Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:06.940Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:06.943Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:06.945Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.000Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.002Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.005Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.007Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.009Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.012Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.013Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.018Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.019Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.022Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.024Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.026Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.027Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.029Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.036Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.038Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.040Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.042Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.044Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.045Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.046Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.047Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.047Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.048Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.053Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.055Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.057Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.059Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.122Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.124Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.126Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.128Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.133Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.136Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.137Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.141Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:33:07.143Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+ ❯ test/integration/csrf-generated.test.ts (7 tests | 4 failed) 10771ms
+   ❯ every cross-site request is refused and writes nothing (2)
+     × is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent 4853ms
+     × 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards 4842ms
+   ❯ 403 comes BEFORE authentication (2)
+     × a cross-site POST /api/orgs with no session is 403; the same request from the trusted origin is 401 1ms
+   ❯ a cross-site request is never charged by the limiter (1)
+     × eight cross-site POST /api/orgs with a valid session and body (more than the limit of five), then the user still gets 5 creations 127ms
+stderr | test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > cross-origin Origin: 403 from our guard, and the session survives
+2026-12-26T08:33:21.739Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > no Origin, Sec-Fetch-Site cross-site: 403 from our guard, and the session survives
+2026-12-26T08:33:21.752Z ERROR [Better Auth]: Missing or null Origin
+
+stderr | test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > text/plain: 403 from our guard, and the session survives
+2026-12-26T08:33:21.761Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > urlencoded form: 403 from our guard, and the session survives
+2026-12-26T08:33:21.770Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+ ❯ test/integration/n13-csrf.test.ts (12 tests | 7 failed) 986ms
+   ❯ N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) (6)
+     × cross-origin Origin: 403 from our guard, and the session survives 18ms
+     × no Origin, Sec-Fetch-Site cross-site: 403 from our guard, and the session survives 9ms
+     × text/plain: 403 from our guard, and the session survives 8ms
+     × urlencoded form: 403 from our guard, and the session survives 9ms
+   ❯ N13: login CSRF (cookie-less cross-site POST), the §5.2 amendment (6)
+     × cross-site sign-in with no Cookie header is refused 403 by our guard; no session is created 9ms
+     × no Origin, no Fetch Metadata (header-less client): refused, no session 59ms
+     × cross-site cookie-less send-verification-email and sign-out are refused too (Better Auth alone does not check them: Step 0) 508ms
+ ❯ test/integration/p-b4-malformed-body.test.ts (10 tests | 5 failed) 351ms
+   ❯ P-B4: every answer is the fixed envelope and echoes nothing (3)
+     × authed caller: body equals the envelope byte for byte, code from the fixed set, no input byte 3ms
+   ❯ P-B4: statuses (4)
+     × anon caller gets the status and code the pipeline order gives, where the order does not matter 2ms
+     × authed caller gets the status and code the pipeline order gives, where the order does not matter 1ms
+     × a refusal before the pipeline is the same for both callers (same status, body shape and headers apart from the request id) 1ms
+   ❯ P-B4: the limiter charge (1)
+     × only the rows that reach the pipeline were charged to the signed-in caller: 3 of 5, so exactly 2 creations are left 8ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+AssertionError: expected [ …(130) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /api/orgs [cross-origin Origin] with a session: expected 403, got 201",
++   "POST /api/orgs [cross-origin Origin] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site cross-site] with a session: expected 403, got 409",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site same-site] with a session: expected 403, got 409",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, no Fetch Metadata (header-less client)] with a session: expected 403, got 409",
++   "POST /api/orgs [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 401",
++   "POST /api/orgs [Origin: null] with a session: expected 403, got 409",
++   "POST /api/orgs [Origin: null] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 429",
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host, different port] with a session: expected 403, got 429",
++   "POST /api/orgs [near miss: same host, different port] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host and port, different scheme] with a session: expected 403, got 429",
++   "POST /api/orgs [near miss: same host and port, different scheme] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 429",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, text/plain] with a session: expected 403, got 429",
++   "POST /api/orgs [trusted Origin, text/plain] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 429",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, multipart/form-data] with a session: expected 403, got 429",
++   "POST /api/orgs [trusted Origin, multipart/form-data] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, no Content-Type] with a session: expected 403, got 429",
++   "POST /api/orgs [trusted Origin, no Content-Type] no session: expected 403, got 401",
++   "POST /api/auth/send-verification-email [cross-origin Origin] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [cross-origin Origin] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [no Origin, Sec-Fetch-Site cross-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [no Origin, Sec-Fetch-Site same-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [no Origin, no Fetch Metadata (header-less client)] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [Origin: null] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [Origin: null] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: same host, different port] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [near miss: same host, different port] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: same host and port, different scheme] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [near miss: same host and port, different scheme] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, no Content-Type] with a session: expected 403, got 400",
++   "POST /api/auth/send-verification-email [trusted Origin, no Content-Type] no session: expected 403, got 400",
++   "POST /api/auth/sign-in/email [cross-origin Origin] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [cross-origin Origin] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [no Origin, Sec-Fetch-Site cross-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [no Origin, Sec-Fetch-Site cross-site] no session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [no Origin, Sec-Fetch-Site same-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [no Origin, Sec-Fetch-Site same-site] no session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [no Origin, no Fetch Metadata (header-less client)] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [Origin: null] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [Origin: null] no session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: trusted origin as a prefix of another host] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: same host, different port] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: same host, different port] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: same host and port, different scheme] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: same host and port, different scheme] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: userinfo form (trusted origin, then @evil)] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 400",
++   "POST /api/auth/sign-in/email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 400",
++   "POST /api/auth/sign-in/email [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, no Content-Type] with a session: expected 403, got 400",
++   "POST /api/auth/sign-in/email [trusted Origin, no Content-Type] no session: expected 403, got 400",
++   "POST /api/auth/sign-out [cross-origin Origin] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [cross-origin Origin] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [no Origin, Sec-Fetch-Site cross-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-out [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [no Origin, Sec-Fetch-Site same-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-out [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [no Origin, no Fetch Metadata (header-less client)] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-out [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [Origin: null] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-out [Origin: null] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: same host, different port] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: same host, different port] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: same host and port, different scheme] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: same host and port, different scheme] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, no Content-Type] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, no Content-Type] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [cross-origin Origin] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [cross-origin Origin] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [no Origin, Sec-Fetch-Site cross-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [no Origin, Sec-Fetch-Site cross-site] no session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [no Origin, Sec-Fetch-Site same-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [no Origin, Sec-Fetch-Site same-site] no session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [no Origin, no Fetch Metadata (header-less client)] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [Origin: null] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [Origin: null] no session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: trusted origin as a prefix of another host] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: same host, different port] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: same host, different port] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: same host and port, different scheme] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: same host and port, different scheme] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: userinfo form (trusted origin, then @evil)] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 400",
++   "POST /api/auth/sign-up/email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 400",
++   "POST /api/auth/sign-up/email [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, no Content-Type] with a session: expected 403, got 400",
++   "POST /api/auth/sign-up/email [trusted Origin, no Content-Type] no session: expected 403, got 400",
++ ]
+
+ ❯ test/integration/csrf-generated.test.ts:77:24
+     75|     );
+     76|     expect(sent).toBe(expectedRowCount(targets));
+     77|     expect(violations).toEqual([]);
+       |                        ^
+     78|   });
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+AssertionError: expected [ …(130) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /api/orgs [cross-origin Origin] with a session: expected 403, got 401",
++   "POST /api/orgs [cross-origin Origin] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site cross-site] with a session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site same-site] with a session: expected 403, got 401",
++   "POST /api/orgs [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 401",
++   "POST /api/orgs [no Origin, no Fetch Metadata (header-less client)] with a session: expected 403, got 401",
++   "POST /api/orgs [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 401",
++   "POST /api/orgs [Origin: null] with a session: expected 403, got 401",
++   "POST /api/orgs [Origin: null] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host, different port] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host, different port] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host and port, different scheme] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: same host and port, different scheme] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 401",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, text/plain] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, text/plain] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, multipart/form-data] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, multipart/form-data] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, no Content-Type] with a session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, no Content-Type] no session: expected 403, got 401",
++   "POST /api/auth/send-verification-email [cross-origin Origin] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [cross-origin Origin] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [no Origin, Sec-Fetch-Site cross-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [no Origin, Sec-Fetch-Site same-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [no Origin, no Fetch Metadata (header-less client)] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [Origin: null] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [Origin: null] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: same host, different port] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [near miss: same host, different port] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: same host and port, different scheme] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [near miss: same host and port, different scheme] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, no Content-Type] with a session: expected 403, got 400",
++   "POST /api/auth/send-verification-email [trusted Origin, no Content-Type] no session: expected 403, got 400",
++   "POST /api/auth/sign-in/email [cross-origin Origin] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [cross-origin Origin] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [no Origin, Sec-Fetch-Site cross-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [no Origin, Sec-Fetch-Site cross-site] no session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [no Origin, Sec-Fetch-Site same-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [no Origin, Sec-Fetch-Site same-site] no session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [no Origin, no Fetch Metadata (header-less client)] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [Origin: null] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [Origin: null] no session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: trusted origin as a prefix of another host] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: same host, different port] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: same host, different port] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: same host and port, different scheme] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: same host and port, different scheme] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: userinfo form (trusted origin, then @evil)] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 400",
++   "POST /api/auth/sign-in/email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 400",
++   "POST /api/auth/sign-in/email [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, no Content-Type] with a session: expected 403, got 400",
++   "POST /api/auth/sign-in/email [trusted Origin, no Content-Type] no session: expected 403, got 400",
++   "POST /api/auth/sign-out [cross-origin Origin] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [cross-origin Origin] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [no Origin, Sec-Fetch-Site cross-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-out [no Origin, Sec-Fetch-Site cross-site] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [no Origin, Sec-Fetch-Site same-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-out [no Origin, Sec-Fetch-Site same-site] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [no Origin, no Fetch Metadata (header-less client)] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-out [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [Origin: null] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-out [Origin: null] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: same host, different port] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: same host, different port] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: same host and port, different scheme] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: same host and port, different scheme] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, no Content-Type] with a session: expected 403, got 200",
++   "POST /api/auth/sign-out [trusted Origin, no Content-Type] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [cross-origin Origin] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [cross-origin Origin] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [no Origin, Sec-Fetch-Site cross-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [no Origin, Sec-Fetch-Site cross-site] no session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [no Origin, Sec-Fetch-Site same-site] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [no Origin, Sec-Fetch-Site same-site] no session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [no Origin, no Fetch Metadata (header-less client)] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [no Origin, no Fetch Metadata (header-less client)] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [Origin: null] with a session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [Origin: null] no session: expected the fixed envelope, got {\"message\":\"Missing or null Origin\",\"code\":\"MISSING_OR_NULL_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: trusted origin as a prefix of another host] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: same host, different port] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: same host, different port] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: same host and port, different scheme] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: same host and port, different scheme] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: userinfo form (trusted origin, then @evil)] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 400",
++   "POST /api/auth/sign-up/email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 400",
++   "POST /api/auth/sign-up/email [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, no Content-Type] with a session: expected 403, got 400",
++   "POST /api/auth/sign-up/email [trusted Origin, no Content-Type] no session: expected 403, got 400",
++ ]
+
+ ❯ test/integration/csrf-generated.test.ts:85:24
+     83|     const mails = stack.mail.messages.length;
+     84|     const violations = await crossSiteViolations((spec) => stack.reque…
+     85|     expect(violations).toEqual([]);
+       |                        ^
+     86|     expect(await snapshot(stack)).toEqual(before); // no user, session…
+     87|     expect(stack.mail.messages.length).toBe(mails); // and no verifica…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  test/integration/csrf-generated.test.ts > 403 comes BEFORE authentication > a cross-site POST /api/orgs with no session is 403; the same request from the trusted origin is 401
+AssertionError: expected 401 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 401
+
+ ❯ test/integration/csrf-generated.test.ts:105:27
+    103|       headers: { origin: 'https://evil.example' },
+    104|     });
+    105|     expect(attack.status).toBe(403);
+       |                           ^
+    106|     expect(attack.text).toBe(exactError('csrf_rejected', attack));
+    107|     const control = await stack.json('POST', '/api/orgs', body, { from…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  test/integration/csrf-generated.test.ts > a cross-site request is never charged by the limiter > eight cross-site POST /api/orgs with a valid session and body (more than the limit of five), then the user still gets 5 creations
+AssertionError: cross-site attempt 1 (cross-origin Origin): expected 201 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 201
+
+ ❯ test/integration/csrf-generated.test.ts:138:81
+    136|         from: user.address,
+    137|       });
+    138|       expect(res.status, `cross-site attempt ${String(i + 1)} (${varia…
+       |                                                                                 ^
+    139|     }
+    140|     expect(await stack.count('orgs')).toBe(orgs);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > cross-origin Origin: 403 from our guard, and the session survives
+AssertionError: expected { message: 'Invalid origin', …(1) } to match object { error: { code: 'csrf_rejected' } }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "error": {
+-     "code": "csrf_rejected",
+-   },
++   "code": "INVALID_ORIGIN",
++   "message": "Invalid origin",
+  }
+
+ ❯ test/integration/n13-csrf.test.ts:58:30
+     56|       });
+     57|       expect(res.status).toBe(403);
+     58|       expect(parseJson(res)).toMatchObject({ error: { code: 'csrf_reje…
+       |                              ^
+     59|       expect(await stack.count('auth_sessions')).toBe(sessions);
+     60|       const still = await stack.request({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > no Origin, Sec-Fetch-Site cross-site: 403 from our guard, and the session survives
+AssertionError: expected { …(2) } to match object { error: { code: 'csrf_rejected' } }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "error": {
+-     "code": "csrf_rejected",
+-   },
++   "code": "MISSING_OR_NULL_ORIGIN",
++   "message": "Missing or null Origin",
+  }
+
+ ❯ test/integration/n13-csrf.test.ts:58:30
+     56|       });
+     57|       expect(res.status).toBe(403);
+     58|       expect(parseJson(res)).toMatchObject({ error: { code: 'csrf_reje…
+       |                              ^
+     59|       expect(await stack.count('auth_sessions')).toBe(sessions);
+     60|       const still = await stack.request({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > text/plain: 403 from our guard, and the session survives
+ FAIL  test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > urlencoded form: 403 from our guard, and the session survives
+AssertionError: expected 415 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 415
+
+ ❯ test/integration/n13-csrf.test.ts:57:26
+     55|         from: next(),
+     56|       });
+     57|       expect(res.status).toBe(403);
+       |                          ^
+     58|       expect(parseJson(res)).toMatchObject({ error: { code: 'csrf_reje…
+     59|       expect(await stack.count('auth_sessions')).toBe(sessions);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  test/integration/n13-csrf.test.ts > N13: login CSRF (cookie-less cross-site POST), the §5.2 amendment > cross-site sign-in with no Cookie header is refused 403 by our guard; no session is created
+AssertionError: expected { message: 'Invalid origin', …(1) } to match object { error: { code: 'csrf_rejected' } }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "error": {
+-     "code": "csrf_rejected",
+-   },
++   "code": "INVALID_ORIGIN",
++   "message": "Invalid origin",
+  }
+
+ ❯ test/integration/n13-csrf.test.ts:108:28
+    106|     );
+    107|     expect(res.status).toBe(403);
+    108|     expect(parseJson(res)).toMatchObject({ error: { code: 'csrf_reject…
+       |                            ^
+    109|     expect(res.setCookie).toEqual([]);
+    110|     expect(await stack.count('auth_sessions')).toBe(sessions);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  test/integration/n13-csrf.test.ts > N13: login CSRF (cookie-less cross-site POST), the §5.2 amendment > no Origin, no Fetch Metadata (header-less client): refused, no session
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ test/integration/n13-csrf.test.ts:124:24
+    122|       { from: next(), headers },
+    123|     );
+    124|     expect(res.status).toBe(403);
+       |                        ^
+    125|     expect(res.setCookie).toEqual([]);
+    126|     expect(await stack.count('auth_sessions')).toBe(sessions);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  test/integration/n13-csrf.test.ts > N13: login CSRF (cookie-less cross-site POST), the §5.2 amendment > cross-site cookie-less send-verification-email and sign-out are refused too (Better Auth alone does not check them: Step 0)
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ test/integration/n13-csrf.test.ts:163:27
+    161|       { from: next(), headers: { origin: EVIL } },
+    162|     );
+    163|     expect(resend.status).toBe(403);
+       |                           ^
+    164|     expect(out.status).toBe(403);
+    165|     expect(stack.mail.messages.length).toBe(mails);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: every answer is the fixed envelope and echoes nothing > authed caller: body equals the envelope byte for byte, code from the fixed set, no input byte
+AssertionError: cross-site-valid-json (authed): expected [ 'bad_request', …(5) ] to include 'rate_limited'
+ ❯ test/integration/p-b4-malformed-body.test.ts:269:36
+    267|         const label = `${row.id} (${who})`;
+    268|         expect(res.text, label).toBe(exactError(codeOf(res), res)); //…
+    269|         expect(FIXED_CODES, label).toContain(codeOf(res));
+       |                                    ^
+    270|         expect(res.headers['x-request-id'], label).toMatch(/^[A-Za-z0-…
+    271|         // case-insensitive: body-parser upper-cases the charset it qu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > anon caller gets the status and code the pipeline order gives, where the order does not matter
+AssertionError: text-plain (anon): expected [ 401, 'unauthenticated' ] to deeply equal [ 403, 'csrf_rejected' ]
+
+- Expected
++ Received
+
+  [
+-   403,
+-   "csrf_rejected",
++   401,
++   "unauthenticated",
+  ]
+
+ ❯ test/integration/p-b4-malformed-body.test.ts:296:67
+    294|           expect(row.expect.allowed, `${row.id} (${who})`).toContain(r…
+    295|         } else {
+    296|           expect([res.status, codeOf(res)], `${row.id} (${who})`).toEq…
+       |                                                                   ^
+    297|         }
+    298|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > authed caller gets the status and code the pipeline order gives, where the order does not matter
+AssertionError: text-plain (authed): expected [ 400, 'invalid_body' ] to deeply equal [ 403, 'csrf_rejected' ]
+
+- Expected
++ Received
+
+  [
+-   403,
+-   "csrf_rejected",
++   400,
++   "invalid_body",
+  ]
+
+ ❯ test/integration/p-b4-malformed-body.test.ts:296:67
+    294|           expect(row.expect.allowed, `${row.id} (${who})`).toContain(r…
+    295|         } else {
+    296|           expect([res.status, codeOf(res)], `${row.id} (${who})`).toEq…
+       |                                                                   ^
+    297|         }
+    298|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > a refusal before the pipeline is the same for both callers (same status, body shape and headers apart from the request id)
+AssertionError: text-plain: expected { same: false, differences: [ …(3) ] } to deeply equal { same: true, differences: [] }
+
+- Expected
++ Received
+
+  {
+-   "differences": [],
+-   "same": true,
++   "differences": [
++     "status 401 vs 400",
++     "body {\"error\":{\"code\":\"unauthenticated\",\"requestId\":\"<requestId>\"}} vs {\"error\":{\"code\":\"invalid_body\",\"requestId\":\"<requestId>\"}}",
++     "header content-length: 67 vs 64",
++   ],
++   "same": false,
+  }
+
+ ❯ test/integration/p-b4-malformed-body.test.ts:305:52
+    303|     for (const row of ROWS.filter((r) => !r.charged)) {
+    304|       const { anon, authed: signedIn } = pair(row.id);
+    305|       expect(sameResponse(anon, signedIn), row.id).toEqual({ same: tru…
+       |                                                    ^
+    306|     }
+    307|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: the limiter charge > only the rows that reach the pipeline were charged to the signed-in caller: 3 of 5, so exactly 2 creations are left
+AssertionError: expected [ 429, 429, 429 ] to deeply equal [ 201, 201, 429 ]
+
+- Expected
++ Received
+
+  [
+-   201,
+-   201,
++   429,
++   429,
+    429,
+  ]
+
+ ❯ test/integration/p-b4-malformed-body.test.ts:344:22
+    342|       );
+    343|     }
+    344|     expect(statuses).toEqual([201, 201, 429]);
+       |                      ^
+    345|     recordProbe('P-B4.limiter', { chargedRows: charged, creationsLeft:…
+    346|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+
+ Test Files  3 failed | 16 passed (19)
+      Tests  16 failed | 97 passed (113)
+   Start at  08:32:46
+   Duration  38.99s (tests 86%, import 14%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

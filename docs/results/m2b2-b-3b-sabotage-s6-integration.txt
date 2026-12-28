@@ -1,0 +1,347 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32792 start attempts=1 readiness retries=0; t+ms start=1827 ready=1841 roles=1870 bootstrap=1893 migrate=1998
+ ❯ test/integration/p-b4-malformed-body.test.ts (10 tests | 4 failed) 362ms
+   ❯ P-B4: statuses (4)
+     × anon caller gets the status and code the pipeline order gives, where the order does not matter 4ms
+     × authed caller gets the status and code the pipeline order gives, where the order does not matter 1ms
+     × a refusal before the pipeline is the same for both callers (same status, body shape and headers apart from the request id) 1ms
+   ❯ P-B4: the limiter charge (1)
+     × only the rows that reach the pipeline were charged to the signed-in caller: 3 of 5, so exactly 2 creations are left 7ms
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.096Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.098Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.099Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.101Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.102Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.103Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.116Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.118Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.122Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.123Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.134Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.136Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.138Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.140Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.141Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.142Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.154Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.156Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.159Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:37:29.160Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.213Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.214Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.215Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.216Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.217Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.219Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.228Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.229Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.232Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.233Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.243Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.244Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.245Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.246Z ERROR [Better Auth]: Content-Type "application/x-www-form-urlencoded" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.247Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.248Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.258Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.259Z ERROR [Better Auth]: Content-Type "text/plain" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.263Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:37:29.264Z ERROR [Better Auth]: Content-Type "multipart/form-data; boundary=x" is not allowed. Allowed types: application/x-www-form-urlencoded, application/json
+
+ ❯ test/integration/csrf-generated.test.ts (7 tests | 2 failed) 1355ms
+   ❯ every cross-site request is refused and writes nothing (2)
+     × is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent 117ms
+     × 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards 100ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+AssertionError: expected [ …(30) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /api/orgs [trusted Origin, text/plain] with a session: expected 403, got 400",
++   "POST /api/orgs [trusted Origin, text/plain] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 400",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, multipart/form-data] with a session: expected 403, got 400",
++   "POST /api/orgs [trusted Origin, multipart/form-data] no session: expected 403, got 401",
++   "POST /api/auth/send-verification-email [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 400",
++   "POST /api/auth/sign-in/email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 400",
++   "POST /api/auth/sign-in/email [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 400",
++   "POST /api/auth/sign-up/email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 400",
++   "POST /api/auth/sign-up/email [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++ ]
+
+ ❯ test/integration/csrf-generated.test.ts:77:24
+     75|     );
+     76|     expect(sent).toBe(expectedRowCount(targets));
+     77|     expect(violations).toEqual([]);
+       |                        ^
+     78|   });
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+AssertionError: expected [ …(30) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /api/orgs [trusted Origin, text/plain] with a session: expected 403, got 400",
++   "POST /api/orgs [trusted Origin, text/plain] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 400",
++   "POST /api/orgs [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 401",
++   "POST /api/orgs [trusted Origin, multipart/form-data] with a session: expected 403, got 429",
++   "POST /api/orgs [trusted Origin, multipart/form-data] no session: expected 403, got 401",
++   "POST /api/auth/send-verification-email [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/send-verification-email [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 400",
++   "POST /api/auth/sign-in/email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 400",
++   "POST /api/auth/sign-in/email [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/sign-in/email [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/sign-out [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, text/plain] with a session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, text/plain] no session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, application/x-www-form-urlencoded] with a session: expected 403, got 400",
++   "POST /api/auth/sign-up/email [trusted Origin, application/x-www-form-urlencoded] no session: expected 403, got 400",
++   "POST /api/auth/sign-up/email [trusted Origin, multipart/form-data] with a session: expected 403, got 415",
++   "POST /api/auth/sign-up/email [trusted Origin, multipart/form-data] no session: expected 403, got 415",
++ ]
+
+ ❯ test/integration/csrf-generated.test.ts:85:24
+     83|     const mails = stack.mail.messages.length;
+     84|     const violations = await crossSiteViolations((spec) => stack.reque…
+     85|     expect(violations).toEqual([]);
+       |                        ^
+     86|     expect(await snapshot(stack)).toEqual(before); // no user, session…
+     87|     expect(stack.mail.messages.length).toBe(mails); // and no verifica…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > anon caller gets the status and code the pipeline order gives, where the order does not matter
+AssertionError: text-plain (anon): expected [ 401, 'unauthenticated' ] to deeply equal [ 403, 'csrf_rejected' ]
+
+- Expected
++ Received
+
+  [
+-   403,
+-   "csrf_rejected",
++   401,
++   "unauthenticated",
+  ]
+
+ ❯ test/integration/p-b4-malformed-body.test.ts:296:67
+    294|           expect(row.expect.allowed, `${row.id} (${who})`).toContain(r…
+    295|         } else {
+    296|           expect([res.status, codeOf(res)], `${row.id} (${who})`).toEq…
+       |                                                                   ^
+    297|         }
+    298|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > authed caller gets the status and code the pipeline order gives, where the order does not matter
+AssertionError: text-plain (authed): expected [ 400, 'invalid_body' ] to deeply equal [ 403, 'csrf_rejected' ]
+
+- Expected
++ Received
+
+  [
+-   403,
+-   "csrf_rejected",
++   400,
++   "invalid_body",
+  ]
+
+ ❯ test/integration/p-b4-malformed-body.test.ts:296:67
+    294|           expect(row.expect.allowed, `${row.id} (${who})`).toContain(r…
+    295|         } else {
+    296|           expect([res.status, codeOf(res)], `${row.id} (${who})`).toEq…
+       |                                                                   ^
+    297|         }
+    298|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > a refusal before the pipeline is the same for both callers (same status, body shape and headers apart from the request id)
+AssertionError: text-plain: expected { same: false, differences: [ …(3) ] } to deeply equal { same: true, differences: [] }
+
+- Expected
++ Received
+
+  {
+-   "differences": [],
+-   "same": true,
++   "differences": [
++     "status 401 vs 400",
++     "body {\"error\":{\"code\":\"unauthenticated\",\"requestId\":\"<requestId>\"}} vs {\"error\":{\"code\":\"invalid_body\",\"requestId\":\"<requestId>\"}}",
++     "header content-length: 67 vs 64",
++   ],
++   "same": false,
+  }
+
+ ❯ test/integration/p-b4-malformed-body.test.ts:305:52
+    303|     for (const row of ROWS.filter((r) => !r.charged)) {
+    304|       const { anon, authed: signedIn } = pair(row.id);
+    305|       expect(sameResponse(anon, signedIn), row.id).toEqual({ same: tru…
+       |                                                    ^
+    306|     }
+    307|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: the limiter charge > only the rows that reach the pipeline were charged to the signed-in caller: 3 of 5, so exactly 2 creations are left
+AssertionError: expected [ 429, 429, 429 ] to deeply equal [ 201, 201, 429 ]
+
+- Expected
++ Received
+
+  [
+-   201,
+-   201,
++   429,
++   429,
+    429,
+  ]
+
+ ❯ test/integration/p-b4-malformed-body.test.ts:344:22
+    342|       );
+    343|     }
+    344|     expect(statuses).toEqual([201, 201, 429]);
+       |                      ^
+    345|     recordProbe('P-B4.limiter', { chargedRows: charged, creationsLeft:…
+    346|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed | 17 passed (19)
+      Tests  6 failed | 107 passed (113)
+   Start at  08:37:16
+   Duration  29.65s (tests 79%, import 20%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

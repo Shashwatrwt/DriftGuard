@@ -1,0 +1,172 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32794 start attempts=1 readiness retries=0; t+ms start=1828 ready=1855 roles=1903 bootstrap=1938 migrate=2077
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:38:08.678Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:38:09.187Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:38:09.713Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:38:09.720Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:38:09.732Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:38:09.737Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:38:09.748Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+2026-12-26T08:38:09.753Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:38:09.833Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:38:10.340Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:38:10.856Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:38:10.861Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:38:10.871Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:38:10.876Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:38:10.887Z ERROR [Better Auth]: Invalid origin
+
+stderr | test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+2026-12-26T08:38:10.891Z ERROR [Better Auth]: Invalid origin
+
+ ❯ test/integration/csrf-generated.test.ts (7 tests | 3 failed) 3565ms
+   ❯ every cross-site request is refused and writes nothing (2)
+     × is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent 1146ms
+     × 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards 1130ms
+   ❯ a cross-site request is never charged by the limiter (1)
+     × eight cross-site POST /api/orgs with a valid session and body (more than the limit of five), then the user still gets 5 creations 281ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+AssertionError: expected [ …(20) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 201",
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 409",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 401",
++   "POST /api/auth/send-verification-email [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: trusted origin as a prefix of another host] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: userinfo form (trusted origin, then @evil)] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: trusted origin as a prefix of another host] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: userinfo form (trusted origin, then @evil)] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++ ]
+
+ ❯ test/integration/csrf-generated.test.ts:77:24
+     75|     );
+     76|     expect(sent).toBe(expectedRowCount(targets));
+     77|     expect(violations).toEqual([]);
+       |                        ^
+     78|   });
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards
+AssertionError: expected [ …(20) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] with a session: expected 403, got 201",
++   "POST /api/orgs [near miss: trusted origin as a prefix of another host] no session: expected 403, got 401",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] with a session: expected 403, got 409",
++   "POST /api/orgs [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 401",
++   "POST /api/auth/send-verification-email [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/send-verification-email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/send-verification-email [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/sign-in/email [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: trusted origin as a prefix of another host] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-in/email [near miss: userinfo form (trusted origin, then @evil)] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: trusted origin as a prefix of another host] no session: expected 403, got 200",
++   "POST /api/auth/sign-out [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-out [near miss: userinfo form (trusted origin, then @evil)] no session: expected 403, got 200",
++   "POST /api/auth/sign-up/email [near miss: trusted origin as a prefix of another host] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: trusted origin as a prefix of another host] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: userinfo form (trusted origin, then @evil)] with a session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++   "POST /api/auth/sign-up/email [near miss: userinfo form (trusted origin, then @evil)] no session: expected the fixed envelope, got {\"message\":\"Invalid origin\",\"code\":\"INVALID_ORIGIN\"}",
++ ]
+
+ ❯ test/integration/csrf-generated.test.ts:85:24
+     83|     const mails = stack.mail.messages.length;
+     84|     const violations = await crossSiteViolations((spec) => stack.reque…
+     85|     expect(violations).toEqual([]);
+       |                        ^
+     86|     expect(await snapshot(stack)).toEqual(before); // no user, session…
+     87|     expect(stack.mail.messages.length).toBe(mails); // and no verifica…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/integration/csrf-generated.test.ts > a cross-site request is never charged by the limiter > eight cross-site POST /api/orgs with a valid session and body (more than the limit of five), then the user still gets 5 creations
+AssertionError: cross-site attempt 6 (near miss: trusted origin as a prefix of another host): expected 201 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 201
+
+ ❯ test/integration/csrf-generated.test.ts:138:81
+    136|         from: user.address,
+    137|       });
+    138|       expect(res.status, `cross-site attempt ${String(i + 1)} (${varia…
+       |                                                                                 ^
+    139|     }
+    140|     expect(await stack.count('orgs')).toBe(orgs);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 18 passed (19)
+      Tests  3 failed | 110 passed (113)
+   Start at  08:38:05
+   Duration  31.46s (tests 82%, import 18%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

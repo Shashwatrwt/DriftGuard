@@ -1,0 +1,85 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/route-pipeline.test.ts (19 tests | 2 failed) 229ms
+   ❯ authentication comes first and fails closed (5)
+     × a failing session lookup is a fixed 500, not a pass, and leaks nothing 7ms
+   ❯ domain errors map to fixed responses (3)
+     × a non-domain error is a fixed 500 with no message in the body or the log 2ms
+ ❯ test/unit/app.test.ts (11 tests | 2 failed) 75ms
+   ❯ error handler: no stack or message leaks (6)
+     × /boom: fixed body, no message, no stack, no path 19ms
+     × /reject: fixed body, no message, no stack, no path 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/app.test.ts > error handler: no stack or message leaks > /boom: fixed body, no message, no stack, no path
+ FAIL  test/unit/app.test.ts > error handler: no stack or message leaks > /reject: fixed body, no message, no stack, no path
+AssertionError: expected [ 'code', 'message', 'requestId' ] to deeply equal [ 'code', 'requestId' ]
+
+- Expected
++ Received
+
+  [
+    "code",
++   "message",
+    "requestId",
+  ]
+
+ ❯ test/unit/app.test.ts:36:67
+     34|     expect(res.status).toBe(500);
+     35|     const body = parseJson(res);
+     36|     expect(Object.keys((body as { error: object }).error).sort()).toEq…
+       |                                                                   ^
+     37|     expect(body).toMatchObject({ error: { code: 'internal_error' } });
+     38|     expect(res.text).not.toContain(SENTINEL);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > authentication comes first and fails closed > a failing session lookup is a fixed 500, not a pass, and leaks nothing
+AssertionError: expected '{"error":{"code":"internal_error","re…' not to contain 'PIPELINE-SENTINEL'
+
+Expected: "PIPELINE-SENTINEL"
+Received: "{"error":{"code":"internal_error","requestId":"GEMzqfSdMBWwrd0o","message":"session store down PIPELINE-SENTINEL"}}"
+
+ ❯ test/unit/route-pipeline.test.ts:206:26
+    204|     const res = await get('/api/who');
+    205|     expect(res.status).toBe(500);
+    206|     expect(res.text).not.toContain('PIPELINE-SENTINEL');
+       |                          ^
+    207|     expect(stub.logs.lines.join('\n')).not.toContain('PIPELINE-SENTINE…
+    208|     expect(state.calls).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/unit/route-pipeline.test.ts > domain errors map to fixed responses > a non-domain error is a fixed 500 with no message in the body or the log
+AssertionError: expected '{"error":{"code":"internal_error","re…' not to contain 'PIPELINE-SENTINEL'
+
+Expected: "PIPELINE-SENTINEL"
+Received: "{"error":{"code":"internal_error","requestId":"d_EsJrHsuo4kNIL2","message":"secret detail PIPELINE-SENTINEL"}}"
+
+ ❯ test/unit/route-pipeline.test.ts:294:26
+    292|     expect(res.status).toBe(500);
+    293|     expect(parseJson(res)).toMatchObject({ error: { code: 'internal_er…
+    294|     expect(res.text).not.toContain('PIPELINE-SENTINEL');
+       |                          ^
+    295|     expect(stub.logs.lines.join('\n')).not.toContain('PIPELINE-SENTINE…
+    296|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 18 passed (20)
+      Tests  4 failed | 363 passed (367)
+   Start at  08:36:27
+   Duration  3.58s (import 67%, tests 30%, transform 3%, worker 1%)
+
+    Isolate  20 workers spawned · ~83ms startup each (spawn + environment, per file)
+             at least ~469ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

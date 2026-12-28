@@ -1,0 +1,32 @@
+
+ RUN  v5.1.2 <repo>/apps/api
+
+stdout | test/unit/p-b7-zod-probe.test.ts > P-B7: input-mode JSON Schema of each shape
+P-B7 strictObject {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"a":{"type":"string"}},"required":["a"],"additionalProperties":false}
+P-B7 stripObject {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"a":{"type":"string"}},"required":["a"]}
+P-B7 looseObject {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"a":{"type":"string"}},"required":["a"],"additionalProperties":{}}
+P-B7 objectCatchallNever {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"a":{"type":"string"}},"required":["a"],"additionalProperties":false}
+P-B7 nestedStrip {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"inner":{"type":"object","properties":{"x":{"type":"string"}},"required":["x"]}},"required":["inner"],"additionalProperties":false}
+P-B7 nestedStrict {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"inner":{"type":"object","properties":{"x":{"type":"string"}},"required":["x"],"additionalProperties":false}},"required":["inner"],"additionalProperties":false}
+P-B7 optionalStrip {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"inner":{"type":"object","properties":{"x":{"type":"string"}},"required":["x"]}},"additionalProperties":false}
+P-B7 nullableStrip {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"inner":{"anyOf":[{"type":"object","properties":{"x":{"type":"string"}},"required":["x"]},{"type":"null"}]}},"required":["inner"],"additionalProperties":false}
+P-B7 arrayOfStrip {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"list":{"type":"array","items":{"type":"object","properties":{"x":{"type":"string"}},"required":["x"]}}},"required":["list"],"additionalProperties":false}
+P-B7 unionStrip {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"u":{"anyOf":[{"type":"object","properties":{"k":{"type":"string","const":"a"}},"required":["k"],"additionalProperties":false},{"type":"object","properties":{"k":{"type":"string","const":"b"}},"required":["k"]}]}},"required":["u"],"additionalProperties":false}
+P-B7 discriminated {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"d":{"oneOf":[{"type":"object","properties":{"k":{"type":"string","const":"a"}},"required":["k"],"additionalProperties":false},{"type":"object","properties":{"k":{"type":"string","const":"b"}},"required":["k"]}]}},"required":["d"],"additionalProperties":false}
+P-B7 intersection {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"i":{"type":"object","properties":{"a":{"type":"string"},"b":{"type":"string"}},"required":["a","b"]}},"required":["i"],"additionalProperties":false}
+P-B7 record {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"r":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}},"required":["r"],"additionalProperties":false}
+P-B7 unknownValue {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"u":{}},"required":["u"],"additionalProperties":false}
+P-B7 anyValue {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"u":{}},"required":["u"],"additionalProperties":false}
+P-B7 tuple {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"t":{"type":"array","prefixItems":[{"type":"object","properties":{"x":{"type":"string"}},"required":["x"]}],"items":false,"minItems":1,"maxItems":1}},"required":["t"],"additionalProperties":false}
+P-B7 pipeTransform {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"p":{"type":"object","properties":{"x":{"type":"string"}},"required":["x"]}},"required":["p"],"additionalProperties":false}
+P-B7 refined {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"s":{"type":"string"}},"required":["s"],"additionalProperties":false}
+P-B7 lazyRecursive {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"tree":{"$ref":"#/$defs/__schema0"}},"required":["tree"],"additionalProperties":false,"$defs":{"__schema0":{"type":"object","properties":{"next":{"$ref":"#/$defs/__schema0"}},"additionalProperties":false}}}
+P-B7 lazyStrip {"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"l":{"type":"object","properties":{"x":{"type":"string"}},"required":["x"]}},"required":["l"],"additionalProperties":false}
+
+ ✓ test/unit/p-b7-zod-probe.test.ts > P-B7: input-mode JSON Schema of each shape 4ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  08:25:15
+   Duration  109ms (import 76%, tests 10%, transform 9%, worker 4%)
+

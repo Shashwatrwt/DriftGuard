@@ -1,0 +1,13 @@
+M2b-2b-3b privacy grep over docs/results/m2b2-b-3b-* (every file of the slice), after sanitising the raw test outputs with
+sed -E -e 's#/home/[^/ ]+/DriftGuard#<repo>#g' -e 's#/home/[^/ ]+#<home>#g'
+(the sed was the only edit to the raw outputs; the vitest header and stack traces held absolute paths before it).
+
+grep -n -i -E "/home/|shashwat|postgres://|password|@example|@geu"
+  hits, each inspected:
+  m2b2-b-3b-probes-run.txt:44-45   older probe U2 lines in the shared probe log: Better Auth's fixed error strings ("Invalid email or password", code INVALID_EMAIL_OR_PASSWORD): messages, no credential
+  m2b2-b-3b-verify-default.txt:285 test title "unknown email, wrong password (verified) and wrong password (unverified) look identical": a title, no value
+  m2b2-b-3b-notes.md:103           the word "passwords" in a sentence about what spec N19 names
+  The 16 sabotage files: 0 hits.
+grep -c -i -E "session_token|set-cookie|better-auth\.|eyJ|dgt_|@[a-z0-9-]+\.(test|com|example)" m2b2-b-3b-probes-run.txt: 0.
+No path, user name, connection string, cookie, token or e-mail address appears. The P-B4 rows record response bodies only (the fixed error envelope with a
+request id); the request bodies that carried the canary are never written, and neither is any cookie.

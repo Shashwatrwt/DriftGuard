@@ -1,0 +1,101 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32776 start attempts=1 readiness retries=0; t+ms start=1849 ready=1864 roles=1894 bootstrap=1920 migrate=2028
+ ❯ test/integration/p-b4-malformed-body.test.ts (10 tests | 2 failed) 380ms
+   ❯ P-B4: statuses (4)
+     × anon caller gets the status and code the pipeline order gives, where the order does not matter 3ms
+     × authed caller gets the status and code the pipeline order gives, where the order does not matter 0ms
+ ❯ test/integration/csrf-generated.test.ts (7 tests | 1 failed) 1185ms
+   ❯ every cross-site request is refused and writes nothing (2)
+     × is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent 4ms
+ ❯ test/integration/n19-org-create-logs.test.ts (5 tests | 2 failed) 607ms
+   ❯ N19 create-org: positive control (the capture can show a body when a route logs one) (2)
+     × the control route answered, and the canary appears in the same capture 5ms
+     × the canary is not one the scrubber or the redaction would hide (so absence elsewhere is the logger discipline) 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent
+AssertionError: expected +0 to be 130 // Object.is equality
+
+- Expected
++ Received
+
+- 130
++ 0
+
+ ❯ test/integration/csrf-generated.test.ts:76:18
+     74|       run,
+     75|     );
+     76|     expect(sent).toBe(expectedRowCount(targets));
+       |                  ^
+     77|     expect(violations).toEqual([]);
+     78|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/integration/n19-org-create-logs.test.ts > N19 create-org: positive control (the capture can show a body when a route logs one) > the control route answered, and the canary appears in the same capture
+AssertionError: expected '{"level":30,"time":1798273826914,"ser…' to contain 'canary-n19-3d139e68f4c4-pos-s'
+
+Expected: "canary-n19-3d139e68f4c4-pos-s"
+Received: "{"level":30,"time":1798273826914,"service":"api","reqId":"u3iOiwYXerp6TUC-","method":"POST","path":"/__probe/log-body","status":200,"durationMs":0.253,"ip":"127.28.0.5","msg":"request"}"
+
+ ❯ test/integration/n19-org-create-logs.test.ts:130:20
+    128|     expect(controlStatus).toBe(200);
+    129|     const joined = controlLines.join('\n');
+    130|     expect(joined).toContain(canary('pos-s'));
+       |                    ^
+    131|     expect(joined).toContain(canary('pos-n'));
+    132|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/integration/n19-org-create-logs.test.ts > N19 create-org: positive control (the capture can show a body when a route logs one) > the canary is not one the scrubber or the redaction would hide (so absence elsewhere is the logger discipline)
+AssertionError: expected undefined to be defined
+ ❯ test/integration/n19-org-create-logs.test.ts:140:20
+    138|       .map((line) => JSON.parse(line) as Record<string, unknown>)
+    139|       .find((r) => r.msg === 'n19 body probe');
+    140|     expect(record).toBeDefined();
+       |                    ^
+    141|     expect(JSON.stringify(record)).not.toContain('[Redacted]');
+    142|     expect(JSON.stringify(record)).not.toContain('[redacted]');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > anon caller gets the status and code the pipeline order gives, where the order does not matter
+AssertionError: charset-utf-16 (anon): expected [ 415 ] to include 400
+ ❯ test/integration/p-b4-malformed-body.test.ts:282:60
+    280|         const res = pair(row.id)[who];
+    281|         if ('allowed' in row.expect) {
+    282|           expect(row.expect.allowed, `${row.id} (${who})`).toContain(r…
+       |                                                            ^
+    283|         } else {
+    284|           expect([res.status, codeOf(res)], `${row.id} (${who})`).toEq…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > authed caller gets the status and code the pipeline order gives, where the order does not matter
+AssertionError: charset-utf-16 (authed): expected [ 415 ] to include 400
+ ❯ test/integration/p-b4-malformed-body.test.ts:282:60
+    280|         const res = pair(row.id)[who];
+    281|         if ('allowed' in row.expect) {
+    282|           expect(row.expect.allowed, `${row.id} (${who})`).toContain(r…
+       |                                                            ^
+    283|         } else {
+    284|           expect([res.status, codeOf(res)], `${row.id} (${who})`).toEq…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed | 16 passed (19)
+      Tests  5 failed | 108 passed (113)
+   Start at  08:30:02
+   Duration  29.84s (tests 80%, import 19%, transform 1%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

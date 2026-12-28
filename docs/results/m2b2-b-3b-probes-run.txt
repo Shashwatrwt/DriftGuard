@@ -1,0 +1,174 @@
+hook-time {"file":"csrf-generated.test.ts","step":"openStack","ms":54}
+N13.observe-trusted-origin-cross-site {"status":401,"anonymous":true}
+N13.same-origin-auth {"signUp":200,"signIn":200,"sendVerification":200,"signOut":200}
+hook-time {"file":"n19-org-create-logs.test.ts","step":"openStack","ms":49}
+hook-time {"file":"p-b4-malformed-body.test.ts","step":"openStack","ms":47}
+P-B4.malformed-json.anon {"label":"current behaviour, decision pending (A5/A13)","status":400,"body":"{\"error\":{\"code\":\"bad_request\",\"requestId\":\"E8aEgki4Ulzacnko\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.malformed-json.authed {"label":"current behaviour, decision pending (A5/A13)","status":400,"body":"{\"error\":{\"code\":\"bad_request\",\"requestId\":\"EsscN9BMwQUYO2dd\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.empty-body.anon {"label":"current behaviour, decision pending (A5/A13)","status":401,"body":"{\"error\":{\"code\":\"unauthenticated\",\"requestId\":\"YqdxSp5YIJnzpG9I\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.empty-body.authed {"label":"current behaviour, decision pending (A5/A13)","status":400,"body":"{\"error\":{\"code\":\"invalid_body\",\"requestId\":\"w2dMBoKD9fn8UaLz\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.top-level-null.anon {"label":"current behaviour, decision pending (A5/A13)","status":400,"body":"{\"error\":{\"code\":\"bad_request\",\"requestId\":\"MYjdFa1NKghSSVw7\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.top-level-null.authed {"label":"current behaviour, decision pending (A5/A13)","status":400,"body":"{\"error\":{\"code\":\"bad_request\",\"requestId\":\"uO0YK_N6ugHj6fO8\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.top-level-array.anon {"label":"current behaviour, decision pending (A5/A13)","status":401,"body":"{\"error\":{\"code\":\"unauthenticated\",\"requestId\":\"HD3gXsNp1BAGARfD\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.top-level-array.authed {"label":"current behaviour, decision pending (A5/A13)","status":400,"body":"{\"error\":{\"code\":\"invalid_body\",\"requestId\":\"i7Qj-6VW2iFLl8JY\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.top-level-string.anon {"label":"current behaviour, decision pending (A5/A13)","status":400,"body":"{\"error\":{\"code\":\"bad_request\",\"requestId\":\"R2JUw1Z4dOW-B-NE\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.top-level-string.authed {"label":"current behaviour, decision pending (A5/A13)","status":400,"body":"{\"error\":{\"code\":\"bad_request\",\"requestId\":\"H2y93ptzFEGFyei6\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.oversize.anon {"label":"current behaviour, decision pending (A5/A13)","status":413,"body":"{\"error\":{\"code\":\"payload_too_large\",\"requestId\":\"vc0kqBJEysIX598H\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.oversize.authed {"label":"current behaviour, decision pending (A5/A13)","status":413,"body":"{\"error\":{\"code\":\"payload_too_large\",\"requestId\":\"UJvfRetYNnyvOAyj\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.text-plain.anon {"label":"current behaviour, decision pending (A5/A13)","status":403,"body":"{\"error\":{\"code\":\"csrf_rejected\",\"requestId\":\"Mg_9KWV--o9JG8a1\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.text-plain.authed {"label":"current behaviour, decision pending (A5/A13)","status":403,"body":"{\"error\":{\"code\":\"csrf_rejected\",\"requestId\":\"ocTuShaQF83zD99j\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.form-urlencoded.anon {"label":"current behaviour, decision pending (A5/A13)","status":403,"body":"{\"error\":{\"code\":\"csrf_rejected\",\"requestId\":\"MOoG2XTEPn9Jj4DJ\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.form-urlencoded.authed {"label":"current behaviour, decision pending (A5/A13)","status":403,"body":"{\"error\":{\"code\":\"csrf_rejected\",\"requestId\":\"P49NO4KJ1KuBUz2P\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.charset-utf-16.anon {"label":"current behaviour, decision pending (A5/A13)","status":400,"body":"{\"error\":{\"code\":\"bad_request\",\"requestId\":\"GxTY3DF3eDLAZxgw\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.charset-utf-16.authed {"label":"current behaviour, decision pending (A5/A13)","status":400,"body":"{\"error\":{\"code\":\"bad_request\",\"requestId\":\"RRYWrN5B8QwdzgBa\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.charset-is-the-canary.anon {"label":"current behaviour, decision pending (A5/A13)","status":415,"body":"{\"error\":{\"code\":\"unsupported_media_type\",\"requestId\":\"7etMN7ojLhHahLHX\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.charset-is-the-canary.authed {"label":"current behaviour, decision pending (A5/A13)","status":415,"body":"{\"error\":{\"code\":\"unsupported_media_type\",\"requestId\":\"3ZKBf_PH_wm153je\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.proto-and-constructor-keys.anon {"label":"current behaviour, decision pending (A5/A13)","status":401,"body":"{\"error\":{\"code\":\"unauthenticated\",\"requestId\":\"RQgXHSHhosWv6L8X\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.proto-and-constructor-keys.authed {"label":"current behaviour, decision pending (A5/A13)","status":400,"body":"{\"error\":{\"code\":\"invalid_body\",\"requestId\":\"hZd82QQrzphpJCpY\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.cross-site-valid-json.anon {"label":"current behaviour, decision pending (A5/A13)","status":403,"body":"{\"error\":{\"code\":\"csrf_rejected\",\"requestId\":\"Is0C8F7KZzPKfYHZ\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.cross-site-valid-json.authed {"label":"current behaviour, decision pending (A5/A13)","status":403,"body":"{\"error\":{\"code\":\"csrf_rejected\",\"requestId\":\"9TiVwixzYLSFICMv\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.cross-site-text-plain.anon {"label":"current behaviour, decision pending (A5/A13)","status":403,"body":"{\"error\":{\"code\":\"csrf_rejected\",\"requestId\":\"Yif8J-A1FfEBdF5g\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.cross-site-text-plain.authed {"label":"current behaviour, decision pending (A5/A13)","status":403,"body":"{\"error\":{\"code\":\"csrf_rejected\",\"requestId\":\"qLzlCSJXnIltBejj\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.cross-site-form-urlencoded.anon {"label":"current behaviour, decision pending (A5/A13)","status":403,"body":"{\"error\":{\"code\":\"csrf_rejected\",\"requestId\":\"v8QnbOQcarPNWlxF\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.cross-site-form-urlencoded.authed {"label":"current behaviour, decision pending (A5/A13)","status":403,"body":"{\"error\":{\"code\":\"csrf_rejected\",\"requestId\":\"AQyNpjbCXxFFoFG6\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.cross-site-malformed-json.anon {"label":"current behaviour, decision pending (A5/A13)","status":400,"body":"{\"error\":{\"code\":\"bad_request\",\"requestId\":\"Eoasr9QKDKnfGfTg\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.cross-site-malformed-json.authed {"label":"current behaviour, decision pending (A5/A13)","status":400,"body":"{\"error\":{\"code\":\"bad_request\",\"requestId\":\"3CbTGs7FOm3vsqw5\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.cross-site-oversize.anon {"label":"current behaviour, decision pending (A5/A13)","status":413,"body":"{\"error\":{\"code\":\"payload_too_large\",\"requestId\":\"bSBtSgqIi_tmO_jb\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.cross-site-oversize.authed {"label":"current behaviour, decision pending (A5/A13)","status":413,"body":"{\"error\":{\"code\":\"payload_too_large\",\"requestId\":\"_fhdQTtl7q9HL0N8\"}}","contentType":"application/json; charset=utf-8"}
+P-B4.limiter {"chargedRows":["empty-body","top-level-array","proto-and-constructor-keys"],"creationsLeft":2}
+hook-time {"file":"n16-limiter.test.ts","step":"openStack","ms":55}
+U5.control-sign-in-default {"statuses":[401,401,401,429],"xRetryAfter":10,"rule":"built-in 3 per 10 s (no custom rule configured for /sign-in/email)"}
+U5.sign-up {"statuses":[200,200,200,200,200,429],"xRetryAfter":600,"configured":{"window":600,"max":5},"builtIn":{"window":10,"max":3}}
+U5.send-verification-email {"statuses":[200,200,200,200,200,429],"xRetryAfter":600,"configured":{"window":600,"max":5},"builtIn":{"window":60,"max":3}}
+hook-time {"file":"n15-enumeration.test.ts","step":"openStack","ms":54}
+U2.sign-in-wrong-credentials {"unknown":{"status":401,"body":{"message":"Invalid email or password","code":"INVALID_EMAIL_OR_PASSWORD"},"ms":53},"wrongPasswordVerified":{"status":401,"body":{"message":"Invalid email or password","code":"INVALID_EMAIL_OR_PASSWORD"},"ms":65},"wrongPasswordUnverified":{"status":401,"body":{"message":"Invalid email or password","code":"INVALID_EMAIL_OR_PASSWORD"},"ms":50}}
+U2.sign-in-correct-password {"unverified":{"status":403,"body":{"message":"Email not verified","code":"EMAIL_NOT_VERIFIED"},"ms":52},"verified":{"status":200,"ms":55}}
+U2.sign-up {"new":{"status":200,"shape":{"token":"null","user":{"createdAt":"string","email":"string","emailVerified":"boolean","id":"string","image":"null","name":"string","updatedAt":"string"}},"ms":56},"existing":{"status":200,"shape":{"token":"null","user":{"createdAt":"string","email":"string","emailVerified":"boolean","id":"string","image":"null","name":"string","updatedAt":"string"}},"ms":63}}
+U2.send-verification-email {"unknown":{"status":200,"body":{"status":true},"ms":504},"unverified":{"status":200,"body":{"status":true},"ms":506},"verified":{"status":200,"body":{"status":true},"ms":509}}
+hook-time {"file":"n17-path-only-org.test.ts","step":"openStack","ms":71}
+hook-time {"file":"n17-path-only-org.test.ts","step":"openActors","ms":518}
+hook-time {"file":"p-b3-session-sliding.test.ts","step":"openStack","ms":45}
+hook-time {"file":"p-b3-session-sliding.test.ts","step":"openActors","ms":480}
+P-B3.fresh {"meChanged":false,"orgChanged":false,"meSetCookies":[0,0],"orgSetCookies":[0,0]}
+P-B3.control-get-session {"status":200,"changed":true,"expiresBefore":"2026-12-31 08:32:09.410092+00","expiresAfter":"2027-01-02 08:32:09.421+00","setCookies":1}
+P-B3.aged {"route":"GET /api/me","changed":false,"statuses":[200,200],"expiresBefore":"2026-12-31 08:32:09.434016+00","expiresAfter":"2026-12-31 08:32:09.434016+00","updatedBefore":"2026-12-26 08:32:09.228+00","updatedAfter":"2026-12-26 08:32:09.228+00","ourResponseSetCookies":[0,0]}
+P-B3.aged {"route":"GET /api/orgs/:orgId","changed":false,"statuses":[200,200],"expiresBefore":"2026-12-31 08:32:09.472057+00","expiresAfter":"2026-12-31 08:32:09.472057+00","updatedBefore":"2026-12-26 08:32:09.232+00","updatedAfter":"2026-12-26 08:32:09.232+00","ourResponseSetCookies":[0,0]}
+P-B3.expired {"route":"GET /api/me","noCookieStatus":401,"expiredStatus":401,"expiredSetCookies":0,"rowsBefore":2,"rowsAfter":1}
+P-B3.expired {"route":"GET /api/orgs/:orgId","noCookieStatus":401,"expiredStatus":401,"expiredSetCookies":0,"rowsBefore":2,"rowsAfter":1}
+hook-time {"file":"n08-org-create.test.ts","step":"openStack","ms":41}
+hook-time {"file":"n26-client-ip.test.ts","step":"openStack","ms":49}
+hook-time {"file":"n26-client-ip.test.ts","step":"openStack","ms":24}
+hook-time {"file":"n16-org-limiter.test.ts","step":"openStack","ms":51}
+hook-time {"file":"path-variants.test.ts","step":"openStack","ms":39}
+hook-time {"file":"path-variants.test.ts","step":"openActors","ms":483}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"GET /api/me","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"POST /api/orgs","unauthenticated":401}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"trailing slash","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"GET /api/me","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"POST /api/orgs","unauthenticated":401}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","foreign":404}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"GET /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+path-variants {"variant":"upper-case path","route":"PATCH /api/orgs/:orgId/probe-projects/:projectId","own":200}
+hook-time {"file":"n01-cross-tenant.test.ts","step":"openStack","ms":40}
+hook-time {"file":"n01-cross-tenant.test.ts","step":"openActors","ms":490}
+hook-time {"file":"n03-matrix-http.test.ts","step":"openStack","ms":50}
+hook-time {"file":"n03-matrix-http.test.ts","step":"openActors","ms":550}
+hook-time {"file":"n15-org-probing.test.ts","step":"openStack","ms":45}
+hook-time {"file":"n15-org-probing.test.ts","step":"openActors","ms":486}
+P-B5 {"status":404,"bodyKeys":["code","requestId"],"bodyCode":"not_found","headerNamesNonMember":["connection","content-length","content-type","date","etag","x-request-id"],"headerNamesUnknown":["connection","content-length","content-type","date","etag","x-request-id"],"contentLength":["61","61"],"etagDiffers":true,"requestIdDiffers":true}
+hook-time {"file":"n23-cookies.test.ts","step":"openStack","ms":52}
+hook-time {"file":"n23-cookies.test.ts","step":"openStack","ms":33}
+hook-time {"file":"n23-cookies.test.ts","step":"openStack","ms":25}
+hook-time {"file":"n13-csrf.test.ts","step":"openStack","ms":48}
+N13.login-csrf {"signInStatus":403,"signUpStatus":403,"resendStatus":403,"signOutStatus":403}
+hook-time {"file":"n14-fixation.test.ts","step":"openStack","ms":48}
+hook-time {"file":"n19-logs.test.ts","step":"openStack","ms":46}
+hook-time {"file":"n11-unauthenticated.test.ts","step":"openStack","ms":45}

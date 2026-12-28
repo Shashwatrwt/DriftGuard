@@ -1,0 +1,79 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/body-strictness.test.ts (0 test)
+ ❯ test/unit/n10-routes.test.ts (0 test)
+ ❯ test/unit/csrf-generated.test.ts (0 test)
+ ❯ test/unit/route-guards.test.ts (0 test)
+ ❯ test/unit/org-create-route.test.ts (0 test)
+ ❯ test/unit/define-route.test.ts (0 test)
+ ❯ test/unit/route-cases.test.ts (0 test)
+ ❯ test/unit/production-safe.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/body-strictness.test.ts [ test/unit/body-strictness.test.ts ]
+ FAIL  test/unit/csrf-generated.test.ts [ test/unit/csrf-generated.test.ts ]
+ FAIL  test/unit/define-route.test.ts [ test/unit/define-route.test.ts ]
+ FAIL  test/unit/n10-routes.test.ts [ test/unit/n10-routes.test.ts ]
+ FAIL  test/unit/production-safe.test.ts [ test/unit/production-safe.test.ts ]
+ FAIL  test/unit/route-cases.test.ts [ test/unit/route-cases.test.ts ]
+Error: defineRoute POST /api/orgs: the body schema must be a strict object
+ ❯ fail src/http/define-route.ts:162:9
+    160|
+    161| function fail(method: string, path: string, reason: string): never {
+    162|   throw new Error(`defineRoute ${method} ${path}: ${reason}`);
+       |         ^
+    163| }
+    164|
+ ❯ defineRoute src/http/define-route.ts:219:7
+ ❯ src/routes/org-create.ts:18:26
+ ❯ src/routes/index.ts:4:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/unit/org-create-route.test.ts [ test/unit/org-create-route.test.ts ]
+Error: defineRoute POST /api/orgs: the body schema must be a strict object
+ ❯ fail src/http/define-route.ts:162:9
+    160|
+    161| function fail(method: string, path: string, reason: string): never {
+    162|   throw new Error(`defineRoute ${method} ${path}: ${reason}`);
+       |         ^
+    163| }
+    164|
+ ❯ defineRoute src/http/define-route.ts:219:7
+ ❯ src/routes/org-create.ts:18:26
+ ❯ test/unit/org-create-route.test.ts:6:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/unit/route-guards.test.ts [ test/unit/route-guards.test.ts ]
+Error: defineRoute POST /api/orgs: the body schema must be a strict object
+ ❯ fail src/http/define-route.ts:162:9
+    160|
+    161| function fail(method: string, path: string, reason: string): never {
+    162|   throw new Error(`defineRoute ${method} ${path}: ${reason}`);
+       |         ^
+    163| }
+    164|
+ ❯ defineRoute src/http/define-route.ts:219:7
+ ❯ src/routes/org-create.ts:18:26
+ ❯ test/unit/route-guards.test.ts:6:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  8 failed | 12 passed (20)
+      Tests  170 passed (170)
+   Start at  08:36:05
+   Duration  2.98s (import 64%, tests 34%, worker 1%, transform 1%)
+
+    Isolate  20 workers spawned · ~85ms startup each (spawn + environment, per file)
+             at least ~483ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+
