@@ -105,11 +105,13 @@ describe('N08 (DB part): createOrgWithOwner writes one org, one owner membership
     expect(a.orgId).not.toBe(b.orgId);
   });
 
-  it('N24: every AUDIT_ACTIONS entry has been produced by a test in this file', async () => {
+  it('org creation produces exactly org.created and member.added (N24 for the whole registry: audit-actions-produced.test.ts)', async () => {
     const { rows } = await owner.query<{ action: string }>(
       'SELECT DISTINCT action FROM audit_events ORDER BY action',
     );
-    expect(rows.map((r) => r.action)).toEqual([...AUDIT_ACTIONS].sort());
+    const mine = ['member.added', 'org.created'];
+    expect(rows.map((r) => r.action)).toEqual(mine);
+    for (const action of mine) expect(AUDIT_ACTIONS).toContain(action);
   });
 });
 

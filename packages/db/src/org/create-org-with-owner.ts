@@ -1,14 +1,12 @@
-import { AUDIT_DETAILS } from '@driftguard/core';
-import type { AuditAction, AuditDetails } from '@driftguard/core';
 import type { Pool } from 'pg';
 import { v7 as uuidv7 } from 'uuid';
 
+import { emitAudit as audit } from '../repo/audit-emit.js';
 import { guard, parse } from '../repo/helpers.js';
 import { createOrgInput, idSchema } from '../repo/inputs.js';
 import type { CreateOrgInput } from '../repo/types.js';
-import { auditEvents, memberships, orgs } from '../schema/index.js';
+import { memberships, orgs } from '../schema/index.js';
 import { withTenantUser } from '../tenant/with-tenant.js';
-import type { TenantTx } from '../tenant/with-tenant.js';
 
 export interface CreateOrgWithOwnerResult {
   orgId: string;
@@ -21,31 +19,6 @@ export interface CreateOrgWithOwnerResult {
  */
 export interface CreateOrgWithOwnerInternal {
   generateId?: () => string;
-}
-
-async function audit<A extends AuditAction>(
-  tx: TenantTx,
-  row: {
-    orgId: string;
-    actor: string;
-    action: A;
-    targetType: string;
-    targetId: string;
-    details: AuditDetails<A>;
-  },
-): Promise<void> {
-  // Validate at the boundary even though the caller is ours: a details shape that carries an email never
-  // reaches the table (strict schema per action, M2 spec §3.3).
-  const details: unknown = AUDIT_DETAILS[row.action].parse(row.details);
-  await tx.insert(auditEvents).values({
-    orgId: row.orgId,
-    id: uuidv7(),
-    actor: row.actor,
-    action: row.action,
-    targetType: row.targetType,
-    targetId: row.targetId,
-    details,
-  });
 }
 
 /**

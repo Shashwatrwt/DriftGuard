@@ -1,0 +1,86 @@
+$ vitest run --config vitest.unit.config.ts body-strictness projects-route
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/body-strictness.test.ts (33 tests | 1 failed) 24ms
+   ❯ the generated tripwire over every non-GET route (5)
+     × every body schema of the registry and of the probe routes is strict at every level 4ms
+ ❯ test/unit/projects-route.test.ts (39 tests | 2 failed) 93ms
+   ❯ PATCH /api/orgs/:orgId/projects/:projectId (18)
+     × gatePolicy replaces the whole object: the repo gets the parsed policy and nothing else 5ms
+     × orgId inside gatePolicy next to a valid name: 400 invalid_body, nothing read or written 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/body-strictness.test.ts > the generated tripwire over every non-GET route > every body schema of the registry and of the probe routes is strict at every level
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "PATCH /api/orgs/:orgId/projects/:projectId #/properties/gatePolicy: an object that strips unknown keys (not a strict object)",
++ ]
+
+ ❯ test/unit/body-strictness.test.ts:147:31
+    145|   it('every body schema of the registry and of the probe routes is str…
+    146|     const result = checkBodies(routes, OPEN_KEY_EXCEPTIONS);
+    147|     expect(result.violations).toEqual([]);
+       |                               ^
+    148|     expect(result.exceptionProblems).toEqual([]);
+    149|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/unit/projects-route.test.ts > PATCH /api/orgs/:orgId/projects/:projectId > gatePolicy replaces the whole object: the repo gets the parsed policy and nothing else
+AssertionError: expected { on_inconclusive: 'neutral' } to deeply equal { schema_version: 1, …(1) }
+
+- Expected
++ Received
+
+  {
+    "on_inconclusive": "neutral",
+-   "schema_version": 1,
+  }
+
+ ❯ test/unit/projects-route.test.ts:329:30
+    327|     const patch = updates[0]?.args[1] as Record<string, unknown>;
+    328|     expect(Object.keys(patch)).toEqual(['gatePolicy']);
+    329|     expect(patch.gatePolicy).toEqual({ schema_version: 1, on_inconclus…
+       |                              ^
+    330|   });
+    331|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/unit/projects-route.test.ts > PATCH /api/orgs/:orgId/projects/:projectId > orgId inside gatePolicy next to a valid name: 400 invalid_body, nothing read or written
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ test/unit/projects-route.test.ts:384:24
+    382|     const { app: opened, seen } = await open();
+    383|     const res = await send(opened, 'PATCH', onePath, { name: 'Renamed'…
+    384|     expect(res.status).toBe(400);
+       |                        ^
+    385|     expect(res.text).toBe(exact('invalid_body', res));
+    386|     expect(seen.calls).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 69 passed (72)
+   Start at  15:43:36
+   Duration  558ms (import 62%, transform 21%, tests 17%, worker 1%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

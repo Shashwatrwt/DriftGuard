@@ -1,6 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { auditActionCountsByUrl } from '../../../../packages/db/test/harness/owner-url.js';
+import {
+  auditActionCountsByUrl,
+  installUpdateLedgerByUrl,
+  readUpdateLedgerByUrl,
+  snapshotRowsByUrl,
+} from '../../../../packages/db/test/harness/owner-url.js';
 import { buildRouteTable } from '../../src/http/define-route.js';
 import { ROUTES } from '../../src/routes/index.js';
 import { openActors } from '../support/actors.js';
@@ -33,16 +38,26 @@ const ORACLE: Readonly<Record<string, readonly string[]>> = {
   'org:read': ALL,
   'project:read': ALL,
   'project:update': ['owner', 'admin'],
+  // M2c-1 (spec §4.3, written by hand): only owner and admin rename the org and create projects.
+  'org:update': ['owner', 'admin'],
+  'project:create': ['owner', 'admin'],
 };
 
 let stack: Stack;
 let actors: Actors;
 let cases: MatrixCase[];
 const TABLE = buildRouteTable([...ROUTES, ...PROBE_ROUTES]);
+/** Tables any route of the registry is declared to UPDATE (read from the hand-written VALID_REQUESTS, not from the code). */
+const UPDATE_TABLES: readonly string[] = [
+  ...new Set(Object.values(VALID_REQUESTS).flatMap((v) => Object.keys(v.updates ?? {}))),
+];
 
 beforeAll(async () => {
   stack = await openStack({ probeRoutes: PROBE_ROUTES });
   actors = await openActors(stack, 20);
+  // Test-only update ledger (harness, owner role, a separate schema the app role cannot reach), installed AFTER the actors
+  // exist so their setup writes are not in it: every UPDATE below is then recorded with its exact changed columns.
+  await installUpdateLedgerByUrl(stack.db.ownerUrl, UPDATE_TABLES);
   cases = matrixCases(TABLE, actors);
 });
 afterAll(async () => {
@@ -74,11 +89,13 @@ describe('N03 over HTTP: totality and vacuity', () => {
 
 describe('N03 over HTTP: oracle against the live API', () => {
   let before: Awaited<ReturnType<typeof snapshot>>;
+  let rowsBefore: Awaited<ReturnType<typeof snapshotRowsByUrl>>;
   let auditBefore: Record<string, number>;
   /** Valid-body calls that returned the status their declaration promises, per route. */
   const succeeded = new Map<string, number>();
   beforeAll(async () => {
     before = await snapshot(stack);
+    rowsBefore = await snapshotRowsByUrl(stack.db.ownerUrl, UPDATE_TABLES);
     auditBefore = await auditActionCountsByUrl(stack.db.ownerUrl);
   });
 
@@ -123,6 +140,14 @@ describe('N03 over HTTP: oracle against the live API', () => {
     expect(writes, 'no allowed write case reached its handler').toBeGreaterThanOrEqual(1);
     // 4 roles x 2 orgs: every user reached the real POST /api/orgs handler exactly once.
     expect(succeeded.get('POST /api/orgs')).toBe(8);
+    // 2 allowed roles (owner, admin) x 2 orgs reach each M2c-1 write route exactly once.
+    for (const key of [
+      'PATCH /api/orgs/:orgId',
+      'POST /api/orgs/:orgId/projects',
+      'PATCH /api/orgs/:orgId/projects/:projectId',
+    ]) {
+      expect(succeeded.get(key), key).toBe(4);
+    }
   });
 
   it('exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number', async () => {
@@ -131,6 +156,8 @@ describe('N03 over HTTP: oracle against the live API', () => {
     // Expected rows per table = sum over routes of (successful valid calls x the rows its declaration promises).
     const expectedRows = new Map<string, number>();
     const expectedAudit = new Map<string, number>();
+    /** `table|col,col` -> number of UPDATEs (one row each) the successful calls must have made. */
+    const expectedUpdates = new Map<string, number>();
     for (const [key, calls] of succeeded) {
       const declared = VALID_REQUESTS[key];
       expect(declared, key).toBeDefined();
@@ -141,6 +168,10 @@ describe('N03 over HTTP: oracle against the live API', () => {
       }
       for (const [action, n] of Object.entries(declared.auditActions)) {
         expectedAudit.set(action, (expectedAudit.get(action) ?? 0) + n * calls);
+      }
+      for (const [table, columns] of Object.entries(declared.updates ?? {})) {
+        const k = `${table}|${[...columns].sort().join(',')}`;
+        expectedUpdates.set(k, (expectedUpdates.get(k) ?? 0) + calls);
       }
     }
     expect(
@@ -154,12 +185,52 @@ describe('N03 over HTTP: oracle against the live API', () => {
       expect(a, `${table}: no snapshot after`).toBeDefined();
       if (b === undefined || a === undefined) continue;
       const expected = expectedRows.get(table) ?? 0;
-      if (expected === 0) {
+      const updated = [...expectedUpdates.keys()].some((k) => k.startsWith(`${table}|`));
+      if (expected === 0 && updated) {
+        // Declared UPDATEs only: same number of rows, different contents. WHICH rows and WHICH columns: the ledger below.
+        expect(a.rows, `${table}: an UPDATE-only table must keep its row count`).toBe(b.rows);
+        expect(a.md5, `${table}: the declared UPDATEs changed nothing`).not.toBe(b.md5);
+      } else if (expected === 0) {
         expect(a, `${table}: rows/md5 changed with no declared delta`).toEqual(b);
       } else {
         expect(a.rows - b.rows, `${table}: rows added`).toBe(expected);
         expect(a.md5, `${table}: contents did not change`).not.toBe(b.md5);
       }
+    }
+    // EXACT UPDATEs: the ledger holds one entry per updated row, with the exact set of changed columns. A double UPDATE,
+    // an UPDATE of an undeclared column (a granted one such as archived_at counts) or of an undeclared table all differ.
+    const ledger = await readUpdateLedgerByUrl(stack.db.ownerUrl);
+    const actualUpdates = new Map<string, number>();
+    for (const entry of ledger) {
+      const k = `${entry.table}|${[...entry.changed].sort().join(',')}`;
+      actualUpdates.set(k, (actualUpdates.get(k) ?? 0) + 1);
+    }
+    expect(
+      expectedUpdates.size,
+      'no declared UPDATE: this check would assert nothing',
+    ).toBeGreaterThanOrEqual(2);
+    expect(
+      Object.fromEntries([...actualUpdates].sort()),
+      'UPDATEs by table and changed columns',
+    ).toEqual(Object.fromEntries([...expectedUpdates].sort()));
+    // Every ledger row is one of the four fixture rows, and per-row md5: exactly those rows changed, no other row did.
+    const fixtureIds = new Map([
+      ['orgs', new Set([actors.A.orgId, actors.B.orgId])],
+      ['projects', new Set([actors.A.fixtures.project, actors.B.fixtures.project])],
+    ]);
+    const rowsAfter = await snapshotRowsByUrl(stack.db.ownerUrl, UPDATE_TABLES);
+    for (const table of UPDATE_TABLES) {
+      const touched = new Set(ledger.filter((e) => e.table === table).map((e) => e.rowId));
+      expect(touched.size, `${table}: touched rows`).toBeGreaterThanOrEqual(1);
+      for (const id of touched) expect(fixtureIds.get(table)?.has(id), `${table} ${id}`).toBe(true);
+      const prior = rowsBefore[table] ?? {};
+      const now = rowsAfter[table] ?? {};
+      const changed = Object.keys(prior).filter((k) => prior[k] !== now[k]);
+      expect(new Set(changed), `${table}: rows whose contents changed`).toEqual(touched);
+      expect(
+        Object.keys(prior).every((k) => k in now),
+        `${table}: a row vanished`,
+      ).toBe(true);
     }
     for (const action of new Set([
       ...Object.keys(auditBefore),

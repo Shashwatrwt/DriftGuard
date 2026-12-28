@@ -1,0 +1,72 @@
+$ vitest run --config vitest.unit.config.ts projects-route
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/projects-route.test.ts (39 tests | 3 failed) 90ms
+   ❯ GET list and GET one (4)
+     × a project that is not there is the same 404 as an unknown path 11ms
+   ❯ PATCH /api/orgs/:orgId/projects/:projectId (18)
+     × a project that is not there is the 404 of an unknown path, and nothing is updated 2ms
+     × a NotFoundError from the repo update is the same 404 (a project that vanished between read and write) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/projects-route.test.ts > GET list and GET one > a project that is not there is the same 404 as an unknown path
+AssertionError: expected 'project_not_found' to be 'not_found' // Object.is equality
+
+Expected: "not_found"
+Received: "project_not_found"
+
+ ❯ test/unit/projects-route.test.ts:223:72
+    221|     expect(res.status).toBe(404);
+    222|     expect(unknown.status).toBe(404);
+    223|     expect((parseJson(res) as { error: { code: string } }).error.code)…
+       |                                                                        ^
+    224|     expect((parseJson(unknown) as { error: { code: string } }).error.c…
+    225|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/unit/projects-route.test.ts > PATCH /api/orgs/:orgId/projects/:projectId > a project that is not there is the 404 of an unknown path, and nothing is updated
+AssertionError: expected '{"error":{"code":"project_not_found",…' to be '{"error":{"code":"not_found","request…' // Object.is equality
+
+Expected: "{"error":{"code":"not_found","requestId":"g50ZKnq_HKuPUEU4"}}"
+Received: "{"error":{"code":"project_not_found","requestId":"g50ZKnq_HKuPUEU4"}}"
+
+ ❯ test/unit/projects-route.test.ts:406:22
+    404|     const res = await send(opened, 'PATCH', onePath, { name: 'Renamed'…
+    405|     expect(res.status).toBe(404);
+    406|     expect(res.text).toBe(exact('not_found', res));
+       |                      ^
+    407|     expect(seen.calls.some((c) => c.method === 'update')).toBe(false);
+    408|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/unit/projects-route.test.ts > PATCH /api/orgs/:orgId/projects/:projectId > a NotFoundError from the repo update is the same 404 (a project that vanished between read and write)
+AssertionError: expected '{"error":{"code":"project_not_found",…' to be '{"error":{"code":"not_found","request…' // Object.is equality
+
+Expected: "{"error":{"code":"not_found","requestId":"xVhq8A_tj64M1s_g"}}"
+Received: "{"error":{"code":"project_not_found","requestId":"xVhq8A_tj64M1s_g"}}"
+
+ ❯ test/unit/projects-route.test.ts:416:22
+    414|     const res = await send(opened, 'PATCH', onePath, { name: 'Renamed'…
+    415|     expect(res.status).toBe(404);
+    416|     expect(res.text).toBe(exact('not_found', res));
+       |                      ^
+    417|   });
+    418|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 36 passed (39)
+   Start at  15:43:21
+   Duration  490ms (import 61%, tests 21%, transform 17%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

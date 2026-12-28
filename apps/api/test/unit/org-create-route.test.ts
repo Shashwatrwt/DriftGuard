@@ -151,7 +151,8 @@ describe('POST /api/orgs: conflicts', () => {
   });
 
   it.each([
-    ['another constraint', 'projects_org_slug_unique'],
+    // M2c-1: projects_org_slug_unique now has its own code (project_slug_taken), so an unmapped name stands in here
+    ['another constraint', 'some_other_unique'],
     ['no constraint name', undefined],
     ['a prototype key', 'constructor'],
     ['a prototype key (__proto__)', '__proto__'],

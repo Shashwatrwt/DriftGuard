@@ -1,0 +1,29 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32785 start attempts=1 readiness retries=0; t+ms start=1868 ready=1882 roles=1911 bootstrap=1935 migrate=2053
+[seed] large org catalog (repositories): 0.2 s
+[seed] large org: 4 runs with attempts and results: 0.1 s
+[seed] tiny runs 20/20
+[seed] large org: 20 tiny runs (supplement): 0.0 s
+[seed] 2 small orgs: 0.1 s
+[seed] VACUUM (ANALYZE): 0.2 s
+[seed] large org catalog (repositories): 0.1 s
+[seed] large org: 4 runs with attempts and results: 0.1 s
+[seed] tiny runs 20/20
+[seed] large org: 20 tiny runs (supplement): 0.0 s
+[seed] 2 small orgs: 0.1 s
+[seed] VACUUM (ANALYZE): 0.1 s
+[seed] large org catalog (repositories): 0.1 s
+[seed] large org: 4 runs with attempts and results: 0.1 s
+[seed] tiny runs 20/20
+[seed] large org: 20 tiny runs (supplement): 0.0 s
+[seed] 2 small orgs: 0.1 s
+[seed] VACUUM (ANALYZE): 0.1 s
+
+ Test Files  39 passed (39)
+      Tests  640 passed (640)
+   Start at  15:37:18
+   Duration  21.23s (tests 88%, import 11%, transform 1%)
+

@@ -150,6 +150,23 @@ describe('path variants: the same guarantees as the canonical path', () => {
         }
       });
 
+      it("an owner reaches each org WRITE route through the variant (an invalid body: only the route's own strict parse answers 400 invalid_body, nothing is written)", async () => {
+        const writes = TABLE.filter((d) => d.scope === 'org' && d.method !== 'GET');
+        expect(writes.length).toBeGreaterThanOrEqual(3);
+        for (const def of writes) {
+          const path = def.path
+            .replace(':orgId', actors.A.orgId)
+            .replace(':projectId', actors.A.fixtures.project);
+          const res = await perform(
+            stack,
+            vary({ method: def.method, path, body: INVALID_BODY }, variant.apply),
+            actors.A.users.owner,
+          );
+          expect(res.status, `${variant.name} ${def.method} ${def.path}`).toBe(400);
+          expect((parseJson(res) as { error: { code: string } }).error.code).toBe('invalid_body');
+        }
+      });
+
       it('a signed-in user reaches the self route through the variant (a write is sent an invalid body: only the route itself answers 400 invalid_body)', async () => {
         for (const def of TABLE.filter((d) => d.scope === 'self')) {
           const write = def.method !== 'GET';

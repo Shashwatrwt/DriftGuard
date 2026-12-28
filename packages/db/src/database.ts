@@ -3,7 +3,7 @@ import pg from 'pg';
 import { createOrgWithOwner } from './org/create-org-with-owner.js';
 import type { CreateOrgWithOwnerResult } from './org/create-org-with-owner.js';
 import { buildRepos } from './repo/build-repos.js';
-import type { CreateOrgInput, MemberContext, TenantRepos } from './repo/types.js';
+import type { CreateOrgInput, MemberContext, MemberRepos, TenantRepos } from './repo/types.js';
 import { withMember as withMemberTx } from './tenant/with-member.js';
 import type { WithMemberInput } from './tenant/with-member.js';
 import { withTenant as withTenantTx } from './tenant/with-tenant.js';
@@ -28,7 +28,7 @@ export interface Database {
    */
   withMember<T>(
     input: WithMemberInput,
-    fn: (repos: TenantRepos, member: MemberContext) => Promise<T>,
+    fn: (repos: MemberRepos, member: MemberContext) => Promise<T>,
   ): Promise<T>;
   /**
    * Creates an org and its first owner (membership) plus the `org.created` and `member.added` audit events in one

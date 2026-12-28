@@ -151,6 +151,40 @@ describe('the generated tripwire over every non-GET route', () => {
   it('the exception list is empty today (nothing in the registry needs an open node)', () => {
     expect(OPEN_KEY_EXCEPTIONS).toEqual([]);
   });
+
+  it('M2c-1: the three org/project write routes are walked, and the nested gatePolicy is a node the walker visits', () => {
+    const { checked } = checkBodies(routes, OPEN_KEY_EXCEPTIONS);
+    for (const key of [
+      'PATCH /api/orgs/:orgId',
+      'POST /api/orgs/:orgId/projects',
+      'PATCH /api/orgs/:orgId/projects/:projectId',
+    ]) {
+      expect(checked, key).toContain(key);
+    }
+    // gatePolicy is the only nested object in the project bodies: a walker that did not descend would pass anything.
+    const create = ROUTES.find(
+      (d) => d.method === 'POST' && d.path === '/api/orgs/:orgId/projects',
+    );
+    expect(create?.body).toBeDefined();
+    if (create?.body === undefined) return;
+    const asLoose = z.strictObject({
+      slug: z.string(),
+      gatePolicy: z.object({ on_inconclusive: z.string() }).optional(),
+    });
+    expect(paths(asLoose)).toEqual(['#/properties/gatePolicy']);
+    expect(paths(create.body)).toEqual([]);
+  });
+
+  it('M2c-1: a .refine() on a strict object (the project PATCH rule "at least one field") still walks and reports no open node', () => {
+    const refined = z
+      .strictObject({ name: z.string().optional(), archived: z.boolean().optional() })
+      .refine((p) => Object.values(p).some((v) => v !== undefined));
+    expect(paths(refined)).toEqual([]);
+    const refinedLoose = z
+      .strictObject({ gatePolicy: z.object({ x: z.string() }).optional() })
+      .refine(() => true);
+    expect(paths(refinedLoose)).toEqual(['#/properties/gatePolicy']);
+  });
 });
 
 describe('negative controls: the tripwire can fail', () => {

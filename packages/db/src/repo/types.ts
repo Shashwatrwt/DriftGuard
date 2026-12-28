@@ -333,3 +333,22 @@ export interface TenantRepos {
   results: ResultRepo;
   scores: ScoreRepo;
 }
+
+export interface UpdateOrgInput {
+  name: string;
+}
+/** `orgs.update` exists only on the `withMember` door: it writes `org.updated` in the same transaction (I4, ADR 0017). */
+export interface MemberOrgRepo extends OrgRepo {
+  update(patch: UpdateOrgInput): Promise<Org>;
+}
+
+/**
+ * What a `withMember` callback receives (M2 spec §4.1 step 4, I4; ADR 0017 item 32). The same repositories as
+ * `TenantRepos`, except that the org-scoped WRITES are audited: `orgs.update`, `projects.create` and `projects.update`
+ * write their `audit_events` row inside the method, in the caller's transaction, with the verified actor. The same
+ * method names on a `withTenant` repository (workers, M1 fixtures) write no audit row. A test lists every write method
+ * and requires an audit action for each.
+ */
+export interface MemberRepos extends Omit<TenantRepos, 'orgs'> {
+  orgs: MemberOrgRepo;
+}

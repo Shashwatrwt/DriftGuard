@@ -18,9 +18,16 @@ export const ON_INCONCLUSIVE = ['neutral', 'block'] as const;
 export const ORG_ROLES = ['owner', 'admin', 'member', 'viewer'] as const;
 /**
  * Audit actions (M2 spec §7), mirrored by `audit_events_action_check`. Only actions that some code emits are
- * listed: M2b-1 emits these two; M2c adds its three with a forward-only migration (ADR 0016).
+ * listed: M2b-1 emits the first two; M2c-1 adds `org.updated`, `project.created` and `project.updated` (migration 0011,
+ * ADR 0017); M2c-2 adds the `member.*` actions with a further forward-only migration.
  */
-export const AUDIT_ACTIONS = ['org.created', 'member.added'] as const;
+export const AUDIT_ACTIONS = [
+  'org.created',
+  'member.added',
+  'org.updated',
+  'project.created',
+  'project.updated',
+] as const;
 
 export type GateMode = (typeof GATE_MODES)[number];
 export type RunMode = (typeof RUN_MODES)[number];

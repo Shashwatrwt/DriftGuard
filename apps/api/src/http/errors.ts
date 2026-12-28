@@ -23,6 +23,8 @@ export const notFound: RequestHandler = (_req, res) => {
  */
 const CONFLICT_CODES: Readonly<Record<string, string>> = Object.freeze({
   orgs_slug_unique: 'slug_taken',
+  // M2c-1: the caller is an active member and can already list the org's projects, so this reveals nothing new.
+  projects_org_slug_unique: 'project_slug_taken',
 });
 
 /**

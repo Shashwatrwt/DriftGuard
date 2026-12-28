@@ -1,0 +1,105 @@
+$ vitest run --config vitest.integration.config.ts member-repos-audit audit-actions-produced
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32793 start attempts=1 readiness retries=0; t+ms start=1869 ready=1883 roles=1913 bootstrap=1941 migrate=2075
+ ❯ test/integration/audit-actions-produced.test.ts (1 test | 1 failed) 363ms
+   ❯ N24: the registry and the emitters agree (1)
+     × driving every emitter once produces exactly the actions of AUDIT_ACTIONS 74ms
+ ❯ test/integration/member-repos-audit.test.ts (16 tests | 3 failed) 572ms
+   ❯ org.updated (2)
+     × orgs.update renames the org and writes one org.updated row with field names only 21ms
+   ❯ N24 part 2: a fault after the audit insert rolls back BOTH the change and the event (3)
+     × org.updated: immediate fault, then fault deferred to COMMIT 20ms
+   ❯ generated: every write method of the withMember door is audited or explicitly pending (6)
+     × orgs.update adds exactly one event, of its own action 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/audit-actions-produced.test.ts > N24: the registry and the emitters agree > driving every emitter once produces exactly the actions of AUDIT_ACTIONS
+AssertionError: expected [ 'member.added', 'org.created', …(2) ] to deeply equal [ 'member.added', 'org.created', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "member.added",
+    "org.created",
+-   "org.updated",
+    "project.created",
+    "project.updated",
+  ]
+
+ ❯ test/integration/audit-actions-produced.test.ts:49:39
+     47|       'SELECT DISTINCT action FROM audit_events ORDER BY action',
+     48|     );
+     49|     expect(rows.map((r) => r.action)).toEqual([...AUDIT_ACTIONS].sort(…
+       |                                       ^
+     50|   });
+     51| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > org.updated > orgs.update renames the org and writes one org.updated row with field names only
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/integration/member-repos-audit.test.ts:70:34
+     68|     expect(org).toMatchObject({ id: orgId, slug: 'audited-org', name: …
+     69|     const rows = await events('org.updated');
+     70|     expect(rows.length - before).toBe(1);
+       |                                  ^
+     71|     const last = rows[rows.length - 1];
+     72|     expect(last).toMatchObject({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > N24 part 2: a fault after the audit insert rolls back BOTH the change and the event > org.updated: immediate fault, then fault deferred to COMMIT
+TypeError: .toMatch() expects to receive a string, but got undefined
+ ❯ test/integration/member-repos-audit.test.ts:255:74
+    253|             : run(),
+    254|         );
+    255|         expect(error?.message, `${action} deferred=${String(deferred)}…
+       |                                                                          ^
+    256|         expect(await snapshotAll(faultOwner, tables)).toEqual(before);
+    257|       } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > orgs.update adds exactly one event, of its own action
+AssertionError: expected {} to deeply equal { 'org.updated': 1 }
+
+- Expected
++ Received
+
+- {
+-   "org.updated": 1,
+- }
++ {}
+
+ ❯ test/integration/member-repos-audit.test.ts:378:19
+    376|         .filter(([, n]) => n !== 0),
+    377|     );
+    378|     expect(delta).toEqual({ [entry.action]: 1 });
+       |                   ^
+    379|   });
+    380|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 13 passed (17)
+   Start at  15:39:56
+   Duration  3.17s (tests 72%, import 19%, transform 8%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/db
+

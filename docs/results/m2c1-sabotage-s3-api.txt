@@ -1,0 +1,41 @@
+$ vitest run --config vitest.integration.config.ts n03-matrix
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32800 start attempts=1 readiness retries=0; t+ms start=1850 ready=1864 roles=1893 bootstrap=1918 migrate=2024
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 1 failed) 995ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × oracle-denied: exactly 403, with an invalid body and with a valid one 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > oracle-denied: exactly 403, with an invalid body and with a valid one
+AssertionError: PATCH /api/orgs/:orgId as member of A: expected 400 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 400
+
+ ❯ test/integration/n03-matrix-http.test.ts:107:35
+    105|     for (const c of denied) {
+    106|       const res = await perform(stack, c.request, c.actor);
+    107|       expect(res.status, c.label).toBe(403);
+       |                                   ^
+    108|       if (c.validRequest !== undefined) {
+    109|         const valid = await perform(stack, c.validRequest, c.actor);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  15:41:45
+   Duration  3.69s (tests 74%, import 21%, transform 5%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

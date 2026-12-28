@@ -159,7 +159,7 @@ export function orgCreationRowsByUrl(ownerUrl: string, orgId: string): Promise<O
       details: unknown;
     }>(
       `SELECT action, actor, target_type, target_id, details FROM audit_events
-       WHERE org_id = $1 ORDER BY action`,
+       WHERE org_id = $1 ORDER BY action, id`, // id is a UUIDv7: same-action events come back in write order
       [orgId],
     );
     return {
@@ -212,3 +212,78 @@ export function setEmailVerifiedByUrl(
 
 /** A fresh UUIDv7, for "unknown org / unknown user" cases. */
 export const freshId = (): string => newId();
+
+/**
+ * UPDATE LEDGER (M2c-1, N03 "exactly the declared writes" for UPDATEs). A PATCH changes values, not row counts, so the
+ * whole-table row count and md5 cannot say how many UPDATE statements ran or which columns they touched. This installs,
+ * through the OWNER role, a harness-only schema `dg_test_ledger` with a table and a `SECURITY DEFINER` row trigger on each
+ * listed table that records (table, row id, sorted list of changed columns) for every updated row. The app role has no
+ * privilege on the schema or the table (it cannot read it, write it or forge an entry); its UPDATE still logs because the
+ * function runs as the owner. PostgreSQL checks EXECUTE on a trigger function when the trigger is CREATED (by the owner),
+ * not when it fires. NAMED HARNESS EXCEPTION: test-only DDL, never part of a migration.
+ */
+export const LEDGER_SCHEMA = 'dg_test_ledger';
+
+export function installUpdateLedgerByUrl(
+  ownerUrl: string,
+  tables: readonly string[],
+): Promise<void> {
+  return withOwner(ownerUrl, async (pool) => {
+    await pool.query(`
+      CREATE SCHEMA ${LEDGER_SCHEMA};
+      REVOKE ALL ON SCHEMA ${LEDGER_SCHEMA} FROM PUBLIC;
+      CREATE TABLE ${LEDGER_SCHEMA}.updates (
+        seq bigserial PRIMARY KEY, tbl text NOT NULL, row_id text NOT NULL, changed text[] NOT NULL);
+      REVOKE ALL ON ${LEDGER_SCHEMA}.updates FROM PUBLIC;
+      CREATE FUNCTION ${LEDGER_SCHEMA}.record() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
+        SET search_path = pg_catalog AS $$
+      BEGIN
+        INSERT INTO ${LEDGER_SCHEMA}.updates (tbl, row_id, changed)
+        SELECT TG_TABLE_NAME, NEW.id::text,
+               coalesce(array_agg(n.key ORDER BY n.key) FILTER (WHERE n.value IS DISTINCT FROM o.value), '{}')
+        FROM jsonb_each(to_jsonb(NEW)) n JOIN jsonb_each(to_jsonb(OLD)) o USING (key);
+        RETURN NULL;
+      END $$;
+    `);
+    for (const table of tables) {
+      if (!/^[a-z_]+$/.test(table)) throw new Error(`bad table name ${table}`);
+      await pool.query(
+        `CREATE TRIGGER dg_ledger AFTER UPDATE ON "${table}" FOR EACH ROW EXECUTE FUNCTION ${LEDGER_SCHEMA}.record()`,
+      );
+    }
+  });
+}
+
+export interface LedgerEntry {
+  readonly table: string;
+  readonly rowId: string;
+  readonly changed: readonly string[];
+}
+
+/** Every recorded UPDATE, oldest first. */
+export function readUpdateLedgerByUrl(ownerUrl: string): Promise<LedgerEntry[]> {
+  return withOwner(ownerUrl, async (pool) => {
+    const res = await pool.query<{ tbl: string; row_id: string; changed: string[] }>(
+      `SELECT tbl, row_id, changed FROM ${LEDGER_SCHEMA}.updates ORDER BY seq`,
+    );
+    return res.rows.map((r) => ({ table: r.tbl, rowId: r.row_id, changed: r.changed }));
+  });
+}
+
+/** md5 of every row, keyed by the row's `id` (UUIDv7, unique per table), for every listed table. Owner role. */
+export function snapshotRowsByUrl(
+  ownerUrl: string,
+  tables: readonly string[],
+): Promise<Record<string, Record<string, string>>> {
+  return withOwner(ownerUrl, async (pool) => {
+    const out: Record<string, Record<string, string>> = {};
+    for (const table of tables) {
+      if (!/^[a-z_]+$/.test(table)) throw new Error(`bad table name ${table}`);
+      const res = await pool.query<{ k: string; h: string }>(
+        `SELECT to_jsonb(t)->>'id' AS k, md5(t::text) AS h FROM "${table}" t`,
+      );
+      out[table] = Object.fromEntries(res.rows.map((r) => [r.k, r.h]));
+    }
+    return out;
+  });
+}

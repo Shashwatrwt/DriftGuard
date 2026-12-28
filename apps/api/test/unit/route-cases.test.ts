@@ -15,6 +15,7 @@ import {
   fillPath,
   matrixCases,
   matrixLimiterBudget,
+  orgIdInjections,
   perform,
   sameResponse,
   tenantCases,
@@ -119,6 +120,79 @@ describe('validBodyFor', () => {
   });
 });
 
+describe('VALID_REQUESTS for the M2c-1 write routes', () => {
+  const real = ROUTES.filter((def) => def.method !== 'GET');
+
+  it('has an entry for every real write route, and no entry for a route that does not exist', () => {
+    const declared = [...TABLE]
+      .filter((def) => def.method !== 'GET')
+      .map((def) => `${def.method} ${def.path}`)
+      .sort();
+    expect(Object.keys(VALID_REQUESTS).sort()).toEqual(declared);
+    for (const def of real) expect(validRequestFor(def), `${def.method} ${def.path}`).toBeDefined();
+  });
+
+  it("each entry's audit actions include the route's declared audit action (a route cannot declare an audit its test never expects)", () => {
+    for (const def of real) {
+      const entry = validRequestFor(def);
+      if (def.audit === undefined) continue;
+      expect(Object.keys(entry?.auditActions ?? {}), `${def.method} ${def.path}`).toContain(
+        def.audit,
+      );
+    }
+  });
+
+  it('declared updates name real, grantable columns of one table and a PATCH never declares an insert', () => {
+    const granted: Record<string, readonly string[]> = {
+      orgs: ['name'],
+      projects: ['name', 'gate_policy', 'archived_at'],
+    };
+    for (const [key, entry] of Object.entries(VALID_REQUESTS)) {
+      for (const [table, columns] of Object.entries(entry.updates ?? {})) {
+        expect(columns.length, `${key} ${table}`).toBeGreaterThanOrEqual(1);
+        for (const column of columns)
+          expect(granted[table], `${key}: ${table}.${column}`).toContain(column);
+        // an update does not add rows
+        expect(entry.writes[table] ?? 0, `${key} ${table}`).toBe(0);
+      }
+      // the probe route writes nothing (probe-routes.ts); every REAL PATCH must declare what it updates
+      if (key.startsWith('PATCH ') && !key.includes('/probe-')) {
+        expect(entry.updates, key).toBeDefined();
+      }
+    }
+  });
+
+  it('the project and org-rename bodies are what the route schemas accept, fresh slug per call', () => {
+    const create = real.find((d) => d.method === 'POST' && d.path === '/api/orgs/:orgId/projects');
+    expect(create).toBeDefined();
+    if (create === undefined) return;
+    const a = validBodyFor(create) as { slug: string };
+    const b = validBodyFor(create) as { slug: string };
+    expect(a.slug).not.toBe(b.slug);
+    expect(a.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+});
+
+describe('orgIdInjections (the N17 body variant generator)', () => {
+  it('adds each key at the top level and inside every nested object, one at a time, never mutating the input', () => {
+    const body = { slug: 's', gatePolicy: { on_inconclusive: 'block' } };
+    const out = orgIdInjections(body, 'OTHER');
+    expect(out).toHaveLength(2 * 4); // two objects x four keys
+    expect(body).toEqual({ slug: 's', gatePolicy: { on_inconclusive: 'block' } });
+    const nested = out.filter((o) => o.where.endsWith('gatePolicy'));
+    expect(nested).toHaveLength(4);
+    for (const o of nested) {
+      const b = o.body as { gatePolicy: Record<string, unknown> };
+      expect(Object.values(b.gatePolicy)).toContain('OTHER');
+    }
+  });
+
+  it('a body that is not an object yields nothing', () => {
+    expect(orgIdInjections('x', 'OTHER')).toEqual([]);
+    expect(orgIdInjections([1], 'OTHER')).toEqual([]);
+  });
+});
+
 describe('the limiter budget of the generated suites (a 429 must never hide an expected status)', () => {
   it('every user sends fewer requests to each rate-limited route than the limit allows, with one spare', () => {
     const budget = matrixLimiterBudget(TABLE, actors);
@@ -180,15 +254,21 @@ describe('tenantCases', () => {
     expect(tenantCases(buildRouteTable([]), actors)).toEqual([]);
   });
 
-  it('covers every org route with every kind (mixed-id only where a child id exists), from both orgs', () => {
+  it('covers every org route with every kind (mixed-id only where a child id exists, own only for a GET), from both orgs', () => {
     const orgRoutes = TABLE.filter((def) => def.scope === 'org');
     for (const def of orgRoutes) {
-      for (const kind of ['unauthenticated', 'foreign-org', 'malformed-org', 'own'] as const) {
+      for (const kind of ['unauthenticated', 'foreign-org', 'malformed-org'] as const) {
         expect(
           cases.some((c) => c.def === def && c.kind === kind),
-          `${def.path} ${kind}`,
+          `${def.method} ${def.path} ${kind}`,
         ).toBe(true);
       }
+      // A write answers 201/200 AND writes, so an `own` case would break the "nothing written" snapshot of N01 and the
+      // repeated variants of N17 (same slug nine times: 409). Writes are exercised on their own org by N03 and N17-body.
+      expect(
+        cases.some((c) => c.def === def && c.kind === 'own'),
+        `${def.method} ${def.path} own`,
+      ).toBe(def.method === 'GET');
       expect(
         cases.some((c) => c.def === def && c.kind === 'mixed-id') ===
           Object.keys(def.params).length > 0,

@@ -1,0 +1,63 @@
+$ vitest run --config vitest.integration.config.ts n03-matrix e1-happy
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32794 start attempts=1 readiness retries=0; t+ms start=1553 ready=1567 roles=1596 bootstrap=1623 migrate=1746
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 1 failed) 1073ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number 24ms
+ ❯ test/integration/e1-happy-path.test.ts (1 test | 1 failed) 395ms
+   ❯ E1: sign up -> verify -> create org -> create project -> change both (1)
+     × every step answers what the contract says, and the trail holds exactly the events this journey caused 312ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/e1-happy-path.test.ts > E1: sign up -> verify -> create org -> create project -> change both > every step answers what the contract says, and the trail holds exactly the events this journey caused
+AssertionError: expected 5 to be 6 // Object.is equality
+
+- Expected
++ Received
+
+- 6
++ 5
+
+ ❯ test/integration/e1-happy-path.test.ts:140:35
+    138|     expect(added('memberships')).toBe(1);
+    139|     expect(added('projects')).toBe(1);
+    140|     expect(added('audit_events')).toBe(6);
+       |                                   ^
+    141|
+    142|     const rows = await orgCreationRowsByUrl(stack.db.ownerUrl, orgId);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number
+AssertionError: audit_events: rows added: expected 24 to be 28 // Object.is equality
+
+- Expected
++ Received
+
+- 28
++ 24
+
+ ❯ test/integration/n03-matrix-http.test.ts:196:57
+    194|         expect(a, `${table}: rows/md5 changed with no declared delta`)…
+    195|       } else {
+    196|         expect(a.rows - b.rows, `${table}: rows added`).toBe(expected);
+       |                                                         ^
+    197|         expect(a.md5, `${table}: contents did not change`).not.toBe(b.…
+    198|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 4 passed (6)
+   Start at  15:40:01
+   Duration  4.22s (tests 70%, import 26%, transform 3%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+
