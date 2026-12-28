@@ -1,0 +1,32 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:33041 start attempts=1 readiness retries=0; t+ms start=1597 ready=1615 roles=1651 bootstrap=1674 migrate=1792
+[seed] large org catalog (repositories): 0.1 s
+[seed] large org: 4 runs with attempts and results: 0.1 s
+[seed] tiny runs 20/20
+[seed] large org: 20 tiny runs (supplement): 0.0 s
+[seed] 2 small orgs: 0.1 s
+[seed] VACUUM (ANALYZE): 0.2 s
+[seed] large org catalog (repositories): 0.1 s
+[seed] large org: 4 runs with attempts and results: 0.1 s
+[seed] tiny runs 20/20
+[seed] large org: 20 tiny runs (supplement): 0.0 s
+[seed] 2 small orgs: 0.4 s
+[seed] VACUUM (ANALYZE): 0.2 s
+[seed] large org catalog (repositories): 0.1 s
+[seed] large org: 4 runs with attempts and results: 0.1 s
+[seed] tiny runs 20/20
+[seed] large org: 20 tiny runs (supplement): 0.0 s
+[seed] 2 small orgs: 0.2 s
+[seed] VACUUM (ANALYZE): 0.2 s
+
+ Test Files  44 passed (44)
+      Tests  890 passed | 1 skipped (891)
+   Start at  19:43:06
+   Duration  30.51s (tests 88%, import 11%)
+
+    Isolate  44 workers spawned · ~119ms startup each (spawn + environment, per file)
+             at least ~1.62s faster with isolate: false — reuses workers across files instead of one per file
+
