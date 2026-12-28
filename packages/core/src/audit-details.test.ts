@@ -11,9 +11,15 @@ describe('AUDIT_ACTIONS and ORG_ROLES', () => {
     expect(new Set(ORG_ROLES).size).toBe(ORG_ROLES.length);
   });
 
-  it('are the four roles of spec §3.3 and the two actions M2b-1 emits', () => {
+  it('are the four roles of spec §3.3 and the five actions M2b-1 and M2c-1 emit', () => {
     expect([...ORG_ROLES]).toEqual(['owner', 'admin', 'member', 'viewer']);
-    expect([...AUDIT_ACTIONS]).toEqual(['org.created', 'member.added']);
+    expect([...AUDIT_ACTIONS]).toEqual([
+      'org.created',
+      'member.added',
+      'org.updated',
+      'project.created',
+      'project.updated',
+    ]);
   });
 });
 
@@ -50,5 +56,56 @@ describe('AUDIT_DETAILS', () => {
       false,
     );
     expect(AUDIT_DETAILS['org.created'].safeParse({ slug: '' }).success).toBe(false);
+  });
+});
+
+describe('AUDIT_DETAILS of the M2c-1 actions: field names and flags only, never values', () => {
+  it('org.updated names the changed field', () => {
+    expect(AUDIT_DETAILS['org.updated'].parse({ fields: ['name'] })).toEqual({ fields: ['name'] });
+    for (const bad of [
+      {},
+      { fields: [] },
+      { fields: ['slug'] },
+      { fields: ['name'], name: 'Acme' },
+      { fields: ['name', 'name'] },
+    ]) {
+      expect(AUDIT_DETAILS['org.updated'].safeParse(bad).success, JSON.stringify(bad)).toBe(false);
+    }
+  });
+
+  it('project.created carries the slug and nothing else', () => {
+    expect(AUDIT_DETAILS['project.created'].parse({ slug: 'p1' })).toEqual({ slug: 'p1' });
+    for (const bad of [
+      {},
+      { slug: '' },
+      { slug: 'p1', name: 'P' },
+      { slug: 'p1', gatePolicy: {} },
+    ]) {
+      expect(AUDIT_DETAILS['project.created'].safeParse(bad).success, JSON.stringify(bad)).toBe(
+        false,
+      );
+    }
+  });
+
+  it('project.updated names the changed fields and, for an archive change, its direction', () => {
+    const schema = AUDIT_DETAILS['project.updated'];
+    expect(schema.parse({ fields: ['name', 'gatePolicy'] })).toEqual({
+      fields: ['name', 'gatePolicy'],
+    });
+    expect(schema.parse({ fields: ['archived'], archived: true })).toEqual({
+      fields: ['archived'],
+      archived: true,
+    });
+    for (const bad of [
+      {},
+      { fields: [] },
+      { fields: ['slug'] },
+      { fields: ['name'], value: 'x' },
+      { fields: ['archived'], archived: 'yes' },
+      { fields: ['archived'] },
+      { fields: ['name'], archived: true },
+    ]) {
+      expect(schema.safeParse(bad).success, JSON.stringify(bad)).toBe(false);
+    }
   });
 });

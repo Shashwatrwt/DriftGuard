@@ -6,8 +6,8 @@ import type { Pool } from 'pg';
 import { z } from 'zod';
 
 import { ForbiddenError, NotFoundError } from '../errors.js';
-import { buildRepos } from '../repo/build-repos.js';
-import type { MemberContext, TenantRepos } from '../repo/types.js';
+import { buildMemberRepos } from '../repo/member-repos.js';
+import type { MemberContext, MemberRepos } from '../repo/types.js';
 import { memberships } from '../schema/index.js';
 import { withTenantUser } from './with-tenant.js';
 
@@ -32,7 +32,7 @@ const orgIdSchema = z.uuid();
 export async function withMember<T>(
   pool: Pool,
   input: WithMemberInput,
-  fn: (repos: TenantRepos, member: MemberContext) => Promise<T>,
+  fn: (repos: MemberRepos, member: MemberContext) => Promise<T>,
 ): Promise<T> {
   if (!orgIdSchema.safeParse(input.orgId).success) throw new NotFoundError('org');
   const { orgId, userId, action } = input;
@@ -53,6 +53,8 @@ export async function withMember<T>(
     // The CHECK constraint keeps `role` inside the enum; parsing keeps it a typed value without a cast.
     const role: OrgRole = orgRoleSchema.parse(found.role);
     if (!can(role, action)) throw new ForbiddenError(action);
-    return fn(buildRepos(tx, orgId), { role, actor: `user:${userId}`, userId });
+    const actor = `user:${userId}`;
+    // I4: the repositories of this door audit their own writes, with this verified actor (ADR 0017 item 32).
+    return fn(buildMemberRepos(tx, orgId, actor), { role, actor, userId });
   });
 }

@@ -22,6 +22,8 @@ const name = cleanText.min(1).max(200);
 const description = cleanText.max(10_000).nullable();
 
 export const createOrgInput = z.strictObject({ slug, name });
+/** Org rename (M2c-1): the name only. The slug is immutable and the app role holds `UPDATE (name)` alone. */
+export const updateOrgInput = z.strictObject({ name });
 
 export const createProjectInput = z.strictObject({
   slug,
