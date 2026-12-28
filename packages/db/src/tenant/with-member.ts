@@ -33,6 +33,7 @@ export async function withMember<T>(
   pool: Pool,
   input: WithMemberInput,
   fn: (repos: MemberRepos, member: MemberContext) => Promise<T>,
+  options: { readonly lockTimeoutMs?: number } = {},
 ): Promise<T> {
   if (!orgIdSchema.safeParse(input.orgId).success) throw new NotFoundError('org');
   const { orgId, userId, action } = input;
@@ -55,6 +56,7 @@ export async function withMember<T>(
     if (!can(role, action)) throw new ForbiddenError(action);
     const actor = `user:${userId}`;
     // I4: the repositories of this door audit their own writes, with this verified actor (ADR 0017 item 32).
-    return fn(buildMemberRepos(tx, orgId, actor), { role, actor, userId });
+    const member: MemberContext = { role, actor, userId };
+    return fn(buildMemberRepos(tx, orgId, member, options), member);
   });
 }

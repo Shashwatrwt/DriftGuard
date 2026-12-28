@@ -20,3 +20,12 @@ export const BIND_PARAM_SAFETY = 0.5;
 export function attemptChunkRows(): number {
   return Math.floor((PG_MAX_BIND_PARAMS * BIND_PARAM_SAFETY) / ATTEMPT_INSERT_COLUMNS);
 }
+
+/**
+ * How long a member mutation waits for the per-org membership lock before failing with OrgBusyError (M2c-2). A design
+ * parameter, not measured under load. Overridable per database with `createDatabase(url, { memberLockTimeoutMs })`,
+ * bounded by the two constants below.
+ */
+export const DEFAULT_MEMBER_LOCK_TIMEOUT_MS = 3000;
+export const MIN_MEMBER_LOCK_TIMEOUT_MS = 1;
+export const MAX_MEMBER_LOCK_TIMEOUT_MS = 60_000;

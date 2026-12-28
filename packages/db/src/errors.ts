@@ -117,3 +117,36 @@ export class ManifestInvariantError extends RepoError {
     super(message);
   }
 }
+
+/**
+ * The change would leave the org without an active owner (M2 spec §4.4 invariant T3). Raised after the change was
+ * applied inside the transaction; the transaction rolls back, so nothing is written. Carries no ids.
+ */
+export class LastOwnerError extends RepoError {
+  readonly code = 'last_owner';
+  constructor() {
+    super('an organisation must keep at least one active owner');
+  }
+}
+
+/**
+ * Granting or revoking owner needs a session created recently (spec §4.3, owner decision: revoking is gated too). Only
+ * raised for a caller who would otherwise be allowed, so it never tells a lower role that re-authenticating would help.
+ */
+export class FreshSessionRequiredError extends RepoError {
+  readonly code = 'reauth_required';
+  constructor() {
+    super('this change needs a recent sign-in');
+  }
+}
+
+/**
+ * The per-org membership lock was not obtained within `lock_timeout` (SQLSTATE 55P03). Nothing was changed; the caller
+ * may retry. The HTTP mapping (503 `org_busy`) is M2c-3.
+ */
+export class OrgBusyError extends RepoError {
+  readonly code = 'org_busy';
+  constructor() {
+    super('another membership change on this organisation is in progress');
+  }
+}
