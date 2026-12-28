@@ -1,0 +1,84 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/core
+
+ ❯ src/permissions.test.ts (57 tests | 3 failed) 24ms
+   ❯ permission matrix against a hand-written oracle (N03, unit) (55)
+     × org:update: can() agrees with the oracle for every role 7ms
+     × org:update: PERMISSIONS lists exactly the oracle roles 5ms
+     × viewer holds no write action (read-only status, spec §4.5) 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:update: can() agrees with the oracle for every role
+AssertionError: member x org:update: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:59:56
+     57|   it.each(ACTIONS)('%s: can() agrees with the oracle for every role', …
+     58|     for (const role of ALL) {
+     59|       expect(can(role, action), `${role} x ${action}`).toBe(ORACLE[act…
+       |                                                        ^
+     60|     }
+     61|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > org:update: PERMISSIONS lists exactly the oracle roles
+AssertionError: expected [ Array(4) ] to deeply equal [ 'admin', 'owner' ]
+
+- Expected
++ Received
+
+  [
+    "admin",
++   "member",
+    "owner",
++   "viewer",
+  ]
+
+ ❯ src/permissions.test.ts:64:45
+     62|
+     63|   it.each(ACTIONS)('%s: PERMISSIONS lists exactly the oracle roles', (…
+     64|     expect([...PERMISSIONS[action]].sort()).toEqual([...(ORACLE[action…
+       |                                             ^
+     65|   });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/permissions.test.ts > permission matrix against a hand-written oracle (N03, unit) > viewer holds no write action (read-only status, spec §4.5)
+AssertionError: org:update: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/permissions.test.ts:98:47
+     96|     for (const action of ACTIONS) {
+     97|       if (!action.endsWith(':read') && action !== 'member:leave') {
+     98|         expect(can('viewer', action), action).toBe(false);
+       |                                               ^
+     99|       }
+    100|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  3 failed | 152 passed (155)
+   Start at  15:41:42
+   Duration  596ms (tests 57%, import 32%, transform 7%, worker 4%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/core
+

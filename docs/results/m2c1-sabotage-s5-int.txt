@@ -1,0 +1,38 @@
+$ vitest run --config vitest.integration.config.ts n01-cross n15-org path-variants
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32808 start attempts=1 readiness retries=0; t+ms start=1821 ready=1836 roles=1862 bootstrap=1887 migrate=1996
+ ❯ test/integration/n01-cross-tenant.test.ts (8 tests | 1 failed) 1275ms
+   ❯ N01: org A and org B cannot see each other (7)
+     × mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id)
+AssertionError: GET /api/orgs/:orgId/projects/:projectId [mixed-id] owner of A: expected 'project_not_found' to be 'not_found' // Object.is equality
+
+Expected: "not_found"
+Received: "project_not_found"
+
+ ❯ test/integration/n01-cross-tenant.test.ts:126:42
+    124|         expect(nowhere.status, `${c.label} (baseline)`).toBe(404);
+    125|         const body = parseJson(res) as { error: { code: string } };
+    126|         expect(body.error.code, c.label).toBe('not_found');
+       |                                          ^
+    127|         expect(sameResponse(res, nowhere).differences, c.label).toEqua…
+    128|         // M2c-1: also byte-identical to the 404 of a path that matche…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 23 passed (24)
+   Start at  15:43:11
+   Duration  7.01s (tests 80%, import 18%, transform 2%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

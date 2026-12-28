@@ -1,0 +1,54 @@
+$ vitest run --config vitest.integration.config.ts repo-tenant-filter repo-cross-tenant
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32802 start attempts=1 readiness retries=0; t+ms start=1746 ready=1760 roles=1787 bootstrap=1811 migrate=1917
+ ❯ test/integration/repo-tenant-filter-without-rls.test.ts (4 tests | 1 failed) 269ms
+   ❯ projectRepo of org A, no RLS, org B ids and slugs (3)
+     × get(B project id) is null, getBySlug(B slug) is null, list() holds only A 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/repo-tenant-filter-without-rls.test.ts > projectRepo of org A, no RLS, org B ids and slugs > get(B project id) is null, getBySlug(B slug) is null, list() holds only A
+AssertionError: expected { …(7) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "archivedAt": null,
+  "createdAt": 2026-12-28T15:42:12.835Z,
+  "gatePolicy": {
+    "on_inconclusive": "neutral",
+    "schema_version": 1,
+  },
+  "id": "01a2bd51-0365-7504-9150-1ae1ef043316",
+  "name": "Project B",
+  "orgId": "01a2bd51-035f-7437-96dd-6fe06d45cf56",
+  "slug": "project-b",
+}
+
+ ❯ test/integration/repo-tenant-filter-without-rls.test.ts:67:40
+     65|     await ownerDb.transaction(async (tx) => {
+     66|       const repo = projectRepo(tx, orgA);
+     67|       expect(await repo.get(projectB)).toBeNull();
+       |                                        ^
+     68|       expect(await repo.getBySlug(slugB)).toBeNull();
+     69|       expect((await repo.list({ includeArchived: true })).map((p) => p…
+ ❯ NodePgSession.transaction ../../node_modules/.pnpm/drizzle-orm@0.45.4_@types+pg@8.23.1_kysely@0.29.10_pg@8.23.1/node_modules/src/node-postgres/session.ts:259:19
+ ❯ test/integration/repo-tenant-filter-without-rls.test.ts:65:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 49 passed (50)
+   Start at  15:42:10
+   Duration  3.28s (tests 78%, import 16%, transform 5%, worker 1%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/db
+

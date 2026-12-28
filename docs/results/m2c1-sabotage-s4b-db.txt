@@ -1,0 +1,85 @@
+$ vitest run --config vitest.integration.config.ts repo-tenant-filter repo-cross-tenant member-repos-audit
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32805 start attempts=1 readiness retries=0; t+ms start=1842 ready=1856 roles=1886 bootstrap=1911 migrate=2032
+ ❯ test/integration/repo-tenant-filter-without-rls.test.ts (4 tests | 2 failed) 507ms
+   ❯ projectRepo of org A, no RLS, org B ids and slugs (3)
+     × update(B project id) is NotFoundError and B is byte-identical afterwards 13ms
+     × the audited update of org A on B project id is NotFoundError and writes no audit row 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/repo-tenant-filter-without-rls.test.ts > projectRepo of org A, no RLS, org B ids and slugs > update(B project id) is NotFoundError and B is byte-identical afterwards
+AssertionError: promise resolved "{ …(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "archivedAt": null,
++   "createdAt": 2026-12-28T15:42:44.608Z,
++   "gatePolicy": {
++     "on_inconclusive": "neutral",
++     "schema_version": 1,
++   },
++   "id": "01a2bd51-7f83-75cc-9a91-759d068f189f",
++   "name": "hijacked",
++   "orgId": "01a2bd51-7f79-72af-bf42-31a71b84f6ee",
++   "slug": "project-b",
+  }
+
+ ❯ test/integration/repo-tenant-filter-without-rls.test.ts:77:6
+     75|     await expect(
+     76|       ownerDb.transaction((tx) => projectRepo(tx, orgA).update(project…
+     77|     ).rejects.toBeInstanceOf(NotFoundError);
+       |      ^
+     78|     expect(await snapshotAll(owner, ['projects', 'audit_events'])).toE…
+     79|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/repo-tenant-filter-without-rls.test.ts > projectRepo of org A, no RLS, org B ids and slugs > the audited update of org A on B project id is NotFoundError and writes no audit row
+AssertionError: promise resolved "{ …(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "archivedAt": null,
++   "createdAt": 2026-12-28T15:42:44.608Z,
++   "gatePolicy": {
++     "on_inconclusive": "neutral",
++     "schema_version": 1,
++   },
++   "id": "01a2bd51-7f83-75cc-9a91-759d068f189f",
++   "name": "hijacked",
++   "orgId": "01a2bd51-7f79-72af-bf42-31a71b84f6ee",
++   "slug": "project-b",
+  }
+
+ ❯ test/integration/repo-tenant-filter-without-rls.test.ts:87:6
+     85|         buildMemberRepos(tx, orgA, `user:${userA}`).projects.update(pr…
+     86|       ),
+     87|     ).rejects.toBeInstanceOf(NotFoundError);
+       |      ^
+     88|     expect(await snapshotAll(owner, ['projects', 'audit_events'])).toE…
+     89|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 64 passed (66)
+   Start at  15:42:41
+   Duration  3.56s (tests 79%, import 16%, transform 5%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/db
+

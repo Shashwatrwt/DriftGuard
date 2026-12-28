@@ -1,0 +1,41 @@
+$ vitest run --config vitest.integration.config.ts n17-path
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:32810 start attempts=1 readiness retries=0; t+ms start=1873 ready=1892 roles=1926 bootstrap=1957 migrate=2115
+ ❯ test/integration/n17-path-only-org.test.ts (8 tests | 1 failed) 3339ms
+   ❯ N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says (4)
+     × an org id in the body (four key names, top level and every nested object) is refused 400 invalid_body, and nothing is written 102ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n17-path-only-org.test.ts > N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says > an org id in the body (four key names, top level and every nested object) is refused 400 invalid_body, and nothing is written
+AssertionError: owner PATCH /api/orgs/:orgId/projects/:projectId + orgId at gatePolicy: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ test/integration/n17-path-only-org.test.ts:179:37
+    177|           const res = await perform(stack, { method: def.method, path,…
+    178|           const label = `${role} ${def.method} ${def.path} + ${injecti…
+    179|           expect(res.status, label).toBe(400);
+       |                                     ^
+    180|           expect((parseJson(res) as { error: { code: string } }).error…
+    181|           sent += 1;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  15:43:50
+   Duration  6.24s (tests 88%, import 9%, transform 3%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+
