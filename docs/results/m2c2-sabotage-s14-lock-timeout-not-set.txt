@@ -1,0 +1,162 @@
+SABOTAGE S14: s14-lock-timeout-not-set
+applied edit 0 to packages/db/src/tenant/with-tenant.ts
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32906 start attempts=1 readiness retries=0; t+ms start=5855 ready=5869 roles=5895 bootstrap=5921 migrate=6052
+ ❯ test/integration/members-repo.test.ts (202 tests | 5 failed) 12866ms
+   ❯ statement order of a member mutation (the lock comes first, the re-reads follow it) (5)
+     × changeRole: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 15ms
+     × remove: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 12ms
+     × leave: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 11ms
+   ❯ the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind (2)
+     × a mutation that cannot get the lock within memberLockTimeoutMs (400) fails with OrgBusyError after about that long 5023ms
+     × the lock_timeout does not leak to the pooled connection (after success, last_owner and org_busy the setting is back to 0) 5030ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > changeRole: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+AssertionError: begin
+select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)
+select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id" from "orgs" where "orgs"."id" = $1 for no key update
+select (extract(epoch from clock_timestamp()) * 1000)::float8 as ms
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+update "memberships" set "role" = $1 where ("memberships"."org_id" = $2 and "memberships"."id" = $3 and "memberships"."removed_at" is null and "memberships"."role" = $4) returning "id"
+select count(*) from "memberships" where ("memberships"."org_id" = $1 and "memberships"."role" = $2 and "memberships"."removed_at" is null)
+insert into "audit_events" ("org_id", "id", "occurred_at", "actor", "action", "target_type", "target_id", "request_id", "details") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+commit: expected 'select "role" from "memberships" wher…' to match /set_config\('lock_timeout'/
+
+- Expected:
+/set_config\('lock_timeout'/
+
++ Received:
+"select \"role\" from \"memberships\" where (\"memberships\".\"org_id\" = $1 and \"memberships\".\"user_id\" = $2 and \"memberships\".\"removed_at\" is null) limit $3"
+
+ ❯ test/integration/members-repo.test.ts:687:33
+    685|       expect(lock, text).toBeGreaterThan(0);
+    686|       expect(s[lock]).toMatch(/from "orgs"/);
+    687|       expect(s[lock - 1], text).toMatch(/set_config\('lock_timeout'/);
+       |                                 ^
+    688|       // the door's own membership read precedes the lock; everything …
+    689|       const doorRead = idx(s, /from "memberships"/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > remove: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+AssertionError: begin
+select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)
+select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id" from "orgs" where "orgs"."id" = $1 for no key update
+select (extract(epoch from clock_timestamp()) * 1000)::float8 as ms
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+update "memberships" set "removed_at" = now(), "removed_by" = $1 where ("memberships"."org_id" = $2 and "memberships"."id" = $3 and "memberships"."removed_at" is null and "memberships"."role" = $4) returning "id"
+select count(*) from "memberships" where ("memberships"."org_id" = $1 and "memberships"."role" = $2 and "memberships"."removed_at" is null)
+insert into "audit_events" ("org_id", "id", "occurred_at", "actor", "action", "target_type", "target_id", "request_id", "details") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+commit: expected 'select "role" from "memberships" wher…' to match /set_config\('lock_timeout'/
+
+- Expected:
+/set_config\('lock_timeout'/
+
++ Received:
+"select \"role\" from \"memberships\" where (\"memberships\".\"org_id\" = $1 and \"memberships\".\"user_id\" = $2 and \"memberships\".\"removed_at\" is null) limit $3"
+
+ ❯ test/integration/members-repo.test.ts:687:33
+    685|       expect(lock, text).toBeGreaterThan(0);
+    686|       expect(s[lock]).toMatch(/from "orgs"/);
+    687|       expect(s[lock - 1], text).toMatch(/set_config\('lock_timeout'/);
+       |                                 ^
+    688|       // the door's own membership read precedes the lock; everything …
+    689|       const doorRead = idx(s, /from "memberships"/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > leave: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit
+AssertionError: begin
+select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true)
+select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+select "id" from "orgs" where "orgs"."id" = $1 for no key update
+select (extract(epoch from clock_timestamp()) * 1000)::float8 as ms
+select "id", "user_id", "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3
+update "memberships" set "removed_at" = now(), "removed_by" = $1 where ("memberships"."org_id" = $2 and "memberships"."id" = $3 and "memberships"."removed_at" is null and "memberships"."role" = $4) returning "id"
+select count(*) from "memberships" where ("memberships"."org_id" = $1 and "memberships"."role" = $2 and "memberships"."removed_at" is null)
+insert into "audit_events" ("org_id", "id", "occurred_at", "actor", "action", "target_type", "target_id", "request_id", "details") values ($1, $2, default, $3, $4, $5, $6, default, $7)
+commit: expected 'select "role" from "memberships" wher…' to match /set_config\('lock_timeout'/
+
+- Expected:
+/set_config\('lock_timeout'/
+
++ Received:
+"select \"role\" from \"memberships\" where (\"memberships\".\"org_id\" = $1 and \"memberships\".\"user_id\" = $2 and \"memberships\".\"removed_at\" is null) limit $3"
+
+ ❯ test/integration/members-repo.test.ts:687:33
+    685|       expect(lock, text).toBeGreaterThan(0);
+    686|       expect(s[lock]).toMatch(/from "orgs"/);
+    687|       expect(s[lock - 1], text).toMatch(/set_config\('lock_timeout'/);
+       |                                 ^
+    688|       // the door's own membership read precedes the lock; everything …
+    689|       const doorRead = idx(s, /from "memberships"/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/integration/members-repo.test.ts > the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind > a mutation that cannot get the lock within memberLockTimeoutMs (400) fails with OrgBusyError after about that long
+AssertionError: expected OrgBusyError, got a result after 5013 ms: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/integration/members-repo.test.ts:936:91
+    934|       }
+    935|       const elapsed = Date.now() - started;
+    936|       expect(resolved, `expected OrgBusyError, got a result after ${St…
+       |                                                                                           ^
+    937|       expect(error).toBeInstanceOf(OrgBusyError);
+    938|       expect((error as OrgBusyError).code).toBe('org_busy');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/integration/members-repo.test.ts > the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind > the lock_timeout does not leak to the pooled connection (after success, last_owner and org_busy the setting is back to 0)
+AssertionError: promise resolved "{ member: { …(2) } }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "member": {
++     "role": "owner",
++     "userId": "01a2bdb4-f227-72ad-8565-fd616eabffa8",
++   },
+  }
+
+ ❯ test/integration/members-repo.test.ts:1006:10
+    1004|             opts,
+    1005|           ),
+    1006|         ).rejects.toBeInstanceOf(OrgBusyError);
+       |          ^
+    1007|       } finally {
+    1008|         clearTimeout(cap);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 197 passed (202)
+   Start at  17:31:15
+   Duration  19.38s (tests 99%, import 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/src/tenant/with-tenant.ts: byte-identical to the backup

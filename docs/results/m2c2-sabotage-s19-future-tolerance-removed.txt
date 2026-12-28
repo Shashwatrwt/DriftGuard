@@ -1,0 +1,119 @@
+SABOTAGE S19: s19-future-tolerance-removed
+applied edit 0 to packages/core/src/member-rules.ts
+
+$ pnpm --filter @driftguard/core build
+$ tsc -p tsconfig.build.json
+
+[exit code 0]
+
+$ pnpm --filter @driftguard/core exec vitest run src/member-rules.test.ts
+
+ RUN  v5.1.2 <repo>/packages/core
+
+ ❯ src/member-rules.test.ts (176 tests | 3 failed) 14ms
+   ❯ isFreshSession fails closed (owner decision: 60 s future skew, 15 min window) (11)
+     × 60.001 s in the future 3ms
+     × 1 hour in the future 1ms
+     × options override the window and the skew; skew 0 makes any future date stale 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/member-rules.test.ts > isFreshSession fails closed (owner decision: 60 s future skew, 15 min window) > 60.001 s in the future
+ FAIL  src/member-rules.test.ts > isFreshSession fails closed (owner decision: 60 s future skew, 15 min window) > 1 hour in the future
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/member-rules.test.ts:121:45
+    119|     ['1 hour in the future', 60 * 60 * 1000, false],
+    120|   ])('%s', (_label, offset, fresh) => {
+    121|     expect(isFreshSession(at(offset), now)).toBe(fresh);
+       |                                             ^
+    122|   });
+    123|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/member-rules.test.ts > isFreshSession fails closed (owner decision: 60 s future skew, 15 min window) > options override the window and the skew; skew 0 makes any future date stale
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/member-rules.test.ts:130:61
+    128|
+    129|   it('options override the window and the skew; skew 0 makes any futur…
+    130|     expect(isFreshSession(at(1), now, { futureSkewMs: 0 })).toBe(false…
+       |                                                             ^
+    131|     expect(isFreshSession(at(0), now, { futureSkewMs: 0 })).toBe(true);
+    132|     expect(isFreshSession(at(-1001), now, { windowMs: 1000 })).toBe(fa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 173 passed (176)
+   Start at  17:33:29
+   Duration  151ms (import 46%, transform 33%, tests 18%, worker 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/core
+
+
+[exit code 1]
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32913 start attempts=1 readiness retries=0; t+ms start=1614 ready=1631 roles=1664 bootstrap=1694 migrate=1826
+ ❯ test/integration/members-repo.test.ts (202 tests | 2 failed) 3961ms
+   ❯ a session dated in the FUTURE: tolerated up to 60 s of clock difference, stale beyond it (fails closed) (3)
+     × owner grants owner with a session created 120 s in the future: 120000 9ms
+     × owner grants owner with a session created 1 hour in the future: 3600000 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/members-repo.test.ts > a session dated in the FUTURE: tolerated up to 60 s of clock difference, stale beyond it (fails closed) > owner grants owner with a session created 120 s in the future: 120000
+ FAIL  test/integration/members-repo.test.ts > a session dated in the FUTURE: tolerated up to 60 s of clock difference, stale beyond it (fails closed) > owner grants owner with a session created 1 hour in the future: 3600000
+AssertionError: expected 'ok' to be 'reauth_required' // Object.is equality
+
+Expected: "reauth_required"
+Received: "ok"
+
+ ❯ test/integration/members-repo.test.ts:1068:17
+    1066|       ),
+    1067|     );
+    1068|     expect(got).toBe(want);
+       |                 ^
+    1069|     expect(await roleOf(w.orgId, targetUser)).toBe(want === 'ok' ? 'ow…
+    1070|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 200 passed (202)
+   Start at  17:33:29
+   Duration  6.30s (tests 96%, import 3%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+
+$ pnpm --filter @driftguard/core build
+$ tsc -p tsconfig.build.json
+
+[exit code 0]
+RESTORE CHECK packages/core/src/member-rules.ts: byte-identical to the backup

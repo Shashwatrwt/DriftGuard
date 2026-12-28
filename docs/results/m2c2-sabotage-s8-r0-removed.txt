@@ -1,0 +1,129 @@
+SABOTAGE S8: s8-r0-removed
+applied edit 0 to packages/core/src/member-rules.ts
+applied edit 1 to packages/core/src/member-rules.ts
+
+$ pnpm --filter @driftguard/core build
+$ tsc -p tsconfig.build.json
+
+[exit code 0]
+
+$ pnpm --filter @driftguard/core exec vitest run src/member-rules.test.ts
+
+ RUN  v5.1.2 <repo>/packages/core
+
+ ❯ src/member-rules.test.ts (176 tests | 2 failed) 15ms
+   ❯ checkRoleChange against the hand-written grid (R0-R4) (130)
+     × R0: nobody changes their own role, whatever the roles and the session 4ms
+   ❯ checkRemoval against the hand-written grid (33)
+     × remove-self is refused for every role (owner decision: exiting is leave) 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/member-rules.test.ts > checkRoleChange against the hand-written grid (R0-R4) > R0: nobody changes their own role, whatever the roles and the session
+AssertionError: expected 'ok' to be 'forbidden' // Object.is equality
+
+Expected: "forbidden"
+Received: "ok"
+
+ ❯ src/member-rules.test.ts:67:84
+     65|       for (const to of COLUMNS) {
+     66|         for (const fresh of [true, false]) {
+     67|           expect(checkRoleChange({ actor, target: actor, to, self: tru…
+       |                                                                                    ^
+     68|             'forbidden',
+     69|           );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/member-rules.test.ts > checkRemoval against the hand-written grid > remove-self is refused for every role (owner decision: exiting is leave)
+AssertionError: expected 'ok' to be 'forbidden' // Object.is equality
+
+Expected: "forbidden"
+Received: "ok"
+
+ ❯ src/member-rules.test.ts:96:75
+     94|     for (const actor of COLUMNS) {
+     95|       for (const fresh of [true, false]) {
+     96|         expect(checkRemoval({ actor, target: actor, self: true, fresh …
+       |                                                                           ^
+     97|       }
+     98|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 174 passed (176)
+   Start at  17:29:24
+   Duration  149ms (import 45%, transform 33%, tests 20%, worker 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/core
+
+
+[exit code 1]
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32896 start attempts=1 readiness retries=0; t+ms start=1524 ready=1538 roles=1564 bootstrap=1587 migrate=1690
+ ❯ test/integration/members-repo.test.ts (202 tests | 2 failed) 3667ms
+   ❯ R0: nobody targets themselves with changeRole or remove (use leave) (4)
+     × owner: changeRole on self (to every role) and remove on self are forbidden, nothing changes 9ms
+   ❯ N05: the last active owner can neither leave nor be removed, and a refusal writes nothing (3)
+     × a sole owner leaving is last_owner (409), although an admin exists; the whole transaction rolled back 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/members-repo.test.ts > R0: nobody targets themselves with changeRole or remove (use leave) > owner: changeRole on self (to every role) and remove on self are forbidden, nothing changes
+AssertionError: expected 'ok' to be 'forbidden' // Object.is equality
+
+Expected: "forbidden"
+Received: "ok"
+
+ ❯ test/integration/members-repo.test.ts:332:13
+    330|               ),
+    331|             ),
+    332|           ).toBe('forbidden');
+       |             ^
+    333|         }
+    334|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/members-repo.test.ts > N05: the last active owner can neither leave nor be removed, and a refusal writes nothing > a sole owner leaving is last_owner (409), although an admin exists; the whole transaction rolled back
+AssertionError: expected 'last_owner' to be 'forbidden' // Object.is equality
+
+Expected: "forbidden"
+Received: "last_owner"
+
+ ❯ test/integration/members-repo.test.ts:504:7
+    502|         ),
+    503|       ),
+    504|     ).toBe('forbidden');
+       |       ^
+    505|     expect(
+    506|       await outcome(() =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 200 passed (202)
+   Start at  17:29:24
+   Duration  5.84s (tests 96%, import 3%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+
+$ pnpm --filter @driftguard/core build
+$ tsc -p tsconfig.build.json
+
+[exit code 0]
+RESTORE CHECK packages/core/src/member-rules.ts: byte-identical to the backup

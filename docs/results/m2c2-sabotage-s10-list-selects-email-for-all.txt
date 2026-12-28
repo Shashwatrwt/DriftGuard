@@ -1,0 +1,68 @@
+SABOTAGE S10: s10-list-selects-email-for-all
+applied edit 0 to packages/db/src/repo/member-repos.ts
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32902 start attempts=1 readiness retries=0; t+ms start=1832 ready=1847 roles=1876 bootstrap=1905 migrate=2041
+ ❯ test/integration/members-repo.test.ts (202 tests | 3 failed) 3702ms
+   ❯ members.list: who is listed, and who sees an email (6)
+     × as lm: the 4 active members, oldest first; email only for owner and admin 5ms
+     × as lv: the 4 active members, oldest first; email only for owner and admin 2ms
+     × a member or viewer never selects the email column at all (statement recorder); owner and admin do 25ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as lm: the 4 active members, oldest first; email only for owner and admin
+ FAIL  test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as lv: the 4 active members, oldest first; email only for owner and admin
+AssertionError: expected 'lo-01a2bdb4-5877-71b9-a738-ffec0924cf…' to be null
+
+- Expected:
+null
+
++ Received:
+"lo-01a2bdb4-5877-71b9-a738-ffec0924cfdb@example.test"
+
+ ❯ test/integration/members-repo.test.ts:788:30
+    786|       for (const m of list) {
+    787|         if (visible[who]) expect(m.email).toBe(`${m.name.replace('Test…
+    788|         else expect(m.email).toBeNull();
+       |                              ^
+    789|         expect(m.joinedAt).toBeInstanceOf(Date);
+    790|         expect(Object.keys(m).sort()).toEqual(['email', 'joinedAt', 'n…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > a member or viewer never selects the email column at all (statement recorder); owner and admin do
+AssertionError: lm: begin | select set_config('app.org_id', $1, true), set_config('app.user_id', $2, true) | select "role" from "memberships" where ("memberships"."org_id" = $1 and "memberships"."user_id" = $2 and "memberships"."removed_at" is null) limit $3 | select m."user_id", u."name", u."email", m."role", (extract(epoch from m."created_at") * 1000)::float8 as joined_ms from "memberships" m join "auth_users" u on u."id" = m."user_id" where m."org_id" = $1 and m."removed_at" is null order by m."created_at", m."id" | commit: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ test/integration/members-repo.test.ts:813:81
+    811|         );
+    812|         const emailStatements = rec.statements.filter((s) => /\bemail\…
+    813|         expect(emailStatements.length, `${who}: ${rec.statements.join(…
+       |                                                                                 ^
+    814|           expectEmail ? 1 : 0,
+    815|         );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 199 passed (202)
+   Start at  17:30:38
+   Duration  6.23s (tests 96%, import 3%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/src/repo/member-repos.ts: byte-identical to the backup

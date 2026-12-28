@@ -1,0 +1,64 @@
+SABOTAGE S15: s15-a1-ignores-removed-at
+applied edit 0 to packages/db/src/audit/audit.ts
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/audit-a1-active-owner.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32907 start attempts=1 readiness retries=0; t+ms start=1527 ready=1541 roles=1569 bootstrap=1593 migrate=1701
+ ❯ test/integration/audit-a1-active-owner.test.ts (4 tests | 1 failed) 248ms
+   ❯ rule A1: orgs with memberships and no active owner (4)
+     × N22: tampering with the owner role (soft-remove the only owner; demote the only owner; remove the only member) is reported, exactly those orgs, ids and counts only 34ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/audit-a1-active-owner.test.ts > rule A1: orgs with memberships and no active owner > N22: tampering with the owner role (soft-remove the only owner; demote the only owner; remove the only member) is reported, exactly those orgs, ids and counts only
+AssertionError: expected [ { rule: 'A1', table: 'orgs', …(2) } ] to deeply equal [ { rule: 'A1', …(3) }, …(2) ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "01a2bdb5-38c3-7425-b99d-134f6b0856d1",
+-     "orgId": "01a2bdb5-38c3-7425-b99d-134f6b0856d1",
+-     "rule": "A1",
+-     "table": "orgs",
+-   },
+-   {
+      "id": "01a2bdb5-38c6-7170-ab26-351edbf69ee0",
+      "orgId": "01a2bdb5-38c6-7170-ab26-351edbf69ee0",
+-     "rule": "A1",
+-     "table": "orgs",
+-   },
+-   {
+-     "id": "01a2bdb5-38c9-7496-b4db-ba4936a733c7",
+-     "orgId": "01a2bdb5-38c9-7496-b4db-ba4936a733c7",
+      "rule": "A1",
+      "table": "orgs",
+    },
+  ]
+
+ ❯ test/integration/audit-a1-active-owner.test.ts:108:7
+    106|         x.id.localeCompare(y.id),
+    107|       ),
+    108|     ).toEqual(
+       |       ^
+    109|       [orgs.removedOwner, orgs.demoted, orgs.onlyRemoved]
+    110|         .map((id) => ({ rule: 'A1', table: 'orgs', orgId: id, id }))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  17:31:37
+   Duration  2.47s (tests 64%, import 24%, transform 11%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/src/audit/audit.ts: byte-identical to the backup

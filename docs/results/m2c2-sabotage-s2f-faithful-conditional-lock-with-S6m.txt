@@ -1,0 +1,146 @@
+SABOTAGE S2f: s2f-faithful-conditional-lock-with-S6m
+applied edit 0 to packages/db/src/repo/member-repos.ts
+applied edit 1 to packages/db/src/repo/member-repos.ts
+applied edit 2 to packages/db/src/repo/member-repos.ts
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/member-concurrency.test.ts  env={'M2C2_MUTANT_SCHEDULE': '1'}
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32918 start attempts=1 readiness retries=0; t+ms start=1760 ready=1774 roles=1800 bootstrap=1827 migrate=1938
+ ❯ test/integration/member-concurrency.test.ts (23 tests | 4 failed) 7829ms
+   ❯ S6 stale target (plan §10): the actor read "admin", the target became an owner, the last other owner left (2)
+     × S6m (mutant analysis, NOT for the real implementation): parked after the pre-lock target read 42ms
+   ❯ S7 stale actor: O2 read "owner" and removes an admin; meanwhile O1 demoted O2 (1)
+     × the removal is refused (403): the actor is re-read under the lock, the admin is still a member 16ms
+   ❯ S8 scope of the lock (1)
+     × another org is not blocked, project and audit inserts of the SAME org are not blocked, an org rename of the same org is 5042ms
+   ❯ SUPPLEMENTARY stress (uncontrolled; it can pass by luck and is NOT part of the proof) (1)
+     × 200 random member operations from 8 connections on a 3-owner org: at least one owner at the end, no unexpected error, every audit row valid 426ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S6 stale target (plan §10): the actor read "admin", the target became an owner, the last other owner left > S6m (mutant analysis, NOT for the real implementation): parked after the pre-lock target read
+AssertionError: schedule S6: A was not blocked by Q: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ staleTargetSchedule test/integration/member-concurrency.test.ts:506:63
+    504|   const blocked = await isBlockedBy(a, q);
+    505|   trace.push(blocked ? 'A:blocked-by-Q' : 'A:NOT-BLOCKED');
+    506|   expect.soft(blocked, 'schedule S6: A was not blocked by Q').toBe(tru…
+       |                                                               ^
+    507|   q.commit?.release();
+    508|   trace.push(`Q:${(await q.outcome) ?? ''}`);
+ ❯ test/integration/member-concurrency.test.ts:543:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S6 stale target (plan §10): the actor read "admin", the target became an owner, the last other owner left > S6m (mutant analysis, NOT for the real implementation): parked after the pre-lock target read
+AssertionError: trace: A:read > P:ok > Q:holds-lock > A:NOT-BLOCKED > Q:ok > A:conflict: expected [ 'A:read', 'P:ok', …(4) ] to deeply equal [ 'A:read', 'P:ok', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "A:read",
+    "P:ok",
+    "Q:holds-lock",
+-   "A:blocked-by-Q",
++   "A:NOT-BLOCKED",
+    "Q:ok",
+-   "A:forbidden",
++   "A:conflict",
+  ]
+
+ ❯ staleTargetSchedule test/integration/member-concurrency.test.ts:526:25
+    524|   ];
+    525|   expect(serial).toEqual(['ok', 'ok', 'forbidden']);
+    526|   expect(trace, detail).toEqual(['A:read', 'P:ok', 'Q:holds-lock', 'A:…
+       |                         ^
+    527|   expect(await finalRoles(orgId), detail).toEqual(Object.fromEntries(m…
+    528|   expect(await auditCount(orgId), detail).toBe(2); // P and Q only
+ ❯ test/integration/member-concurrency.test.ts:543:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S7 stale actor: O2 read "owner" and removes an admin; meanwhile O1 demoted O2 > the removal is refused (403): the actor is re-read under the lock, the admin is still a member
+AssertionError: trace: A:read > B:ok > A:ok: expected [ 'A:read', 'B:ok', 'A:ok' ] to deeply equal [ 'A:read', 'B:ok', 'A:forbidden' ]
+
+- Expected
++ Received
+
+  [
+    "A:read",
+    "B:ok",
+-   "A:forbidden",
++   "A:ok",
+  ]
+
+ ❯ test/integration/member-concurrency.test.ts:570:27
+    568|     trace.push(`A:${(await a.outcome) ?? ''}`);
+    569|     const detail = `trace: ${trace.join(' > ')}`;
+    570|     expect(trace, detail).toEqual(['A:read', 'B:ok', 'A:forbidden']);
+       |                           ^
+    571|     expect(await finalRoles(orgId), detail).toEqual({ u1: 'owner', u2:…
+    572|     expect(await ownersOf(orgId)).toBeGreaterThanOrEqual(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S8 scope of the lock > another org is not blocked, project and audit inserts of the SAME org are not blocked, an org rename of the same org is
+AssertionError: the rename was not blocked by the member mutation: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/integration/member-concurrency.test.ts:647:80
+    645|       return false;
+    646|     })();
+    647|     expect(blockedRename, 'the rename was not blocked by the member mu…
+       |                                                                                ^
+    648|     holder.commit?.release();
+    649|     expect(await holder.outcome).toBe('ok');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > SUPPLEMENTARY stress (uncontrolled; it can pass by luck and is NOT part of the proof) > 200 random member operations from 8 connections on a 3-owner org: at least one owner at the end, no unexpected error, every audit row valid
+AssertionError: {"ok":57,"forbidden":95,"not_found":40,"conflict":8}: expected [ 'conflict' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "conflict",
++ ]
+
+ ❯ test/integration/member-concurrency.test.ts:717:91
+    715|     expect(await ownersOf(orgId), `owners at the end; outcomes ${summa…
+    716|     // with the lock nothing may conflict or time out (the CAS conflic…
+    717|     expect([...seen.keys()].filter((k) => k === 'org_busy' || k === 'c…
+       |                                                                                           ^
+    718|     // not vacuous: the operations really did things (observed share i…
+    719|     expect(seen.get('ok') ?? 0, summary).toBeGreaterThanOrEqual(20);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 19 passed (23)
+   Start at  17:38:24
+   Duration  10.26s (tests 98%, import 1%, transform 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/src/repo/member-repos.ts: byte-identical to the backup

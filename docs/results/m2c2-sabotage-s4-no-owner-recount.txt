@@ -1,0 +1,406 @@
+SABOTAGE S4: s4-no-owner-recount
+applied edit 0 to packages/db/src/repo/member-repos.ts
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts test/integration/member-concurrency.test.ts test/integration/audit-a1-active-owner.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32890 start attempts=1 readiness retries=0; t+ms start=1563 ready=1577 roles=1604 bootstrap=1628 migrate=1762
+ ❯ test/integration/audit-a1-active-owner.test.ts (4 tests | 2 failed) 436ms
+   ❯ rule A1: orgs with memberships and no active owner (4)
+     × a clean database reports nothing: healthy org, org with no membership row, a removed owner next to an active one, a sole owner who is refused 57ms
+     × N22: tampering with the owner role (soft-remove the only owner; demote the only owner; remove the only member) is reported, exactly those orgs, ids and counts only 64ms
+ ❯ test/integration/member-concurrency.test.ts (22 tests | 6 failed) 1536ms
+   ❯ S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) (3)
+     × commit order A, B 85ms
+     × commit order B, A 47ms
+     × the trace of the A, B schedule, written out by hand 58ms
+   ❯ S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) (3)
+     × 2 owners, 20 repetitions: exactly 1 leave, one gets 409, one owner remains 26ms
+     × 3 owners, 20 repetitions: exactly 2 leave, one gets 409, one owner remains 34ms
+     × 5 owners, 20 repetitions: exactly 4 leave, one gets 409, one owner remains 41ms
+ ❯ test/integration/members-repo.test.ts (202 tests | 4 failed) 3684ms
+   ❯ N05: the last active owner can neither leave nor be removed, and a refusal writes nothing (3)
+     × a sole owner leaving is last_owner (409), although an admin exists; the whole transaction rolled back 9ms
+     × with a second owner: the first may leave, the second may not; a soft-removed owner does not count 12ms
+     × owner demotes the other owner (fresh): the demoted one is an admin and can no longer touch the owner; the owner is then the last 13ms
+   ❯ the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind (2)
+     × the lock_timeout does not leak to the pooled connection (after success, last_owner and org_busy the setting is back to 0) 26ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/member-concurrency.test.ts [ test/integration/member-concurrency.test.ts ]
+Error: SP5 guard: db:audit found 6 violation(s): A1 orgs 01a2bdb2-441d-74c4-8eaa-e5f5d6ef4ef0; A1 orgs 01a2bdb2-4473-7650-ae1b-fa38cf556c02; A1 orgs 01a2bdb2-44a2-74fb-89da-81b165e3e0f9; A1 orgs 01a2bdb2-46ef-7248-8515-e21bcfd4e253; A1 orgs 01a2bdb2-4709-72ab-9cc7-8f5d69ac763d; A1 orgs 01a2bdb2-472a-755f-ae40-0dcaac9ea09c
+ ❯ auditGuard test/harness/test-db.ts:110:11
+    108|       return violations.length === 0
+    109|         ? undefined
+    110|         : new Error(
+       |           ^
+    111|             `SP5 guard: db:audit found ${String(violations.length)} vi…
+    112|           );
+ ❯ Object.drop test/harness/test-db.ts:162:19
+ ❯ test/integration/member-concurrency.test.ts:61:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  test/integration/members-repo.test.ts [ test/integration/members-repo.test.ts ]
+Error: SP5 guard: db:audit found 4 violation(s): A1 orgs 01a2bdb2-4a65-7739-afc5-05d598a7c339; A1 orgs 01a2bdb2-4a6e-75be-9b64-ce0f7421243f; A1 orgs 01a2bdb2-4a7a-700e-90d9-c4f2d8296704; A1 orgs 01a2bdb2-4d16-7089-baa0-aeab61cb216b
+ ❯ auditGuard test/harness/test-db.ts:110:11
+    108|       return violations.length === 0
+    109|         ? undefined
+    110|         : new Error(
+       |           ^
+    111|             `SP5 guard: db:audit found ${String(violations.length)} vi…
+    112|           );
+ ❯ Object.drop test/harness/test-db.ts:162:19
+ ❯ test/integration/members-repo.test.ts:109:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/audit-a1-active-owner.test.ts > rule A1: orgs with memberships and no active owner > a clean database reports nothing: healthy org, org with no membership row, a removed owner next to an active one, a sole owner who is refused
+AssertionError: promise resolved "{ member: { …(2) } }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "member": {
++     "role": "owner",
++     "userId": "01a2bdb2-4415-75ba-b323-e90efa4a8bc7",
++   },
+  }
+
+ ❯ test/integration/audit-a1-active-owner.test.ts:77:6
+     75|         r.members.leave(),
+     76|       ),
+     77|     ).rejects.toBeInstanceOf(LastOwnerError);
+       |      ^
+     78|
+     79|     expect(await a1()).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  test/integration/audit-a1-active-owner.test.ts > rule A1: orgs with memberships and no active owner > N22: tampering with the owner role (soft-remove the only owner; demote the only owner; remove the only member) is reported, exactly those orgs, ids and counts only
+AssertionError: expected [ { rule: 'A1', …(3) }, …(3) ] to deeply equal [ { rule: 'A1', …(3) }, …(2) ]
+
+- Expected
++ Received
+
+@@ -1,7 +1,13 @@
+  [
+    {
++     "id": "01a2bdb2-442d-7677-90bf-ae3f7ac4d341",
++     "orgId": "01a2bdb2-442d-7677-90bf-ae3f7ac4d341",
++     "rule": "A1",
++     "table": "orgs",
++   },
++   {
+      "id": "01a2bdb2-4452-778d-8cd2-2c947937f5c6",
+      "orgId": "01a2bdb2-4452-778d-8cd2-2c947937f5c6",
+      "rule": "A1",
+      "table": "orgs",
+    },
+
+ ❯ test/integration/audit-a1-active-owner.test.ts:108:7
+    106|         x.id.localeCompare(y.id),
+    107|       ),
+    108|     ).toEqual(
+       |       ^
+    109|       [orgs.removedOwner, orgs.demoted, orgs.onlyRemoved]
+    110|         .map((id) => ({ rule: 'A1', table: 'orgs', orgId: id, id }))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order A, B
+AssertionError: owners >= 1 (safety): schedule S1 AB; trace: A:read > B:read > A:holds-lock > B:blocked-by-A > A:ok > B:holds-lock > B:ok: expected 0 to be greater than or equal to 1
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:300:73
+    298|   const detail = `schedule ${name}; trace: ${trace.join(' > ')}`;
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+       |                                                                         ^
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+    302|   expect(
+ ❯ test/integration/member-concurrency.test.ts:360:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order A, B
+AssertionError: schedule S1 AB; trace: A:read > B:read > A:holds-lock > B:blocked-by-A > A:ok > B:holds-lock > B:ok: expected [ 'A:read', 'B:read', …(5) ] to deeply equal [ 'A:read', 'B:read', …(4) ]
+
+- Expected
++ Received
+
+@@ -2,7 +2,8 @@
+    "A:read",
+    "B:read",
+    "A:holds-lock",
+    "B:blocked-by-A",
+    "A:ok",
+-   "B:last_owner",
++   "B:holds-lock",
++   "B:ok",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:360:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order B, A
+AssertionError: owners >= 1 (safety): schedule S1 BA; trace: B:read > A:read > B:holds-lock > A:blocked-by-B > B:ok > A:holds-lock > A:ok: expected 0 to be greater than or equal to 1
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:300:73
+    298|   const detail = `schedule ${name}; trace: ${trace.join(' > ')}`;
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+       |                                                                         ^
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+    302|   expect(
+ ❯ test/integration/member-concurrency.test.ts:360:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order B, A
+AssertionError: schedule S1 BA; trace: B:read > A:read > B:holds-lock > A:blocked-by-B > B:ok > A:holds-lock > A:ok: expected [ 'B:read', 'A:read', …(5) ] to deeply equal [ 'B:read', 'A:read', …(4) ]
+
+- Expected
++ Received
+
+@@ -2,7 +2,8 @@
+    "B:read",
+    "A:read",
+    "B:holds-lock",
+    "A:blocked-by-B",
+    "B:ok",
+-   "A:last_owner",
++   "A:holds-lock",
++   "A:ok",
+  ]
+
+ ❯ checkOrdered test/integration/member-concurrency.test.ts:301:25
+    299|   // the safety property FIRST and on its own: a run without the lock …
+    300|   expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${detail}`…
+    301|   expect(trace, detail).toEqual(expectedTrace(order, statuses));
+       |                         ^
+    302|   expect(
+    303|     ops.map(({ label }) => outcomes[label]),
+ ❯ test/integration/member-concurrency.test.ts:360:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > the trace of the A, B schedule, written out by hand
+AssertionError: expected [ 'A:read', 'B:read', …(5) ] to deeply equal [ 'A:read', 'B:read', …(4) ]
+
+- Expected
++ Received
+
+@@ -2,7 +2,8 @@
+    "A:read",
+    "B:read",
+    "A:holds-lock",
+    "B:blocked-by-A",
+    "A:ok",
+-   "B:last_owner",
++   "B:holds-lock",
++   "B:ok",
+  ]
+
+ ❯ test/integration/member-concurrency.test.ts:372:19
+    370|     const b = new Party('B', orgId, { kind: 'leave', actor: 'u2' }, { …
+    371|     const { trace } = await runInOrder('S1 literal', [a, b]);
+    372|     expect(trace).toEqual(['A:read', 'B:read', 'A:holds-lock', 'B:bloc…
+       |                   ^
+    373|     expect(await ownersOf(orgId)).toBe(1);
+    374|   }, 60_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 2 owners, 20 repetitions: exactly 1 leave, one gets 409, one owner remains
+AssertionError: owners >= 1 (safety): n=2 rep=0 outcomes=ok,ok: expected 0 to be greater than or equal to 1
+ ❯ test/integration/member-concurrency.test.ts:458:76
+    456|         const rejected = outcomes.filter((o) => o === 'last_owner').le…
+    457|         const ctx = `n=${String(n)} rep=${String(rep)} outcomes=${outc…
+    458|         expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${ct…
+       |                                                                            ^
+    459|         expect(ok, ctx).toBe(n - 1);
+    460|         expect(rejected, ctx).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 2 owners, 20 repetitions: exactly 1 leave, one gets 409, one owner remains
+AssertionError: n=2 rep=0 outcomes=ok,ok: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ test/integration/member-concurrency.test.ts:459:25
+    457|         const ctx = `n=${String(n)} rep=${String(rep)} outcomes=${outc…
+    458|         expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${ct…
+    459|         expect(ok, ctx).toBe(n - 1);
+       |                         ^
+    460|         expect(rejected, ctx).toBe(1);
+    461|         expect(await ownersOf(orgId), `exactly one owner left: ${ctx}`…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 3 owners, 20 repetitions: exactly 2 leave, one gets 409, one owner remains
+AssertionError: owners >= 1 (safety): n=3 rep=0 outcomes=ok,ok,ok: expected 0 to be greater than or equal to 1
+ ❯ test/integration/member-concurrency.test.ts:458:76
+    456|         const rejected = outcomes.filter((o) => o === 'last_owner').le…
+    457|         const ctx = `n=${String(n)} rep=${String(rep)} outcomes=${outc…
+    458|         expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${ct…
+       |                                                                            ^
+    459|         expect(ok, ctx).toBe(n - 1);
+    460|         expect(rejected, ctx).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 3 owners, 20 repetitions: exactly 2 leave, one gets 409, one owner remains
+AssertionError: n=3 rep=0 outcomes=ok,ok,ok: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ test/integration/member-concurrency.test.ts:459:25
+    457|         const ctx = `n=${String(n)} rep=${String(rep)} outcomes=${outc…
+    458|         expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${ct…
+    459|         expect(ok, ctx).toBe(n - 1);
+       |                         ^
+    460|         expect(rejected, ctx).toBe(1);
+    461|         expect(await ownersOf(orgId), `exactly one owner left: ${ctx}`…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 5 owners, 20 repetitions: exactly 4 leave, one gets 409, one owner remains
+AssertionError: owners >= 1 (safety): n=5 rep=0 outcomes=ok,ok,ok,ok,ok: expected 0 to be greater than or equal to 1
+ ❯ test/integration/member-concurrency.test.ts:458:76
+    456|         const rejected = outcomes.filter((o) => o === 'last_owner').le…
+    457|         const ctx = `n=${String(n)} rep=${String(rep)} outcomes=${outc…
+    458|         expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${ct…
+       |                                                                            ^
+    459|         expect(ok, ctx).toBe(n - 1);
+    460|         expect(rejected, ctx).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯
+
+ FAIL  test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 5 owners, 20 repetitions: exactly 4 leave, one gets 409, one owner remains
+AssertionError: n=5 rep=0 outcomes=ok,ok,ok,ok,ok: expected 5 to be 4 // Object.is equality
+
+- Expected
++ Received
+
+- 4
++ 5
+
+ ❯ test/integration/member-concurrency.test.ts:459:25
+    457|         const ctx = `n=${String(n)} rep=${String(rep)} outcomes=${outc…
+    458|         expect.soft(await ownersOf(orgId), `owners >= 1 (safety): ${ct…
+    459|         expect(ok, ctx).toBe(n - 1);
+       |                         ^
+    460|         expect(rejected, ctx).toBe(1);
+    461|         expect(await ownersOf(orgId), `exactly one owner left: ${ctx}`…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯
+
+ FAIL  test/integration/members-repo.test.ts > N05: the last active owner can neither leave nor be removed, and a refusal writes nothing > a sole owner leaving is last_owner (409), although an admin exists; the whole transaction rolled back
+AssertionError: expected 'ok' to be 'last_owner' // Object.is equality
+
+Expected: "last_owner"
+Received: "ok"
+
+ ❯ test/integration/members-repo.test.ts:494:7
+    492|     expect(
+    493|       await outcome(() => door(orgId, actorUser, (r) => r.members.leav…
+    494|     ).toBe('last_owner');
+       |       ^
+    495|     expect(await stateOf(orgId)).toEqual(before);
+    496|     expect(await activeOwners(orgId)).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯
+
+ FAIL  test/integration/members-repo.test.ts > N05: the last active owner can neither leave nor be removed, and a refusal writes nothing > with a second owner: the first may leave, the second may not; a soft-removed owner does not count
+AssertionError: expected 'ok' to be 'last_owner' // Object.is equality
+
+Expected: "last_owner"
+Received: "ok"
+
+ ❯ test/integration/members-repo.test.ts:531:7
+    529|     expect(
+    530|       await outcome(() => door(orgId, targetUser, (r) => r.members.lea…
+    531|     ).toBe('last_owner');
+       |       ^
+    532|     expect(await stateOf(orgId)).toEqual(before);
+    533|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯
+
+ FAIL  test/integration/members-repo.test.ts > N05: the last active owner can neither leave nor be removed, and a refusal writes nothing > owner demotes the other owner (fresh): the demoted one is an admin and can no longer touch the owner; the owner is then the last
+AssertionError: expected 'ok' to be 'last_owner' // Object.is equality
+
+Expected: "last_owner"
+Received: "ok"
+
+ ❯ test/integration/members-repo.test.ts:554:7
+    552|     expect(
+    553|       await outcome(() => door(w.orgId, actorUser, (r) => r.members.le…
+    554|     ).toBe('last_owner');
+       |       ^
+    555|     expect(await activeOwners(w.orgId)).toBe(1);
+    556|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯
+
+ FAIL  test/integration/members-repo.test.ts > the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind > the lock_timeout does not leak to the pooled connection (after success, last_owner and org_busy the setting is back to 0)
+AssertionError: promise resolved "{ member: { …(2) } }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "member": {
++     "role": "owner",
++     "userId": "01a2bdb2-4418-70bb-a2f0-56726a6ac3fe",
++   },
+  }
+
+ ❯ test/integration/members-repo.test.ts:992:8
+    990|       await expect(
+    991|         withMember(single, { userId: actorUser, orgId: sole, action: '…
+    992|       ).rejects.toBeInstanceOf(LastOwnerError);
+       |        ^
+    993|       expect(await setting()).toEqual(first);
+    994|       // org_busy. Named cap: without a lock_timeout the call would wa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  12 failed | 216 passed (228)
+   Start at  17:28:23
+   Duration  6.01s (tests 89%, import 7%, transform 3%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/src/repo/member-repos.ts: byte-identical to the backup

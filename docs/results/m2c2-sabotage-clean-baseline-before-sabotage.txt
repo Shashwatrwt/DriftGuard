@@ -1,0 +1,28 @@
+SABOTAGE CLEAN: clean-baseline-before-sabotage
+
+$ pnpm --filter @driftguard/core exec vitest run src/member-rules.test.ts
+
+ RUN  v5.1.2 <repo>/packages/core
+
+
+ Test Files  1 passed (1)
+      Tests  176 passed (176)
+   Start at  17:25:43
+   Duration  124ms (import 64%, tests 19%, transform 13%, worker 4%)
+
+
+[exit code 0]
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/members-repo.test.ts test/integration/member-concurrency.test.ts test/integration/member-repos-audit.test.ts test/integration/audit-actions-produced.test.ts test/integration/with-member.test.ts test/integration/audit-a1-active-owner.test.ts test/integration/auth-users-co-member.test.ts test/integration/auth-role-and-privileges.test.ts test/integration/tenant-meta.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32884 start attempts=1 readiness retries=0; t+ms start=1834 ready=1848 roles=1875 bootstrap=1899 migrate=2027
+
+ Test Files  9 passed (9)
+      Tests  350 passed (350)
+   Start at  17:25:44
+   Duration  7.52s (tests 88%, import 9%, transform 2%)
+
+
+[exit code 0]

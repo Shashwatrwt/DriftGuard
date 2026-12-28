@@ -1,0 +1,191 @@
+SABOTAGE S9a: s9a-policy-dropped
+applied edit 0 to packages/db/drizzle/0013_m2c2_auth_users_co_member_read.sql
+
+$ pnpm --filter @driftguard/db exec vitest run --config vitest.integration.config.ts test/integration/auth-users-co-member.test.ts test/integration/auth-role-and-privileges.test.ts test/integration/tenant-meta.test.ts test/integration/members-repo.test.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:32900 start attempts=1 readiness retries=0; t+ms start=1884 ready=1899 roles=1932 bootstrap=1959 migrate=2081
+ ❯ test/integration/auth-users-co-member.test.ts (12 tests | 4 failed) 479ms
+   ❯ what the app role sees of auth_users (7)
+     × under org A: exactly the active members of A (owner, viewer, and the user who is in both orgs) 7ms
+     × under org B: exactly the active members of B 2ms
+     × removal takes effect on the very next read (owner-role removal of ue from A) 2ms
+     × the member-list join (memberships to auth_users, active rows) returns the same people as the policy 3ms
+ ❯ test/integration/auth-role-and-privileges.test.ts (46 tests | 1 failed) 946ms
+   ❯ RLS on auth_users (spec §3.1, §4.6): forced, one policy per role (2)
+     × is enabled and forced; auth_role_all is unchanged and the co-member policy is for driftguard_app only (migration 0013) 9ms
+ ❯ test/integration/tenant-meta.test.ts (15 tests | 1 failed) 277ms
+   ❯ tenant structure, from pg_catalog (14)
+     × every global table has the RLS flags and policy names it declares 6ms
+ ❯ test/integration/members-repo.test.ts (202 tests | 4 failed) 4009ms
+   ❯ members.list: who is listed, and who sees an email (6)
+     × as lo: the 4 active members, oldest first; email only for owner and admin 8ms
+     × as la: the 4 active members, oldest first; email only for owner and admin 2ms
+     × as lm: the 4 active members, oldest first; email only for owner and admin 2ms
+     × as lv: the 4 active members, oldest first; email only for owner and admin 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/auth-role-and-privileges.test.ts > RLS on auth_users (spec §3.1, §4.6): forced, one policy per role > is enabled and forced; auth_role_all is unchanged and the co-member policy is for driftguard_app only (migration 0013)
+AssertionError: expected [ 'auth_role_all' ] to deeply equal [ 'auth_role_all', …(1) ]
+
+- Expected
++ Received
+
+  [
+    "auth_role_all",
+-   "auth_users_co_member",
+  ]
+
+ ❯ test/integration/auth-role-and-privileges.test.ts:425:52
+    423|        FROM pg_policies WHERE schemaname = 'public' AND tablename = 'a…
+    424|     );
+    425|     expect(policies.rows.map((p) => p.policyname)).toEqual(['auth_role…
+       |                                                    ^
+    426|     const [authAll, coMember] = policies.rows;
+    427|     // Better Auth's connection role: byte-identical to M2a-1 (0006).
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > under org A: exactly the active members of A (owner, viewer, and the user who is in both orgs)
+AssertionError: expected [] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+- [
+-   "01a2bdb3-f66c-72fa-87b2-400c179fff6e",
+-   "01a2bdb3-f67e-7481-a9b2-90a6730e5a35",
+-   "01a2bdb3-f67f-7774-b689-698d04a39323",
+- ]
++ []
+
+ ❯ test/integration/auth-users-co-member.test.ts:63:44
+     61| describe('what the app role sees of auth_users', () => {
+     62|   it('under org A: exactly the active members of A (owner, viewer, and…
+     63|     expect(await readIds({ orgId: orgA })).toEqual(sorted([u.a, u.c, u…
+       |                                            ^
+     64|   });
+     65|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > under org B: exactly the active members of B
+AssertionError: expected [] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+- [
+-   "01a2bdb3-f67c-73ef-8acd-a37342efd51d",
+-   "01a2bdb3-f67f-7774-b689-698d04a39323",
+- ]
++ []
+
+ ❯ test/integration/auth-users-co-member.test.ts:67:44
+     65|
+     66|   it('under org B: exactly the active members of B', async () => {
+     67|     expect(await readIds({ orgId: orgB })).toEqual(sorted([u.b, u.e]));
+       |                                            ^
+     68|   });
+     69|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > removal takes effect on the very next read (owner-role removal of ue from A)
+AssertionError: expected [] to include '01a2bdb3-f67f-7774-b689-698d04a39323'
+ ❯ test/integration/auth-users-co-member.test.ts:86:20
+     84|   it('removal takes effect on the very next read (owner-role removal o…
+     85|     const before = await readIds({ orgId: orgA });
+     86|     expect(before).toContain(u.e);
+       |                    ^
+     87|     await owner.query(
+     88|       "UPDATE memberships SET removed_at = now(), removed_by = 'harnes…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > the member-list join (memberships to auth_users, active rows) returns the same people as the policy
+AssertionError: expected [] to deeply equal [ …(3) ]
+
+- Expected
++ Received
+
+- [
+-   "01a2bdb3-f66c-72fa-87b2-400c179fff6e",
+-   "01a2bdb3-f67e-7481-a9b2-90a6730e5a35",
+-   "01a2bdb3-f67f-7774-b689-698d04a39323",
+- ]
++ []
+
+ ❯ test/integration/auth-users-co-member.test.ts:107:39
+    105|     });
+    106|     expect(error).toBeNull();
+    107|     expect(out.map((r) => r.user_id)).toEqual(sorted([u.a, u.c, u.e]));
+       |                                       ^
+    108|     expect(out.find((r) => r.user_id === u.a)).toMatchObject({ role: '…
+    109|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as lo: the 4 active members, oldest first; email only for owner and admin
+ FAIL  test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as la: the 4 active members, oldest first; email only for owner and admin
+ FAIL  test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as lm: the 4 active members, oldest first; email only for owner and admin
+ FAIL  test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as lv: the 4 active members, oldest first; email only for owner and admin
+AssertionError: expected [] to deeply equal [ …(4) ]
+
+- Expected
++ Received
+
+- [
+-   "01a2bdb3-fcf2-733a-a49c-db8a14162e7c",
+-   "01a2bdb3-fcf8-7370-8ae0-04180c182f44",
+-   "01a2bdb3-fcf9-70e9-a090-bca3df7476e0",
+-   "01a2bdb3-fcf9-70e9-a090-c0ce5f8058c3",
+- ]
++ []
+
+ ❯ test/integration/members-repo.test.ts:783:41
+    781|     async (who) => {
+    782|       const list = await door(orgId, ids[who], (r) => r.members.list()…
+    783|       expect(list.map((m) => m.userId)).toEqual([ids.lo, ids.la, ids.l…
+       |                                         ^
+    784|       expect(list.map((m) => m.role)).toEqual(['owner', 'admin', 'memb…
+    785|       expect(list.map((m) => m.name)).toEqual(['Test lo', 'Test la', '…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every global table has the RLS flags and policy names it declares
+AssertionError: auth_users policies: expected [ 'auth_role_all' ] to deeply equal [ 'auth_role_all', …(1) ]
+
+- Expected
++ Received
+
+  [
+    "auth_role_all",
+-   "auth_users_co_member",
+  ]
+
+ ❯ test/integration/tenant-meta.test.ts:271:9
+    269|           .sort(),
+    270|         `${name} policies`,
+    271|       ).toEqual([...entry.policies].sort());
+       |         ^
+    272|     }
+    273|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  10 failed | 265 passed (275)
+   Start at  17:30:14
+   Duration  6.64s (tests 89%, import 9%, transform 2%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in <repo>/packages/db
+
+
+[exit code 1]
+RESTORE CHECK packages/db/drizzle/0013_m2c2_auth_users_co_member_read.sql: byte-identical to the backup
