@@ -42,12 +42,18 @@ describe('N01: the generator is not vacuous', () => {
     const orgRoutes = TABLE.filter((def) => def.scope === 'org');
     expect(orgRoutes.length).toBeGreaterThanOrEqual(2);
     for (const def of orgRoutes) {
-      for (const kind of ['unauthenticated', 'foreign-org', 'malformed-org', 'own'] as const) {
+      for (const kind of ['unauthenticated', 'foreign-org', 'malformed-org'] as const) {
         expect(
           cases.filter((c) => c.def === def && c.kind === kind).length,
           `${def.method} ${def.path} has no ${kind} case`,
         ).toBeGreaterThanOrEqual(1);
       }
+      // `own` exists for GET routes only: an own write answers 200/201 AND writes, which the "nothing written" snapshot
+      // of this suite cannot allow. Writes on their own org are N03's and N17's (body section) job.
+      expect(
+        cases.filter((c) => c.def === def && c.kind === 'own').length >= 1,
+        `${def.method} ${def.path}: own case present iff GET`,
+      ).toBe(def.method === 'GET');
       if (Object.keys(def.params).length > 0) {
         expect(
           cases.filter((c) => c.def === def && c.kind === 'mixed-id').length,
@@ -80,6 +86,8 @@ describe('N01: org A and org B cannot see each other', () => {
   it('control: a member reads their OWN org and own child (so the 404s below are about the foreign ids)', async () => {
     const own = ofKind('own');
     expect(own.length).toBeGreaterThanOrEqual(1);
+    // `own` is generated for GET routes only (plan F8): a write route's own-org request writes and answers by declaration.
+    expect(own.every((c) => c.def.method === 'GET')).toBe(true);
     for (const c of own) {
       const res = await perform(stack, c.request, c.actor);
       expect(res.status, c.label).toBe(200);
@@ -117,9 +125,43 @@ describe('N01: org A and org B cannot see each other', () => {
         const body = parseJson(res) as { error: { code: string } };
         expect(body.error.code, c.label).toBe('not_found');
         expect(sameResponse(res, nowhere).differences, c.label).toEqual([]);
+        // M2c-1: also byte-identical to the 404 of a path that matches NO route at all (under the caller's own org), so a
+        // route-specific 404 (another code, an `entity`, an extra header) is seen even when both ids would share it.
+        const noRoute = await perform(
+          stack,
+          {
+            method: 'GET',
+            path: `/api/orgs/${actors[c.home].orgId}/no-such-route`,
+            body: undefined,
+          },
+          c.actor,
+        );
+        expect(noRoute.status, `${c.label} (no such route)`).toBe(404);
+        expect(sameResponse(res, noRoute).differences, `${c.label} vs an unknown path`).toEqual([]);
       }
     });
   }
+
+  it('the real project routes are covered: a mixed-id case exists on GET and PATCH of /projects/:projectId, in both directions', () => {
+    for (const method of ['GET', 'PATCH']) {
+      const mine = ofKind('mixed-id').filter(
+        (c) => c.def.path === '/api/orgs/:orgId/projects/:projectId' && c.def.method === method,
+      );
+      expect(mine.length, `${method} /projects/:projectId`).toBeGreaterThanOrEqual(2);
+      expect(new Set(mine.map((c) => c.home))).toEqual(new Set(['A', 'B']));
+    }
+    // A write route without a child id still gets the foreign-org case with a VALID body (a missing tenant check would write).
+    expect(
+      ofKind('foreign-org').some(
+        (c) => c.def.method === 'POST' && c.def.path === '/api/orgs/:orgId/projects',
+      ),
+    ).toBe(true);
+    expect(
+      ofKind('foreign-org').some(
+        (c) => c.def.method === 'PATCH' && c.def.path === '/api/orgs/:orgId',
+      ),
+    ).toBe(true);
+  });
 
   it('no writes: the owner-role snapshot is unchanged after every case above', async () => {
     const after = await snapshot(stack);

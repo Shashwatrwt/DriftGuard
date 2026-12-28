@@ -79,16 +79,15 @@ export async function openActors(stack: Stack, secondOctet: number): Promise<Act
         await seedMemberByUrl(stack.db.ownerUrl, orgId, byRole[role].userId, role);
       }
     }
-    const project = await database.withMember(
-      { userId: byRole.owner.userId, orgId, action: 'project:create' },
-      async (repos) => {
-        const created = await repos.projects.create({
-          slug: `probe-project-${label.toLowerCase()}`,
-          name: `Probe project ${label}`,
-        });
-        return created.id;
-      },
-    );
+    // FIXTURE (named exception, like seedMemberByUrl): the unaudited M1 door, so the fixture adds no `project.created`
+    // event and the N03 audit deltas count only what the request under test wrote. The audited path is E1 and N03 itself.
+    const project = await database.withTenant(orgId, async (repos) => {
+      const created = await repos.projects.create({
+        slug: `probe-project-${label.toLowerCase()}`,
+        name: `Probe project ${label}`,
+      });
+      return created.id;
+    });
     return { label, orgId, fixtures: { project }, users: byRole };
   }
 

@@ -1,5 +1,5 @@
 import type { Principal } from '@driftguard/core';
-import type { MemberContext, TenantRepos } from '@driftguard/db';
+import type { MemberContext, MemberRepos } from '@driftguard/db';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { ApiDatabase } from '../../src/http/define-route.js';
@@ -35,7 +35,7 @@ async function open(
   const db: ApiDatabase = {
     withMember: (input, fn) => {
       seen.input = input;
-      const repos = { orgs: { get: () => Promise.resolve(row) } } as unknown as TenantRepos;
+      const repos = { orgs: { get: () => Promise.resolve(row) } } as unknown as MemberRepos;
       return fn(repos, { role, actor: `user:${principal.userId}`, userId: principal.userId });
     },
     createOrgWithOwner: () => Promise.reject(new Error('not expected')),

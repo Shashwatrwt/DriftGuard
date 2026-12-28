@@ -1,6 +1,6 @@
 import type { Principal } from '@driftguard/core';
 import { ForbiddenError, NotFoundError } from '@driftguard/db';
-import type { MemberContext, TenantRepos, WithMemberInput } from '@driftguard/db';
+import type { MemberContext, MemberRepos, WithMemberInput } from '@driftguard/db';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
@@ -58,7 +58,7 @@ const db: ApiDatabase = {
       actor: `user:${input.userId}`,
       userId: input.userId,
     };
-    const out = await fn({} as TenantRepos, member);
+    const out = await fn({} as MemberRepos, member);
     state.calls.push('fn:done');
     await state.gate;
     state.calls.push('commit');

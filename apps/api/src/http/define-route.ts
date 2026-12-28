@@ -1,7 +1,7 @@
 import { PERMISSIONS, SELF_ACTIONS } from '@driftguard/core';
 import type { Action, AuditAction, OrgAction, Principal, SelfAction } from '@driftguard/core';
 import { ValidationError } from '@driftguard/db';
-import type { Database, MemberContext, TenantRepos } from '@driftguard/db';
+import type { Database, MemberContext, MemberRepos } from '@driftguard/db';
 import type { Express, Request, RequestHandler } from 'express';
 import type { z } from 'zod';
 
@@ -71,7 +71,7 @@ export interface OrgRouteInput<S extends z.ZodType | undefined = undefined> exte
       readonly params: Readonly<Record<string, string>>;
       readonly body: BodyOf<S>;
     },
-    repos: TenantRepos,
+    repos: MemberRepos,
     member: MemberContext,
   ) => Promise<RouteResult>;
 }

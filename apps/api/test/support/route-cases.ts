@@ -74,6 +74,12 @@ export interface ValidRequest {
   readonly writes: Readonly<Record<string, number>>;
   /** Audit events added per action by ONE successful call. */
   readonly auditActions: Readonly<Record<string, number>>;
+  /**
+   * UPDATEs: per table, the columns that ONE successful call changes, in ONE row, by ONE UPDATE. A PATCH changes values,
+   * not row counts, so `writes` cannot see it; N03 compares this with the harness update ledger (exact equality) and
+   * with a per-row md5 snapshot. A table not listed here must have no UPDATE at all.
+   */
+  readonly updates?: Readonly<Record<string, readonly string[]>>;
 }
 
 export const VALID_REQUESTS: Readonly<Record<string, ValidRequest>> = {
@@ -93,7 +99,77 @@ export const VALID_REQUESTS: Readonly<Record<string, ValidRequest>> = {
     writes: { orgs: 1, memberships: 1, audit_events: 2 },
     auditActions: { 'org.created': 1, 'member.added': 1 },
   },
+  // M2c-1, written from spec §4.3 (org:update is `name`), §7 (A3: one org.updated event per change) and I4, before any
+  // run. A rename adds one audit row and updates ONE orgs row, changing ONLY `name`: not the slug, not the id.
+  'PATCH /api/orgs/:orgId': {
+    body: () => ({ name: `Renamed ${randomBytes(6).toString('hex')}` }),
+    status: 200,
+    writes: { audit_events: 1 },
+    auditActions: { 'org.updated': 1 },
+    updates: { orgs: ['name'] },
+  },
+  // Spec §4.3 (project:create), §7 (project.created): one project row, one audit row, nothing else. The body carries a
+  // nested gatePolicy so the N17 body variant can inject an org id one level down.
+  'POST /api/orgs/:orgId/projects': {
+    body: () => ({
+      slug: `proj-${randomBytes(6).toString('hex')}`,
+      name: 'Generated project',
+      gatePolicy: { on_inconclusive: 'block' },
+    }),
+    status: 201,
+    writes: { projects: 1, audit_events: 1 },
+    auditActions: { 'project.created': 1 },
+  },
+  // Spec §4.3 (project:update incl. archive and gate policy), §7 (project.updated). A name-only PATCH changes ONLY `name`
+  // (in particular not archived_at or gate_policy, which the grants would allow): one UPDATE, one row, one audit row.
+  'PATCH /api/orgs/:orgId/projects/:projectId': {
+    body: () => ({ name: `Renamed ${randomBytes(6).toString('hex')}` }),
+    status: 200,
+    writes: { audit_events: 1 },
+    auditActions: { 'project.updated': 1 },
+    updates: { projects: ['name'] },
+  },
 };
+
+/**
+ * N17 body variant: the keys a hostile client might use to name another org, and every way of placing them. Returns
+ * the valid body with each key added at the top level and, one by one, inside every nested plain object of the body
+ * (so a nested schema that strips unknown keys would be seen). Every result must be refused 400 by a strict schema.
+ */
+export const ORG_ID_KEYS = ['orgId', 'org_id', 'id', 'tenantId'] as const;
+
+export function orgIdInjections(
+  body: unknown,
+  otherOrgId: string,
+): { where: string; body: unknown }[] {
+  const out: { where: string; body: unknown }[] = [];
+  const isObject = (v: unknown): v is Record<string, unknown> =>
+    typeof v === 'object' && v !== null && !Array.isArray(v);
+  if (!isObject(body)) return out;
+  const paths: string[][] = [[]];
+  const collect = (node: Record<string, unknown>, at: string[]): void => {
+    for (const [key, value] of Object.entries(node)) {
+      if (isObject(value)) {
+        paths.push([...at, key]);
+        collect(value, [...at, key]);
+      }
+    }
+  };
+  collect(body, []);
+  for (const path of paths) {
+    for (const key of ORG_ID_KEYS) {
+      const copy = structuredClone<Record<string, unknown>>(body);
+      let target = copy;
+      for (const step of path) target = target[step] as Record<string, unknown>;
+      target[key] = otherOrgId;
+      out.push({
+        where: `${key} at ${path.length === 0 ? '(top level)' : path.join('.')}`,
+        body: copy,
+      });
+    }
+  }
+  return out;
+}
 
 export function validRequestFor(def: RouteDef): ValidRequest | undefined {
   if (def.method === 'GET') return undefined;
@@ -219,7 +295,12 @@ export function tenantCases(routes: RouteTable, actors: Actors): TenantCase[] {
             request(fillPath(def, home.orgId, nowhere())),
           );
         }
-        add('own', actor, request(fillPath(def, home.orgId, home.fixtures)), undefined);
+        // A write route has no `own` case here: its own-org request changes data and answers 201 or 200 by declaration,
+        // which N03 (declared status and exact writes) and N17's write section cover. Keeping it out stops the "no writes"
+        // snapshots of N01, N17 and the path variants from being broken by a legitimate write (plan F8).
+        if (def.method === 'GET') {
+          add('own', actor, request(fillPath(def, home.orgId, home.fixtures)), undefined);
+        }
       }
     }
   }
