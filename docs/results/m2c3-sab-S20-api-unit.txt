@@ -1,0 +1,55 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/members-route.test.ts (34 tests | 1 failed) 222ms
+   ❯ the declarations (a literal table, written from the spec) (4)
+     × 3: { method: 'POST', …(10) } POST 7ms
+ ❯ test/unit/route-cases.test.ts (37 tests | 1 failed) 50ms
+   ❯ VALID_REQUESTS for the M2c-1 write routes (4)
+     × each entry's audit actions include the route's declared audit action (a route cannot declare an audit its test never expects) 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/members-route.test.ts > the declarations (a literal table, written from the spec) > 3: { method: 'POST', …(10) } POST
+AssertionError: expected 'member.removed' to be 'member.left' // Object.is equality
+
+Expected: "member.left"
+Received: "member.removed"
+
+ ❯ test/unit/members-route.test.ts:155:25
+    153|   ])('%#: %s %s', (route, method, path, action, audit, params, hasBody…
+    154|     expect(route).toMatchObject({ method, path, scope: 'org', action, …
+    155|     expect(route.audit).toBe(audit);
+       |                         ^
+    156|     expect(route.params).toEqual(params);
+    157|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/unit/route-cases.test.ts > VALID_REQUESTS for the M2c-1 write routes > each entry's audit actions include the route's declared audit action (a route cannot declare an audit its test never expects)
+AssertionError: POST /api/orgs/:orgId/leave: expected [ 'member.left' ] to include 'member.removed'
+ ❯ test/unit/route-cases.test.ts:145:83
+    143|       const entry = validRequestFor(def);
+    144|       if (def.audit === undefined) continue;
+    145|       expect(Object.keys(entry?.auditActions ?? {}), `${def.method} ${…
+       |                                                                                   ^
+    146|         def.audit,
+    147|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 23 passed (25)
+      Tests  2 failed | 493 passed (495)
+   Start at  20:19:03
+   Duration  5.48s (import 69%, tests 28%, transform 2%, worker 1%)
+
+    Isolate  25 workers spawned · ~96ms startup each (spawn + environment, per file)
+             at least ~703ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

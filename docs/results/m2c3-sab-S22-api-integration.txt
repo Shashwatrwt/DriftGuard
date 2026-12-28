@@ -1,0 +1,55 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:33061 start attempts=1 readiness retries=0; t+ms start=2582 ready=2598 roles=2626 bootstrap=2651 migrate=2767
+ ❯ test/integration/n04-escalation.test.ts (45 tests | 2 failed) 4915ms
+   ❯ N04: the table (36)
+     × admin promotes member to admin -> 403 forbidden 30ms
+     × admin demotes admin to member -> 403 forbidden 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin promotes member to admin -> 403 forbidden
+AssertionError: admin promotes member to admin: expected '200 -' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "200 -"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin demotes admin to member -> 403 forbidden
+AssertionError: admin demotes admin to member: expected '200 -' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "200 -"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 27 passed (28)
+      Tests  2 failed | 207 passed (209)
+   Start at  20:22:06
+   Duration  67.52s (tests 87%, import 13%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

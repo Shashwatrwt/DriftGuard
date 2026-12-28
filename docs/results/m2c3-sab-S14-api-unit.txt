@@ -1,0 +1,68 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/members-route.test.ts (34 tests | 1 failed) 155ms
+   ❯ domain errors from the repository become a fixed status and code (no message, no id) (7)
+     × PATCH: FreshSessionRequiredError 6ms
+ ❯ test/unit/errors.test.ts (12 tests | 1 failed) 14ms
+   ❯ mapRepoError: the member errors (M2c-3) (3)
+     × FreshSessionRequiredError maps to its own status and code 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/errors.test.ts > mapRepoError: the member errors (M2c-3) > FreshSessionRequiredError maps to its own status and code
+AssertionError: expected { Object (status, code) } to deeply equal { Object (status, code) }
+
+- Expected
++ Received
+
+  {
+    "code": "reauth_required",
+-   "status": 403,
++   "status": 401,
+  }
+
+ ❯ test/unit/errors.test.ts:30:33
+     28|     ['OrgBusyError', new OrgBusyError(), { status: 503, code: 'org_bus…
+     29|   ])('%s maps to its own status and code', (_name, error, expected) =>…
+     30|     expect(mapRepoError(error)).toEqual(expected);
+       |                                 ^
+     31|   });
+     32| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/unit/members-route.test.ts > domain errors from the repository become a fixed status and code (no message, no id) > PATCH: FreshSessionRequiredError
+AssertionError: expected 401 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 401
+
+ ❯ test/unit/members-route.test.ts:373:24
+    371|       role: 'admin',
+    372|     });
+    373|     expect(res.status).toBe(status);
+       |                        ^
+    374|     expect(res.text).toBe(exact(code, res));
+    375|     expect(res.text).not.toContain(TARGET);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 23 passed (25)
+      Tests  2 failed | 493 passed (495)
+   Start at  20:10:37
+   Duration  5.23s (import 69%, tests 28%, transform 2%, worker 1%)
+
+    Isolate  25 workers spawned · ~94ms startup each (spawn + environment, per file)
+             at least ~690ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

@@ -152,6 +152,17 @@ describe('the generated tripwire over every non-GET route', () => {
     expect(OPEN_KEY_EXCEPTIONS).toEqual([]);
   });
 
+  it('M2c-3: the three member write routes are walked (flat strict bodies: { role }, {} and {})', () => {
+    const { checked } = checkBodies(routes, OPEN_KEY_EXCEPTIONS);
+    for (const key of [
+      'PATCH /api/orgs/:orgId/members/:userId',
+      'DELETE /api/orgs/:orgId/members/:userId',
+      'POST /api/orgs/:orgId/leave',
+    ]) {
+      expect(checked, key).toContain(key);
+    }
+  });
+
   it('M2c-1: the three org/project write routes are walked, and the nested gatePolicy is a node the walker visits', () => {
     const { checked } = checkBodies(routes, OPEN_KEY_EXCEPTIONS);
     for (const key of [

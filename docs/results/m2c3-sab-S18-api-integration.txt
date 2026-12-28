@@ -1,0 +1,423 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:33057 start attempts=1 readiness retries=0; t+ms start=3688 ready=3712 roles=3789 bootstrap=3844 migrate=4231
+ ❯ test/integration/member-error-codes-http.test.ts (4 tests | 1 failed) 10202ms
+   ❯ org_busy (503) while the org lock is held elsewhere (3)
+     × PATCH waits for the lock, answers 503 org_busy with the fixed envelope, changes nothing, and works after release 3302ms
+ ❯ test/integration/n17-path-only-org.test.ts (8 tests | 1 failed) 4179ms
+   ❯ N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says (4)
+     × a header or query naming the other org on a VALID write changes nothing: the row lands in the path org 407ms
+ ❯ test/integration/n04-escalation.test.ts (45 tests | 13 failed) 4600ms
+   ❯ N04: the table (36)
+     × owner grants owner (fresh) -> 200 - 45ms
+     × owner grants owner (stale) -> 403 reauth_required 207ms
+     × owner demotes owner (fresh) -> 200 - 26ms
+     × owner demotes owner (stale) -> 403 reauth_required 193ms
+     × admin demotes member to viewer -> 200 - 38ms
+     × admin promotes viewer to member -> 200 - 28ms
+     × owner promotes viewer to member (stale) -> 200 - 182ms
+     × owner promotes viewer to member (fresh) -> 200 - 31ms
+   ❯ N04: no-op, unknown targets, window edge (3)
+     × owner sets a viewer to viewer: 200 changed:false, no audit row, row untouched 30ms
+     × unknown id, non-UUID and another org user all answer the same 404 not_found 11ms
+     × window edge pair: a 14 minute session may grant owner, a 16 minute one may not 183ms
+   ❯ N04: same-request control (one user, two sessions: stale refused, fresh allowed) (3)
+     × grant owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200 366ms
+     × demote owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200 372ms
+ ❯ test/integration/n06-last-owner-race.test.ts (3 tests | 1 failed) 2331ms
+   ❯ N06 (supplementary; the proof is member-concurrency.test.ts) (3)
+     × cross-demote (each demotes the other to admin): 20 rounds, exactly one 200, the loser as the serial model says, an owner remains 70ms
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 2 failed) 2607ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200) 298ms
+     × exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number 32ms
+ ❯ test/integration/n01-cross-tenant.test.ts (9 tests | 1 failed) 1819ms
+   ❯ N01: org A and org B cannot see each other (8)
+     × mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 79ms
+ ❯ test/integration/n07-stale-authz.test.ts (4 tests | 2 failed) 1610ms
+   ❯ N07: demoted member (2)
+     × admin demoted to viewer: the next write is 403, the next read is 200 (role read per request) 446ms
+     × a demoted owner (now admin) can no longer act on the other owner, with the same cookie 288ms
+ ❯ test/integration/shared-actor-integrity.test.ts (6 tests | 1 failed) 902ms
+   ❯ end to end: perform() refuses to let the fixture viewer be consumed (2)
+     × the owner PATCHing the shared fixture member succeeds at the API, and perform() throws at the call site 16ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 22 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/member-error-codes-http.test.ts > org_busy (503) while the org lock is held elsewhere > PATCH waits for the lock, answers 503 org_busy with the fixed envelope, changes nothing, and works after release
+AssertionError: expected '403 forbidden' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "403 forbidden"
+
+ ❯ test/integration/member-error-codes-http.test.ts:67:94
+     65|     expect(rows[0]?.role).toBe('viewer');
+     66|     expect(await auditActionCountsByUrl(stack.db.ownerUrl)).toEqual(au…
+     67|     expect(outcomeOf(await patchRole(stack, org.owner, org.orgId, targ…
+       |                                                                                              ^
+     68|       '200 -',
+     69|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id)
+AssertionError: PATCH /api/orgs/:orgId/members/:userId [mixed-id] owner of A: expected 403 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 403
+
+ ❯ test/integration/n01-cross-tenant.test.ts:127:37
+    125|         const res = await perform(stack, c.request, c.actor);
+    126|         const nowhere = await perform(stack, c.baseline, c.actor);
+    127|         expect(res.status, c.label).toBe(404);
+       |                                     ^
+    128|         expect(nowhere.status, `${c.label} (baseline)`).toBe(404);
+    129|         const body = parseJson(res) as { error: { code: string } };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200)
+AssertionError: PATCH /api/orgs/:orgId/members/:userId as owner of A (valid body: the control that the handler is reachable): expected 403 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 403
+
+ ❯ test/integration/n03-matrix-http.test.ts:146:13
+    144|             valid.status,
+    145|             `${c.label} (valid body: the control that the handler is r…
+    146|           ).toBe(declared.status);
+       |             ^
+    147|           const key = `${c.def.method} ${c.def.path}`;
+    148|           succeeded.set(key, (succeeded.get(key) ?? 0) + 1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number
+AssertionError: memberships: touched rows: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n03-matrix-http.test.ts:246:54
+    244|     for (const table of UPDATE_TABLES) {
+    245|       const touched = new Set(ledger.filter((e) => e.table === table).…
+    246|       expect(touched.size, `${table}: touched rows`).toBeGreaterThanOr…
+       |                                                      ^
+    247|       for (const id of touched) expect(fixtureIds.get(table)?.has(id),…
+    248|       const prior = rowsBefore[table] ?? {};
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner grants owner (fresh) -> 200 -
+AssertionError: owner grants owner (fresh): expected '403 forbidden' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "403 forbidden"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner grants owner (stale) -> 403 reauth_required
+AssertionError: owner grants owner (stale): expected '403 forbidden' to be '403 reauth_required' // Object.is equality
+
+Expected: "403 reauth_required"
+Received: "403 forbidden"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner demotes owner (fresh) -> 200 -
+AssertionError: owner demotes owner (fresh): expected '403 forbidden' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "403 forbidden"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner demotes owner (stale) -> 403 reauth_required
+AssertionError: owner demotes owner (stale): expected '403 forbidden' to be '403 reauth_required' // Object.is equality
+
+Expected: "403 reauth_required"
+Received: "403 forbidden"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin demotes member to viewer -> 200 -
+AssertionError: admin demotes member to viewer: expected '403 forbidden' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "403 forbidden"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/21]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin promotes viewer to member -> 200 -
+AssertionError: admin promotes viewer to member: expected '403 forbidden' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "403 forbidden"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/21]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner promotes viewer to member (stale) -> 200 -
+AssertionError: owner promotes viewer to member (stale): expected '403 forbidden' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "403 forbidden"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/21]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner promotes viewer to member (fresh) -> 200 -
+AssertionError: owner promotes viewer to member (fresh): expected '403 forbidden' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "403 forbidden"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/21]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: no-op, unknown targets, window edge > owner sets a viewer to viewer: 200 changed:false, no audit row, row untouched
+AssertionError: expected 403 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 403
+
+ ❯ test/integration/n04-escalation.test.ts:474:24
+    472|       'viewer',
+    473|     );
+    474|     expect(res.status).toBe(200);
+       |                        ^
+    475|     expect((parseJson(res) as { changed: boolean }).changed).toBe(fals…
+    476|     expect((await auditActionCountsByUrl(stack.db.ownerUrl))['member.r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/21]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: no-op, unknown targets, window edge > unknown id, non-UUID and another org user all answer the same 404 not_found
+AssertionError: patch 01a2be4c-77df-7059-abd7-cd9f3f2a562d: expected '403 forbidden' to be '404 not_found' // Object.is equality
+
+Expected: "404 not_found"
+Received: "403 forbidden"
+
+ ❯ test/integration/n04-escalation.test.ts:498:78
+    496|       const patched = await patchRole(stack, owner, actors.A.orgId, id…
+    497|       const removed = await removeMember(stack, owner, actors.A.orgId,…
+    498|       expect(outcomeOf(patched), `patch ${id === foreign ? 'foreign' :…
+       |                                                                              ^
+    499|       expect(outcomeOf(removed), `delete ${id === foreign ? 'foreign' …
+    500|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/21]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: no-op, unknown targets, window edge > window edge pair: a 14 minute session may grant owner, a 16 minute one may not
+AssertionError: 14 min: expected '403 forbidden' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "403 forbidden"
+
+ ❯ test/integration/n04-escalation.test.ts:515:56
+    513|       const target = await provisionTarget(stack, actors.A, 'member', …
+    514|       const res = await patchRole(stack, actor, actors.A.orgId, target…
+    515|       expect(outcomeOf(res), `${String(minutes)} min`).toBe(expected);
+       |                                                        ^
+    516|     }
+    517|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/21]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: same-request control (one user, two sessions: stale refused, fresh allowed) > grant owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200
+ FAIL  test/integration/n04-escalation.test.ts > N04: same-request control (one user, two sessions: stale refused, fresh allowed) > demote owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200
+AssertionError: stale: expected '403 forbidden' to be '403 reauth_required' // Object.is equality
+
+Expected: "403 reauth_required"
+Received: "403 forbidden"
+
+ ❯ test/integration/n04-escalation.test.ts:568:41
+    566|         target.userId,
+    567|       );
+    568|       expect(outcomeOf(stale), 'stale').toBe(REAUTH);
+       |                                         ^
+    569|       const afterStale = await readMembershipsByUrl(
+    570|         stack.db.ownerUrl,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/21]⎯
+
+ FAIL  test/integration/n06-last-owner-race.test.ts > N06 (supplementary; the proof is member-concurrency.test.ts) > cross-demote (each demotes the other to admin): 20 rounds, exactly one 200, the loser as the serial model says, an owner remains
+AssertionError: round 0: 403 forbidden | 403 forbidden: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/integration/n06-last-owner-race.test.ts:96:76
+     94|         const outcomes = [outcomeOf(fromA), outcomeOf(fromB)];
+     95|         const winners = outcomes.filter((o) => o === '200 -');
+     96|         expect(winners, `round ${String(round)}: ${outcomes.join(' | '…
+       |                                                                            ^
+     97|         const loser = outcomes.find((o) => o !== '200 -');
+     98|         expect(loser, `round ${String(round)}`).toBe(schedule.loser);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/21]⎯
+
+ FAIL  test/integration/n07-stale-authz.test.ts > N07: demoted member > admin demoted to viewer: the next write is 403, the next read is 200 (role read per request)
+AssertionError: expected '403 forbidden' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "403 forbidden"
+
+ ❯ test/integration/n07-stale-authz.test.ts:89:88
+     87|     const peer = await provisionActor(stack, org, 'viewer', next());
+     88|     // control: as an admin they may change a viewer
+     89|     expect(outcomeOf(await patchRole(stack, admin, org.orgId, peer.use…
+       |                                                                                        ^
+     90|       '200 -',
+     91|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/21]⎯
+
+ FAIL  test/integration/n07-stale-authz.test.ts > N07: demoted member > a demoted owner (now admin) can no longer act on the other owner, with the same cookie
+AssertionError: expected '403 forbidden' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "403 forbidden"
+
+ ❯ test/integration/n07-stale-authz.test.ts:104:93
+    102|     const org = await provisionOrg(stack, factory, next(), 'n07-owner'…
+    103|     const second = await provisionActor(stack, org, 'owner', next());
+    104|     expect(outcomeOf(await patchRole(stack, org.owner, org.orgId, seco…
+       |                                                                                             ^
+    105|       '200 -',
+    106|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/21]⎯
+
+ FAIL  test/integration/n17-path-only-org.test.ts > N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says > a header or query naming the other org on a VALID write changes nothing: the row lands in the path org
+AssertionError: PATCH /api/orgs/:orgId/members/:userId + header x-org-id: expected 403 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 403
+
+ ❯ test/integration/n17-path-only-org.test.ts:268:35
+    266|         );
+    267|         const label = `${def.method} ${def.path} + ${v.name}`;
+    268|         expect(res.status, label).toBe(validRequestFor(def)?.status);
+       |                                   ^
+    269|         const rowsAfter = await snapshotRowsByUrl(stack.db.ownerUrl, t…
+    270|         const changed = (table: string): string[] =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/21]⎯
+
+ FAIL  test/integration/shared-actor-integrity.test.ts > end to end: perform() refuses to let the fixture viewer be consumed > the owner PATCHing the shared fixture member succeeds at the API, and perform() throws at the call site
+AssertionError: promise resolved "{ status: 403, headers: { …(6) }, …(2) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "headers": {
++     "connection": "close",
++     "content-length": "61",
++     "content-type": "application/json; charset=utf-8",
++     "date": "Mon, 28 Dec 2026 20:17:27 GMT",
++     "etag": "W/\"3d-IfPpr8nXJqcqrdW6t2n7AT8S+H0\"",
++     "x-request-id": "RtC7pTqe1txp-Ezc",
++   },
++   "setCookie": [],
++   "status": 403,
++   "text": "{\"error\":{\"code\":\"forbidden\",\"requestId\":\"RtC7pTqe1txp-Ezc\"}}",
+  }
+
+ ❯ test/integration/shared-actor-integrity.test.ts:73:26
+     71|       actors.B.users.owner,
+     72|     );
+     73|     await expect(attempt).rejects.toThrow(
+       |                          ^
+     74|       /fixture member consumed: PATCH \/api\/orgs\/:id\/members\/:id a…
+     75|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/21]⎯
+
+
+ Test Files  8 failed | 20 passed (28)
+      Tests  22 failed | 187 passed (209)
+   Start at  20:16:28
+   Duration  66.93s (tests 86%, import 14%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

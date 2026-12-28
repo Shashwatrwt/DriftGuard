@@ -2,13 +2,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { buildRouteTable } from '../../src/http/define-route.js';
 import { ROUTES } from '../../src/routes/index.js';
-import { openActors } from '../support/actors.js';
+import { assertSharedActorsIntact, openActors } from '../support/actors.js';
 import type { Actors } from '../support/actors.js';
 import { parseJson } from '../support/http.js';
 import { recordProbe } from '../support/probe-log.js';
 import { PROBE_ROUTES } from '../support/probe-routes.js';
 import {
   INVALID_BODY,
+  fillPath,
   perform,
   sameResponse,
   snapshot,
@@ -52,8 +53,12 @@ beforeAll(async () => {
   cases = tenantCases(TABLE, actors);
 });
 afterAll(async () => {
-  await actors.close();
-  await stack.close();
+  try {
+    await assertSharedActorsIntact(stack, actors);
+  } finally {
+    await actors.close();
+    await stack.close();
+  }
 });
 
 const vary = (request: CaseRequest, apply: (path: string) => string): CaseRequest => ({
@@ -152,11 +157,15 @@ describe('path variants: the same guarantees as the canonical path', () => {
 
       it("an owner reaches each org WRITE route through the variant (an invalid body: only the route's own strict parse answers 400 invalid_body, nothing is written)", async () => {
         const writes = TABLE.filter((d) => d.scope === 'org' && d.method !== 'GET');
-        expect(writes.length).toBeGreaterThanOrEqual(3);
+        // 3 org/project routes + 3 member routes + the probe PATCH (hand count: a new route must be added here on purpose).
+        expect(writes.length).toBe(7);
         for (const def of writes) {
-          const path = def.path
-            .replace(':orgId', actors.A.orgId)
-            .replace(':projectId', actors.A.fixtures.project);
+          // The shared fixture ids are safe ONLY because the body is INVALID_BODY (the strict parse answers 400 before any
+          // lookup); `perform()` throws if such a request ever succeeds (amendment 1).
+          const path = fillPath(def, actors.A.orgId, actors.A.fixtures);
+          expect(path, 'an unfilled path parameter would make this test vacuous').not.toContain(
+            ':',
+          );
           const res = await perform(
             stack,
             vary({ method: def.method, path, body: INVALID_BODY }, variant.apply),

@@ -1,0 +1,83 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:33055 start attempts=1 readiness retries=0; t+ms start=1578 ready=1593 roles=1624 bootstrap=1671 migrate=1808
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 1 failed) 2657ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200) 396ms
+ ❯ test/integration/n01-cross-tenant.test.ts (9 tests | 2 failed) 1991ms
+   ❯ N01: org A and org B cannot see each other (8)
+     × mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 190ms
+     × M2c-3: the member routes are covered: a mixed-id case on PATCH and DELETE of /members/:userId (a member id of the OTHER org), in both directions, and a foreign-org case for every member route 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id)
+AssertionError: DELETE /api/orgs/:orgId/members/:userId [mixed-id] member of A: expected 403 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 403
+
+ ❯ test/integration/n01-cross-tenant.test.ts:127:37
+    125|         const res = await perform(stack, c.request, c.actor);
+    126|         const nowhere = await perform(stack, c.baseline, c.actor);
+    127|         expect(res.status, c.label).toBe(404);
+       |                                     ^
+    128|         expect(nowhere.status, `${c.label} (baseline)`).toBe(404);
+    129|         const body = parseJson(res) as { error: { code: string } };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > M2c-3: the member routes are covered: a mixed-id case on PATCH and DELETE of /members/:userId (a member id of the OTHER org), in both directions, and a foreign-org case for every member route
+AssertionError: DELETE /members/:userId: expected 8 to be 4 // Object.is equality
+
+- Expected
++ Received
+
+- 4
++ 8
+
+ ❯ test/integration/n01-cross-tenant.test.ts:176:57
+    174|       );
+    175|       // owner and admin hold the action: 2 roles x 2 directions
+    176|       expect(mine.length, `${method} /members/:userId`).toBe(4);
+       |                                                         ^
+    177|       expect(new Set(mine.map((c) => c.home))).toEqual(new Set(['A', '…
+    178|       for (const c of mine) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200)
+AssertionError: DELETE /api/orgs/:orgId/members/:userId as member of A (valid body: the control that the handler is reachable): expected 403 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 403
+
+ ❯ test/integration/n03-matrix-http.test.ts:146:13
+    144|             valid.status,
+    145|             `${c.label} (valid body: the control that the handler is r…
+    146|           ).toBe(declared.status);
+       |             ^
+    147|           const key = `${c.def.method} ${c.def.path}`;
+    148|           succeeded.set(key, (succeeded.get(key) ?? 0) + 1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 26 passed (28)
+      Tests  3 failed | 206 passed (209)
+   Start at  20:13:37
+   Duration  67.23s (tests 86%, import 13%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

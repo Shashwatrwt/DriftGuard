@@ -1,0 +1,10 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+
+ Test Files  10 passed (10)
+      Tests  208 passed (208)
+   Start at  20:33:11
+   Duration  796ms (import 63%, tests 21%, transform 12%, worker 3%)
+

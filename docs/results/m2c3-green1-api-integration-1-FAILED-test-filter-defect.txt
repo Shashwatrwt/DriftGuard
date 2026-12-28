@@ -1,0 +1,41 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:33048 start attempts=1 readiness retries=0; t+ms start=1598 ready=1616 roles=1645 bootstrap=1674 migrate=1812
+ ❯ test/integration/members-list-http.test.ts (13 tests | 1 failed) 840ms
+   ❯ M8: no address in any log line (by marker and by key, with a positive control) (2)
+     × after owner, admin, member and viewer each listed: no "email" key and no [email] marker in the capture 21ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/members-list-http.test.ts > M8: no address in any log line (by marker and by key, with a positive control) > after owner, admin, member and viewer each listed: no "email" key and no [email] marker in the capture
+AssertionError: no request line was captured: the check would pass on nothing: expected [] to have a length of 4 but got +0
+
+- Expected
++ Received
+
+- 4
++ 0
+
+ ❯ test/integration/members-list-http.test.ts:179:87
+    177|       .map((l) => JSON.parse(l) as Record<string, unknown>)
+    178|       .filter((r) => r.msg === 'request' && r.path === `/api/orgs/${ac…
+    179|     expect(requests, 'no request line was captured: the check would pa…
+       |                                                                                       ^
+    180|       4,
+    181|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 27 passed (28)
+      Tests  1 failed | 208 passed (209)
+   Start at  20:02:23
+   Duration  68.00s (tests 87%, import 13%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

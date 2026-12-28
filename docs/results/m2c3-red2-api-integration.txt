@@ -1,0 +1,1219 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:33047 start attempts=1 readiness retries=0; t+ms start=1630 ready=1645 roles=1672 bootstrap=1696 migrate=1819
+ ❯ test/integration/n04-escalation.test.ts (45 tests | 36 failed) 4459ms
+   ❯ N04: the table (36)
+     × owner grants owner (fresh) -> 200 - 38ms
+     × owner grants owner (stale) -> 403 reauth_required 185ms
+     × admin grants owner (fresh) -> 403 forbidden 25ms
+     × admin grants owner (stale) -> 403 forbidden 167ms
+     × owner demotes owner (fresh) -> 200 - 34ms
+     × owner demotes owner (stale) -> 403 reauth_required 190ms
+     × owner removes owner (fresh) -> 200 - 28ms
+     × owner removes owner (stale) -> 403 reauth_required 172ms
+     × admin demotes owner (fresh) -> 403 forbidden 24ms
+     × admin demotes owner (stale) -> 403 forbidden 189ms
+     × admin removes owner (fresh) -> 403 forbidden 37ms
+     × admin removes owner (stale) -> 403 forbidden 178ms
+     × admin promotes member to admin -> 403 forbidden 29ms
+     × admin demotes admin to member -> 403 forbidden 26ms
+     × admin removes admin -> 403 forbidden 37ms
+     × admin demotes member to viewer -> 200 - 30ms
+     × admin promotes viewer to member -> 200 - 24ms
+     × admin removes viewer -> 200 - 25ms
+     × admin removes member -> 200 - 23ms
+     × admin promotes viewer to owner -> 403 forbidden 27ms
+     × owner changes own role -> 403 forbidden 14ms
+     × owner "changes" own role to owner (no-op) -> 403 forbidden 14ms
+     × admin changes own role -> 403 forbidden 13ms
+     × admin promotes self to owner -> 403 forbidden 14ms
+     × owner removes self through DELETE -> 403 forbidden 16ms
+     × admin removes self through DELETE -> 403 forbidden 22ms
+     × owner promotes viewer to member (stale) -> 200 - 226ms
+     × owner promotes viewer to member (fresh) -> 200 - 24ms
+     × owner removes viewer (stale) -> 200 - 186ms
+     × owner removes viewer (fresh) -> 200 - 34ms
+   ❯ N04: no-op, unknown targets, window edge (3)
+     × owner sets a viewer to viewer: 200 changed:false, no audit row, row untouched 24ms
+     × unknown id, non-UUID and another org user all answer the same 404 not_found 6ms
+     × window edge pair: a 14 minute session may grant owner, a 16 minute one may not 151ms
+   ❯ N04: same-request control (one user, two sessions: stale refused, fresh allowed) (3)
+     × grant owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200 390ms
+     × demote owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200 420ms
+     × remove owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200 400ms
+ ❯ test/integration/n17-path-only-org.test.ts (8 tests | 2 failed) 3889ms
+   ❯ N17 over HTTP: the org id is taken from the path only (4)
+     × own org in the path, the OTHER org named in a header or query: the response is the one without it 723ms
+   ❯ N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says (4)
+     × a header or query naming the other org on a VALID write changes nothing: the row lands in the path org 394ms
+ ❯ test/integration/n03-matrix-http.test.ts (5 tests | 2 failed) 2500ms
+   ❯ N03 over HTTP: oracle against the live API (3)
+     × oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200) 262ms
+     × exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number 36ms
+ ❯ test/integration/path-variants.test.ts (12 tests | 2 failed) 1755ms
+   ❯ path variants: the same guarantees as the canonical path (12)
+     ❯ trailing slash (5)
+       × own org: served (200), and the org route still names the path org 84ms
+     ❯ upper-case path (5)
+       × own org: served (200), and the org route still names the path org 67ms
+ ❯ test/integration/n01-cross-tenant.test.ts (9 tests | 2 failed) 1912ms
+   ❯ N01: org A and org B cannot see each other (8)
+     × control: a member reads their OWN org and own child (so the 404s below are about the foreign ids) 101ms
+     × mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 81ms
+ ❯ test/integration/n07-stale-authz.test.ts (4 tests | 4 failed) 1445ms
+   ❯ N07: removed member (2)
+     × the same cookie: org read 404, write 404 (as an unknown org), /api/me still 200, a fresh sign-in still no org 380ms
+     × retried DELETE and POST /leave after the removal answer 404 (no silent success: A35) 286ms
+   ❯ N07: demoted member (2)
+     × admin demoted to viewer: the next write is 403, the next read is 200 (role read per request) 420ms
+     × a demoted owner (now admin) can no longer act on the other owner, with the same cookie 281ms
+ ❯ test/integration/n05-sole-owner.test.ts (5 tests | 5 failed) 1223ms
+   ❯ N05: the sole owner (5)
+     × leave -> 409 last_owner, nothing written, the cookie still works, the org still has one owner 234ms
+     × self demote and self remove -> 403 forbidden (R0 comes before the last-owner rule), nothing written 157ms
+     × an admin acting on the sole owner -> 403 forbidden for demote and remove, nothing written 301ms
+     × with a second owner the first may leave (200); the remaining one may not (409) 280ms
+     × a soft-removed owner does not count: after the other owner is removed, the last one cannot leave 160ms
+ ❯ test/integration/member-error-codes-http.test.ts (4 tests | 4 failed) 965ms
+   ❯ org_busy (503) while the org lock is held elsewhere (3)
+     × PATCH waits for the lock, answers 503 org_busy with the fixed envelope, changes nothing, and works after release 252ms
+     × DELETE and POST /leave give the same 503 with the lock held 313ms
+     × a GET (the list) is not blocked by the lock: it takes no org row lock 150ms
+   ❯ DELETE carries a JSON body (the CSRF guard requires a JSON content type on every non-safe method) (1)
+     × no body 400 invalid_body; text/plain 403 (CSRF guard); array 400; {} 200 166ms
+ ❯ test/integration/shared-actor-integrity.test.ts (6 tests | 1 failed) 934ms
+   ❯ end to end: perform() refuses to let the fixture viewer be consumed (2)
+     × the owner PATCHing the shared fixture member succeeds at the API, and perform() throws at the call site 9ms
+ ❯ test/integration/members-list-http.test.ts (13 tests | 10 failed) 782ms
+   ❯ M1: exact key set, and who sees an email (5)
+     × owner: 200, five keys per member, emails visible 14ms
+     × admin: 200, five keys per member, emails visible 4ms
+     × member: 200, five keys per member, emails null 4ms
+     × viewer: 200, five keys per member, emails null 3ms
+     × control: the "@" check can fail (the same list as an owner does contain one) 4ms
+   ❯ M2: only this org, and exactly the active memberships (1)
+     × the list equals an owner-role read (same users, roles, order), and no org B identity appears 9ms
+   ❯ M3: a removed member leaves the list on the next request (1)
+     × owner removes a disposable target; the next list no longer has them; the target row is soft-removed 14ms
+   ❯ M4: joinedAt is the membership created_at, and nothing internal is listed (1)
+     × ISO instants equal the owner-role created_at; no membership id, creator or removal key 8ms
+   ❯ M5-M7: access (3)
+     × M7: member and viewer can read the list (the action is held by every role) 3ms
+   ❯ M8: no address in any log line (by marker and by key, with a positive control) (2)
+     × after owner, admin, member and viewer each listed: no "email" key and no [email] marker in the capture 3ms
+ ❯ test/integration/n06-last-owner-race.test.ts (3 tests | 3 failed) 562ms
+   ❯ N06 (supplementary; the proof is member-concurrency.test.ts) (3)
+     × cross-demote (each demotes the other to admin): 20 rounds, exactly one 200, the loser as the serial model says, an owner remains 49ms
+     × cross-remove (each removes the other): 20 rounds, exactly one 200, the loser as the serial model says, an owner remains 39ms
+     × leave x leave: 20 rounds, exactly one 200, the loser as the serial model says, an owner remains 34ms
+ ❯ test/integration/e1-happy-path.test.ts (1 test | 1 failed) 408ms
+   ❯ E1: sign up -> verify -> create org -> create project -> change both (1)
+     × every step answers what the contract says, and the trail holds exactly the events this journey caused 330ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 72 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/e1-happy-path.test.ts > E1: sign up -> verify -> create org -> create project -> change both > every step answers what the contract says, and the trail holds exactly the events this journey caused
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/e1-happy-path.test.ts:144:28
+    142|     // A GET writes nothing, so the exact row and audit counts below d…
+    143|     const members = await stack.request({ path: `/api/orgs/${orgId}/me…
+    144|     expect(members.status).toBe(200);
+       |                            ^
+    145|     const listed1 = (parseJson(members) as { members: Record<string, u…
+    146|     expect(listed1).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/65]⎯
+
+ FAIL  test/integration/member-error-codes-http.test.ts > org_busy (503) while the org lock is held elsewhere > PATCH waits for the lock, answers 503 org_busy with the fixed envelope, changes nothing, and works after release
+AssertionError: expected '501 not_implemented' to be '503 org_busy' // Object.is equality
+
+Expected: "503 org_busy"
+Received: "501 not_implemented"
+
+ ❯ test/integration/member-error-codes-http.test.ts:57:28
+     55|     );
+     56|     const waited = Date.now() - started;
+     57|     expect(outcomeOf(res)).toBe('503 org_busy');
+       |                            ^
+     58|     expect(waited, 'the request did not wait for the lock').toBeGreate…
+     59|     expect(Object.keys((parseJson(res) as { error: object }).error).so…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/65]⎯
+
+ FAIL  test/integration/member-error-codes-http.test.ts > org_busy (503) while the org lock is held elsewhere > DELETE and POST /leave give the same 503 with the lock held
+AssertionError: expected '501 not_implemented' to be '503 org_busy' // Object.is equality
+
+Expected: "503 org_busy"
+Received: "501 not_implemented"
+
+ ❯ test/integration/member-error-codes-http.test.ts:82:28
+     80|       ]),
+     81|     );
+     82|     expect(outcomeOf(del)).toBe('503 org_busy');
+       |                            ^
+     83|     expect(outcomeOf(leave)).toBe('503 org_busy');
+     84|     const rows = await readMembershipsByUrl(stack.db.ownerUrl, org.org…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/65]⎯
+
+ FAIL  test/integration/member-error-codes-http.test.ts > org_busy (503) while the org lock is held elsewhere > a GET (the list) is not blocked by the lock: it takes no org row lock
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/member-error-codes-http.test.ts:97:24
+     95|       }),
+     96|     );
+     97|     expect(res.status).toBe(200);
+       |                        ^
+     98|   }, 30_000);
+     99| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/65]⎯
+
+ FAIL  test/integration/member-error-codes-http.test.ts > DELETE carries a JSON body (the CSRF guard requires a JSON content type on every non-safe method) > no body 400 invalid_body; text/plain 403 (CSRF guard); array 400; {} 200
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/member-error-codes-http.test.ts:134:23
+    132|     ).toBeNull();
+    133|     const ok = await send(org, target.userId, { contentType: 'applicat…
+    134|     expect(ok.status).toBe(200);
+       |                       ^
+    135|     expect(
+    136|       (await readMembershipsByUrl(stack.db.ownerUrl, org.orgId, target…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/65]⎯
+
+ FAIL  test/integration/members-list-http.test.ts > M1: exact key set, and who sees an email > owner: 200, five keys per member, emails visible
+ FAIL  test/integration/members-list-http.test.ts > M1: exact key set, and who sees an email > admin: 200, five keys per member, emails visible
+ FAIL  test/integration/members-list-http.test.ts > M1: exact key set, and who sees an email > member: 200, five keys per member, emails null
+ FAIL  test/integration/members-list-http.test.ts > M1: exact key set, and who sees an email > viewer: 200, five keys per member, emails null
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/members-list-http.test.ts:55:26
+     53|     it(`${role}: 200, five keys per member, emails ${role === 'owner' …
+     54|       const res = await listMembers(stack, actors.A.users[role], actor…
+     55|       expect(res.status).toBe(200);
+       |                          ^
+     56|       expect(Object.keys(parseJson(res) as object)).toEqual(['members'…
+     57|       const members = membersOf(res);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/65]⎯
+
+ FAIL  test/integration/members-list-http.test.ts > M1: exact key set, and who sees an email > control: the "@" check can fail (the same list as an owner does contain one)
+AssertionError: expected '{"error":{"code":"not_implemented"}}' to contain '@'
+
+Expected: "@"
+Received: "{"error":{"code":"not_implemented"}}"
+
+ ❯ test/integration/members-list-http.test.ts:88:22
+     86|   it('control: the "@" check can fail (the same list as an owner does …
+     87|     const res = await listMembers(stack, actors.A.users.owner, actors.…
+     88|     expect(res.text).toContain('@');
+       |                      ^
+     89|   });
+     90| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/65]⎯
+
+ FAIL  test/integration/members-list-http.test.ts > M2: only this org, and exactly the active memberships > the list equals an owner-role read (same users, roles, order), and no org B identity appears
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ test/integration/members-list-http.test.ts:96:26
+     94|     const res = await listMembers(stack, actors.A.users.owner, actors.…
+     95|     const expected = await readActiveMembersByUrl(stack.db.ownerUrl, a…
+     96|     expect(membersOf(res).map((m) => [m.userId, m.role])).toEqual(
+       |                          ^
+     97|       expected.map((r) => [r.userId, r.role]),
+     98|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/65]⎯
+
+ FAIL  test/integration/members-list-http.test.ts > M3: a removed member leaves the list on the next request > owner removes a disposable target; the next list no longer has them; the target row is soft-removed
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ test/integration/members-list-http.test.ts:115:29
+    113|     const target = await provisionTarget(stack, actors.A, 'viewer', 'm…
+    114|     const before = await listMembers(stack, actors.A.users.owner, acto…
+    115|     expect(membersOf(before).map((m) => m.userId)).toContain(target.us…
+       |                             ^
+    116|     const removed = await removeMember(stack, actors.A.users.owner, ac…
+    117|     expect(removed.status).toBe(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/65]⎯
+
+ FAIL  test/integration/members-list-http.test.ts > M4: joinedAt is the membership created_at, and nothing internal is listed > ISO instants equal the owner-role created_at; no membership id, creator or removal key
+TypeError: membersOf is not a function or its return value is not iterable
+ ❯ test/integration/members-list-http.test.ts:131:21
+    129|     const expected = await readActiveMembersByUrl(stack.db.ownerUrl, a…
+    130|     const byUser = new Map(expected.map((r) => [r.userId, r.createdAt.…
+    131|     for (const m of membersOf(res)) {
+       |                     ^
+    132|       expect(m.joinedAt).toBe(byUser.get(m.userId));
+    133|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/65]⎯
+
+ FAIL  test/integration/members-list-http.test.ts > M5-M7: access > M7: member and viewer can read the list (the action is held by every role)
+AssertionError: member: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/members-list-http.test.ts:163:32
+    161|     for (const role of ['member', 'viewer'] as const) {
+    162|       const res = await listMembers(stack, actors.A.users[role], actor…
+    163|       expect(res.status, role).toBe(200);
+       |                                ^
+    164|     }
+    165|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/65]⎯
+
+ FAIL  test/integration/members-list-http.test.ts > M8: no address in any log line (by marker and by key, with a positive control) > after owner, admin, member and viewer each listed: no "email" key and no [email] marker in the capture
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/members-list-http.test.ts:173:26
+    171|     for (const role of ROLES) {
+    172|       const res = await listMembers(stack, actors.A.users[role], actor…
+    173|       expect(res.status).toBe(200);
+       |                          ^
+    174|     }
+    175|     const lines = stack.logs.lines.slice(start);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/65]⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > control: a member reads their OWN org and own child (so the 404s below are about the foreign ids)
+AssertionError: GET /api/orgs/:orgId/members [own] owner of A: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/n01-cross-tenant.test.ts:97:35
+     95|     for (const c of own) {
+     96|       const res = await perform(stack, c.request, c.actor);
+     97|       expect(res.status, c.label).toBe(200);
+       |                                   ^
+     98|       if (c.def.path === '/api/orgs/:orgId') {
+     99|         // The answer names the caller's own org and their real role (…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/65]⎯
+
+ FAIL  test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id)
+AssertionError: PATCH /api/orgs/:orgId/members/:userId [mixed-id] owner of A: expected 501 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 501
+
+ ❯ test/integration/n01-cross-tenant.test.ts:127:37
+    125|         const res = await perform(stack, c.request, c.actor);
+    126|         const nowhere = await perform(stack, c.baseline, c.actor);
+    127|         expect(res.status, c.label).toBe(404);
+       |                                     ^
+    128|         expect(nowhere.status, `${c.label} (baseline)`).toBe(404);
+    129|         const body = parseJson(res) as { error: { code: string } };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/65]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200)
+AssertionError: GET /api/orgs/:orgId/members as owner of A: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/n03-matrix-http.test.ts:136:37
+    134|       expect([401, 403, 404], c.label).not.toContain(res.status);
+    135|       if (c.def.method === 'GET') {
+    136|         expect(res.status, c.label).toBe(200);
+       |                                     ^
+    137|       } else {
+    138|         expect(res.status, c.label).toBe(400);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/65]⎯
+
+ FAIL  test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number
+AssertionError: memberships: touched rows: expected 0 to be greater than or equal to 1
+ ❯ test/integration/n03-matrix-http.test.ts:246:54
+    244|     for (const table of UPDATE_TABLES) {
+    245|       const touched = new Set(ledger.filter((e) => e.table === table).…
+    246|       expect(touched.size, `${table}: touched rows`).toBeGreaterThanOr…
+       |                                                      ^
+    247|       for (const id of touched) expect(fixtureIds.get(table)?.has(id),…
+    248|       const prior = rowsBefore[table] ?? {};
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner grants owner (fresh) -> 200 -
+AssertionError: owner grants owner (fresh): expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner grants owner (stale) -> 403 reauth_required
+AssertionError: owner grants owner (stale): expected '501 not_implemented' to be '403 reauth_required' // Object.is equality
+
+Expected: "403 reauth_required"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin grants owner (fresh) -> 403 forbidden
+AssertionError: admin grants owner (fresh): expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin grants owner (stale) -> 403 forbidden
+AssertionError: admin grants owner (stale): expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner demotes owner (fresh) -> 200 -
+AssertionError: owner demotes owner (fresh): expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner demotes owner (stale) -> 403 reauth_required
+AssertionError: owner demotes owner (stale): expected '501 not_implemented' to be '403 reauth_required' // Object.is equality
+
+Expected: "403 reauth_required"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner removes owner (fresh) -> 200 -
+AssertionError: owner removes owner (fresh): expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner removes owner (stale) -> 403 reauth_required
+AssertionError: owner removes owner (stale): expected '501 not_implemented' to be '403 reauth_required' // Object.is equality
+
+Expected: "403 reauth_required"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin demotes owner (fresh) -> 403 forbidden
+AssertionError: admin demotes owner (fresh): expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin demotes owner (stale) -> 403 forbidden
+AssertionError: admin demotes owner (stale): expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin removes owner (fresh) -> 403 forbidden
+AssertionError: admin removes owner (fresh): expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin removes owner (stale) -> 403 forbidden
+AssertionError: admin removes owner (stale): expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin promotes member to admin -> 403 forbidden
+AssertionError: admin promotes member to admin: expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin demotes admin to member -> 403 forbidden
+AssertionError: admin demotes admin to member: expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin removes admin -> 403 forbidden
+AssertionError: admin removes admin: expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin demotes member to viewer -> 200 -
+AssertionError: admin demotes member to viewer: expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin promotes viewer to member -> 200 -
+AssertionError: admin promotes viewer to member: expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin removes viewer -> 200 -
+AssertionError: admin removes viewer: expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin removes member -> 200 -
+AssertionError: admin removes member: expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin promotes viewer to owner -> 403 forbidden
+AssertionError: admin promotes viewer to owner: expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner changes own role -> 403 forbidden
+AssertionError: owner changes own role: expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner "changes" own role to owner (no-op) -> 403 forbidden
+AssertionError: owner "changes" own role to owner (no-op): expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin changes own role -> 403 forbidden
+AssertionError: admin changes own role: expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin promotes self to owner -> 403 forbidden
+AssertionError: admin promotes self to owner: expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner removes self through DELETE -> 403 forbidden
+AssertionError: owner removes self through DELETE: expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > admin removes self through DELETE -> 403 forbidden
+AssertionError: admin removes self through DELETE: expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner promotes viewer to member (stale) -> 200 -
+AssertionError: owner promotes viewer to member (stale): expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner promotes viewer to member (fresh) -> 200 -
+AssertionError: owner promotes viewer to member (fresh): expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner removes viewer (stale) -> 200 -
+AssertionError: owner removes viewer (stale): expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner removes viewer (fresh) -> 200 -
+AssertionError: owner removes viewer (fresh): expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: no-op, unknown targets, window edge > owner sets a viewer to viewer: 200 changed:false, no audit row, row untouched
+AssertionError: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/n04-escalation.test.ts:474:24
+    472|       'viewer',
+    473|     );
+    474|     expect(res.status).toBe(200);
+       |                        ^
+    475|     expect((parseJson(res) as { changed: boolean }).changed).toBe(fals…
+    476|     expect((await auditActionCountsByUrl(stack.db.ownerUrl))['member.r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: no-op, unknown targets, window edge > unknown id, non-UUID and another org user all answer the same 404 not_found
+AssertionError: patch 01a2be3d-23ce-74f7-9292-5ad0fa1d806c: expected '501 not_implemented' to be '404 not_found' // Object.is equality
+
+Expected: "404 not_found"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:498:78
+    496|       const patched = await patchRole(stack, owner, actors.A.orgId, id…
+    497|       const removed = await removeMember(stack, owner, actors.A.orgId,…
+    498|       expect(outcomeOf(patched), `patch ${id === foreign ? 'foreign' :…
+       |                                                                              ^
+    499|       expect(outcomeOf(removed), `delete ${id === foreign ? 'foreign' …
+    500|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: no-op, unknown targets, window edge > window edge pair: a 14 minute session may grant owner, a 16 minute one may not
+AssertionError: 14 min: expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:515:56
+    513|       const target = await provisionTarget(stack, actors.A, 'member', …
+    514|       const res = await patchRole(stack, actor, actors.A.orgId, target…
+    515|       expect(outcomeOf(res), `${String(minutes)} min`).toBe(expected);
+       |                                                        ^
+    516|     }
+    517|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/65]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: same-request control (one user, two sessions: stale refused, fresh allowed) > grant owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200
+ FAIL  test/integration/n04-escalation.test.ts > N04: same-request control (one user, two sessions: stale refused, fresh allowed) > demote owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200
+ FAIL  test/integration/n04-escalation.test.ts > N04: same-request control (one user, two sessions: stale refused, fresh allowed) > remove owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200
+AssertionError: stale: expected '501 not_implemented' to be '403 reauth_required' // Object.is equality
+
+Expected: "403 reauth_required"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n04-escalation.test.ts:568:41
+    566|         target.userId,
+    567|       );
+    568|       expect(outcomeOf(stale), 'stale').toBe(REAUTH);
+       |                                         ^
+    569|       const afterStale = await readMembershipsByUrl(
+    570|         stack.db.ownerUrl,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/65]⎯
+
+ FAIL  test/integration/n05-sole-owner.test.ts > N05: the sole owner > leave -> 409 last_owner, nothing written, the cookie still works, the org still has one owner
+AssertionError: expected '501 not_implemented' to be '409 last_owner' // Object.is equality
+
+Expected: "409 last_owner"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n05-sole-owner.test.ts:44:28
+     42|     const before = await snapshotByUrl(stack.db.ownerUrl, TABLES);
+     43|     const res = await leaveOrg(stack, org.owner, org.orgId);
+     44|     expect(outcomeOf(res)).toBe('409 last_owner');
+       |                            ^
+     45|     expect(await snapshotByUrl(stack.db.ownerUrl, TABLES)).toEqual(bef…
+     46|     expect(await activeOwnerCountByUrl(stack.db.ownerUrl, org.orgId)).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/65]⎯
+
+ FAIL  test/integration/n05-sole-owner.test.ts > N05: the sole owner > self demote and self remove -> 403 forbidden (R0 comes before the last-owner rule), nothing written
+AssertionError: expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n05-sole-owner.test.ts:64:96
+     62|     const org = await provisionOrg(stack, factory, next(), 'n05-self');
+     63|     const before = await snapshotByUrl(stack.db.ownerUrl, TABLES);
+     64|     expect(outcomeOf(await patchRole(stack, org.owner, org.orgId, org.…
+       |                                                                                                ^
+     65|       '403 forbidden',
+     66|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/65]⎯
+
+ FAIL  test/integration/n05-sole-owner.test.ts > N05: the sole owner > an admin acting on the sole owner -> 403 forbidden for demote and remove, nothing written
+AssertionError: expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n05-sole-owner.test.ts:77:93
+     75|     const admin = await provisionActor(stack, org, 'admin', next());
+     76|     const before = await snapshotByUrl(stack.db.ownerUrl, TABLES);
+     77|     expect(outcomeOf(await patchRole(stack, admin, org.orgId, org.owne…
+       |                                                                                             ^
+     78|       '403 forbidden',
+     79|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[53/65]⎯
+
+ FAIL  test/integration/n05-sole-owner.test.ts > N05: the sole owner > with a second owner the first may leave (200); the remaining one may not (409)
+AssertionError: expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n05-sole-owner.test.ts:91:30
+     89|     expect(await activeOwnerCountByUrl(stack.db.ownerUrl, org.orgId)).…
+     90|     const first = await leaveOrg(stack, org.owner, org.orgId);
+     91|     expect(outcomeOf(first)).toBe('200 -');
+       |                              ^
+     92|     expect(await activeOwnerCountByUrl(stack.db.ownerUrl, org.orgId)).…
+     93|     expect(outcomeOf(await leaveOrg(stack, second, org.orgId))).toBe('…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[54/65]⎯
+
+ FAIL  test/integration/n05-sole-owner.test.ts > N05: the sole owner > a soft-removed owner does not count: after the other owner is removed, the last one cannot leave
+AssertionError: expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n05-sole-owner.test.ts:100:86
+     98|     const org = await provisionOrg(stack, factory, next(), 'n05-remove…
+     99|     const other = await provisionTarget(stack, org, 'owner', 'n05-othe…
+    100|     expect(outcomeOf(await removeMember(stack, org.owner, org.orgId, o…
+       |                                                                                      ^
+    101|     const rows = await readMembershipsByUrl(stack.db.ownerUrl, org.org…
+    102|     expect(rows[0]?.removedAt).not.toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[55/65]⎯
+
+ FAIL  test/integration/n06-last-owner-race.test.ts > N06 (supplementary; the proof is member-concurrency.test.ts) > cross-demote (each demotes the other to admin): 20 rounds, exactly one 200, the loser as the serial model says, an owner remains
+ FAIL  test/integration/n06-last-owner-race.test.ts > N06 (supplementary; the proof is member-concurrency.test.ts) > cross-remove (each removes the other): 20 rounds, exactly one 200, the loser as the serial model says, an owner remains
+ FAIL  test/integration/n06-last-owner-race.test.ts > N06 (supplementary; the proof is member-concurrency.test.ts) > leave x leave: 20 rounds, exactly one 200, the loser as the serial model says, an owner remains
+AssertionError: round 0: 501 not_implemented | 501 not_implemented: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ test/integration/n06-last-owner-race.test.ts:96:76
+     94|         const outcomes = [outcomeOf(fromA), outcomeOf(fromB)];
+     95|         const winners = outcomes.filter((o) => o === '200 -');
+     96|         expect(winners, `round ${String(round)}: ${outcomes.join(' | '…
+       |                                                                            ^
+     97|         const loser = outcomes.find((o) => o !== '200 -');
+     98|         expect(loser, `round ${String(round)}`).toBe(schedule.loser);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[56/65]⎯
+
+ FAIL  test/integration/n07-stale-authz.test.ts > N07: removed member > the same cookie: org read 404, write 404 (as an unknown org), /api/me still 200, a fresh sign-in still no org
+AssertionError: expected '501 not_implemented' to be '403 forbidden' // Object.is equality
+
+Expected: "403 forbidden"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n07-stale-authz.test.ts:39:92
+     37|     const org = await provisionOrg(stack, factory, next(), 'n07-remove…
+     38|     const admin = await provisionActor(stack, org, 'admin', next());
+     39|     expect(outcomeOf(await patchRole(stack, admin, org.orgId, org.owne…
+       |                                                                                            ^
+     40|       '403 forbidden',
+     41|     ); // control: the admin acts on the org before the removal (and i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[57/65]⎯
+
+ FAIL  test/integration/n07-stale-authz.test.ts > N07: removed member > retried DELETE and POST /leave after the removal answer 404 (no silent success: A35)
+AssertionError: expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n07-stale-authz.test.ts:75:86
+     73|     const org = await provisionOrg(stack, factory, next(), 'n07-retry'…
+     74|     const admin = await provisionActor(stack, org, 'admin', next());
+     75|     expect(outcomeOf(await removeMember(stack, org.owner, org.orgId, a…
+       |                                                                                      ^
+     76|     expect(outcomeOf(await removeMember(stack, org.owner, org.orgId, a…
+     77|       '404 not_found',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[58/65]⎯
+
+ FAIL  test/integration/n07-stale-authz.test.ts > N07: demoted member > admin demoted to viewer: the next write is 403, the next read is 200 (role read per request)
+AssertionError: expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n07-stale-authz.test.ts:89:88
+     87|     const peer = await provisionActor(stack, org, 'viewer', next());
+     88|     // control: as an admin they may change a viewer
+     89|     expect(outcomeOf(await patchRole(stack, admin, org.orgId, peer.use…
+       |                                                                                        ^
+     90|       '200 -',
+     91|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[59/65]⎯
+
+ FAIL  test/integration/n07-stale-authz.test.ts > N07: demoted member > a demoted owner (now admin) can no longer act on the other owner, with the same cookie
+AssertionError: expected '501 not_implemented' to be '200 -' // Object.is equality
+
+Expected: "200 -"
+Received: "501 not_implemented"
+
+ ❯ test/integration/n07-stale-authz.test.ts:104:93
+    102|     const org = await provisionOrg(stack, factory, next(), 'n07-owner'…
+    103|     const second = await provisionActor(stack, org, 'owner', next());
+    104|     expect(outcomeOf(await patchRole(stack, org.owner, org.orgId, seco…
+       |                                                                                             ^
+    105|       '200 -',
+    106|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[60/65]⎯
+
+ FAIL  test/integration/n17-path-only-org.test.ts > N17 over HTTP: the org id is taken from the path only > own org in the path, the OTHER org named in a header or query: the response is the one without it
+AssertionError: GET /api/orgs/:orgId/members [own] owner of A (baseline): expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/n17-path-only-org.test.ts:104:56
+    102|       const other = orgIdOf(c.home === 'A' ? 'B' : 'A');
+    103|       const baseline = await perform(stack, c.request, c.actor);
+    104|       expect(baseline.status, `${c.label} (baseline)`).toBe(200);
+       |                                                        ^
+    105|       if (c.def.path === '/api/orgs/:orgId') {
+    106|         const body = parseJson(baseline) as { org: { id: string }; rol…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[61/65]⎯
+
+ FAIL  test/integration/n17-path-only-org.test.ts > N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says > a header or query naming the other org on a VALID write changes nothing: the row lands in the path org
+AssertionError: PATCH /api/orgs/:orgId/members/:userId + header x-org-id: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/n17-path-only-org.test.ts:268:35
+    266|         );
+    267|         const label = `${def.method} ${def.path} + ${v.name}`;
+    268|         expect(res.status, label).toBe(validRequestFor(def)?.status);
+       |                                   ^
+    269|         const rowsAfter = await snapshotRowsByUrl(stack.db.ownerUrl, t…
+    270|         const changed = (table: string): string[] =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[62/65]⎯
+
+ FAIL  test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > trailing slash > own org: served (200), and the org route still names the path org
+AssertionError: trailing slash GET /api/orgs/:orgId/members [own] owner of A: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/path-variants.test.ts:145:60
+    143|         for (const c of list) {
+    144|           const res = await perform(stack, vary(c.request, variant.app…
+    145|           expect(res.status, `${variant.name} ${c.label}`).toBe(200);
+       |                                                            ^
+    146|           if (c.def.path === '/api/orgs/:orgId') {
+    147|             const home = c.home === 'A' ? actors.A.orgId : actors.B.or…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[63/65]⎯
+
+ FAIL  test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > upper-case path > own org: served (200), and the org route still names the path org
+AssertionError: upper-case path GET /api/orgs/:orgId/members [own] owner of A: expected 501 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 501
+
+ ❯ test/integration/path-variants.test.ts:145:60
+    143|         for (const c of list) {
+    144|           const res = await perform(stack, vary(c.request, variant.app…
+    145|           expect(res.status, `${variant.name} ${c.label}`).toBe(200);
+       |                                                            ^
+    146|           if (c.def.path === '/api/orgs/:orgId') {
+    147|             const home = c.home === 'A' ? actors.A.orgId : actors.B.or…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[64/65]⎯
+
+ FAIL  test/integration/shared-actor-integrity.test.ts > end to end: perform() refuses to let the fixture viewer be consumed > the owner PATCHing the shared fixture member succeeds at the API, and perform() throws at the call site
+AssertionError: promise resolved "{ status: 501, headers: { …(6) }, …(2) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "headers": {
++     "connection": "close",
++     "content-length": "36",
++     "content-type": "application/json; charset=utf-8",
++     "date": "Mon, 28 Dec 2026 20:00:26 GMT",
++     "etag": "W/\"24-I9A6RiUN/csOkFFCDRCpAkO7bCw\"",
++     "x-request-id": "2kLHlAnpv6dQgyOz",
++   },
++   "setCookie": [],
++   "status": 501,
++   "text": "{\"error\":{\"code\":\"not_implemented\"}}",
+  }
+
+ ❯ test/integration/shared-actor-integrity.test.ts:73:26
+     71|       actors.B.users.owner,
+     72|     );
+     73|     await expect(attempt).rejects.toThrow(
+       |                          ^
+     74|       /fixture member consumed: PATCH \/api\/orgs\/:id\/members\/:id a…
+     75|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[65/65]⎯
+
+
+ Test Files  12 failed | 16 passed (28)
+      Tests  72 failed | 137 passed (209)
+   Start at  20:00:02
+   Duration  55.68s (tests 81%, import 18%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

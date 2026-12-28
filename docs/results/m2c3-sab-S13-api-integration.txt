@@ -1,0 +1,91 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:33050 start attempts=1 readiness retries=0; t+ms start=1501 ready=1516 roles=1545 bootstrap=1570 migrate=1686
+ ❯ test/integration/n06-last-owner-race.test.ts (3 tests | 1 failed) 2158ms
+   ❯ N06 (supplementary; the proof is member-concurrency.test.ts) (3)
+     × leave x leave: 20 rounds, exactly one 200, the loser as the serial model says, an owner remains 36ms
+ ❯ test/integration/n05-sole-owner.test.ts (5 tests | 3 failed) 1300ms
+   ❯ N05: the sole owner (5)
+     × leave -> 409 last_owner, nothing written, the cookie still works, the org still has one owner 233ms
+     × with a second owner the first may leave (200); the remaining one may not (409) 294ms
+     × a soft-removed owner does not count: after the other owner is removed, the last one cannot leave 186ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n05-sole-owner.test.ts > N05: the sole owner > leave -> 409 last_owner, nothing written, the cookie still works, the org still has one owner
+AssertionError: expected '500 internal_error' to be '409 last_owner' // Object.is equality
+
+Expected: "409 last_owner"
+Received: "500 internal_error"
+
+ ❯ test/integration/n05-sole-owner.test.ts:44:28
+     42|     const before = await snapshotByUrl(stack.db.ownerUrl, TABLES);
+     43|     const res = await leaveOrg(stack, org.owner, org.orgId);
+     44|     expect(outcomeOf(res)).toBe('409 last_owner');
+       |                            ^
+     45|     expect(await snapshotByUrl(stack.db.ownerUrl, TABLES)).toEqual(bef…
+     46|     expect(await activeOwnerCountByUrl(stack.db.ownerUrl, org.orgId)).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/integration/n05-sole-owner.test.ts > N05: the sole owner > with a second owner the first may leave (200); the remaining one may not (409)
+AssertionError: expected '500 internal_error' to be '409 last_owner' // Object.is equality
+
+Expected: "409 last_owner"
+Received: "500 internal_error"
+
+ ❯ test/integration/n05-sole-owner.test.ts:93:65
+     91|     expect(outcomeOf(first)).toBe('200 -');
+     92|     expect(await activeOwnerCountByUrl(stack.db.ownerUrl, org.orgId)).…
+     93|     expect(outcomeOf(await leaveOrg(stack, second, org.orgId))).toBe('…
+       |                                                                 ^
+     94|     expect(await activeOwnerCountByUrl(stack.db.ownerUrl, org.orgId)).…
+     95|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/integration/n05-sole-owner.test.ts > N05: the sole owner > a soft-removed owner does not count: after the other owner is removed, the last one cannot leave
+AssertionError: expected '500 internal_error' to be '409 last_owner' // Object.is equality
+
+Expected: "409 last_owner"
+Received: "500 internal_error"
+
+ ❯ test/integration/n05-sole-owner.test.ts:104:68
+    102|     expect(rows[0]?.removedAt).not.toBeNull();
+    103|     expect(await activeOwnerCountByUrl(stack.db.ownerUrl, org.orgId)).…
+    104|     expect(outcomeOf(await leaveOrg(stack, org.owner, org.orgId))).toB…
+       |                                                                    ^
+    105|   });
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/integration/n06-last-owner-race.test.ts > N06 (supplementary; the proof is member-concurrency.test.ts) > leave x leave: 20 rounds, exactly one 200, the loser as the serial model says, an owner remains
+AssertionError: round 0: expected '500 internal_error' to be '409 last_owner' // Object.is equality
+
+Expected: "409 last_owner"
+Received: "500 internal_error"
+
+ ❯ test/integration/n06-last-owner-race.test.ts:98:49
+     96|         expect(winners, `round ${String(round)}: ${outcomes.join(' | '…
+     97|         const loser = outcomes.find((o) => o !== '200 -');
+     98|         expect(loser, `round ${String(round)}`).toBe(schedule.loser);
+       |                                                 ^
+     99|         histogram[loser ?? '?'] = (histogram[loser ?? '?'] ?? 0) + 1;
+    100|         expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 26 passed (28)
+      Tests  4 failed | 205 passed (209)
+   Start at  20:06:37
+   Duration  65.28s (tests 87%, import 13%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { buildRouteTable } from '../../src/http/define-route.js';
 import { ROUTES } from '../../src/routes/index.js';
-import { openActors } from '../support/actors.js';
+import { assertSharedActorsIntact, openActors } from '../support/actors.js';
 import type { Actors } from '../support/actors.js';
 import { parseJson } from '../support/http.js';
 import { PROBE_ROUTES } from '../support/probe-routes.js';
@@ -30,8 +30,12 @@ beforeAll(async () => {
   cases = tenantCases(TABLE, actors);
 });
 afterAll(async () => {
-  await actors.close();
-  await stack.close();
+  try {
+    await assertSharedActorsIntact(stack, actors);
+  } finally {
+    await actors.close();
+    await stack.close();
+  }
 });
 
 const ofKind = (kind: TenantCase['kind']): TenantCase[] => cases.filter((c) => c.kind === kind);
@@ -161,6 +165,34 @@ describe('N01: org A and org B cannot see each other', () => {
         (c) => c.def.method === 'PATCH' && c.def.path === '/api/orgs/:orgId',
       ),
     ).toBe(true);
+  });
+
+  it('M2c-3: the member routes are covered: a mixed-id case on PATCH and DELETE of /members/:userId (a member id of the OTHER org), in both directions, and a foreign-org case for every member route', () => {
+    for (const method of ['PATCH', 'DELETE']) {
+      const mine = ofKind('mixed-id').filter(
+        (c) => c.def.path === '/api/orgs/:orgId/members/:userId' && c.def.method === method,
+      );
+      // owner and admin hold the action: 2 roles x 2 directions
+      expect(mine.length, `${method} /members/:userId`).toBe(4);
+      expect(new Set(mine.map((c) => c.home))).toEqual(new Set(['A', 'B']));
+      for (const c of mine) {
+        // the path really names the OTHER org's member (the viewer actor), not an id that exists nowhere
+        const other = c.home === 'A' ? actors.B : actors.A;
+        expect(c.request.path, c.label).toContain(other.fixtures.member);
+        expect(c.baseline?.path, c.label).not.toContain(other.fixtures.member);
+      }
+    }
+    for (const [method, path] of [
+      ['GET', '/api/orgs/:orgId/members'],
+      ['PATCH', '/api/orgs/:orgId/members/:userId'],
+      ['DELETE', '/api/orgs/:orgId/members/:userId'],
+      ['POST', '/api/orgs/:orgId/leave'],
+    ] as const) {
+      expect(
+        ofKind('foreign-org').some((c) => c.def.method === method && c.def.path === path),
+        `${method} ${path}: foreign-org case`,
+      ).toBe(true);
+    }
   });
 
   it('no writes: the owner-role snapshot is unchanged after every case above', async () => {

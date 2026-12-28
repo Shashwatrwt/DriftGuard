@@ -4,7 +4,9 @@ import { PERMISSIONS } from '@driftguard/core';
 
 import { freshId, snapshotByUrl } from '../../../../packages/db/test/harness/owner-url.js';
 import { TABLES } from '../../../../packages/db/test/harness/tables.js';
+import type { MemberRole } from '../../../../packages/db/test/harness/owner-url.js';
 import type { FixtureKind, RouteDef, RouteTable } from '../../src/http/define-route.js';
+import { pathHasFixtureMember, provisionActor, provisionTarget, routeLabelOf } from './actors.js';
 import type { Actor, Actors, OrgFixture } from './actors.js';
 import type { HttpResult } from './http.js';
 import type { Stack } from './stack.js';
@@ -54,6 +56,24 @@ export interface MatrixCase {
   readonly request: CaseRequest;
   /** Non-GET only: the same request with a body the route accepts (a fresh body per case). */
   readonly validRequest: CaseRequest | undefined;
+  /** Set by `provisionMatrix`: every membership row this cell's calls may legitimately change (its disposable ones). */
+  readonly membershipIds?: readonly string[];
+}
+
+/** What `provisionMatrix` hands a route's `provision`: the cell it is for and an address source for real sign-ups. */
+export interface ProvisionContext {
+  readonly stack: Stack;
+  readonly org: OrgFixture;
+  /** The role of the cell's actor. */
+  readonly role: MemberRole;
+  readonly nextAddress: () => string;
+}
+
+/** The disposable state of one cell: a replacement actor and/or replacement fixture ids, and the membership rows it owns. */
+export interface Provisioned {
+  readonly actor?: Actor;
+  readonly params?: Partial<Record<FixtureKind, string>>;
+  readonly membershipIds: readonly string[];
 }
 
 /** Rejected by every strict body schema (an unknown key), whatever the schema. */
@@ -80,7 +100,20 @@ export interface ValidRequest {
    * with a per-row md5 snapshot. A table not listed here must have no UPDATE at all.
    */
   readonly updates?: Readonly<Record<string, readonly string[]>>;
+  /**
+   * A valid call CONSUMES state (a member is removed, an actor leaves). The route declares here, by hand, what each matrix
+   * cell needs: a disposable target or actor, created BEFORE N03 takes its "before" snapshots, so the declared deltas
+   * stay exact. A non-GET route with a `member` path parameter and no `provision` is refused by `provisionMatrix`, so the
+   * shared fixture member can never be consumed by accident (amendment 1).
+   */
+  readonly provision?: (ctx: ProvisionContext) => Promise<Provisioned>;
 }
+
+/** A passive viewer in the cell's org: the target of a PATCH or DELETE (the actor is not consumed). */
+const viewerTarget = async (ctx: ProvisionContext): Promise<Provisioned> => {
+  const target = await provisionTarget(ctx.stack, ctx.org, 'viewer');
+  return { params: { member: target.userId }, membershipIds: [target.membershipId] };
+};
 
 export const VALID_REQUESTS: Readonly<Record<string, ValidRequest>> = {
   'PATCH /api/orgs/:orgId/probe-projects/:projectId': {
@@ -129,7 +162,81 @@ export const VALID_REQUESTS: Readonly<Record<string, ValidRequest>> = {
     auditActions: { 'project.updated': 1 },
     updates: { projects: ['name'] },
   },
+  // M2c-3, written from spec §4.3/§4.4 (A28, A33) and §7 before any run. A role change of a passive VIEWER to `member`
+  // by an owner or an admin: no owner is involved (no fresh session needed), one audit event, one UPDATE of ONE
+  // memberships row changing ONLY `role`. No row is inserted anywhere.
+  'PATCH /api/orgs/:orgId/members/:userId': {
+    body: () => ({ role: 'member' }),
+    status: 200,
+    writes: { audit_events: 1 },
+    auditActions: { 'member.role_changed': 1 },
+    updates: { memberships: ['role'] },
+    provision: viewerTarget,
+  },
+  // A removal is a soft delete: ONE UPDATE of ONE memberships row changing ONLY removed_at and removed_by, one
+  // `member.removed` event. The row count of `memberships` does not move.
+  'DELETE /api/orgs/:orgId/members/:userId': {
+    body: () => ({}),
+    status: 200,
+    writes: { audit_events: 1 },
+    auditActions: { 'member.removed': 1 },
+    updates: { memberships: ['removed_at', 'removed_by'] },
+    provision: viewerTarget,
+  },
+  // Leaving removes the ACTOR: a disposable actor of the cell's role (real sign-up, ONE session) per cell. An owner needs a
+  // second owner or the leave is 409 (last owner), so an owner cell first seeds a passive extra owner. Same writes as a removal,
+  // with `member.left`.
+  'POST /api/orgs/:orgId/leave': {
+    body: () => ({}),
+    status: 200,
+    writes: { audit_events: 1 },
+    auditActions: { 'member.left': 1 },
+    updates: { memberships: ['removed_at', 'removed_by'] },
+    provision: async (ctx) => {
+      if (ctx.role === 'owner') await provisionTarget(ctx.stack, ctx.org, 'owner', 'second-owner');
+      const actor = await provisionActor(ctx.stack, ctx.org, ctx.role, ctx.nextAddress());
+      return { actor, membershipIds: [actor.membershipId] };
+    },
+  },
 };
+
+/**
+ * Creates the disposable state every provision-declaring cell needs and returns the cells with their actor and path
+ * replaced. Must run BEFORE the "before" snapshots of the suite (N03 calls it in its top-level `beforeAll`).
+ */
+export async function provisionMatrix(
+  stack: Stack,
+  cases: readonly MatrixCase[],
+  nextAddress: () => string,
+): Promise<MatrixCase[]> {
+  const out: MatrixCase[] = [];
+  for (const c of cases) {
+    const declared = c.def.method === 'GET' ? undefined : validRequestFor(c.def);
+    if (declared?.provision === undefined) {
+      if (c.def.method !== 'GET' && Object.values(c.def.params).includes('member')) {
+        throw new Error(
+          `${c.def.method} ${c.def.path} has a member path parameter and no provision: its valid request would consume the shared fixture member`,
+        );
+      }
+      out.push(c);
+      continue;
+    }
+    const role = (Object.keys(c.org.users) as MemberRole[]).find((r) => c.org.users[r] === c.actor);
+    if (role === undefined)
+      throw new Error(`${c.label}: the actor is not one of the org's role users`);
+    const provisioned = await declared.provision({ stack, org: c.org, role, nextAddress });
+    const ids = { ...c.org.fixtures, ...provisioned.params };
+    const path = c.def.scope === 'org' ? fillPath(c.def, c.org.orgId, ids) : c.def.path;
+    out.push({
+      ...c,
+      actor: provisioned.actor ?? c.actor,
+      request: { ...c.request, path },
+      validRequest: c.validRequest === undefined ? undefined : { ...c.validRequest, path },
+      membershipIds: provisioned.membershipIds,
+    });
+  }
+  return out;
+}
 
 /**
  * N17 body variant: the keys a hostile client might use to name another org, and every way of placing them. Returns
@@ -218,7 +325,7 @@ export function matrixLimiterBudget(
 
 /** Ids that exist nowhere, one per fixture kind (a `Record` over the kinds: a new kind does not compile until it is here). */
 function nowhere(): Record<FixtureKind, string> {
-  return { project: freshId() };
+  return { project: freshId(), member: freshId() };
 }
 
 /** Fills `:orgId` and every declared parameter from `ids`. A kind with no id is an error, never a silent skip. */
@@ -411,6 +518,18 @@ export async function perform(
   if (res.status === 429) {
     throw new Error(
       `rate limiter answered 429 inside a generated suite: ${request.method} ${request.path}`,
+    );
+  }
+  // Amendment 1: a write that SUCCEEDED on a path carrying a shared fixture member id consumed that member. Thrown at the
+  // call site, with the route label only (no id).
+  if (
+    request.method !== 'GET' &&
+    res.status >= 200 &&
+    res.status < 300 &&
+    pathHasFixtureMember(request.path)
+  ) {
+    throw new Error(
+      `fixture member consumed: ${routeLabelOf(request.method, request.path)} answered ${String(res.status)}`,
     );
   }
   return res;

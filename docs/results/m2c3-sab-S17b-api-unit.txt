@@ -1,0 +1,43 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/members-route.test.ts (34 tests | 1 failed) 222ms
+   ❯ what the handler passes to the repository (5)
+     × DELETE: the user id from the PATH and the principal sessionCreatedAt, nothing else 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/members-route.test.ts > what the handler passes to the repository > DELETE: the user id from the PATH and the principal sessionCreatedAt, nothing else
+AssertionError: expected 1798488556485 to be 1796120430456 // Object.is equality
+
+- Expected
++ Received
+
+- 1796120430456
++ 1798488556485
+
+ ❯ test/unit/members-route.test.ts:224:46
+    222|     expect(Object.keys(input).sort()).toEqual(['sessionCreatedAt', 'us…
+    223|     expect(input.userId).toBe(TARGET);
+    224|     expect(input.sessionCreatedAt.getTime()).toBe(SESSION_CREATED.getT…
+       |                                              ^
+    225|     expect(calls.input).toEqual({ userId: ACTOR, orgId: ORG_ID, action…
+    226|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 24 passed (25)
+      Tests  1 failed | 494 passed (495)
+   Start at  20:09:15
+   Duration  5.35s (import 68%, tests 28%, transform 2%, worker 1%)
+
+    Isolate  25 workers spawned · ~92ms startup each (spawn + environment, per file)
+             at least ~677ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

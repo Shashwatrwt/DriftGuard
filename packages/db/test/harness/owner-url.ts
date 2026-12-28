@@ -214,6 +214,202 @@ export function setEmailVerifiedByUrl(
 export const freshId = (): string => newId();
 
 /**
+ * M2c-3 wrappers (NAMED HARNESS EXCEPTIONS, owner role, test code only). The member routes exist now, but a test still
+ * needs state no route can create: a user nobody signed up (a passive target), a session of a known age, a held lock,
+ * and owner-role readers that do not go through the code under test.
+ */
+
+/** An `auth_users` row with no session and no account: a passive target for a role change or a removal. */
+export function seedUserByUrl(
+  ownerUrl: string,
+  label = 'target',
+): Promise<{ userId: string; email: string; name: string }> {
+  return withOwner(ownerUrl, async (pool) => {
+    const userId = newId();
+    const email = `${label}-${userId}@example.test`;
+    const name = `Seeded ${label}`;
+    await pool.query('INSERT INTO auth_users (id, name, email) VALUES ($1, $2, $3)', [
+      userId,
+      name,
+      email,
+    ]);
+    return { userId, email, name };
+  });
+}
+
+/** `created_at` of every session of the user, oldest first. */
+export function readSessionCreatedAtByUrl(ownerUrl: string, userId: string): Promise<Date[]> {
+  return withOwner(ownerUrl, async (pool) => {
+    const res = await pool.query<{ created_at: Date }>(
+      'SELECT created_at FROM auth_sessions WHERE user_id = $1 ORDER BY created_at, id',
+      [userId],
+    );
+    return res.rows.map((row) => row.created_at);
+  });
+}
+
+/**
+ * Sets `auth_sessions.created_at = now() - secondsAgo` for the user's session, ONLY IF the user has exactly ONE session
+ * row (checked in the same statement). With two or more rows nothing changes and this throws: which row to age would be
+ * a guess. Callers use a disposable actor whose sessions they control, never a shared actor whose sessions accumulate.
+ * NAMED HARNESS EXCEPTION (owner role): no route of ours can back-date a session.
+ */
+export function setOnlySessionCreatedAtByUrl(
+  ownerUrl: string,
+  userId: string,
+  secondsAgo: number,
+): Promise<void> {
+  return withOwner(ownerUrl, async (pool) => {
+    const res = await pool.query(
+      `UPDATE auth_sessions SET created_at = now() - make_interval(secs => $2)
+       WHERE user_id = $1 AND (SELECT count(*) FROM auth_sessions WHERE user_id = $1) = 1`,
+      [userId, secondsAgo],
+    );
+    if (res.rowCount !== 1) {
+      const count = await pool.query<{ n: number }>(
+        'SELECT count(*)::int AS n FROM auth_sessions WHERE user_id = $1',
+        [userId],
+      );
+      throw new Error(
+        `setOnlySessionCreatedAtByUrl: the user must have exactly one session, found ${String(count.rows[0]?.n)}`,
+      );
+    }
+  });
+}
+
+/** md5 of every session row of the user WITHOUT `created_at` (and without the token itself): "nothing else moved". */
+export function sessionDigestsWithoutCreatedAtByUrl(
+  ownerUrl: string,
+  userId: string,
+): Promise<string[]> {
+  return withOwner(ownerUrl, async (pool) => {
+    const res = await pool.query<{ h: string }>(
+      `SELECT md5(row(id, expires_at, token, updated_at, user_id, ip_address, user_agent)::text) AS h
+       FROM auth_sessions WHERE user_id = $1 ORDER BY id`,
+      [userId],
+    );
+    return res.rows.map((row) => row.h);
+  });
+}
+
+export interface MembershipRow {
+  readonly id: string;
+  readonly userId: string;
+  readonly role: string;
+  readonly createdAt: Date;
+  readonly removedAt: Date | null;
+  readonly removedBy: string | null;
+}
+
+/** Every membership row of one user in one org (active and removed), oldest first. */
+export function readMembershipsByUrl(
+  ownerUrl: string,
+  orgId: string,
+  userId: string,
+): Promise<MembershipRow[]> {
+  return withOwner(ownerUrl, async (pool) => {
+    const res = await pool.query<{
+      id: string;
+      user_id: string;
+      role: string;
+      created_at: Date;
+      removed_at: Date | null;
+      removed_by: string | null;
+    }>(
+      `SELECT id, user_id, role, created_at, removed_at, removed_by FROM memberships
+       WHERE org_id = $1 AND user_id = $2 ORDER BY created_at, id`,
+      [orgId, userId],
+    );
+    return res.rows.map((r) => ({
+      id: r.id,
+      userId: r.user_id,
+      role: r.role,
+      createdAt: r.created_at,
+      removedAt: r.removed_at,
+      removedBy: r.removed_by,
+    }));
+  });
+}
+
+/** The ACTIVE members of one org, in the order the list route promises (created_at, id). */
+export function readActiveMembersByUrl(ownerUrl: string, orgId: string): Promise<MembershipRow[]> {
+  return withOwner(ownerUrl, async (pool) => {
+    const res = await pool.query<{
+      id: string;
+      user_id: string;
+      role: string;
+      created_at: Date;
+    }>(
+      `SELECT id, user_id, role, created_at FROM memberships
+       WHERE org_id = $1 AND removed_at IS NULL ORDER BY created_at, id`,
+      [orgId],
+    );
+    return res.rows.map((r) => ({
+      id: r.id,
+      userId: r.user_id,
+      role: r.role,
+      createdAt: r.created_at,
+      removedAt: null,
+      removedBy: null,
+    }));
+  });
+}
+
+/** Active owners of one org (the number rule A1 and the last-owner rule are about). */
+export function activeOwnerCountByUrl(ownerUrl: string, orgId: string): Promise<number> {
+  return withOwner(ownerUrl, async (pool) => {
+    const res = await pool.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM memberships
+       WHERE org_id = $1 AND role = 'owner' AND removed_at IS NULL`,
+      [orgId],
+    );
+    return res.rows[0]?.n ?? 0;
+  });
+}
+
+/**
+ * One md5 over every membership row (all columns) of the listed users IN THE LISTED ORGS: "these rows did not change".
+ * The orgs matter: a generated suite legitimately lets a shared actor create a NEW org (`POST /api/orgs`), which adds a
+ * membership row for that user elsewhere. Only the rows of the fixture orgs are the fixture.
+ */
+export function membershipDigestByUrl(
+  ownerUrl: string,
+  userIds: readonly string[],
+  orgIds: readonly string[],
+): Promise<string> {
+  return withOwner(ownerUrl, async (pool) => {
+    const res = await pool.query<{ h: string | null }>(
+      `SELECT md5(coalesce(string_agg(m::text, '|' ORDER BY m.id), '')) AS h
+       FROM memberships m WHERE m.user_id = ANY($1::uuid[]) AND m.org_id = ANY($2::uuid[])`,
+      [userIds, orgIds],
+    );
+    return res.rows[0]?.h ?? '';
+  });
+}
+
+/**
+ * Holds the org row lock the member mutations take (`SELECT ... FOR NO KEY UPDATE`) on a separate owner connection
+ * while `during` runs, then rolls back. Used to make a member request wait for the lock and hit `lock_timeout` (503).
+ */
+export async function holdOrgLockByUrl<T>(
+  ownerUrl: string,
+  orgId: string,
+  during: () => Promise<T>,
+): Promise<T> {
+  return withOwner(ownerUrl, async (pool) => {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query('SELECT id FROM orgs WHERE id = $1 FOR NO KEY UPDATE', [orgId]);
+      return await during();
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+    }
+  });
+}
+
+/**
  * UPDATE LEDGER (M2c-1, N03 "exactly the declared writes" for UPDATEs). A PATCH changes values, not row counts, so the
  * whole-table row count and md5 cannot say how many UPDATE statements ran or which columns they touched. This installs,
  * through the OWNER role, a harness-only schema `dg_test_ledger` with a table and a `SECURITY DEFINER` row trigger on each

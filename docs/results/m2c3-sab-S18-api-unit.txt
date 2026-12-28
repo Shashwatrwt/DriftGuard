@@ -1,0 +1,57 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/members-route.test.ts (34 tests | 2 failed) 209ms
+   ❯ what the handler passes to the repository (5)
+     × PATCH: the user id from the PATH, the role from the body, and the principal sessionCreatedAt as the very same instant 19ms
+     × the org and the user come from the path: headers and query naming another org or user change nothing 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/members-route.test.ts > what the handler passes to the repository > PATCH: the user id from the PATH, the role from the body, and the principal sessionCreatedAt as the very same instant
+AssertionError: expected '0190dddd-0000-7000-8000-000000000004' to be '0190dddd-0000-7000-8000-000000000003' // Object.is equality
+
+Expected: "0190dddd-0000-7000-8000-000000000003"
+Received: "0190dddd-0000-7000-8000-000000000004"
+
+ ❯ test/unit/members-route.test.ts:211:26
+    209|     const input = calls.changeRole[0] as { userId: string; role: strin…
+    210|     expect(Object.keys(input).sort()).toEqual(['role', 'sessionCreated…
+    211|     expect(input.userId).toBe(TARGET);
+       |                          ^
+    212|     expect(input.role).toBe('admin');
+    213|     expect(input.sessionCreatedAt.getTime()).toBe(SESSION_CREATED.getT…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/unit/members-route.test.ts > what the handler passes to the repository > the org and the user come from the path: headers and query naming another org or user change nothing
+AssertionError: expected '0190dddd-0000-7000-8000-000000000004' to be '0190dddd-0000-7000-8000-000000000003' // Object.is equality
+
+Expected: "0190dddd-0000-7000-8000-000000000003"
+Received: "0190dddd-0000-7000-8000-000000000004"
+
+ ❯ test/unit/members-route.test.ts:247:64
+    245|     expect(res.status).toBe(200);
+    246|     expect(calls.input).toMatchObject({ orgId: ORG_ID });
+    247|     expect((calls.changeRole[0] as { userId: string }).userId).toBe(TA…
+       |                                                                ^
+    248|   });
+    249|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 24 passed (25)
+      Tests  2 failed | 493 passed (495)
+   Start at  20:16:19
+   Duration  5.28s (import 69%, tests 28%, transform 2%, worker 1%)
+
+    Isolate  25 workers spawned · ~88ms startup each (spawn + environment, per file)
+             at least ~642ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

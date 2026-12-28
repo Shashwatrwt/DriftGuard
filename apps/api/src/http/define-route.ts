@@ -22,7 +22,7 @@ export type ApiDatabase = Pick<Database, 'withMember' | 'createOrgWithOwner'>;
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
 /** What a generated test must create to fill an extra path parameter. Extended by the slice that adds the route. */
-export type FixtureKind = 'project';
+export type FixtureKind = 'project' | 'member';
 
 export interface RouteResult {
   readonly status: number;

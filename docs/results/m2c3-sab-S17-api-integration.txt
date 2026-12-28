@@ -1,0 +1,93 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:33051 start attempts=1 readiness retries=0; t+ms start=1605 ready=1621 roles=1648 bootstrap=1673 migrate=1807
+ ❯ test/integration/n04-escalation.test.ts (45 tests | 5 failed) 5226ms
+   ❯ N04: the table (36)
+     × owner grants owner (stale) -> 403 reauth_required 307ms
+     × owner demotes owner (stale) -> 403 reauth_required 213ms
+   ❯ N04: no-op, unknown targets, window edge (3)
+     × window edge pair: a 14 minute session may grant owner, a 16 minute one may not 359ms
+   ❯ N04: same-request control (one user, two sessions: stale refused, fresh allowed) (3)
+     × grant owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200 385ms
+     × demote owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200 363ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner grants owner (stale) -> 403 reauth_required
+AssertionError: owner grants owner (stale): expected '200 -' to be '403 reauth_required' // Object.is equality
+
+Expected: "403 reauth_required"
+Received: "200 -"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: the table > owner demotes owner (stale) -> 403 reauth_required
+AssertionError: owner demotes owner (stale): expected '200 -' to be '403 reauth_required' // Object.is equality
+
+Expected: "403 reauth_required"
+Received: "200 -"
+
+ ❯ test/integration/n04-escalation.test.ts:442:40
+    440|           : await removeMember(stack, actor, org.orgId, target.userId);
+    441|
+    442|       expect(outcomeOf(res), row.name).toBe(row.expect);
+       |                                        ^
+    443|       const after = await readMembershipsByUrl(stack.db.ownerUrl, org.…
+    444|       const auditAfter = await auditActionCountsByUrl(stack.db.ownerUr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: no-op, unknown targets, window edge > window edge pair: a 14 minute session may grant owner, a 16 minute one may not
+AssertionError: 16 min: expected '200 -' to be '403 reauth_required' // Object.is equality
+
+Expected: "403 reauth_required"
+Received: "200 -"
+
+ ❯ test/integration/n04-escalation.test.ts:515:56
+    513|       const target = await provisionTarget(stack, actors.A, 'member', …
+    514|       const res = await patchRole(stack, actor, actors.A.orgId, target…
+    515|       expect(outcomeOf(res), `${String(minutes)} min`).toBe(expected);
+       |                                                        ^
+    516|     }
+    517|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  test/integration/n04-escalation.test.ts > N04: same-request control (one user, two sessions: stale refused, fresh allowed) > grant owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200
+ FAIL  test/integration/n04-escalation.test.ts > N04: same-request control (one user, two sessions: stale refused, fresh allowed) > demote owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200
+AssertionError: stale: expected '200 -' to be '403 reauth_required' // Object.is equality
+
+Expected: "403 reauth_required"
+Received: "200 -"
+
+ ❯ test/integration/n04-escalation.test.ts:568:41
+    566|         target.userId,
+    567|       );
+    568|       expect(outcomeOf(stale), 'stale').toBe(REAUTH);
+       |                                         ^
+    569|       const afterStale = await readMembershipsByUrl(
+    570|         stack.db.ownerUrl,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 27 passed (28)
+      Tests  5 failed | 204 passed (209)
+   Start at  20:08:01
+   Duration  67.00s (tests 87%, import 13%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+

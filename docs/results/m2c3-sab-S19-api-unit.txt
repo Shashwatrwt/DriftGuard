@@ -1,0 +1,97 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/apps/api
+
+ ❯ test/unit/members-route.test.ts (34 tests | 3 failed) 189ms
+   ❯ what the handler passes to the repository (5)
+     × POST leave: the repository is called with no argument (the caller leaves, nobody else), under member:leave 6ms
+   ❯ the answers are exact key sets, built field by field (4)
+     × DELETE and POST leave: { member: { userId, role } } and nothing more 8ms
+   ❯ domain errors from the repository become a fixed status and code (no message, no id) (7)
+     × DELETE and POST leave map the same way (a sole owner leaving is 409 last_owner) 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/members-route.test.ts > what the handler passes to the repository > POST leave: the repository is called with no argument (the caller leaves, nobody else), under member:leave
+AssertionError: expected [] to deeply equal [ [] ]
+
+- Expected
++ Received
+
+- [
+-   [],
+- ]
++ []
+
+ ❯ test/unit/members-route.test.ts:232:25
+    230|     const res = await send(opened, 'POST', `/api/orgs/${ORG_ID}/leave`…
+    231|     expect(res.status).toBe(200);
+    232|     expect(calls.leave).toEqual([[]]);
+       |                         ^
+    233|     expect(calls.input).toEqual({ userId: ACTOR, orgId: ORG_ID, action…
+    234|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/unit/members-route.test.ts > the answers are exact key sets, built field by field > DELETE and POST leave: { member: { userId, role } } and nothing more
+AssertionError: expected { member: { …(2) } } to deeply equal { member: { …(2) } }
+
+- Expected
++ Received
+
+  {
+    "member": {
+-     "role": "member",
+-     "userId": "0190dddd-0000-7000-8000-000000000004",
++     "role": "viewer",
++     "userId": "0190dddd-0000-7000-8000-000000000003",
+    },
+  }
+
+ ❯ test/unit/members-route.test.ts:346:29
+    344|     });
+    345|     const left = await send(leave.app, 'POST', `/api/orgs/${ORG_ID}/le…
+    346|     expect(parseJson(left)).toEqual({ member: { userId: ACTOR, role: '…
+       |                             ^
+    347|     expect(left.text).not.toContain('must-not-leak');
+    348|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/unit/members-route.test.ts > domain errors from the repository become a fixed status and code (no message, no id) > DELETE and POST leave map the same way (a sole owner leaving is 409 last_owner)
+AssertionError: expected [ 200, …(1) ] to deeply equal [ 409, …(1) ]
+
+- Expected
++ Received
+
+  [
+-   409,
+-   "{\"error\":{\"code\":\"last_owner\",\"requestId\":\"TIISXz3RfynfWNKJ\"}}",
++   200,
++   "{\"member\":{\"userId\":\"0190dddd-0000-7000-8000-000000000003\",\"role\":\"viewer\"}}",
+  ]
+
+ ❯ test/unit/members-route.test.ts:387:38
+    385|     const leave = await open(memberLeave, { leave: () => Promise.rejec…
+    386|     const last = await send(leave.app, 'POST', `/api/orgs/${ORG_ID}/le…
+    387|     expect([last.status, last.text]).toEqual([409, exact('last_owner',…
+       |                                      ^
+    388|   });
+    389| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 24 passed (25)
+      Tests  3 failed | 492 passed (495)
+   Start at  20:17:42
+   Duration  5.12s (import 69%, tests 28%, transform 2%, worker 1%)
+
+    Isolate  25 workers spawned · ~90ms startup each (spawn + environment, per file)
+             at least ~658ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/apps/api
+
