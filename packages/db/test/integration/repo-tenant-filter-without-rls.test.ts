@@ -84,7 +84,12 @@ describe('projectRepo of org A, no RLS, org B ids and slugs', () => {
     const before = await snapshotAll(owner, ['projects', 'audit_events']);
     await expect(
       ownerDb.transaction((tx) =>
-        buildMemberRepos(tx, orgA, `user:${userA}`).projects.update(projectB, { name: 'hijacked' }),
+        buildMemberRepos(
+          tx,
+          orgA,
+          { role: 'owner', actor: `user:${userA}`, userId: userA },
+          {},
+        ).projects.update(projectB, { name: 'hijacked' }),
       ),
     ).rejects.toBeInstanceOf(NotFoundError);
     expect(await snapshotAll(owner, ['projects', 'audit_events'])).toEqual(before);
