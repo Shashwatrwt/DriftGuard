@@ -1,0 +1,7 @@
+ packages/db/test/fixtures/privilege-matrix-m2.json | 11 ++--
+ packages/db/test/harness/tables.ts                 |  5 +-
+ .../integration/auth-role-and-privileges.test.ts   | 77 +++++++++++++---------
+ .../test/unit/privilege-snapshot-vs-spec.test.ts   | 24 ++++++-
+ 4 files changed, 76 insertions(+), 41 deletions(-)
+
+New (untracked) files in the same group: packages/db/drizzle/0013_m2c2_auth_users_co_member_read.sql, packages/db/drizzle/meta/0013_snapshot.json, packages/db/test/integration/auth-users-co-member.test.ts
