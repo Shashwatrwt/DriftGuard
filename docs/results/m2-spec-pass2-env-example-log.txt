@@ -1,0 +1,5 @@
+8fd7f9b feat(api): route registry, authentication pipeline and GET /api/me (M2b-2b-1)
+d9191f1 feat(api): Express 5 skeleton on packages/auth (M2a-3)
+1d1eb37 feat(db): auth tables, driftguard_auth role, privilege snapshot and GLOBAL_TABLES (M2a-1)
+8fd7f9b feat(api): route registry, authentication pipeline and GET /api/me (M2b-2b-1)
+d9191f1 feat(api): Express 5 skeleton on packages/auth (M2a-3)

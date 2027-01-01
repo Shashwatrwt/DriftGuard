@@ -1,0 +1,20 @@
+M2 spec pass 2 privacy check (run after the last evidence file was written)
+
+1. Sanitising, applied in place to three run logs (the only change to a raw log):
+   sed -E "s#<home>/ ]+/DriftGuard#<repo>#g"
+   files: m2-spec-pass2-verbose-api-integration.txt, m2-spec-pass2-verbose-db-integration.txt, m2-spec-pass2-verify-db-unit.txt
+   (each had one "RUN" line that printed the local repository path).
+
+2. Pattern: <home>//|password   (path, owner name, connection string, the word)
+
+3. Results after sanitising:
+   - path, owner name and connection string: 0 hits in every new file and in docs/M2_SPEC.md
+     (grep -c over the pattern without "password").
+   - "password": docs/M2_SPEC.md 16 lines now vs 16 lines at HEAD (git grep -c on HEAD): the same count. They are the word as a
+     design concept (hashes, scrypt, min length) and, in the amendment-log diff file, existing lines re-padded by Prettier.
+   - m2-spec-pass2-exit-criteria.md lines 38 and 88: "email+password identity" and "password reset" (goal and milestone names).
+   - the two verbose logs: test titles that contain the word (N15 sign-in, N19 logs, N02 "password hashes", db:bootstrap
+     "empty password"). Titles only; no value, cookie, token or request body is in any file.
+   - m2-spec-pass2-verify-spec-diff-u0.txt: spec lines that contain the word, as above (a diff of the spec, no new value).
+
+4. Not covered: the Postgres host port printed by global-setup (an ephemeral container port, not a secret).

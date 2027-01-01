@@ -1,0 +1,33 @@
+HEAD:docs/M2_SPEC.md:1:# Milestone 2 — Authentication, Organisations and RBAC (r1)
+HEAD:docs/M2_SPEC.md:11:## 0. Sources and what is not confirmed
+HEAD:docs/M2_SPEC.md:48:## 1. Goals, non-goals, scope
+HEAD:docs/M2_SPEC.md:54:### 1.1 What M3 and M7 need from M2
+HEAD:docs/M2_SPEC.md:64:### 1.2 Owner defaults, reviewed
+HEAD:docs/M2_SPEC.md:76:### 1.3 Scope challenge: not needed by M3 or M7
+HEAD:docs/M2_SPEC.md:90:## 2. Threat model
+HEAD:docs/M2_SPEC.md:113:## 3. Data model
+HEAD:docs/M2_SPEC.md:115:### 3.1 Ownership
+HEAD:docs/M2_SPEC.md:136:### 3.2 Roles and privileges (new matrix; parsed by a db unit test like M1 §6, `turbo.json` input added)
+HEAD:docs/M2_SPEC.md:159:### 3.3 New tenant tables (sketch)
+HEAD:docs/M2_SPEC.md:178:### 3.4 `createOrgWithOwner`: exactly what lets `driftguard_app` do it
+HEAD:docs/M2_SPEC.md:202:## 4. Authorisation
+HEAD:docs/M2_SPEC.md:204:### 4.1 Request flow
+HEAD:docs/M2_SPEC.md:221:### 4.2 Invariants
+HEAD:docs/M2_SPEC.md:233:### 4.3 Permission matrix (role × action)
+HEAD:docs/M2_SPEC.md:252:### 4.4 Target rules and last-owner protection (`memberships` repository, M2c)
+HEAD:docs/M2_SPEC.md:264:### 4.5 What enforces what, and where the database can't
+HEAD:docs/M2_SPEC.md:275:### 4.6 `auth_users` co-member policy vs "membership-aware RLS deferred"
+HEAD:docs/M2_SPEC.md:283:### 4.7 Hook left for M6 invitations (no redesign needed)
+HEAD:docs/M2_SPEC.md:287:## 5. Sessions, cookies, CSRF, rate limits
+HEAD:docs/M2_SPEC.md:289:### 5.1 Configuration (Better Auth defaults are cited; chosen values are proposals)
+HEAD:docs/M2_SPEC.md:309:### 5.2 CSRF stance
+HEAD:docs/M2_SPEC.md:320:### 5.3 Rate limits (design parameters, not measured)
+HEAD:docs/M2_SPEC.md:329:## 6. API tokens (design frozen now, built in M7)
+HEAD:docs/M2_SPEC.md:346:## 7. Audit
+HEAD:docs/M2_SPEC.md:366:## 8. Test plan
+HEAD:docs/M2_SPEC.md:402:## 9. Vertical slices
+HEAD:docs/M2_SPEC.md:484:## 10. Decisions, rejected alternatives, open questions
+HEAD:docs/M2_SPEC.md:486:### 10.1 Decisions and rejected alternatives
+HEAD:docs/M2_SPEC.md:501:### 10.2 Open questions for the owner
+HEAD:docs/M2_SPEC.md:519:## 11. Interview rationale
+HEAD:docs/M2_SPEC.md:527:## 12. Amendment log
