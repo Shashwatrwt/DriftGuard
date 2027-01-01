@@ -1,0 +1,957 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/store/file.test.ts (60 tests | 60 failed) 188ms
+   ❯ recording store contract: file (45)
+     × SC1: an empty store returns null 39ms
+     × SC2: a put entry is returned by get, stamped with the bound org 9ms
+     × SC3: the first write wins; a second put returns the first value 1ms
+     × SC4: org B cannot read what org A stored, and each org keeps its own value 3ms
+     × SC5: forOrg rejects an orgId that is path traversal, before any I/O 6ms
+     × SC5: forOrg rejects an orgId that is uppercase uuid, before any I/O 1ms
+     × SC5: forOrg rejects an orgId that is empty, before any I/O 8ms
+     × SC5: forOrg rejects an orgId that is not a uuid, before any I/O 1ms
+     × SC5: forOrg rejects an orgId that is not a string, before any I/O 9ms
+     × SC6: returned entries are fresh copies; mutating one changes nothing stored 4ms
+     × SC7: an extra key top level is rejected at put with no value in the error 2ms
+     × SC7: an extra key inside the request is rejected at put with no value in the error 5ms
+     × SC7: an extra key inside the response is rejected at put with no value in the error 1ms
+     × SC8: a stored entry with a different org fails its integrity check (org_mismatch) 5ms
+     × SC8: a stored entry with a different recording id fails its integrity check (recording_mismatch) 12ms
+     × SC8: a stored entry with a different sample index fails its integrity check (sample_mismatch) 7ms
+     × SC8: a stored entry with a different requestHash field fails its integrity check (hash_mismatch) 33ms
+     × SC8: a stored entry with an edited request fails its integrity check (hash_mismatch) 1ms
+     × SC8: a stored entry with text that is not JSON fails its integrity check (unparsable) 1ms
+     × SC8: a stored entry with an extra key fails its integrity check (schema) 0ms
+     × SC9: a recordingId that is path traversal is rejected by get and put, nothing is created 0ms
+     × SC9: a recordingId that is uppercase is rejected by get and put, nothing is created 0ms
+     × SC9: a recordingId that is empty is rejected by get and put, nothing is created 1ms
+     × SC9: a recordingId that is 65 characters is rejected by get and put, nothing is created 1ms
+     × SC9b: a recordingId of 1 and of 64 valid characters is accepted 1ms
+     × SC10: a requestHash with wrong version prefix is rejected by get and put, nothing is created 1ms
+     × SC10: a requestHash with uppercase hex is rejected by get and put, nothing is created 0ms
+     × SC10: a requestHash with 63 hex characters is rejected by get and put, nothing is created 0ms
+     × SC10: a requestHash with 65 hex characters is rejected by get and put, nothing is created 1ms
+     × SC10: a requestHash with path traversal is rejected by get and put, nothing is created 0ms
+     × SC10: a requestHash with empty is rejected by get and put, nothing is created 0ms
+     × SC11: a sampleIndex that is negative is rejected by get and put, nothing is created 1ms
+     × SC11: a sampleIndex that is above the cap is rejected by get and put, nothing is created 1ms
+     × SC11: a sampleIndex that is fractional is rejected by get and put, nothing is created 1ms
+     × SC11: a sampleIndex that is NaN is rejected by get and put, nothing is created 0ms
+     × SC11: a sampleIndex that is a string is rejected by get and put, nothing is created 0ms
+     × SC11b: sampleIndex 0 and 999 are accepted and are separate entries 1ms
+     × SC12: a request that does not hash to the given key is refused at put 1ms
+     × SC13: meta with a negative latency is rejected at put 1ms
+     × SC13: meta with a fractional latency is rejected at put 1ms
+     × SC13: meta with a recordedAt that is not a timestamp is rejected at put 1ms
+     × SC13: meta with an adapter id with spaces and capitals is rejected at put 1ms
+     × SC14a: a __proto__ key inside a request is hashed, kept and does not pollute 1ms
+     × SC14b: a __proto__ key inside a response is kept and round-trips byte for byte 1ms
+     × SC14c: the stored entry text keeps the key, and reading it twice gives the same entry 1ms
+   ❯ file store specifics (15)
+     × F1: a new store instance on the same root reads the entry, byte-equal to what was written 1ms
+     × F2: every file lives under v1/orgs/<its own org>/recordings/ 1ms
+     × F3: org A's file copied into org B's location is refused when B reads it 1ms
+     × F4: ten concurrent puts of one key store exactly one entry and all see the same value 1ms
+     × F5: no temporary file is left behind, after a win, after a loss and after a rejected entry 0ms
+     × F6: an empty file is an integrity error, not a miss 0ms
+     × F6: a truncated file is an integrity error, not a miss 0ms
+     × F6b: a read error other than "not found" is not turned into a miss 1ms
+     ❯ F7: entryPath is a second layer that holds even if the validators are loosened (7)
+       × returns a path under <root>/v1/orgs/<orgId>/recordings/ for valid components 1ms
+       × throws for orgId .., with a message that names no component 3ms
+       × throws for recordingId .., with a message that names no component 1ms
+       × throws for recordingId ../x, with a message that names no component 0ms
+       × throws for an absolute recordingId, with a message that names no component 0ms
+       × throws for requestHash ../../escape, with a message that names no component 1ms
+       × throws for a NUL byte in recordingId, with a message that names no component 1ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 60 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC1: an empty store returns null
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-U7bBuJ/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:206:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC2: a put entry is returned by get, stamped with the bound org
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-xXng39/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:212:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC3: the first write wins; a second put returns the first value
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-PRga7u/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:229:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC4: org B cannot read what org A stored, and each org keeps its own value
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-RJ0VcO/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:243:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC5: forOrg rejects an orgId that is path traversal, before any I/O
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-hAYOgb/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:259:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC5: forOrg rejects an orgId that is uppercase uuid, before any I/O
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-3ppAbi/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:259:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC5: forOrg rejects an orgId that is empty, before any I/O
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-vwAiRj/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:259:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC5: forOrg rejects an orgId that is not a uuid, before any I/O
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-sukvnL/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:259:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC5: forOrg rejects an orgId that is not a string, before any I/O
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-cLkG3h/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:259:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC6: returned entries are fresh copies; mutating one changes nothing stored
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-1i98gB/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:271:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC7: an extra key top level is rejected at put with no value in the error
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-VdOtMo/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:298:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC7: an extra key inside the request is rejected at put with no value in the error
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-RrPFQI/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:298:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC7: an extra key inside the response is rejected at put with no value in the error
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-vv1pM5/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:298:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC8: a stored entry with a different org fails its integrity check (org_mismatch)
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-XNb5ik/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:347:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC8: a stored entry with a different recording id fails its integrity check (recording_mismatch)
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-hwD0RQ/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:347:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC8: a stored entry with a different sample index fails its integrity check (sample_mismatch)
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-zBMQx8/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:347:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC8: a stored entry with a different requestHash field fails its integrity check (hash_mismatch)
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-m75XwM/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:347:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC8: a stored entry with an edited request fails its integrity check (hash_mismatch)
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-fN5vnN/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:347:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC8: a stored entry with text that is not JSON fails its integrity check (unparsable)
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-UUUGM8/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:347:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC8: a stored entry with an extra key fails its integrity check (schema)
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-IyLndH/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:347:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC9: a recordingId that is path traversal is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-Vu5qHu/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:365:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC9: a recordingId that is uppercase is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-Ii4QkK/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:365:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC9: a recordingId that is empty is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-834ZPq/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:365:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC9: a recordingId that is 65 characters is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-nMXPwp/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:365:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC9b: a recordingId of 1 and of 64 valid characters is accepted
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-BAKLxR/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:384:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC10: a requestHash with wrong version prefix is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-kj814r/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:397:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC10: a requestHash with uppercase hex is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-MgCryo/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:397:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC10: a requestHash with 63 hex characters is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-VKSusU/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:397:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC10: a requestHash with 65 hex characters is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-3kYI7N/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:397:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC10: a requestHash with path traversal is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-T1pmOl/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:397:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC10: a requestHash with empty is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-MVWWLM/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:397:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC11: a sampleIndex that is negative is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-CHiP61/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:418:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC11: a sampleIndex that is above the cap is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-5uh99X/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:418:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC11: a sampleIndex that is fractional is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-i7REgg/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:418:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC11: a sampleIndex that is NaN is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-ubCnRp/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:418:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC11: a sampleIndex that is a string is rejected by get and put, nothing is created
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-Q9nRW5/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:418:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC11b: sampleIndex 0 and 999 are accepted and are separate entries
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-FqrQvy/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:435:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC12: a request that does not hash to the given key is refused at put
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-Y3AkZ3/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:450:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC13: meta with a negative latency is rejected at put
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-gpPwRh/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:473:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC13: meta with a fractional latency is rejected at put
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-Dcw0mX/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:473:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC13: meta with a recordedAt that is not a timestamp is rejected at put
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-GvLB9v/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:473:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC13: meta with an adapter id with spaces and capitals is rejected at put
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-RvtZPk/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:473:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC14a: a __proto__ key inside a request is hashed, kept and does not pollute
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-UTFz7T/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:483:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC14b: a __proto__ key inside a response is kept and round-trips byte for byte
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-CRjNVE/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:499:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/55]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC14c: the stored entry text keeps the key, and reading it twice gives the same entry
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-XTfzXo/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ withHarness test-support/store-contract.ts:197:23
+ ❯ test-support/store-contract.ts:512:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/55]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F1: a new store instance on the same root reads the entry, byte-equal to what was written
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-5cPE5K/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ src/store/file.test.ts:112:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/55]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F2: every file lives under v1/orgs/<its own org>/recordings/
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-h7bdgi/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ src/store/file.test.ts:121:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/55]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F3: org A's file copied into org B's location is refused when B reads it
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-Sx7e2d/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ src/store/file.test.ts:136:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/55]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F4: ten concurrent puts of one key store exactly one entry and all see the same value
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-cEOaAP/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ src/store/file.test.ts:147:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/55]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F5: no temporary file is left behind, after a win, after a loss and after a rejected entry
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-QbLH75/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ src/store/file.test.ts:163:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/55]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F6: an empty file is an integrity error, not a miss
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-yrpa5z/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ src/store/file.test.ts:178:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[51/55]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F6: a truncated file is an integrity error, not a miss
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-WAjZDO/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ src/store/file.test.ts:178:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[52/55]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F6b: a read error other than "not found" is not turned into a miss
+Error: not implemented (createFileRecordingStore /tmp/dg-recordings-mV3PrG/store)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ createFileRecordingStore src/store/file.ts:18:10
+ ❯ makeHarness src/store/file.test.ts:59:12
+ ❯ src/store/file.test.ts:186:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[53/55]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > returns a path under <root>/v1/orgs/<orgId>/recordings/ for valid components
+Error: not implemented (entryPath /tmp/dg-f7-root 0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b rec-1)
+ ❯ notImplemented src/store/file.ts:4:9
+      2|
+      3| function notImplemented(what: string): never {
+      4|   throw new Error(`not implemented (${what})`);
+       |         ^
+      5| }
+      6|
+ ❯ entryPath src/store/file.ts:14:10
+ ❯ src/store/file.test.ts:200:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[54/55]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for orgId .., with a message that names no component
+ FAIL  src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for recordingId .., with a message that names no component
+ FAIL  src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for recordingId ../x, with a message that names no component
+ FAIL  src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for an absolute recordingId, with a message that names no component
+ FAIL  src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for requestHash ../../escape, with a message that names no component
+ FAIL  src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for a NUL byte in recordingId, with a message that names no component
+AssertionError: expected Error: not implemented (entryPath /tmp/dg… to be an instance of RangeError
+ ❯ src/store/file.test.ts:220:22
+    218|         }
+    219|       })();
+    220|       expect(thrown).toBeInstanceOf(RangeError);
+       |                      ^
+    221|       expect((thrown as RangeError).message).toBe('recording path esca…
+    222|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[55/55]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  60 failed | 218 passed (278)
+   Start at  17:48:34
+   Duration  2.83s (tests 58%, import 30%, transform 10%, worker 1%)
+
+    Isolate  9 workers spawned · ~205ms startup each (spawn + environment, per file)
+             at least ~411ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

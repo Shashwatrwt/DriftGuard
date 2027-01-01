@@ -1,0 +1,38 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/store/file.test.ts (60 tests | 1 failed) 235ms
+   ❯ file store specifics (15)
+     ❯ F7: entryPath is a second layer that holds even if the validators are loosened (7)
+       × throws for orgId .., with a message that names no component 8ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for orgId .., with a message that names no component
+AssertionError: expected '/tmp/dg-f7-root/v1/recordings/rec-1/v…' to be an instance of RangeError
+ ❯ src/store/file.test.ts:220:22
+    218|         }
+    219|       })();
+    220|       expect(thrown).toBeInstanceOf(RangeError);
+       |                      ^
+    221|       expect((thrown as RangeError).message).toBe('recording path esca…
+    222|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 277 passed (278)
+   Start at  17:49:26
+   Duration  2.47s (tests 68%, import 26%, transform 5%, worker 2%)
+
+    Isolate  9 workers spawned · ~170ms startup each (spawn + environment, per file)
+             at least ~340ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+
