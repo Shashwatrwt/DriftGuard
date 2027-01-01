@@ -1,0 +1,42 @@
+$ vitest run --config vitest.integration.config.ts
+
+ RUN  v5.1.2 <repo>/packages/db
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: Could not find a working container runtime strategy
+ ❯ getContainerRuntimeClient ../../node_modules/.pnpm/testcontainers@12.2.2_bare-buffer@3.7.4/node_modules/testcontainers/build/container-runtime/clients/client.js:67:11
+ ❯ PostgreSqlContainer.start ../../node_modules/.pnpm/testcontainers@12.2.2_bare-buffer@3.7.4/node_modules/testcontainers/build/generic-container/generic-container.js:67:24
+ ❯ PostgreSqlContainer.start ../../node_modules/.pnpm/@testcontainers+postgresql@12.2.2_bare-buffer@3.7.4/node_modules/@testcontainers/postgresql/build/postgresql-container.js:123:47
+ ❯ startWithRetry test/harness/start-retry.ts:97:23
+     95|     const attemptBegun = now();
+     96|     try {
+     97|       return { value: await startFn(attempt), attempts: n };
+       |                       ^
+     98|     } catch (error) {
+     99|       const kind = classifyStartError(error);
+ ❯ Object.setup test/harness/global-setup.ts:25:57
+ ❯ TestProject._initializeGlobalSetup ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/index.6pLw0FLK.js:6711:21
+ ❯ Vitest.initializeGlobalSetup ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13853:35
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13652:7
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13689:11
+ ❯ ../../node_modules/.pnpm/vitest@5.1.2_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_vite@8.4.2_@types+node@26.6._ef63ed61e027b62dc0fb0713431b11dd/node_modules/vitest/dist/chunks/cli-api.9v9AxcPO.js:13542:45
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  no tests
+      Tests  no tests
+     Errors  1 error
+   Start at  17:13:40
+   Duration  467ms
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/db
+

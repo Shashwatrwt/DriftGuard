@@ -1,0 +1,10 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/core
+
+
+ Test Files  11 passed (11)
+      Tests  334 passed (334)
+   Start at  17:13:13
+   Duration  680ms (tests 53%, import 38%, transform 5%, worker 4%)
+

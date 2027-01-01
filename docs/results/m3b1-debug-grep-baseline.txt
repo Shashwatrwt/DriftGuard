@@ -1,0 +1,9 @@
+M3b-1 debug-code grep, BASELINE (taken on the unmodified tree of branch feat/m3b1-provider-record-replay, before any edit)
+
+Command (run from the repo root):
+  grep -rnE "console\.log|debugger|\.only\b" packages apps --include=*.ts --include=*.tsx --include=*.mjs --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=coverage --exclude-dir=.next --exclude-dir=.turbo
+
+Output: (empty), no hit. (The exit status was not captured by the tool.)
+
+Reading: the baseline has 0 hits, so any hit in the final grep (m3b1-debug-grep-final.txt) is new and must be removed.
+Limit: the pattern does not cover other debug forms (console.debug, console.error used as tracing, fit/fdescribe, .skip). It is the grep the owner asked for, not a complete scan.
