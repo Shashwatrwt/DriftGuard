@@ -1,0 +1,567 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/modes.test.ts (39 tests | 39 failed) 71ms
+   ❯ modes (39)
+     × M1: live calls the inner once, returns its bytes and stores nothing 13ms
+     × M2: record stores the inner response and returns the same bytes 1ms
+     × M3: recording the same key again returns the recorded bytes without calling the inner 1ms
+     × M4: ten concurrent recorders with different answers all return the one stored value (memory) 2ms
+     × M4: ten concurrent recorders with different answers all return the one stored value (file) 3ms
+     ❯ M5: an inner failure propagates and records nothing (9)
+       × timeout is rethrown unchanged and the store stays empty 1ms
+       × rate_limit is rethrown unchanged and the store stays empty 1ms
+       × unavailable is rethrown unchanged and the store stays empty 1ms
+       × auth is rethrown unchanged and the store stays empty 1ms
+       × invalid_request is rethrown unchanged and the store stays empty 1ms
+       × content_filter is rethrown unchanged and the store stays empty 1ms
+       × unknown is rethrown unchanged and the store stays empty 1ms
+       × a raw error from the inner becomes ProviderError(unknown) and its message is dropped 1ms
+       × an inner response that fails the response schema becomes ProviderError(unknown) 1ms
+     × M6: replay returns the recorded bytes and the inner is not called again 1ms
+     × M7a: a replay miss is a CacheMissError that names the key and not the prompt 1ms
+     × M7b: a replay config that smuggles in an inner provider is refused at construction, inner untouched 4ms
+     × M8a: a different sampleIndex misses 1ms
+     × M8b: a different recording set misses even for the same request and sample 1ms
+     × M9: five recorded repeats replay as five distinct responses (M1 spec section 11) 1ms
+     × M10a: one recording replays 200 times from memory, every time the recorded bytes and the literal 1ms
+     × M10b: a fresh file-store instance replays 50 times, every time the recorded bytes and the literal 6ms
+     × M11: recorded in org A, replayed in org B is a miss 0ms
+     × M12a: the mode hybrid does not exist 1ms
+     × M12a: the mode record-if-missing does not exist 1ms
+     × M12b: an inner adapter whose id is not a valid provider id is refused at construction 1ms
+     × M12c: a malformed recordingId is refused at construction 3ms
+     ❯ M13: live mode validates before anything else (2)
+       × an invalid request is a RequestValidationError; inner and store are untouched 1ms
+       × an invalid sampleIndex is an InvalidRecordingKeyError; inner and store are untouched 0ms
+     ❯ M13: record mode validates before anything else (2)
+       × an invalid request is a RequestValidationError; inner and store are untouched 0ms
+       × an invalid sampleIndex is an InvalidRecordingKeyError; inner and store are untouched 0ms
+     ❯ M13: replay mode validates before anything else (2)
+       × an invalid request is a RequestValidationError; inner and store are untouched 0ms
+       × an invalid sampleIndex is an InvalidRecordingKeyError; inner and store are untouched 0ms
+     × M14: a replay says where it came from and how long the ORIGINAL call took 1ms
+     × M15: a three-turn tool loop is recorded and then replayed, every turn a hit, identical bytes 3ms
+     × H6b: the request hash in meta ignores sampleIndex, timeoutMs, traceId and signal 0ms
+     × M16a: a __proto__ key in a request reaches the inner as data and pollutes nothing 1ms
+     × M16b: a __proto__ key in a request and a response survives record and replay 0ms
+     × M17: record mode with a corrupt entry at the key fails loudly and does not call the inner 5ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 39 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modes.test.ts > modes > M1: live calls the inner once, returns its bytes and stores nothing
+Error: not implemented (createProvider live)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:111:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M2: record stores the inner response and returns the same bytes
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:126:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M3: recording the same key again returns the recorded bytes without calling the inner
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:156:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M4: ten concurrent recorders with different answers all return the one stored value (memory)
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:176:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M4: ten concurrent recorders with different answers all return the one stored value (file)
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:176:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > timeout is rethrown unchanged and the store stays empty
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > rate_limit is rethrown unchanged and the store stays empty
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > unavailable is rethrown unchanged and the store stays empty
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > auth is rethrown unchanged and the store stays empty
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > invalid_request is rethrown unchanged and the store stays empty
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > content_filter is rethrown unchanged and the store stays empty
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > unknown is rethrown unchanged and the store stays empty
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:201:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > a raw error from the inner becomes ProviderError(unknown) and its message is dropped
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:218:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > an inner response that fails the response schema becomes ProviderError(unknown)
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:238:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M6: replay returns the recorded bytes and the inner is not called again
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:254:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M7a: a replay miss is a CacheMissError that names the key and not the prompt
+Error: not implemented (createProvider replay)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:272:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M7b: a replay config that smuggles in an inner provider is refused at construction, inner untouched
+AssertionError: expected error to be instance of TypeError
+
+- Expected:
+[Function TypeError]
+
++ Received:
+Error {
+  "message": "not implemented (createProvider replay)",
+}
+
+ ❯ src/modes.test.ts:299:52
+    297|       recordingId: RECORDING,
+    298|     };
+    299|     expect(() => createProvider(hostile as never)).toThrow(TypeError);
+       |                                                    ^
+    300|     expect(fake.calls).toHaveLength(0);
+    301|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M8a: a different sampleIndex misses
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:306:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M8b: a different recording set misses even for the same request and sample
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:324:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M9: five recorded repeats replay as five distinct responses (M1 spec section 11)
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:340:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M10a: one recording replays 200 times from memory, every time the recorded bytes and the literal
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:365:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M10b: a fresh file-store instance replays 50 times, every time the recorded bytes and the literal
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:383:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M11: recorded in org A, replayed in org B is a miss
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:398:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M12a: the mode hybrid does not exist
+AssertionError: expected error to be instance of TypeError
+
+- Expected:
+[Function TypeError]
+
++ Received:
+Error {
+  "message": "not implemented (createProvider hybrid)",
+}
+
+ ❯ src/modes.test.ts:420:51
+    418|       recordingId: RECORDING,
+    419|     };
+    420|     expect(() => createProvider(config as never)).toThrow(TypeError);
+       |                                                   ^
+    421|     expect(fake.calls).toHaveLength(0);
+    422|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M12a: the mode record-if-missing does not exist
+AssertionError: expected error to be instance of TypeError
+
+- Expected:
+[Function TypeError]
+
++ Received:
+Error {
+  "message": "not implemented (createProvider record-if-missing)",
+}
+
+ ❯ src/modes.test.ts:420:51
+    418|       recordingId: RECORDING,
+    419|     };
+    420|     expect(() => createProvider(config as never)).toThrow(TypeError);
+       |                                                   ^
+    421|     expect(fake.calls).toHaveLength(0);
+    422|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M12b: an inner adapter whose id is not a valid provider id is refused at construction
+AssertionError: expected error to be instance of TypeError
+
+- Expected:
+[Function TypeError]
+
++ Received:
+Error {
+  "message": "not implemented (createProvider live)",
+}
+
+ ❯ src/modes.test.ts:426:64
+    424|   it('M12b: an inner adapter whose id is not a valid provider id is re…
+    425|     const bad: ProviderAdapter = { id: 'Bad Id', complete: () => Promi…
+    426|     expect(() => createProvider({ mode: 'live', inner: bad })).toThrow…
+       |                                                                ^
+    427|   });
+    428|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M12c: a malformed recordingId is refused at construction
+AssertionError: expected Error: not implemented (createProvider re… to be an instance of InvalidRecordingKeyError
+ ❯ src/modes.test.ts:439:19
+    437|       return undefined;
+    438|     })();
+    439|     expect(error).toBeInstanceOf(InvalidRecordingKeyError);
+       |                   ^
+    440|     expect((error as InvalidRecordingKeyError).field).toBe('recordingI…
+    441|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M13: live mode validates before anything else > an invalid request is a RequestValidationError; inner and store are untouched
+Error: not implemented (createProvider live)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ build src/modes.test.ts:451:37
+ ❯ src/modes.test.ts:461:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M13: live mode validates before anything else > an invalid sampleIndex is an InvalidRecordingKeyError; inner and store are untouched
+Error: not implemented (createProvider live)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ build src/modes.test.ts:451:37
+ ❯ src/modes.test.ts:473:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M13: record mode validates before anything else > an invalid request is a RequestValidationError; inner and store are untouched
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ build src/modes.test.ts:453:18
+ ❯ src/modes.test.ts:461:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M13: record mode validates before anything else > an invalid sampleIndex is an InvalidRecordingKeyError; inner and store are untouched
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ build src/modes.test.ts:453:18
+ ❯ src/modes.test.ts:473:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M13: replay mode validates before anything else > an invalid request is a RequestValidationError; inner and store are untouched
+Error: not implemented (createProvider replay)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ build src/modes.test.ts:454:16
+ ❯ src/modes.test.ts:461:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M13: replay mode validates before anything else > an invalid sampleIndex is an InvalidRecordingKeyError; inner and store are untouched
+Error: not implemented (createProvider replay)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ build src/modes.test.ts:454:16
+ ❯ src/modes.test.ts:473:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M14: a replay says where it came from and how long the ORIGINAL call took
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:486:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M15: a three-turn tool loop is recorded and then replayed, every turn a hit, identical bytes
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:523:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/33]⎯
+
+ FAIL  src/modes.test.ts > modes > H6b: the request hash in meta ignores sampleIndex, timeoutMs, traceId and signal
+Error: not implemented (createProvider live)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:548:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M16a: a __proto__ key in a request reaches the inner as data and pollutes nothing
+Error: not implemented (createProvider live)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:564:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M16b: a __proto__ key in a request and a response survives record and replay
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:575:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/33]⎯
+
+ FAIL  src/modes.test.ts > modes > M17: record mode with a corrupt entry at the key fails loudly and does not call the inner
+Error: not implemented (createProvider record)
+ ❯ notImplemented src/modes.ts:6:9
+      4|
+      5| function notImplemented(what: string): never {
+      6|   throw new Error(`not implemented (${what})`);
+       |         ^
+      7| }
+      8|
+ ❯ createProvider src/modes.ts:36:10
+ ❯ src/modes.test.ts:601:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/33]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  39 failed | 278 passed (317)
+   Start at  17:55:32
+   Duration  3.70s (tests 65%, import 28%, transform 6%, worker 1%)
+
+    Isolate  10 workers spawned · ~280ms startup each (spawn + environment, per file)
+             at least ~654ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+
