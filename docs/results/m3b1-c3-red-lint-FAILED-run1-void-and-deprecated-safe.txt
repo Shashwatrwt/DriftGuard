@@ -1,0 +1,24 @@
+$ eslint . --max-warnings 0
+
+<repo>/packages/providers/src/errors.ts
+   33:5  error  void operator is useless here; it should only discard a call's return value  @typescript-eslint/no-meaningless-void-operator
+   60:5  error  void operator is useless here; it should only discard a call's return value  @typescript-eslint/no-meaningless-void-operator
+   77:5  error  void operator is useless here; it should only discard a call's return value  @typescript-eslint/no-meaningless-void-operator
+   88:5  error  void operator is useless here; it should only discard a call's return value  @typescript-eslint/no-meaningless-void-operator
+  102:5  error  void operator is useless here; it should only discard a call's return value  @typescript-eslint/no-meaningless-void-operator
+
+<repo>/packages/providers/src/request.ts
+  51:26  error  `safe` is deprecated. This is now identical to `.int()`. Only numbers in the safe integer range are accepted  @typescript-eslint/no-deprecated
+  93:3   error  void operator is useless here; it should only discard a call's return value                                   @typescript-eslint/no-meaningless-void-operator
+
+<repo>/packages/providers/src/response.ts
+  30:3  error  void operator is useless here; it should only discard a call's return value  @typescript-eslint/no-meaningless-void-operator
+
+✖ 8 problems (8 errors, 0 warnings)
+  7 errors and 0 warnings potentially fixable with the `--fix` option.
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

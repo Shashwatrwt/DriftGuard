@@ -1,0 +1,10 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+
+ Test Files  4 passed (4)
+      Tests  94 passed (94)
+   Start at  17:19:50
+   Duration  264ms (import 43%, transform 29%, tests 23%, worker 5%)
+
