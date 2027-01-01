@@ -1,0 +1,99 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/store/memory.test.ts (45 tests | 4 failed) 136ms
+   ❯ recording store contract: memory (45)
+     × SC9: a recordingId that is path traversal is rejected by get and put, nothing is created 18ms
+     × SC9: a recordingId that is uppercase is rejected by get and put, nothing is created 1ms
+     × SC9: a recordingId that is empty is rejected by get and put, nothing is created 1ms
+     × SC9: a recordingId that is 65 characters is rejected by get and put, nothing is created 1ms
+ ❯ src/store/file.test.ts (60 tests | 4 failed) 278ms
+   ❯ recording store contract: file (45)
+     × SC9: a recordingId that is path traversal is rejected by get and put, nothing is created 12ms
+     × SC9: a recordingId that is uppercase is rejected by get and put, nothing is created 6ms
+     × SC9: a recordingId that is empty is rejected by get and put, nothing is created 6ms
+     × SC9: a recordingId that is 65 characters is rejected by get and put, nothing is created 1ms
+ ❯ src/modes.test.ts (39 tests | 1 failed) 307ms
+   ❯ modes (39)
+     × M12c: a malformed recordingId is refused at construction 12ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modes.test.ts > modes > M12c: a malformed recordingId is refused at construction
+AssertionError: expected undefined to be an instance of InvalidRecordingKeyError
+ ❯ src/modes.test.ts:441:19
+    439|       return undefined;
+    440|     })();
+    441|     expect(error).toBeInstanceOf(InvalidRecordingKeyError);
+       |                   ^
+    442|     expect((error as InvalidRecordingKeyError).field).toBe('recordingI…
+    443|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC9: a recordingId that is path traversal is rejected by get and put, nothing is created
+AssertionError: expected RangeError: recording path escapes its di… to be an instance of InvalidRecordingKeyError
+ ❯ expectInvalidKey test-support/store-contract.ts:98:17
+     96|
+     97| function expectInvalidKey(error: unknown, field: string, badValue?: un…
+     98|   expect(error).toBeInstanceOf(InvalidRecordingKeyError);
+       |                 ^
+     99|   expect((error as InvalidRecordingKeyError).field).toBe(field);
+    100|   if (typeof badValue === 'string' && badValue !== '') {
+ ❯ test-support/store-contract.ts:368:11
+ ❯ withHarness test-support/store-contract.ts:199:9
+ ❯ test-support/store-contract.ts:365:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC9: a recordingId that is uppercase is rejected by get and put, nothing is created
+ FAIL  src/store/file.test.ts > recording store contract: file > SC9: a recordingId that is empty is rejected by get and put, nothing is created
+ FAIL  src/store/file.test.ts > recording store contract: file > SC9: a recordingId that is 65 characters is rejected by get and put, nothing is created
+Error: expected a rejection, but the call resolved
+ ❯ rejection test-support/store-contract.ts:85:9
+     83|     return error;
+     84|   }
+     85|   throw new Error('expected a rejection, but the call resolved');
+       |         ^
+     86| }
+     87|
+ ❯ test-support/store-contract.ts:369:13
+ ❯ withHarness test-support/store-contract.ts:199:9
+ ❯ test-support/store-contract.ts:365:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/store/memory.test.ts > recording store contract: memory > SC9: a recordingId that is path traversal is rejected by get and put, nothing is created
+ FAIL  src/store/memory.test.ts > recording store contract: memory > SC9: a recordingId that is uppercase is rejected by get and put, nothing is created
+ FAIL  src/store/memory.test.ts > recording store contract: memory > SC9: a recordingId that is empty is rejected by get and put, nothing is created
+ FAIL  src/store/memory.test.ts > recording store contract: memory > SC9: a recordingId that is 65 characters is rejected by get and put, nothing is created
+Error: expected a rejection, but the call resolved
+ ❯ rejection test-support/store-contract.ts:85:9
+     83|     return error;
+     84|   }
+     85|   throw new Error('expected a rejection, but the call resolved');
+       |         ^
+     86| }
+     87|
+ ❯ test-support/store-contract.ts:369:13
+ ❯ withHarness test-support/store-contract.ts:199:9
+ ❯ test-support/store-contract.ts:365:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed | 9 passed (12)
+      Tests  9 failed | 325 passed (334)
+   Start at  18:19:31
+   Duration  2.92s (tests 66%, import 28%, transform 4%, worker 2%)
+
+    Isolate  12 workers spawned · ~172ms startup each (spawn + environment, per file)
+             at least ~515ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

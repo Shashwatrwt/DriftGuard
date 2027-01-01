@@ -1,0 +1,182 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/modes.test.ts (39 tests | 9 failed) 366ms
+   ❯ modes (39)
+     ❯ M5: an inner failure propagates and records nothing (9)
+       × timeout is rethrown unchanged and the store stays empty 12ms
+       × rate_limit is rethrown unchanged and the store stays empty 2ms
+       × unavailable is rethrown unchanged and the store stays empty 2ms
+       × auth is rethrown unchanged and the store stays empty 2ms
+       × invalid_request is rethrown unchanged and the store stays empty 2ms
+       × content_filter is rethrown unchanged and the store stays empty 1ms
+       × unknown is rethrown unchanged and the store stays empty 1ms
+       × a raw error from the inner becomes ProviderError(unknown) and its message is dropped 3ms
+       × an inner response that fails the response schema becomes ProviderError(unknown) 3ms
+ ❯ src/secrets.test.ts (10 tests | 4 failed) 206ms
+   ❯ secrets (X1) (2)
+     × X1a: with the canary as key and header values, nothing anywhere in the memory store or in a thrown error holds it 51ms
+     × X1a: the same for every byte and every file name under a file-store root 61ms
+   ❯ leaky adapters (X2) (3)
+     × X2a: a response with a headers key is refused as ProviderError(unknown) and nothing is stored 3ms
+     × X2b: a canary hidden one level deeper (inside a tool call) is refused too, on the file store 15ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > timeout is rethrown unchanged and the store stays empty
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > rate_limit is rethrown unchanged and the store stays empty
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > unavailable is rethrown unchanged and the store stays empty
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > auth is rethrown unchanged and the store stays empty
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > invalid_request is rethrown unchanged and the store stays empty
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > content_filter is rethrown unchanged and the store stays empty
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > unknown is rethrown unchanged and the store stays empty
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/modes.test.ts:214:31
+    212|         expect((error as ProviderError).retryable).toBe(RETRYABLE[kind…
+    213|         expect((error as ProviderError).httpStatus).toBe(503);
+    214|         expect(store.count()).toBe(0);
+       |                               ^
+    215|       },
+    216|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > a raw error from the inner becomes ProviderError(unknown) and its message is dropped
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/modes.test.ts:231:29
+    229|       expect((error as ProviderError).provider).toBe('raw');
+    230|       expect((error as ProviderError).message).not.toContain(CANARY);
+    231|       expect(store.count()).toBe(0);
+       |                             ^
+    232|     });
+    233|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > an inner response that fails the response schema becomes ProviderError(unknown)
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/modes.test.ts:249:29
+    247|       expect(error).toBeInstanceOf(ProviderError);
+    248|       expect((error as ProviderError).kind).toBe('unknown');
+    249|       expect(store.count()).toBe(0);
+       |                             ^
+    250|     });
+    251|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/secrets.test.ts > secrets (X1) > X1a: with the canary as key and header values, nothing anywhere in the memory store or in a thrown error holds it
+AssertionError: expected 12 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 12
+
+ ❯ src/secrets.test.ts:120:27
+    118|     const { errors, fake } = await exercise(store.forOrg(ORG_A));
+    119|     expect(errors).toHaveLength(11);
+    120|     expect(store.count()).toBe(1);
+       |                           ^
+    121|     expect(containsCanary(store.dump().join('\n'))).toBe(false);
+    122|     expect(containsCanary(JSON.stringify(fake.calls))).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/secrets.test.ts > secrets (X1) > X1a: the same for every byte and every file name under a file-store root
+AssertionError: expected [ …(12) ] to have a length of 1 but got 12
+
+- Expected
++ Received
+
+- 1
++ 12
+
+ ❯ src/secrets.test.ts:132:65
+    130|     const { errors } = await exercise(createFileRecordingStore({ root …
+    131|     expect(errors).toHaveLength(11);
+    132|     expect(await filesContaining(root, 'driftguard.recording')).toHave…
+       |                                                                 ^
+    133|     expect(await filesContaining(root)).toEqual([]);
+    134|     for (const error of errors) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/secrets.test.ts > leaky adapters (X2) > X2a: a response with a headers key is refused as ProviderError(unknown) and nothing is stored
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/secrets.test.ts:326:27
+    324|     expect(error).toBeInstanceOf(ProviderError);
+    325|     expect((error as ProviderError).kind).toBe('unknown');
+    326|     expect(store.count()).toBe(0);
+       |                           ^
+    327|     expect(containsCanary(store.dump().join('\n'))).toBe(false);
+    328|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/secrets.test.ts > leaky adapters (X2) > X2b: a canary hidden one level deeper (inside a tool call) is refused too, on the file store
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "v1/orgs/0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b/recordings/rec-1/v1-81f82078854e7d457557086de478314816d3ddafec835a62d4dbde3b49da9ccf/0.json",
++ ]
+
+ ❯ src/secrets.test.ts:347:65
+    345|     expect(error).toBeInstanceOf(ProviderError);
+    346|     expect(await filesContaining(root)).toEqual([]);
+    347|     expect(await filesContaining(root, 'driftguard.recording')).toEqua…
+       |                                                                 ^
+    348|   });
+    349|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  2 failed | 10 passed (12)
+      Tests  13 failed | 321 passed (334)
+   Start at  18:20:39
+   Duration  3.16s (tests 64%, import 29%, transform 5%, worker 1%)
+
+    Isolate  12 workers spawned · ~175ms startup each (spawn + environment, per file)
+             at least ~524ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

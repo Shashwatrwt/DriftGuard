@@ -1,0 +1,58 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/store/memory.test.ts (45 tests | 1 failed) 127ms
+   ❯ recording store contract: memory (45)
+     × SC8: a stored entry with an edited request fails its integrity check (hash_mismatch) 29ms
+ ❯ src/store/file.test.ts (60 tests | 1 failed) 261ms
+   ❯ recording store contract: file (45)
+     × SC8: a stored entry with an edited request fails its integrity check (hash_mismatch) 11ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC8: a stored entry with an edited request fails its integrity check (hash_mismatch)
+Error: expected a rejection, but the call resolved
+ ❯ rejection test-support/store-contract.ts:85:9
+     83|     return error;
+     84|   }
+     85|   throw new Error('expected a rejection, but the call resolved');
+       |         ^
+     86| }
+     87|
+ ❯ test-support/store-contract.ts:354:25
+ ❯ withHarness test-support/store-contract.ts:199:9
+ ❯ test-support/store-contract.ts:347:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/store/memory.test.ts > recording store contract: memory > SC8: a stored entry with an edited request fails its integrity check (hash_mismatch)
+Error: expected a rejection, but the call resolved
+ ❯ rejection test-support/store-contract.ts:85:9
+     83|     return error;
+     84|   }
+     85|   throw new Error('expected a rejection, but the call resolved');
+       |         ^
+     86| }
+     87|
+ ❯ test-support/store-contract.ts:354:25
+ ❯ withHarness test-support/store-contract.ts:199:9
+ ❯ test-support/store-contract.ts:347:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 10 passed (12)
+      Tests  2 failed | 332 passed (334)
+   Start at  18:17:43
+   Duration  3.01s (tests 62%, import 30%, transform 6%, worker 2%)
+
+    Isolate  12 workers spawned · ~167ms startup each (spawn + environment, per file)
+             at least ~501ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

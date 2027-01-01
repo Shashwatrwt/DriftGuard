@@ -1,0 +1,11 @@
+$ tsc --noEmit
+src/secrets.test.ts(379,7): error TS2344: Type '"recordingId" | "requestHash" | "sampleIndex" | "meta" | "response" | "request"' does not satisfy the constraint '"Expected: literal string: sampleIndex, Actual: literal string: headers" | "Expected: literal string: recordingId, Actual: literal string: headers" | "Expected: literal string: requestHash, Actual: literal string: headers" | "Expected: literal string: meta, Actual: literal string: headers" | "Expected: literal strin...'.
+  Type '"recordingId"' is not assignable to type '"Expected: literal string: sampleIndex, Actual: literal string: headers" | "Expected: literal string: recordingId, Actual: literal string: headers" | "Expected: literal string: requestHash, Actual: literal string: headers" | "Expected: literal string: meta, Actual: literal string: headers" | "Expected: literal strin...'.
+src/secrets.test.ts(382,7): error TS2344: Type '"orgId" | "recordingId" | "requestHash" | "sampleIndex" | "format" | "meta" | "response" | "request" | "v"' does not satisfy the constraint '"Expected: literal string: sampleIndex, Actual: literal string: headers" | "Expected: literal string: recordingId, Actual: literal string: headers" | "Expected: literal string: requestHash, Actual: literal string: headers" | ... 5 more ... | "Expected: literal string: v, Actual: literal string: headers"'.
+  Type '"orgId"' is not assignable to type '"Expected: literal string: sampleIndex, Actual: literal string: headers" | "Expected: literal string: recordingId, Actual: literal string: headers" | "Expected: literal string: requestHash, Actual: literal string: headers" | ... 5 more ... | "Expected: literal string: v, Actual: literal string: headers"'.
+src/secrets.test.ts(401,61): error TS2554: Expected 1 arguments, but got 0.
+[ELIFECYCLE] Command failed with exit code 2.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

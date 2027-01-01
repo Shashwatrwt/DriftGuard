@@ -1,0 +1,59 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/store/file.test.ts (60 tests | 4 failed) 254ms
+   ❯ recording store contract: file (45)
+     × SC8: a stored entry with text that is not JSON fails its integrity check (unparsable) 8ms
+     × SC8: a stored entry with an extra key fails its integrity check (schema) 4ms
+   ❯ file store specifics (15)
+     × F6: an empty file is an integrity error, not a miss 3ms
+     × F6: a truncated file is an integrity error, not a miss 5ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC8: a stored entry with text that is not JSON fails its integrity check (unparsable)
+ FAIL  src/store/file.test.ts > recording store contract: file > SC8: a stored entry with an extra key fails its integrity check (schema)
+Error: expected a rejection, but the call resolved
+ ❯ rejection test-support/store-contract.ts:85:9
+     83|     return error;
+     84|   }
+     85|   throw new Error('expected a rejection, but the call resolved');
+       |         ^
+     86| }
+     87|
+ ❯ test-support/store-contract.ts:354:25
+ ❯ withHarness test-support/store-contract.ts:199:9
+ ❯ test-support/store-contract.ts:347:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F6: an empty file is an integrity error, not a miss
+ FAIL  src/store/file.test.ts > file store specifics > F6: a truncated file is an integrity error, not a miss
+Error: expected a rejection, but the call resolved
+ ❯ src/store/file.test.ts:102:13
+    100|   return promise.then(
+    101|     () => {
+    102|       throw new Error('expected a rejection, but the call resolved');
+       |             ^
+    103|     },
+    104|     (error: unknown) => error,
+ ❯ src/store/file.test.ts:180:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  4 failed | 330 passed (334)
+   Start at  18:19:02
+   Duration  2.85s (tests 66%, import 28%, transform 4%, worker 1%)
+
+    Isolate  12 workers spawned · ~179ms startup each (spawn + environment, per file)
+             at least ~536ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

@@ -1,0 +1,58 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/modes.test.ts (39 tests | 1 failed) 322ms
+   ❯ modes (39)
+     × M11: recorded in org A, replayed in org B is a miss 12ms
+ ❯ src/store/memory.test.ts (45 tests | 1 failed) 105ms
+   ❯ recording store contract: memory (45)
+     × SC4: org B cannot read what org A stored, and each org keeps its own value 18ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modes.test.ts > modes > M11: recorded in org A, replayed in org B is a miss
+AssertionError: expected RecordingIntegrityError: recording failed… { reason: '…' } to be an instance of CacheMissError
+ ❯ src/modes.test.ts:411:57
+    409|       recordingId: RECORDING,
+    410|     });
+    411|     await expect(replay.complete(minimalRequest(), CTX)).rejects.toBeI…
+       |                                                         ^
+    412|   });
+    413|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/store/memory.test.ts > recording store contract: memory > SC4: org B cannot read what org A stored, and each org keeps its own value
+RecordingIntegrityError: recording failed its integrity check: org_mismatch
+ ❯ verifyEntry src/store/entry.ts:84:45
+     82|   expected: RecordingKey & { orgId: string },
+     83| ): void {
+     84|   if (entry.orgId !== expected.orgId) throw new RecordingIntegrityErro…
+       |                                             ^
+     85|   if (entry.recordingId !== expected.recordingId) {
+     86|     throw new RecordingIntegrityError('recording_mismatch');
+ ❯ src/store/memory.ts:60:11
+ ❯ attempt src/store/util.ts:7:28
+ ❯ Object.get src/store/memory.ts:50:9
+ ❯ test-support/store-contract.ts:246:44
+ ❯ withHarness test-support/store-contract.ts:199:9
+ ❯ test-support/store-contract.ts:243:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 10 passed (12)
+      Tests  2 failed | 332 passed (334)
+   Start at  18:17:06
+   Duration  2.81s (tests 66%, import 28%, transform 4%, worker 2%)
+
+    Isolate  12 workers spawned · ~171ms startup each (spawn + environment, per file)
+             at least ~514ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

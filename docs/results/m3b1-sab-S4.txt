@@ -1,0 +1,293 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/modes.test.ts (39 tests | 1 failed) 365ms
+   ❯ modes (39)
+     × M15: a three-turn tool loop is recorded and then replayed, every turn a hit, identical bytes 44ms
+ ❯ src/testing/fake-provider.test.ts (25 tests | 7 failed) 95ms
+   ❯ P1 deterministic default responses (2)
+     × two fresh instances answer identically, with the documented literal text, usage and model 27ms
+   ❯ P2 samples are distinct (so replay degeneracy is visible, M1 spec section 11) (1)
+     × five sample indexes give five different texts; the same index twice gives the same text 5ms
+   ❯ P3 scripted responses (5)
+     × a queue is consumed in order, then the default applies 5ms
+     × a rule answers what matches, and a queued response wins over a rule 4ms
+   ❯ P5 times and ordering of injected failures (4)
+     × times: 2 fails the next two calls and then succeeds 2ms
+   ❯ P6 call log, credentials and request validation (5)
+     × logs number, key, sample index and outcome for ok and failed calls, in order 4ms
+     × reset clears the log, the queue, the rules and the failures but keeps the credentials 2ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+ ❯ src/request-hash.test.ts (40 tests | 5 failed) 1409ms
+   ❯ H1 golden hashes (5)
+     × fixture 0: the document equals the hand-written file and the key equals the sha256sum digest 29ms
+     × fixture 1: the document equals the hand-written file and the key equals the sha256sum digest 10ms
+     × fixture 2: the document equals the hand-written file and the key equals the sha256sum digest 14ms
+     × fixture 3: the document equals the hand-written file and the key equals the sha256sum digest 17ms
+   ❯ H3 property: object key order is irrelevant (1)
+     × 500 seeded requests, every object reshuffled, hash unchanged 10ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modes.test.ts > modes > M15: a three-turn tool loop is recorded and then replayed, every turn a hit, identical bytes
+RecordingIntegrityError: recording failed its integrity check: hash_mismatch
+ ❯ verifyEntry src/store/entry.ts:95:11
+     93|     requestHash(entry.request) !== expected.requestHash
+     94|   ) {
+     95|     throw new RecordingIntegrityError('hash_mismatch');
+       |           ^
+     96|   }
+     97| }
+ ❯ src/store/memory.ts:55:11
+ ❯ attempt src/store/util.ts:7:28
+ ❯ Object.get src/store/memory.ts:45:9
+ ❯ src/modes.ts:168:57
+ ❯ timed src/modes.ts:45:23
+ ❯ Object.complete src/modes.ts:168:32
+ ❯ src/modes.test.ts:541:40
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  src/request-hash.test.ts > H1 golden hashes > fixture 0: the document equals the hand-written file and the key equals the sha256sum digest
+AssertionError: expected '{"request":{"provider":"fake","model"…' to be '{"request":{"messages":[{"content":[{…' // Object.is equality
+
+Expected: "{"request":{"messages":[{"content":[{"text":"hi","type":"text"}],"role":"user"}],"model":"fake-model-1","provider":"fake"},"scheme":"driftguard.provider-request","v":1}"
+Received: "{"request":{"provider":"fake","model":"fake-model-1","messages":[{"role":"user","content":[{"type":"text","text":"hi"}]}]},"scheme":"driftguard.provider-request","v":1}"
+
+ ❯ src/request-hash.test.ts:39:49
+     37|     'fixture %i: the document equals the hand-written file and the key…
+     38|     (index, request) => {
+     39|       expect(canonicalRequestDocument(request)).toBe(golden(index + 1)…
+       |                                                 ^
+     40|       expect(requestHash(request)).toBe(`v1-${GOLDEN_DIGESTS[index] ??…
+     41|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  src/request-hash.test.ts > H1 golden hashes > fixture 1: the document equals the hand-written file and the key equals the sha256sum digest
+AssertionError: expected '{"request":{"provider":"fake","model"…' to be '{"request":{"messages":[{"content":[{…' // Object.is equality
+
+Expected: "{"request":{"messages":[{"content":[{"text":"Zürich: \"quoted\"","type":"text"}],"role":"user"}],"model":"fake-model-1","params":{"maxOutputTokens":256,"seed":42,"stop":["END","\n\n"],"temperature":0.2,"topP":0.9},"provider":"fake","system":"Be brief."},"scheme":"driftguard.provider-request","v":1}"
+Received: "{"request":{"provider":"fake","model":"fake-model-1","system":"Be brief.","messages":[{"role":"user","content":[{"type":"text","text":"Zürich: \"quoted\""}]}],"params":{"temperature":0.2,"topP":0.9,"maxOutputTokens":256,"seed":42,"stop":["END","\n\n"]}},"scheme":"driftguard.provider-request","v":1}"
+
+ ❯ src/request-hash.test.ts:39:49
+     37|     'fixture %i: the document equals the hand-written file and the key…
+     38|     (index, request) => {
+     39|       expect(canonicalRequestDocument(request)).toBe(golden(index + 1)…
+       |                                                 ^
+     40|       expect(requestHash(request)).toBe(`v1-${GOLDEN_DIGESTS[index] ??…
+     41|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  src/request-hash.test.ts > H1 golden hashes > fixture 2: the document equals the hand-written file and the key equals the sha256sum digest
+AssertionError: expected '{"request":{"provider":"fake","model"…' to be '{"request":{"messages":[{"content":[{…' // Object.is equality
+
+Expected: "{"request":{"messages":[{"content":[{"text":"What is the weather in Oslo?","type":"text"}],"role":"user"}],"model":"fake-model-1","params":{"maxOutputTokens":256,"seed":42,"stop":["END"],"temperature":0.2,"topP":0.9},"provider":"fake","responseFormat":{"type":"text"},"system":"You are terse.","toolChoice":"auto","tools":[{"description":"Current weather for a city.","inputSchema":{"properties":{"city":{"type":"string"}},"required":["city"],"type":"object"},"name":"get_weather"}]},"scheme":"driftguard.provider-request","v":1}"
+Received: "{"request":{"provider":"fake","model":"fake-model-1","system":"You are terse.","messages":[{"role":"user","content":[{"type":"text","text":"What is the weather in Oslo?"}]}],"tools":[{"name":"get_weather","description":"Current weather for a city.","inputSchema":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}],"toolChoice":"auto","params":{"temperature":0.2,"topP":0.9,"maxOutputTokens":256,"seed":42,"stop":["END"]},"responseFormat":{"type":"text"}},"scheme":"driftguard.provider-request","v":1}"
+
+ ❯ src/request-hash.test.ts:39:49
+     37|     'fixture %i: the document equals the hand-written file and the key…
+     38|     (index, request) => {
+     39|       expect(canonicalRequestDocument(request)).toBe(golden(index + 1)…
+       |                                                 ^
+     40|       expect(requestHash(request)).toBe(`v1-${GOLDEN_DIGESTS[index] ??…
+     41|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  src/request-hash.test.ts > H1 golden hashes > fixture 3: the document equals the hand-written file and the key equals the sha256sum digest
+AssertionError: expected '{"request":{"provider":"fake","model"…' to be '{"request":{"messages":[{"content":[{…' // Object.is equality
+
+Expected: "{"request":{"messages":[{"content":[{"text":"What is the weather in Oslo?","type":"text"}],"role":"user"},{"content":[{"arguments":{"city":"Oslo"},"id":"call_1","name":"get_weather","type":"tool_call"}],"role":"assistant"},{"content":[{"content":{"tempC":4},"toolCallId":"call_1","type":"tool_result"}],"role":"tool"},{"content":[{"text":"It is 4 degrees in Oslo.","type":"text"}],"role":"assistant"},{"content":[{"text":"And in Bergen?","type":"text"}],"role":"user"}],"model":"fake-model-1","params":{"maxOutputTokens":256,"seed":42,"stop":["END"],"temperature":0.2,"topP":0.9},"provider":"fake","responseFormat":{"type":"text"},"system":"You are terse.","toolChoice":"auto","tools":[{"description":"Current weather for a city.","inputSchema":{"properties":{"city":{"type":"string"}},"required":["city"],"type":"object"},"name":"get_weather"}]},"scheme":"driftguard.provider-request","v":1}"
+Received: "{"request":{"provider":"fake","model":"fake-model-1","system":"You are terse.","messages":[{"role":"user","content":[{"type":"text","text":"What is the weather in Oslo?"}]},{"role":"assistant","content":[{"type":"tool_call","id":"call_1","name":"get_weather","arguments":{"city":"Oslo"}}]},{"role":"tool","content":[{"type":"tool_result","toolCallId":"call_1","content":{"tempC":4}}]},{"role":"assistant","content":[{"type":"text","text":"It is 4 degrees in Oslo."}]},{"role":"user","content":[{"type":"text","text":"And in Bergen?"}]}],"tools":[{"name":"get_weather","description":"Current weather for a city.","inputSchema":{"type":"object","properties":{"city":{"type":"string"}},"required":["city"]}}],"toolChoice":"auto","params":{"temperature":0.2,"topP":0.9,"maxOutputTokens":256,"seed":42,"stop":["END"]},"responseFormat":{"type":"text"}},"scheme":"driftguard.provider-request","v":1}"
+
+ ❯ src/request-hash.test.ts:39:49
+     37|     'fixture %i: the document equals the hand-written file and the key…
+     38|     (index, request) => {
+     39|       expect(canonicalRequestDocument(request)).toBe(golden(index + 1)…
+       |                                                 ^
+     40|       expect(requestHash(request)).toBe(`v1-${GOLDEN_DIGESTS[index] ??…
+     41|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  src/request-hash.test.ts > H3 property: object key order is irrelevant > 500 seeded requests, every object reshuffled, hash unchanged
+AssertionError: seed 7002: expected 'v1-af5180f6e58e406e20d67c33df16bb2871…' to be 'v1-62e1c3bd93c28da9794f663b43854b9cba…' // Object.is equality
+
+Expected: "v1-62e1c3bd93c28da9794f663b43854b9cba999b5494a0f3340eb3ef88f066ea43"
+Received: "v1-af5180f6e58e406e20d67c33df16bb28717ea11eb21906cf6e6c2eb2e92d76d3"
+
+ ❯ src/request-hash.test.ts:68:61
+     66|       const request = randomRequest(new Rng(seed));
+     67|       const shuffled = shuffleKeys(request, new Rng(seed ^ 0x5bd1e995)…
+     68|       expect(requestHash(shuffled), `seed ${String(seed)}`).toBe(reque…
+       |                                                             ^
+     69|       if (countReorderedObjects(request, shuffled) > 0) reordered++;
+     70|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P1 deterministic default responses > two fresh instances answer identically, with the documented literal text, usage and model
+AssertionError: expected { …(5) } to deeply equal { …(5) }
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  {
+    "finishReason": "stop",
+    "resolvedModel": "fake-model-1",
+-   "text": "fake:81f82078854e7d45:0",
++   "text": "fake:469761a1c0804ee3:0",
+    "toolCalls": [],
+    "usage": {
+      "inputTokens": 42,
+      "outputTokens": 23,
+    },
+
+ ❯ src/testing/fake-provider.test.ts:55:15
+     53|     const b = await createFakeProvider().complete(minimalRequest(), ct…
+     54|     expect(a).toEqual(b);
+     55|     expect(a).toEqual({
+       |               ^
+     56|       text: 'fake:81f82078854e7d45:0',
+     57|       toolCalls: [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P2 samples are distinct (so replay degeneracy is visible, M1 spec section 11) > five sample indexes give five different texts; the same index twice gives the same text
+AssertionError: expected 'fake:469761a1c0804ee3:3' to be 'fake:81f82078854e7d45:3' // Object.is equality
+
+Expected: "fake:81f82078854e7d45:3"
+Received: "fake:469761a1c0804ee3:3"
+
+ ❯ src/testing/fake-provider.test.ts:79:22
+     77|     for (let i = 0; i < 5; i++) texts.push((await fake.complete(minima…
+     78|     expect(new Set(texts).size).toBe(5);
+     79|     expect(texts[3]).toBe('fake:81f82078854e7d45:3');
+       |                      ^
+     80|     expect((await fake.complete(minimalRequest(), ctx(3))).text).toBe(…
+     81|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P3 scripted responses > a queue is consumed in order, then the default applies
+AssertionError: expected 'fake:469761a1c0804ee3:0' to be 'fake:81f82078854e7d45:0' // Object.is equality
+
+Expected: "fake:81f82078854e7d45:0"
+Received: "fake:469761a1c0804ee3:0"
+
+ ❯ src/testing/fake-provider.test.ts:89:65
+     87|     expect((await fake.complete(minimalRequest(), ctx())).text).toBe('…
+     88|     expect((await fake.complete(minimalRequest(), ctx())).text).toBe('…
+     89|     expect((await fake.complete(minimalRequest(), ctx())).text).toBe('…
+       |                                                                 ^
+     90|   });
+     91|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P3 scripted responses > a rule answers what matches, and a queued response wins over a rule
+AssertionError: expected 'fake:469761a1c0804ee3:0' to be 'fake:81f82078854e7d45:0' // Object.is equality
+
+Expected: "fake:81f82078854e7d45:0"
+Received: "fake:469761a1c0804ee3:0"
+
+ ❯ src/testing/fake-provider.test.ts:99:65
+     97|     const other = { ...minimalRequest(), model: 'fake-model-2' };
+     98|     expect((await fake.complete(other, ctx())).text).toBe('from the ru…
+     99|     expect((await fake.complete(minimalRequest(), ctx())).text).toBe('…
+       |                                                                 ^
+    100|     fake.enqueue(scripted('queued'));
+    101|     expect((await fake.complete(other, ctx())).text).toBe('queued');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P5 times and ordering of injected failures > times: 2 fails the next two calls and then succeeds
+AssertionError: expected 'fake:469761a1c0804ee3:0' to be 'fake:81f82078854e7d45:0' // Object.is equality
+
+Expected: "fake:81f82078854e7d45:0"
+Received: "fake:469761a1c0804ee3:0"
+
+ ❯ src/testing/fake-provider.test.ts:189:65
+    187|     await failureOf(fake.complete(minimalRequest(), ctx()));
+    188|     await failureOf(fake.complete(minimalRequest(), ctx()));
+    189|     expect((await fake.complete(minimalRequest(), ctx())).text).toBe('…
+       |                                                                 ^
+    190|   });
+    191|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P6 call log, credentials and request validation > logs number, key, sample index and outcome for ok and failed calls, in order
+AssertionError: expected [ { callNumber: 1, …(3) }, …(2) ] to deeply equal [ { callNumber: 1, …(3) }, …(2) ]
+
+- Expected
++ Received
+
+  [
+    {
+      "callNumber": 1,
+      "outcome": "ok",
+-     "requestHash": "v1-81f82078854e7d457557086de478314816d3ddafec835a62d4dbde3b49da9ccf",
++     "requestHash": "v1-469761a1c0804ee319d7591a882ef062eef19aa46935d53a1315a28e571e90bb",
+      "sampleIndex": 2,
+    },
+    {
+      "callNumber": 2,
+      "outcome": "rate_limit",
+-     "requestHash": "v1-81f82078854e7d457557086de478314816d3ddafec835a62d4dbde3b49da9ccf",
++     "requestHash": "v1-469761a1c0804ee319d7591a882ef062eef19aa46935d53a1315a28e571e90bb",
+      "sampleIndex": 2,
+    },
+    {
+      "callNumber": 3,
+      "outcome": "ok",
+-     "requestHash": "v1-81f82078854e7d457557086de478314816d3ddafec835a62d4dbde3b49da9ccf",
++     "requestHash": "v1-469761a1c0804ee319d7591a882ef062eef19aa46935d53a1315a28e571e90bb",
+      "sampleIndex": 4,
+    },
+  ]
+
+ ❯ src/testing/fake-provider.test.ts:224:24
+    222|     await failureOf(fake.complete(minimalRequest(), ctx(2)));
+    223|     await fake.complete(minimalRequest(), ctx(4));
+    224|     expect(fake.calls).toEqual([
+       |                        ^
+    225|       { callNumber: 1, requestHash: MINIMAL_KEY, sampleIndex: 2, outco…
+    226|       { callNumber: 2, requestHash: MINIMAL_KEY, sampleIndex: 2, outco…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P6 call log, credentials and request validation > reset clears the log, the queue, the rules and the failures but keeps the credentials
+AssertionError: expected 'fake:469761a1c0804ee3:0' to be 'fake:81f82078854e7d45:0' // Object.is equality
+
+Expected: "fake:81f82078854e7d45:0"
+Received: "fake:469761a1c0804ee3:0"
+
+ ❯ src/testing/fake-provider.test.ts:280:65
+    278|     fake.reset();
+    279|     expect(fake.calls).toHaveLength(0);
+    280|     expect((await fake.complete(minimalRequest(), ctx())).text).toBe('…
+       |                                                                 ^
+    281|     const noKey = createFakeProvider({ apiKey: '' });
+    282|     noKey.reset();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  3 failed | 9 passed (12)
+      Tests  13 failed | 321 passed (334)
+   Start at  18:16:55
+   Duration  3.11s (tests 56%, import 36%, transform 6%, worker 2%)
+
+    Isolate  12 workers spawned · ~185ms startup each (spawn + environment, per file)
+             at least ~556ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+
