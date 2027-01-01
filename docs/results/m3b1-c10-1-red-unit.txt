@@ -1,0 +1,84 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/public-api.test.ts (7 tests | 3 failed) 37ms
+   ❯ public API (A1) (7)
+     × A1b: the testing entry exports exactly the listed values 12ms
+     × A1d: the public memory store has no test hooks at runtime 3ms
+     × A1g: the inspectable memory store (testing only) has the hooks, and only those 2ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/public-api.test.ts > public API (A1) > A1b: the testing entry exports exactly the listed values
+AssertionError: expected [ 'createFakeProvider' ] to deeply equal [ 'createFakeProvider', …(1) ]
+
+- Expected
++ Received
+
+  [
+    "createFakeProvider",
+-   "createInspectableMemoryRecordingStore",
+  ]
+
+ ❯ src/public-api.test.ts:61:41
+     59|
+     60|   it('A1b: the testing entry exports exactly the listed values', () =>…
+     61|     expect(Object.keys(testing).sort()).toEqual([...TESTING_EXPORTS].s…
+       |                                         ^
+     62|   });
+     63|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/public-api.test.ts > public API (A1) > A1d: the public memory store has no test hooks at runtime
+AssertionError: expected [ 'forOrg', 'dump', 'count', …(2) ] to deeply equal [ 'forOrg' ]
+
+- Expected
++ Received
+
+  [
+    "forOrg",
++   "dump",
++   "count",
++   "readRaw",
++   "writeRaw",
+  ]
+
+ ❯ src/public-api.test.ts:71:32
+     69|   it('A1d: the public memory store has no test hooks at runtime', () =…
+     70|     const store = createMemoryRecordingStore();
+     71|     expect(Object.keys(store)).toEqual(['forOrg']);
+       |                                ^
+     72|     expect(Object.keys(store.forOrg(ORG)).sort()).toEqual(['get', 'org…
+     73|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/public-api.test.ts > public API (A1) > A1g: the inspectable memory store (testing only) has the hooks, and only those
+TypeError: createInspectableMemoryRecordingStore is not a function
+ ❯ src/public-api.test.ts:100:27
+     98|
+     99|   it('A1g: the inspectable memory store (testing only) has the hooks, …
+    100|     const store = testing.createInspectableMemoryRecordingStore();
+       |                           ^
+    101|     expect(Object.keys(store).sort()).toEqual(['count', 'dump', 'forOr…
+    102|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  3 failed | 321 passed (324)
+   Start at  18:07:03
+   Duration  3.60s (tests 65%, import 29%, transform 5%, worker 1%)
+
+    Isolate  11 workers spawned · ~258ms startup each (spawn + environment, per file)
+             at least ~688ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

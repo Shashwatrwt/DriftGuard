@@ -1,0 +1,13 @@
+$ tsc --noEmit
+src/public-api.test.ts(84,48): error TS2344: Type 'RecordingStore' does not satisfy the constraint '{ forOrg: (orgId: string) => OrgRecordingStore; dump: "Expected: never, Actual: function"; count: "Expected: never, Actual: function"; readRaw: "Expected: never, Actual: function"; writeRaw: "Expected: never, Actual: function"; }'.
+  Type 'RecordingStore' is missing the following properties from type '{ forOrg: (orgId: string) => OrgRecordingStore; dump: "Expected: never, Actual: function"; count: "Expected: never, Actual: function"; readRaw: "Expected: never, Actual: function"; writeRaw: "Expected: never, Actual: function"; }': dump, count, readRaw, writeRaw
+src/public-api.test.ts(87,38): error TS2554: Expected 2 arguments, but got 1.
+src/public-api.test.ts(88,38): error TS2554: Expected 2 arguments, but got 1.
+src/public-api.test.ts(89,38): error TS2554: Expected 2 arguments, but got 1.
+src/public-api.test.ts(90,38): error TS2554: Expected 2 arguments, but got 1.
+src/public-api.test.ts(100,27): error TS2339: Property 'createInspectableMemoryRecordingStore' does not exist on type 'typeof import("<repo>/packages/providers/src/testing/index", { with: { "resolution-mode": "import" } })'.
+[ELIFECYCLE] Command failed with exit code 2.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

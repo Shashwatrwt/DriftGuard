@@ -1,0 +1,15 @@
+$ eslint . --max-warnings 0
+
+<repo>/packages/providers/src/secrets.test.ts
+  100:5   error  The value assigned to 'sampleIndex' is not used in subsequent statements      no-useless-assignment
+  182:66  error  Use a ! assertion to more succinctly remove null and undefined from the type  @typescript-eslint/non-nullable-type-assertion-style
+  183:66  error  Use a ! assertion to more succinctly remove null and undefined from the type  @typescript-eslint/non-nullable-type-assertion-style
+
+✖ 3 problems (3 errors, 0 warnings)
+  2 errors and 0 warnings potentially fixable with the `--fix` option.
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

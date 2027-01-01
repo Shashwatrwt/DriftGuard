@@ -3,9 +3,13 @@ import { assertOrgId, assertRecordingKey } from './keys.js';
 import type { OrgRecordingStore, RecordingKey, RecordingStore } from './types.js';
 import { attempt } from './util.js';
 
-/** The store plus hooks that only tests use (the file store has the same hooks in its harness). */
+/**
+ * The store plus hooks that only tests use. Exported from `@driftguard/providers/testing`, NEVER from the root:
+ * `dump()` returns the entries of EVERY org, and `writeRaw` bypasses every check. Production code must not import
+ * the testing entry (docs/adr/0020).
+ */
 export interface MemoryRecordingStore extends RecordingStore {
-  /** Every stored canonical entry text, for scans. */
+  /** Every stored canonical entry text, across ALL orgs, for scans. */
   dump(): string[];
   count(): number;
   readRaw(orgId: string, key: RecordingKey): string | null;
@@ -22,7 +26,7 @@ function slot(key: RecordingKey): string {
  * so a reader never shares a reference with the store or with another reader: every `get` parses fresh copies.
  * Org separation is the outer map: a key under one org is unreachable from another.
  */
-export function createMemoryRecordingStore(): MemoryRecordingStore {
+export function createInspectableMemoryRecordingStore(): MemoryRecordingStore {
   const orgs = new Map<string, Map<string, string>>();
 
   function bucket(orgId: string): Map<string, string> {
@@ -82,4 +86,13 @@ export function createMemoryRecordingStore(): MemoryRecordingStore {
       bucket(orgId).set(slot(key), text);
     },
   };
+}
+
+/**
+ * The public in-process store: exactly `RecordingStore`, an object with `forOrg` and nothing else at runtime. The
+ * test hooks stay behind `createInspectableMemoryRecordingStore` in the testing entry.
+ */
+export function createMemoryRecordingStore(): RecordingStore {
+  const inner = createInspectableMemoryRecordingStore();
+  return { forOrg: (orgId) => inner.forOrg(orgId) };
 }

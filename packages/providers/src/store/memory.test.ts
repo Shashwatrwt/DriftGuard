@@ -1,9 +1,9 @@
 import { describeStoreContract } from '../../test-support/store-contract.js';
 import type { StoreHarness } from '../../test-support/store-contract.js';
-import { createMemoryRecordingStore } from './memory.js';
+import { createInspectableMemoryRecordingStore } from './memory.js';
 
 describeStoreContract('memory', () => {
-  const memory = createMemoryRecordingStore();
+  const memory = createInspectableMemoryRecordingStore();
   const harness: StoreHarness = {
     store: memory,
     readRaw: (orgId, key) => Promise.resolve(memory.readRaw(orgId, key)),

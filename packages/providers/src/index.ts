@@ -15,7 +15,23 @@ export type {
   RecordingKeyField,
   ValidationIssue,
 } from './errors.js';
+export { systemClock } from './clock.js';
+export type { Clock } from './clock.js';
+export { createProvider } from './modes.js';
+export type { LiveConfig, ProviderConfig, RecordConfig, ReplayConfig } from './modes.js';
 export type { Provider, ProviderAdapter } from './provider.js';
+export { createFileRecordingStore } from './store/file.js';
+export type { FileStoreOptions } from './store/file.js';
+export { createMemoryRecordingStore } from './store/memory.js';
+export type {
+  NewRecording,
+  OrgRecordingStore,
+  PutResult,
+  RecordedEntry,
+  RecordingKey,
+  RecordingMeta,
+  RecordingStore,
+} from './store/types.js';
 export { REQUEST_KEY_VERSION, canonicalRequestDocument, requestHash } from './request-hash.js';
 export { MAX_SAMPLE_INDEX, parseProviderRequest, providerRequestSchema } from './request.js';
 export type { CallContext, ProviderRequest } from './request.js';

@@ -1,0 +1,14 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+ Test Files  12 passed (12)
+      Tests  334 passed (334)
+   Start at  18:14:55
+   Duration  2.80s (tests 65%, import 29%, transform 5%, worker 2%)
+
+    Isolate  12 workers spawned · ~173ms startup each (spawn + environment, per file)
+             at least ~520ms faster with isolate: false — reuses workers across files instead of one per file
+

@@ -29,7 +29,7 @@ import {
 import type { ProviderAdapter, ProviderCall, ProviderRequest, ProviderResponse } from './index.js';
 import { createProvider } from './modes.js';
 import { createFileRecordingStore } from './store/file.js';
-import { createMemoryRecordingStore } from './store/memory.js';
+import { createInspectableMemoryRecordingStore } from './store/memory.js';
 import type { OrgRecordingStore } from './store/types.js';
 import { createFakeProvider } from './testing/fake-provider.js';
 
@@ -120,7 +120,7 @@ describe('modes', () => {
   });
 
   it('M2: record stores the inner response and returns the same bytes', async () => {
-    const store = createMemoryRecordingStore();
+    const store = createInspectableMemoryRecordingStore();
     const org = store.forOrg(ORG_A);
     const fake = createFakeProvider().enqueue(GREETING);
     const provider = createProvider({
@@ -148,7 +148,7 @@ describe('modes', () => {
   });
 
   it('M3: recording the same key again returns the recorded bytes without calling the inner', async () => {
-    const org = createMemoryRecordingStore().forOrg(ORG_A);
+    const org = createInspectableMemoryRecordingStore().forOrg(ORG_A);
     const fake = createFakeProvider().enqueue(
       GREETING,
       sampleResponse('a second, different answer'),
@@ -170,7 +170,9 @@ describe('modes', () => {
     'M4: ten concurrent recorders with different answers all return the one stored value (%s)',
     async (kind) => {
       const org =
-        kind === 'memory' ? createMemoryRecordingStore().forOrg(ORG_A) : (await fileOrg(ORG_A)).org;
+        kind === 'memory'
+          ? createInspectableMemoryRecordingStore().forOrg(ORG_A)
+          : (await fileOrg(ORG_A)).org;
       const texts = Array.from({ length: 10 }, (_unused, i) => `answer ${String(i)}`);
       const fake = createFakeProvider().enqueue(...texts.map((text) => sampleResponse(text)));
       const provider = createProvider({
@@ -196,7 +198,7 @@ describe('modes', () => {
     it.each(PROVIDER_ERROR_KINDS)(
       '%s is rethrown unchanged and the store stays empty',
       async (kind) => {
-        const store = createMemoryRecordingStore();
+        const store = createInspectableMemoryRecordingStore();
         const fake = createFakeProvider().failWith(kind, { httpStatus: 503 });
         const provider = createProvider({
           mode: 'record',
@@ -214,7 +216,7 @@ describe('modes', () => {
     );
 
     it('a raw error from the inner becomes ProviderError(unknown) and its message is dropped', async () => {
-      const store = createMemoryRecordingStore();
+      const store = createInspectableMemoryRecordingStore();
       const provider = createProvider({
         mode: 'record',
         inner: throwingAdapter(new Error(`upstream said ${CANARY}`)),
@@ -230,7 +232,7 @@ describe('modes', () => {
     });
 
     it('an inner response that fails the response schema becomes ProviderError(unknown)', async () => {
-      const store = createMemoryRecordingStore();
+      const store = createInspectableMemoryRecordingStore();
       const leaky = {
         ...GREETING,
         headers: { authorization: CANARY },
@@ -249,7 +251,7 @@ describe('modes', () => {
   });
 
   it('M6: replay returns the recorded bytes and the inner is not called again', async () => {
-    const store = createMemoryRecordingStore();
+    const store = createInspectableMemoryRecordingStore();
     const fake = createFakeProvider().enqueue(GREETING);
     await createProvider({
       mode: 'record',
@@ -271,7 +273,7 @@ describe('modes', () => {
   it('M7a: a replay miss is a CacheMissError that names the key and not the prompt', async () => {
     const replay = createProvider({
       mode: 'replay',
-      store: createMemoryRecordingStore().forOrg(ORG_A),
+      store: createInspectableMemoryRecordingStore().forOrg(ORG_A),
       recordingId: RECORDING,
     });
     const request = promptRequest('SECRET-PROMPT-TEXT');
@@ -293,7 +295,7 @@ describe('modes', () => {
     const hostile = {
       mode: 'replay',
       inner: fake,
-      store: createMemoryRecordingStore().forOrg(ORG_A),
+      store: createInspectableMemoryRecordingStore().forOrg(ORG_A),
       recordingId: RECORDING,
     };
     expect(() => createProvider(hostile as never)).toThrow(TypeError);
@@ -301,7 +303,7 @@ describe('modes', () => {
   });
 
   it('M8a: a different sampleIndex misses', async () => {
-    const store = createMemoryRecordingStore();
+    const store = createInspectableMemoryRecordingStore();
     const fake = createFakeProvider();
     await createProvider({
       mode: 'record',
@@ -320,7 +322,7 @@ describe('modes', () => {
   });
 
   it('M8b: a different recording set misses even for the same request and sample', async () => {
-    const store = createMemoryRecordingStore();
+    const store = createInspectableMemoryRecordingStore();
     await createProvider({
       mode: 'record',
       inner: createFakeProvider(),
@@ -336,7 +338,7 @@ describe('modes', () => {
   });
 
   it('M9: five recorded repeats replay as five distinct responses (M1 spec section 11)', async () => {
-    const store = createMemoryRecordingStore();
+    const store = createInspectableMemoryRecordingStore();
     const record = createProvider({
       mode: 'record',
       inner: createFakeProvider(),
@@ -361,7 +363,7 @@ describe('modes', () => {
   });
 
   it('M10a: one recording replays 200 times from memory, every time the recorded bytes and the literal', async () => {
-    const store = createMemoryRecordingStore();
+    const store = createInspectableMemoryRecordingStore();
     await createProvider({
       mode: 'record',
       inner: createFakeProvider().enqueue(GREETING),
@@ -394,7 +396,7 @@ describe('modes', () => {
   });
 
   it('M11: recorded in org A, replayed in org B is a miss', async () => {
-    const store = createMemoryRecordingStore();
+    const store = createInspectableMemoryRecordingStore();
     await createProvider({
       mode: 'record',
       inner: createFakeProvider(),
@@ -414,7 +416,7 @@ describe('modes', () => {
     const config = {
       mode,
       inner: fake,
-      store: createMemoryRecordingStore().forOrg(ORG_A),
+      store: createInspectableMemoryRecordingStore().forOrg(ORG_A),
       recordingId: RECORDING,
     };
     expect(() => createProvider(config as never)).toThrow(TypeError);
@@ -427,7 +429,7 @@ describe('modes', () => {
   });
 
   it('M12c: a malformed recordingId is refused at construction', () => {
-    const org = createMemoryRecordingStore().forOrg(ORG_A);
+    const org = createInspectableMemoryRecordingStore().forOrg(ORG_A);
     const error = ((): unknown => {
       try {
         createProvider({ mode: 'replay', store: org, recordingId: '../x' });
@@ -445,7 +447,7 @@ describe('modes', () => {
     (mode) => {
       function build(
         fake: ReturnType<typeof createFakeProvider>,
-        store: ReturnType<typeof createMemoryRecordingStore>,
+        store: ReturnType<typeof createInspectableMemoryRecordingStore>,
       ) {
         const org = store.forOrg(ORG_A);
         if (mode === 'live') return createProvider({ mode, inner: fake });
@@ -456,7 +458,7 @@ describe('modes', () => {
 
       it('an invalid request is a RequestValidationError; inner and store are untouched', async () => {
         const fake = createFakeProvider();
-        const store = createMemoryRecordingStore();
+        const store = createInspectableMemoryRecordingStore();
         const invalid = { ...minimalRequest(), headers: { authorization: CANARY } };
         const error = await build(fake, store)
           .complete(invalid, CTX)
@@ -469,7 +471,7 @@ describe('modes', () => {
 
       it('an invalid sampleIndex is an InvalidRecordingKeyError; inner and store are untouched', async () => {
         const fake = createFakeProvider();
-        const store = createMemoryRecordingStore();
+        const store = createInspectableMemoryRecordingStore();
         const error = await build(fake, store)
           .complete(minimalRequest(), { sampleIndex: -1 })
           .catch((e: unknown) => e);
@@ -482,7 +484,7 @@ describe('modes', () => {
   );
 
   it('M14: a replay says where it came from and how long the ORIGINAL call took', async () => {
-    const store = createMemoryRecordingStore();
+    const store = createInspectableMemoryRecordingStore();
     await createProvider({
       mode: 'record',
       inner: createFakeProvider().enqueue(GREETING),
@@ -518,7 +520,7 @@ describe('modes', () => {
       sampleResponse('It is 4 degrees in Oslo.'),
       sampleResponse('Bergen is 7 degrees.'),
     ];
-    const store = createMemoryRecordingStore();
+    const store = createInspectableMemoryRecordingStore();
     const fake = createFakeProvider().enqueue(...answers);
     const record = createProvider({
       mode: 'record',
@@ -570,7 +572,7 @@ describe('modes', () => {
   });
 
   it('M16b: a __proto__ key in a request and a response survives record and replay', async () => {
-    const store = createMemoryRecordingStore();
+    const store = createInspectableMemoryRecordingStore();
     const response = protoResponse();
     await createProvider({
       mode: 'record',
@@ -590,7 +592,7 @@ describe('modes', () => {
   });
 
   it('M17: record mode with a corrupt entry at the key fails loudly and does not call the inner', async () => {
-    const store = createMemoryRecordingStore();
+    const store = createInspectableMemoryRecordingStore();
     const key = keyOf({
       recordingId: RECORDING,
       requestHash: requestHash(minimalRequest()),
