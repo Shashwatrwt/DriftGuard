@@ -1,0 +1,82 @@
+$ turbo run test:unit test:integration
+
+   • turbo 2.11.14
+   • Packages in scope: @driftguard/api, @driftguard/auth, @driftguard/core, @driftguard/db, @driftguard/eslint-config, @driftguard/providers, @driftguard/stats, @driftguard/tsconfig
+   • Running test:unit, test:integration in 8 packages
+   • Remote caching disabled
+
+@driftguard/core:test:unit: cache miss, executing 5da0f30129ab5ee3
+@driftguard/core:build: cache hit, replaying logs a2b4bdb8b2a67205
+@driftguard/core:build: $ tsc -p tsconfig.build.json
+@driftguard/db:test:unit: cache miss, executing dda96ed47a1b0808
+@driftguard/stats:test:unit: cache miss, executing 694d00cc59cdf3a5
+@driftguard/db:test:integration: cache bypass, force executing 5920eee3c4ed05a0
+@driftguard/providers:test:unit: cache miss, executing bc5c483016c13295
+@driftguard/db:build: cache hit, replaying logs fd598253ddb7410a
+@driftguard/db:build: $ tsc -p tsconfig.build.json
+@driftguard/auth:test:unit: cache miss, executing 5cc0d5c3477f237c
+@driftguard/auth:test:integration: cache bypass, force executing a1ce93a4fdba81f9
+@driftguard/auth:build: cache hit, replaying logs bf52ca8abb71880b
+@driftguard/auth:build: $ tsc -p tsconfig.build.json
+@driftguard/api:test:unit: cache miss, executing de04794789ebce96
+@driftguard/api:test:integration: cache bypass, force executing c2f8fd66d419be60
+@driftguard/api:test:unit: $ vitest run --config vitest.unit.config.ts
+@driftguard/db:test:unit: $ vitest run --config vitest.unit.config.ts
+@driftguard/db:test:integration: $ vitest run --config vitest.integration.config.ts
+@driftguard/auth:test:unit: $ vitest run --config vitest.unit.config.ts
+@driftguard/auth:test:integration: $ vitest run --config vitest.integration.config.ts
+@driftguard/core:test:unit: $ vitest run
+@driftguard/providers:test:unit: $ vitest run
+@driftguard/stats:test:unit: $ vitest run
+@driftguard/api:test:integration: $ vitest run --config vitest.integration.config.ts
+@driftguard/api:test:unit: 
+@driftguard/api:test:unit: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/apps/api[39m
+@driftguard/api:test:unit: 
+@driftguard/providers:test:unit: 
+@driftguard/providers:test:unit: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/packages/providers[39m
+@driftguard/providers:test:unit: 
+@driftguard/db:test:integration: 
+@driftguard/db:test:integration: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/packages/db[39m
+@driftguard/db:test:integration: 
+@driftguard/auth:test:unit: 
+@driftguard/auth:test:unit: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/packages/auth[39m
+@driftguard/auth:test:unit: 
+@driftguard/core:test:unit: 
+@driftguard/core:test:unit: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/packages/core[39m
+@driftguard/core:test:unit: 
+@driftguard/db:test:unit: 
+@driftguard/db:test:unit: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/packages/db[39m
+@driftguard/db:test:unit: 
+@driftguard/auth:test:integration: 
+@driftguard/auth:test:integration: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/packages/auth[39m
+@driftguard/auth:test:integration: 
+@driftguard/api:test:integration: 
+@driftguard/api:test:integration: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/apps/api[39m
+@driftguard/api:test:integration: 
+@driftguard/stats:test:unit: 
+@driftguard/stats:test:unit: [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m<repo>/packages/stats[39m
+@driftguard/stats:test:unit: 
+@driftguard/auth:test:unit:  [32m✓[39m test/unit/client-content-type.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1640[2mms[22m[39m
+@driftguard/auth:test:unit:    [32m✓[39m Better Auth client: Content-Type on the POSTs our guard covers [2m(3)[22m
+@driftguard/auth:test:unit:      [33m[2m✓[22m[39m sign-out (no arguments) sends JSON[33m 1265[2mms[22m[39m
+@driftguard/db:test:unit:  [32m✓[39m test/unit/privilege-snapshot-vs-spec.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 436[2mms[22m[39m
+@driftguard/core:test:unit:  [32m✓[39m src/jsonb-text.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2213[2mms[22m[39m
+@driftguard/core:test:unit:    [32m✓[39m jsonbTextBytes [2m(6)[22m
+@driftguard/core:test:unit:      [33m[2m✓[22m[39m matches the sizes PostgreSQL printed for the large probe documents (pg)[33m 1501[2mms[22m[39m
+@driftguard/core:test:unit:      [33m[2m✓[22m[39m is iterative: a very deep value does not overflow the stack[33m 393[2mms[22m[39m
+@driftguard/core:test:unit:  [32m✓[39m src/member-rules.test.ts [2m([22m[2m176 tests[22m[2m)[22m[33m 1106[2mms[22m[39m
+@driftguard/db:test:unit:  [32m✓[39m test/unit/create-run-input.test.ts [2m([22m[2m32 tests[22m[2m)[22m[33m 631[2mms[22m[39m
+@driftguard/db:test:unit:  [32m✓[39m test/unit/start-retry.test.ts [2m([22m[2m37 tests[22m[2m)[22m[33m 924[2mms[22m[39m
+@driftguard/core:test:unit:  [32m✓[39m src/audit-details.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 215[2mms[22m[39m
+@driftguard/core:test:unit:  [32m✓[39m src/permissions.test.ts [2m([22m[2m57 tests[22m[2m)[22m[32m 163[2mms[22m[39m
+@driftguard/db:test:unit:  [32m✓[39m test/unit/boundary-lint.test.ts [2m([22m[2m76 tests[22m[2m)[22m[33m 7539[2mms[22m[39m
+@driftguard/db:test:unit:    [32m✓[39m app boundary: apps may import repositories only [2m(19)[22m
+@driftguard/db:test:unit:      [33m[2m✓[22m[39m rejects: import { Pool } from 'pg';[33m 4285[2mms[22m[39m
+@driftguard/db:test:unit:      [33m[2m✓[22m[39m rejects: import { runs } from '@driftguard/db/dist/schema/index.js';[33m 398[2mms[22m[39m
+@driftguard/db:test:unit:      [33m[2m✓[22m[39m rejects: export { Pool } from 'pg';[33m 307[2mms[22m[39m
+ - Shutting down Turborepo tasks...Press CTRL+C again to exit forcefully.
+
+ Tasks:    3 successful, 12 total
+Cached:    3 cached, 12 total
+  Time:    18.242s 
+

@@ -1,0 +1,10 @@
+$ vitest run --config vitest.unit.config.ts
+
+ RUN  v5.1.2 <repo>/packages/auth
+
+
+ Test Files  5 passed (5)
+      Tests  25 passed (25)
+   Start at  18:27:45
+   Duration  2.52s (tests 58%, import 29%, transform 12%, worker 1%)
+
