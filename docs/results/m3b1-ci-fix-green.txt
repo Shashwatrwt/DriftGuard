@@ -1,0 +1,347 @@
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ✓ src/modes.test.ts > modes > M1: live calls the inner once, returns its bytes and stores nothing 21ms
+ ✓ src/modes.test.ts > modes > M2: record stores the inner response and returns the same bytes 10ms
+ ✓ src/modes.test.ts > modes > M3: recording the same key again returns the recorded bytes without calling the inner 4ms
+ ✓ src/modes.test.ts > modes > M4: ten concurrent recorders with different answers all return the one stored value (memory) 25ms
+ ✓ src/modes.test.ts > modes > M4: ten concurrent recorders with different answers all return the one stored value (file) 38ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC1: an empty store returns null 10ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC2: a put entry is returned by get, stamped with the bound org 49ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC3: the first write wins; a second put returns the first value 32ms
+ ✓ src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > timeout is rethrown unchanged and the store stays empty 1ms
+ ✓ src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > rate_limit is rethrown unchanged and the store stays empty 7ms
+ ✓ src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > unavailable is rethrown unchanged and the store stays empty 1ms
+ ✓ src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > auth is rethrown unchanged and the store stays empty 3ms
+ ✓ src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > invalid_request is rethrown unchanged and the store stays empty 1ms
+ ✓ src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > content_filter is rethrown unchanged and the store stays empty 1ms
+ ✓ src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > unknown is rethrown unchanged and the store stays empty 1ms
+ ✓ src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > a raw error from the inner becomes ProviderError(unknown) and its message is dropped 1ms
+ ✓ src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > an inner response that fails the response schema becomes ProviderError(unknown) 3ms
+ ✓ src/modes.test.ts > modes > M6: replay returns the recorded bytes and the inner is not called again 2ms
+ ✓ src/modes.test.ts > modes > M7a: a replay miss is a CacheMissError that names the key and not the prompt 1ms
+ ✓ src/modes.test.ts > modes > M7b: a replay config that smuggles in an inner provider is refused at construction, inner untouched 1ms
+ ✓ src/modes.test.ts > modes > M8a: a different sampleIndex misses 3ms
+ ✓ src/modes.test.ts > modes > M8b: a different recording set misses even for the same request and sample 2ms
+ ✓ src/modes.test.ts > modes > M9: five recorded repeats replay as five distinct responses (M1 spec section 11) 6ms
+ ✓ src/modes.test.ts > modes > M10a: one recording replays 200 times from memory, every time the recorded bytes and the literal 93ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC4: org B cannot read what org A stored, and each org keeps its own value 12ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC5: forOrg rejects an orgId that is path traversal, before any I/O 2ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC5: forOrg rejects an orgId that is uppercase uuid, before any I/O 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC5: forOrg rejects an orgId that is empty, before any I/O 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC5: forOrg rejects an orgId that is not a uuid, before any I/O 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC5: forOrg rejects an orgId that is not a string, before any I/O 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC6: returned entries are fresh copies; mutating one changes nothing stored 6ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC7: an extra key top level is rejected at put with no value in the error 2ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC7: an extra key inside the request is rejected at put with no value in the error 2ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC7: an extra key inside the response is rejected at put with no value in the error 2ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC8: a stored entry with a different org fails its integrity check (org_mismatch) 5ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC8: a stored entry with a different recording id fails its integrity check (recording_mismatch) 3ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC8: a stored entry with a different sample index fails its integrity check (sample_mismatch) 4ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC8: a stored entry with a different requestHash field fails its integrity check (hash_mismatch) 4ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC8: a stored entry with an edited request fails its integrity check (hash_mismatch) 4ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC8: a stored entry with text that is not JSON fails its integrity check (unparsable) 4ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC8: a stored entry with an extra key fails its integrity check (schema) 5ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC9: a recordingId that is path traversal is rejected by get and put, nothing is created 2ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC9: a recordingId that is uppercase is rejected by get and put, nothing is created 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC9: a recordingId that is empty is rejected by get and put, nothing is created 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC9: a recordingId that is 65 characters is rejected by get and put, nothing is created 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC9b: a recordingId of 1 and of 64 valid characters is accepted 6ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC10: a requestHash with wrong version prefix is rejected by get and put, nothing is created 3ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC10: a requestHash with uppercase hex is rejected by get and put, nothing is created 3ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC10: a requestHash with 63 hex characters is rejected by get and put, nothing is created 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC10: a requestHash with 65 hex characters is rejected by get and put, nothing is created 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC10: a requestHash with path traversal is rejected by get and put, nothing is created 2ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC10: a requestHash with empty is rejected by get and put, nothing is created 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC11: a sampleIndex that is negative is rejected by get and put, nothing is created 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC11: a sampleIndex that is above the cap is rejected by get and put, nothing is created 2ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC11: a sampleIndex that is fractional is rejected by get and put, nothing is created 5ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC11: a sampleIndex that is NaN is rejected by get and put, nothing is created 3ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC11: a sampleIndex that is a string is rejected by get and put, nothing is created 3ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC11b: sampleIndex 0 and 999 are accepted and are separate entries 8ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC12: a request that does not hash to the given key is refused at put 3ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC13: meta with a negative latency is rejected at put 2ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC13: meta with a fractional latency is rejected at put 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC13: meta with a recordedAt that is not a timestamp is rejected at put 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC13: meta with an adapter id with spaces and capitals is rejected at put 1ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC14a: a __proto__ key inside a request is hashed, kept and does not pollute 14ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC14b: a __proto__ key inside a response is kept and round-trips byte for byte 7ms
+ ✓ src/store/file.test.ts > recording store contract: file > SC14c: the stored entry text keeps the key, and reading it twice gives the same entry 12ms
+ ✓ src/store/file.test.ts > file store specifics > F1: a new store instance on the same root reads the entry, byte-equal to what was written 3ms
+ ✓ src/store/file.test.ts > file store specifics > F2: every file lives under v1/orgs/<its own org>/recordings/ 6ms
+ ✓ src/store/file.test.ts > file store specifics > F3: org A's file copied into org B's location is refused when B reads it 2ms
+ ✓ src/store/file.test.ts > file store specifics > F4: ten concurrent puts of one key store exactly one entry and all see the same value 15ms
+ ✓ src/store/file.test.ts > file store specifics > F5: no temporary file is left behind, after a win, after a loss and after a rejected entry 4ms
+ ✓ src/store/file.test.ts > file store specifics > F6: an empty file is an integrity error, not a miss 2ms
+ ✓ src/store/file.test.ts > file store specifics > F6: a truncated file is an integrity error, not a miss 1ms
+ ✓ src/store/file.test.ts > file store specifics > F6b: a read error other than "not found" is not turned into a miss 1ms
+ ✓ src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > returns a path under <root>/v1/orgs/<orgId>/recordings/ for valid components 0ms
+ ✓ src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for orgId .., with a message that names no component 0ms
+ ✓ src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for recordingId .., with a message that names no component 0ms
+ ✓ src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for recordingId ../x, with a message that names no component 0ms
+ ✓ src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for an absolute recordingId, with a message that names no component 0ms
+ ✓ src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for requestHash ../../escape, with a message that names no component 0ms
+ ✓ src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for a NUL byte in recordingId, with a message that names no component 0ms
+ ✓ src/modes.test.ts > modes > M10b: a fresh file-store instance replays 50 times, every time the recorded bytes and the literal 46ms
+ ✓ src/modes.test.ts > modes > M11: recorded in org A, replayed in org B is a miss 1ms
+ ✓ src/modes.test.ts > modes > M12a: the mode hybrid does not exist 1ms
+ ✓ src/modes.test.ts > modes > M12a: the mode record-if-missing does not exist 0ms
+ ✓ src/modes.test.ts > modes > M12b: an inner adapter whose id is not a valid provider id is refused at construction 1ms
+ ✓ src/modes.test.ts > modes > M12c: a malformed recordingId is refused at construction 1ms
+ ✓ src/modes.test.ts > modes > M13: live mode validates before anything else > an invalid request is a RequestValidationError; inner and store are untouched 1ms
+ ✓ src/modes.test.ts > modes > M13: live mode validates before anything else > an invalid sampleIndex is an InvalidRecordingKeyError; inner and store are untouched 3ms
+ ✓ src/modes.test.ts > modes > M13: record mode validates before anything else > an invalid request is a RequestValidationError; inner and store are untouched 1ms
+ ✓ src/modes.test.ts > modes > M13: record mode validates before anything else > an invalid sampleIndex is an InvalidRecordingKeyError; inner and store are untouched 0ms
+ ✓ src/modes.test.ts > modes > M13: replay mode validates before anything else > an invalid request is a RequestValidationError; inner and store are untouched 1ms
+ ✓ src/modes.test.ts > modes > M13: replay mode validates before anything else > an invalid sampleIndex is an InvalidRecordingKeyError; inner and store are untouched 1ms
+ ✓ src/modes.test.ts > modes > M14: a replay says where it came from and how long the ORIGINAL call took 1ms
+ ✓ src/modes.test.ts > modes > M15: a three-turn tool loop is recorded and then replayed, every turn a hit, identical bytes 38ms
+ ✓ src/modes.test.ts > modes > H6b: the request hash in meta ignores sampleIndex, timeoutMs, traceId and signal 2ms
+ ✓ src/modes.test.ts > modes > M16a: a __proto__ key in a request reaches the inner as data and pollutes nothing 2ms
+ ✓ src/modes.test.ts > modes > M16b: a __proto__ key in a request and a response survives record and replay 3ms
+ ✓ src/modes.test.ts > modes > M17: record mode with a corrupt entry at the key fails loudly and does not call the inner 2ms
+ ✓ src/request-hash.test.ts > H1 golden hashes > fixture 0: the document equals the hand-written file and the key equals the sha256sum digest 12ms
+ ✓ src/request-hash.test.ts > H1 golden hashes > fixture 1: the document equals the hand-written file and the key equals the sha256sum digest 3ms
+ ✓ src/request-hash.test.ts > H1 golden hashes > fixture 2: the document equals the hand-written file and the key equals the sha256sum digest 3ms
+ ✓ src/request-hash.test.ts > H1 golden hashes > fixture 3: the document equals the hand-written file and the key equals the sha256sum digest 5ms
+ ✓ src/request-hash.test.ts > H1 golden hashes > the fixtures are four different requests 1ms
+ ✓ src/request-hash.test.ts > H2 key format and arity > is v1- plus 64 lowercase hex characters 1ms
+ ✓ src/request-hash.test.ts > H2 key format and arity > takes exactly one argument, so no per-call context can influence the key 0ms
+ ✓ src/request-hash.test.ts > H3 property: object key order is irrelevant > 500 seeded requests, every object reshuffled, hash unchanged 362ms
+ ✓ src/response-bytes.test.ts > B1 golden bytes > response 1: bytes equal the hand-written file and hash to the sha256sum digest 14ms
+ ✓ src/response-bytes.test.ts > B1 golden bytes > response 2: bytes equal the hand-written file and hash to the sha256sum digest 1ms
+ ✓ src/response-bytes.test.ts > B1 golden bytes > every field of the response is in the bytes, including tool-call ids (a replayed tool loop needs them) 4ms
+ ✓ src/response-bytes.test.ts > B2 what is excluded from the compared bytes > latency, origin, request hash and recorded latency do not change the bytes of a call 3ms
+ ✓ src/response-bytes.test.ts > B2 what is excluded from the compared bytes > key order is irrelevant: 200 random responses with every object reshuffled give equal bytes 69ms
+ ✓ src/response-bytes.test.ts > B2 what is excluded from the compared bytes > a response carrying latencyMs is refused, so timing data cannot ride inside the compared bytes 2ms
+ ✓ src/response-bytes.test.ts > B2 what is excluded from the compared bytes > a response carrying recordedAt is refused, so timing data cannot ride inside the compared bytes 1ms
+ ✓ src/response-bytes.test.ts > B2 what is excluded from the compared bytes > a response carrying origin is refused, so timing data cannot ride inside the compared bytes 1ms
+ ✓ src/response-bytes.test.ts > B3 invalid input and hygiene > throws TypeError for null 2ms
+ ✓ src/response-bytes.test.ts > B3 invalid input and hygiene > throws TypeError for "text" 1ms
+ ✓ src/response-bytes.test.ts > B3 invalid input and hygiene > throws TypeError for 42 1ms
+ ✓ src/response-bytes.test.ts > B3 invalid input and hygiene > throws TypeError for {} 1ms
+ ✓ src/response-bytes.test.ts > B3 invalid input and hygiene > the error does not echo a planted value 1ms
+ ✓ src/response-bytes.test.ts > B3 invalid input and hygiene > hashes a deep-frozen response and returns a fresh array each time 3ms
+ ✓ src/secrets.test.ts > secrets (X1) > X1a: with the canary as key and header values, nothing anywhere in the memory store or in a thrown error holds it 83ms
+ ✓ src/secrets.test.ts > secrets (X1) > X1a: the same for every byte and every file name under a file-store root 59ms
+ ✓ src/secrets.test.ts > secrets through pino (X1b) > X1b: pino's err serializer output for every thrown error has no canary, no cause and only known keys 21ms
+ ✓ src/secrets.test.ts > secrets through pino (X1b) > X1b: a real pino logger writing to an in-memory stream never sees the canary 17ms
+ ✓ src/secrets.test.ts > secrets through pino (X1b) > X1b control: the same serializer and logger DO show the canary for the RAW inner errors 2ms
+ ✓ src/secrets.test.ts > stored entries (X1c) > X1c: every key path in every stored entry is in the literal allowlist 19ms
+ ✓ src/secrets.test.ts > leaky adapters (X2) > X2a: a response with a headers key is refused as ProviderError(unknown) and nothing is stored 2ms
+ ✓ src/secrets.test.ts > leaky adapters (X2) > X2b: a canary hidden one level deeper (inside a tool call) is refused too, on the file store 6ms
+ ✓ src/secrets.test.ts > leaky adapters (X2) > X2c control: a canary planted directly in a file under the store root IS found by the scanner 3ms
+ ✓ src/secrets.test.ts > type-level key sets (X3) > X3: the public request, response, entry and error-init types have exactly these keys and no secret-shaped key 1ms
+ ✓ src/request.test.ts > Q1 accepts well-formed requests > accepts the minimal request and returns an equal value 13ms
+ ✓ src/request.test.ts > Q1 accepts well-formed requests > accepts a request with system, tools, toolChoice, params and responseFormat 5ms
+ ✓ src/request.test.ts > Q1 accepts well-formed requests > accepts all three turns of a tool loop 5ms
+ ✓ src/request.test.ts > Q1 accepts well-formed requests > accepts an explicit undefined optional 2ms
+ ✓ src/request.test.ts > Q1 accepts well-formed requests > accepts the boundary values of the numeric parameters 5ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown top-level key 13ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > headers 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > apiKey 2ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > baseUrl 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > NaN temperature 2ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > temperature above 2 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > negative temperature 2ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > Infinity topP 2ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > non-integer seed 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > unsafe seed 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > zero maxOutputTokens 4ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown params key 3ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > 17 stop sequences 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > string content shorthand 3ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > system role inside messages 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > tool_call part in a user message 2ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > text part in a tool message 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > empty content 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > no messages 2ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown key in a message 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown key in a part 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > tool_call without arguments 2ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > NUL in text 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > lone surrogate in text 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > uppercase provider id 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > provider id with a slash 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > empty model 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > model over 200 characters 0ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown toolChoice 7ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown key in a tool 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown responseFormat type 0ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > not an object 0ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > null 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > an array 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > throws the typed error, not a raw Zod error 1ms
+ ✓ src/request.test.ts > Q1 rejects everything else, and the error carries no value > does not mutate its input 1ms
+ ✓ src/request.test.ts > Q1 the request type has no field for a credential or transport detail > has exactly the documented top-level keys 0ms
+ ✓ src/testing/fake-provider.test.ts > P1 deterministic default responses > two fresh instances answer identically, with the documented literal text, usage and model 17ms
+ ✓ src/testing/fake-provider.test.ts > P1 deterministic default responses > a different request gives a different text 2ms
+ ✓ src/testing/fake-provider.test.ts > P2 samples are distinct (so replay degeneracy is visible, M1 spec section 11) > five sample indexes give five different texts; the same index twice gives the same text 3ms
+ ✓ src/testing/fake-provider.test.ts > P3 scripted responses > a queue is consumed in order, then the default applies 5ms
+ ✓ src/testing/fake-provider.test.ts > P3 scripted responses > a rule answers what matches, and a queued response wins over a rule 2ms
+ ✓ src/testing/fake-provider.test.ts > P3 scripted responses > a responder function sees the request and the sample index (a tool loop: call a tool, then answer) 5ms
+ ✓ src/testing/fake-provider.test.ts > P3 scripted responses > returned objects are copies: mutating one changes neither the script nor a later answer 1ms
+ ✓ src/testing/fake-provider.test.ts > P3 scripted responses > a queued response that is not a valid ProviderResponse is refused at once, without echoing values 2ms
+ ✓ src/testing/fake-provider.test.ts > P4 failure injection: every error class > timeout is thrown as a ProviderError with the oracle retryable value 1ms
+ ✓ src/testing/fake-provider.test.ts > P4 failure injection: every error class > rate_limit is thrown as a ProviderError with the oracle retryable value 1ms
+ ✓ src/testing/fake-provider.test.ts > P4 failure injection: every error class > unavailable is thrown as a ProviderError with the oracle retryable value 1ms
+ ✓ src/testing/fake-provider.test.ts > P4 failure injection: every error class > auth is thrown as a ProviderError with the oracle retryable value 1ms
+ ✓ src/testing/fake-provider.test.ts > P4 failure injection: every error class > invalid_request is thrown as a ProviderError with the oracle retryable value 1ms
+ ✓ src/testing/fake-provider.test.ts > P4 failure injection: every error class > content_filter is thrown as a ProviderError with the oracle retryable value 1ms
+ ✓ src/testing/fake-provider.test.ts > P4 failure injection: every error class > unknown is thrown as a ProviderError with the oracle retryable value 1ms
+ ✓ src/testing/fake-provider.test.ts > P4 failure injection: every error class > uses the adapter id it was given as the error provider 1ms
+ ✓ src/testing/fake-provider.test.ts > P5 times and ordering of injected failures > times: 2 fails the next two calls and then succeeds 1ms
+ ✓ src/testing/fake-provider.test.ts > P5 times and ordering of injected failures > failures queue in order: one rate_limit, then one timeout, then success 6ms
+ ✓ src/testing/fake-provider.test.ts > P5 times and ordering of injected failures > times: Infinity keeps failing until reset 7ms
+ ✓ src/testing/fake-provider.test.ts > P5 times and ordering of injected failures > refuses bad arguments when they are registered 1ms
+ ✓ src/testing/fake-provider.test.ts > P6 call log, credentials and request validation > logs number, key, sample index and outcome for ok and failed calls, in order 2ms
+ ✓ src/testing/fake-provider.test.ts > P6 call log, credentials and request validation > a canary api key and header never appear in the log, the object, a response or an error 8ms
+ ✓ src/testing/fake-provider.test.ts > P6 call log, credentials and request validation > an empty api key makes every call fail with a non-retryable auth error, and logs it 1ms
+ ✓ src/testing/fake-provider.test.ts > P6 call log, credentials and request validation > an invalid request fails with invalid_request, is not logged and does not echo a planted value 13ms
+ ✓ src/testing/fake-provider.test.ts > P6 call log, credentials and request validation > reset clears the log, the queue, the rules and the failures but keeps the credentials 5ms
+ ✓ src/errors.test.ts > E1 retryable oracle (M3d retries on this) > the oracle and the kind list cover each other exactly (totality both ways) 6ms
+ ✓ src/errors.test.ts > E1 retryable oracle (M3d retries on this) > timeout: retryable is undefined per the oracle 1ms
+ ✓ src/errors.test.ts > E1 retryable oracle (M3d retries on this) > rate_limit: retryable is undefined per the oracle 1ms
+ ✓ src/errors.test.ts > E1 retryable oracle (M3d retries on this) > unavailable: retryable is undefined per the oracle 1ms
+ ✓ src/errors.test.ts > E1 retryable oracle (M3d retries on this) > auth: retryable is undefined per the oracle 1ms
+ ✓ src/errors.test.ts > E1 retryable oracle (M3d retries on this) > invalid_request: retryable is undefined per the oracle 0ms
+ ✓ src/errors.test.ts > E1 retryable oracle (M3d retries on this) > content_filter: retryable is undefined per the oracle 1ms
+ ✓ src/errors.test.ts > E1 retryable oracle (M3d retries on this) > unknown: retryable is undefined per the oracle 0ms
+ ✓ src/errors.test.ts > E1 retryable oracle (M3d retries on this) > is an Error named ProviderError 1ms
+ ✓ src/errors.test.ts > E2 retryable cannot be passed in (type level) > the constructor input has no retryable, cause, message or headers field 1ms
+ ✓ src/errors.test.ts > E3 no raw cause, fixed message, validated fields > ignores smuggled cause, message and headers at runtime 9ms
+ ✓ src/errors.test.ts > E3 no raw cause, fixed message, validated fields > timeout: the message is exactly the fixed template 1ms
+ ✓ src/errors.test.ts > E3 no raw cause, fixed message, validated fields > rate_limit: the message is exactly the fixed template 0ms
+ ✓ src/errors.test.ts > E3 no raw cause, fixed message, validated fields > unavailable: the message is exactly the fixed template 0ms
+ ✓ src/errors.test.ts > E3 no raw cause, fixed message, validated fields > auth: the message is exactly the fixed template 0ms
+ ✓ src/errors.test.ts > E3 no raw cause, fixed message, validated fields > invalid_request: the message is exactly the fixed template 0ms
+ ✓ src/errors.test.ts > E3 no raw cause, fixed message, validated fields > content_filter: the message is exactly the fixed template 0ms
+ ✓ src/errors.test.ts > E3 no raw cause, fixed message, validated fields > unknown: the message is exactly the fixed template 0ms
+ ✓ src/errors.test.ts > E3 no raw cause, fixed message, validated fields > serialises exactly kind, retryable, provider, message and the two optional numbers 1ms
+ ✓ src/errors.test.ts > E3 no raw cause, fixed message, validated fields > accepts httpStatus 100 and 599, rejects 99, 600 and 429.5 1ms
+ ✓ src/errors.test.ts > E3 no raw cause, fixed message, validated fields > rejects a negative or fractional retryAfterMs, a bad provider id and an unknown kind 2ms
+ ✓ src/errors.test.ts > E3 no raw cause, fixed message, validated fields > the validation error never echoes the offending value 1ms
+ ✓ src/errors.test.ts > E4 CacheMissError is loud, typed and not a ProviderError > is not a ProviderError, so generic retry handling cannot swallow it 1ms
+ ✓ src/errors.test.ts > E4 CacheMissError is loud, typed and not a ProviderError > carries the key and nothing else, in a fixed message 1ms
+ ✓ src/errors.test.ts > E5 the other typed errors carry no values > InvalidRecordingKeyError names the field only 0ms
+ ✓ src/errors.test.ts > E5 the other typed errors carry no values > RecordingIntegrityError names the reason only 0ms
+ ✓ src/errors.test.ts > E5 the other typed errors carry no values > RequestValidationError carries path and code, and a fixed message 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC1: an empty store returns null 14ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC2: a put entry is returned by get, stamped with the bound org 14ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC3: the first write wins; a second put returns the first value 3ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC4: org B cannot read what org A stored, and each org keeps its own value 11ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC5: forOrg rejects an orgId that is path traversal, before any I/O 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC5: forOrg rejects an orgId that is uppercase uuid, before any I/O 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC5: forOrg rejects an orgId that is empty, before any I/O 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC5: forOrg rejects an orgId that is not a uuid, before any I/O 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC5: forOrg rejects an orgId that is not a string, before any I/O 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC6: returned entries are fresh copies; mutating one changes nothing stored 3ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC7: an extra key top level is rejected at put with no value in the error 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC7: an extra key inside the request is rejected at put with no value in the error 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC7: an extra key inside the response is rejected at put with no value in the error 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC8: a stored entry with a different org fails its integrity check (org_mismatch) 2ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC8: a stored entry with a different recording id fails its integrity check (recording_mismatch) 2ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC8: a stored entry with a different sample index fails its integrity check (sample_mismatch) 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC8: a stored entry with a different requestHash field fails its integrity check (hash_mismatch) 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC8: a stored entry with an edited request fails its integrity check (hash_mismatch) 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC8: a stored entry with text that is not JSON fails its integrity check (unparsable) 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC8: a stored entry with an extra key fails its integrity check (schema) 2ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC9: a recordingId that is path traversal is rejected by get and put, nothing is created 5ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC9: a recordingId that is uppercase is rejected by get and put, nothing is created 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC9: a recordingId that is empty is rejected by get and put, nothing is created 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC9: a recordingId that is 65 characters is rejected by get and put, nothing is created 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC9b: a recordingId of 1 and of 64 valid characters is accepted 2ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC10: a requestHash with wrong version prefix is rejected by get and put, nothing is created 2ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC10: a requestHash with uppercase hex is rejected by get and put, nothing is created 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC10: a requestHash with 63 hex characters is rejected by get and put, nothing is created 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC10: a requestHash with 65 hex characters is rejected by get and put, nothing is created 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC10: a requestHash with path traversal is rejected by get and put, nothing is created 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC10: a requestHash with empty is rejected by get and put, nothing is created 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC11: a sampleIndex that is negative is rejected by get and put, nothing is created 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC11: a sampleIndex that is above the cap is rejected by get and put, nothing is created 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC11: a sampleIndex that is fractional is rejected by get and put, nothing is created 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC11: a sampleIndex that is NaN is rejected by get and put, nothing is created 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC11: a sampleIndex that is a string is rejected by get and put, nothing is created 0ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC11b: sampleIndex 0 and 999 are accepted and are separate entries 2ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC12: a request that does not hash to the given key is refused at put 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC13: meta with a negative latency is rejected at put 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC13: meta with a fractional latency is rejected at put 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC13: meta with a recordedAt that is not a timestamp is rejected at put 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC13: meta with an adapter id with spaces and capitals is rejected at put 1ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC14a: a __proto__ key inside a request is hashed, kept and does not pollute 10ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC14b: a __proto__ key inside a response is kept and round-trips byte for byte 4ms
+ ✓ src/store/memory.test.ts > recording store contract: memory > SC14c: the stored entry text keeps the key, and reading it twice gives the same entry 5ms
+ ✓ src/response.test.ts > B3 response schema > accepts a valid response and returns an equal value 13ms
+ ✓ src/response.test.ts > B3 response schema > accepts null usage counts, null resolvedModel, empty text and no tool calls 1ms
+ ✓ src/response.test.ts > B3 response schema > accepts every finish reason including content_filter (an output-side filter) 2ms
+ ✓ src/response.test.ts > B3 response schema > rejects: headers smuggled in, and the issues carry no value 2ms
+ ✓ src/response.test.ts > B3 response schema > rejects: request smuggled in, and the issues carry no value 1ms
+ ✓ src/response.test.ts > B3 response schema > rejects: raw body smuggled in, and the issues carry no value 1ms
+ ✓ src/response.test.ts > B3 response schema > rejects: unknown key in usage, and the issues carry no value 1ms
+ ✓ src/response.test.ts > B3 response schema > rejects: unknown key in a tool call, and the issues carry no value 1ms
+ ✓ src/response.test.ts > B3 response schema > rejects: NUL in text, and the issues carry no value 1ms
+ ✓ src/response.test.ts > B3 response schema > rejects: lone surrogate in text, and the issues carry no value 1ms
+ ✓ src/response.test.ts > B3 response schema > rejects: negative token count, and the issues carry no value 1ms
+ ✓ src/response.test.ts > B3 response schema > rejects: fractional token count, and the issues carry no value 1ms
+ ✓ src/response.test.ts > B3 response schema > rejects: unknown finish reason, and the issues carry no value 1ms
+ ✓ src/response.test.ts > B3 response schema > rejects: missing usage, and the issues carry no value 0ms
+ ✓ src/response.test.ts > B3 response schema > rejects: missing text, and the issues carry no value 0ms
+ ✓ src/response.test.ts > B3 response schema > rejects: tool call without arguments, and the issues carry no value 1ms
+ ✓ src/response.test.ts > B3 response schema > rejects: empty resolvedModel, and the issues carry no value 0ms
+ ✓ src/response.test.ts > B3 response schema > rejects: text is not a string, and the issues carry no value 0ms
+ ✓ src/response.test.ts > B3 response schema > rejects: null, and the issues carry no value 0ms
+ ✓ src/response.test.ts > B3 response schema > rejects: a string, and the issues carry no value 0ms
+ ✓ src/response.test.ts > B3 response schema > the response type has exactly the documented keys 0ms
+ ✓ src/public-api.test.ts > public API (A1) > A1a: the root entry exports exactly the listed values 6ms
+ ✓ src/public-api.test.ts > public API (A1) > A1b: the testing entry exports exactly the listed values 1ms
+ ✓ src/public-api.test.ts > public API (A1) > A1c: no internal helper is exported from either entry 1ms
+ ✓ src/public-api.test.ts > public API (A1) > A1d: the public memory store has no test hooks at runtime 1ms
+ ✓ src/public-api.test.ts > public API (A1) > A1e: the public file store has no test hooks at runtime 0ms
+ ✓ src/public-api.test.ts > public API (A1) > A1f: the public store types have no dump, writeRaw, count or readRaw 1ms
+ ✓ src/public-api.test.ts > public API (A1) > A1g: the inspectable memory store (testing only) has the hooks, and only those 1ms
+ ✓ src/package-shape.test.ts > package shape > has exactly two runtime dependencies: core and zod 3ms
+ ✓ src/package-shape.test.ts > package shape > never depends at runtime on db, auth, stats, an ORM, a driver or an AI SDK 1ms
+ ✓ src/package-shape.test.ts > package shape > uses pino only as a dev dependency, at the exact pin apps/api uses 0ms
+ ✓ src/package-shape.test.ts > package shape > exposes exactly the root entry and the testing subpath 0ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+ ✓ src/request-hash.test.ts > H4 property: any meaningful change alters the hash > 200 requests x every leaf and structural change: a different request gives a different hash 2672ms
+ ✓ src/request-hash.test.ts > H4 property: any meaningful change alters the hash > a request hashes equal to an independent deep copy of itself 10ms
+ ✓ src/request-hash.test.ts > H5 array order is significant > swapping two messages changes the hash 1ms
+ ✓ src/request-hash.test.ts > H5 array order is significant > swapping two parts of one message changes the hash 0ms
+ ✓ src/request-hash.test.ts > H5 array order is significant > swapping two tools changes the hash 0ms
+ ✓ src/request-hash.test.ts > H5 array order is significant > swapping two stop sequences changes the hash 0ms
+ ✓ src/request-hash.test.ts > H5 array order is significant > moving a boundary between two strings changes the hash (["ab","c"] vs ["a","bc"]) 1ms
+ ✓ src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying sampleIndex is refused, not hashed 2ms
+ ✓ src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying timeoutMs is refused, not hashed 0ms
+ ✓ src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying traceId is refused, not hashed 0ms
+ ✓ src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying signal is refused, not hashed 0ms
+ ✓ src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying orgId is refused, not hashed 0ms
+ ✓ src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying recordingId is refused, not hashed 0ms
+ ✓ src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying idempotencyKey is refused, not hashed 0ms
+ ✓ src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying runId is refused, not hashed 0ms
+ ✓ src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying attemptId is refused, not hashed 0ms
+ ✓ src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying caseId is refused, not hashed 0ms
+ ✓ src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying apiKey is refused, not hashed 0ms
+ ✓ src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying headers is refused, not hashed 0ms
+ ✓ src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying baseUrl is refused, not hashed 0ms
+ ✓ src/request-hash.test.ts > H7 absent, undefined and defaults > an explicit undefined optional is the same request as an absent one 1ms
+ ✓ src/request-hash.test.ts > H7 absent, undefined and defaults > an absent optional is NOT the same as an explicit default (we do not know the provider default) 1ms
+ ✓ src/request-hash.test.ts > H7 absent, undefined and defaults > text is hashed as sent: NFC and NFD forms of the same letter differ 0ms
+ ✓ src/request-hash.test.ts > H7 absent, undefined and defaults > a key named __proto__ inside free JSON is hashed, not dropped 0ms
+ ✓ src/request-hash.test.ts > H8 no input mutation > hashes a deep-frozen request and leaves it unchanged 2ms
+ ✓ src/request-hash.test.ts > H10 invalid input is refused, never hashed > throws RequestValidationError for null 1ms
+ ✓ src/request-hash.test.ts > H10 invalid input is refused, never hashed > throws RequestValidationError for "text" 0ms
+ ✓ src/request-hash.test.ts > H10 invalid input is refused, never hashed > throws RequestValidationError for 42 0ms
+ ✓ src/request-hash.test.ts > H10 invalid input is refused, never hashed > throws RequestValidationError for undefined 0ms
+ ✓ src/request-hash.test.ts > H10 invalid input is refused, never hashed > throws RequestValidationError for {} 1ms
+ ✓ src/request-hash.test.ts > H10 invalid input is refused, never hashed > throws RequestValidationError for {"provider":"fake","model":"","messages":[{"role":"user","content":[{"type":"text","text":"hi"}]}]} 1ms
+ ✓ src/request-hash.test.ts > H10 invalid input is refused, never hashed > the error does not echo a planted value 1ms
+
+ Test Files  12 passed (12)
+      Tests  334 passed (334)
+   Start at  18:42:54
+   Duration  3.69s (tests 64%, import 31%, transform 4%, worker 1%)
+
+    Isolate  12 workers spawned · ~229ms startup each (spawn + environment, per file)
+             at least ~688ms faster with isolate: false — reuses workers across files instead of one per file
+
