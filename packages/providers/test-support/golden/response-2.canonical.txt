@@ -1,0 +1,1 @@
+{"finishReason":"stop","resolvedModel":null,"text":"Grüße 😀\n","toolCalls":[],"usage":{"inputTokens":null,"outputTokens":null}}
