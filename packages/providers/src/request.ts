@@ -8,7 +8,7 @@ import { toValidationIssues } from './issues.js';
 export const MAX_SAMPLE_INDEX = 999;
 
 /** Adapter family, e.g. `anthropic`. Part of the request and of the recorded entry. */
-const providerId = z.string().regex(/^[a-z0-9-]{1,64}$/);
+export const providerIdSchema = z.string().regex(/^[a-z0-9-]{1,64}$/);
 const identifier = cleanText.min(1).max(128);
 
 const textPart = z.strictObject({ type: z.literal('text'), text: cleanText });
@@ -72,7 +72,7 @@ const responseFormat = z.discriminatedUnion('type', [
  * absent field stays absent, because a default we invented would be hashed as if the caller had chosen it.
  */
 export const providerRequestSchema = z.strictObject({
-  provider: providerId,
+  provider: providerIdSchema,
   model: cleanText.min(1).max(200),
   system: cleanText.min(1).optional(),
   messages: z.array(message).min(1).max(1_000),

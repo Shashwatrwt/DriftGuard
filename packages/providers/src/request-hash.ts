@@ -17,7 +17,7 @@ const SCHEME = 'driftguard.provider-request';
  * request. `Object.fromEntries` defines own properties, so a key named `__proto__` inside free JSON is kept as
  * data and not turned into a prototype assignment (which would silently drop it from the hash).
  */
-function withoutUndefined(value: unknown): unknown {
+export function withoutUndefined(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(withoutUndefined);
   if (typeof value === 'object' && value !== null) {
     return Object.fromEntries(
