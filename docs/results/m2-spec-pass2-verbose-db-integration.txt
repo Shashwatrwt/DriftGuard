@@ -1,0 +1,928 @@
+$ vitest run --config vitest.integration.config.ts --reporter=verbose
+
+ RUN  v5.1.2 <repo>/packages/db
+
+[global-setup] postgres localhost:33073 start attempts=1 readiness retries=0; t+ms start=1607 ready=1624 roles=1655 bootstrap=1679 migrate=1802
+ ✓ test/integration/audit.test.ts > safety of the audit itself > refuses to run as a role that RLS applies to (it would see nothing and report a false "clean") 522ms
+ ✓ test/integration/audit.test.ts > safety of the audit itself > accepts a connected client as well as a URL 428ms
+ ✓ test/integration/run-large-and-bind-limit.test.ts > PostgreSQL bind-parameter limit (characterisation on this server + driver) > 65,535 parameters work and 65,536 are rejected 394ms
+ ✓ test/integration/audit.test.ts > safety of the audit itself > its transaction is READ ONLY: a write inside it fails with 25006, and the client stays usable 369ms
+ ✓ test/integration/run-large-and-bind-limit.test.ts > PostgreSQL bind-parameter limit (characterisation on this server + driver) > one chunk of attempt rows stays under half the limit 1ms
+ ✓ test/integration/audit.test.ts > SP5 basis: data produced by the repository is clean > reports no violation for runs made by createRun (all rules) 272ms
+ ✓ test/integration/audit.test.ts > SP4: a privileged writer can create a mismatched run; the audit returns exactly that row > R1: the run points at a dataset of another project 405ms
+ ✓ test/integration/audit.test.ts > SP4: a privileged writer can create a mismatched run; the audit returns exactly that row > R2: the run points at an agent version of another project 376ms
+ ✓ test/integration/audit.test.ts > SP4: a privileged writer can create a mismatched run; the audit returns exactly that row > R3: an attempt's case belongs to another dataset of the run's project 447ms
+ ✓ test/integration/audit.test.ts > SP4: a privileged writer can create a mismatched run; the audit returns exactly that row > the database itself accepts all three (documents the known limit, ADR 0007) 319ms
+ ✓ test/integration/audit.test.ts > RP5: the manifest is sealed > the repository offers no way to add attempts to an existing run 226ms
+ ✓ test/integration/audit.test.ts > RP5: the manifest is sealed > P1: an extra attempt for an existing case makes count(run_attempts) differ from planned_attempts 266ms
+ ✓ test/integration/audit.test.ts > RP5: the manifest is sealed > an attempt for a NEW case also breaks the shape rule and the suite hash 270ms
+ ✓ test/integration/container-start.test.ts > container start retry (real Docker) > (C1) a start that times out is retried on a fresh container and the failed one is gone 4122ms
+ ✓ test/integration/audit.test.ts > RP5: the manifest is sealed > P2: count(distinct case) x repeats differs from planned_attempts although the counts match 249ms
+ ✓ test/integration/audit.test.ts > RP4: tampering with a pinned case is reported > variant 1: input changed, content_hash left alone -> P4 on that case only 442ms
+ ✓ test/integration/audit.test.ts > RP4: tampering with a pinned case is reported > variant 2: content_hash changed -> P4 on the case and P3 on every run that pins it 371ms
+ ✓ test/integration/audit.test.ts > RP4: tampering with a pinned case is reported > a tampered case that no run pins is still found (P4 scans all cases) 443ms
+ ✓ test/integration/audit.test.ts > suite_hash parity: the SQL recomputation equals core suiteHash() > matches core and the stored value for repository-made runs (repeats > 1, subsets, many cases) 367ms
+ ✓ test/integration/run-large-and-bind-limit.test.ts > large manifest > 100 cases x 250 repeats = 25,000 attempts: all written, once, in one atomic createRun 5194ms
+ ✓ test/integration/audit.test.ts > suite_hash parity: the SQL recomputation equals core suiteHash() > matches core when content_hash needs JSON escaping and ids sort in a mixed order 448ms
+ ✓ test/integration/audit.test.ts > SP5 guard (TestDb.drop runs db:audit after every file) > allowAuditViolations needs a non-empty reason 251ms
+ ✓ test/integration/audit.test.ts > SP5 guard (TestDb.drop runs db:audit after every file) > fails the file when a violation was left behind without being declared 151ms
+ ✓ test/integration/audit.test.ts > SP5 guard (TestDb.drop runs db:audit after every file) > fails the file when violations were declared but there is nothing to allow 255ms
+ ✓ test/integration/container-start.test.ts > container start retry (real Docker) > (C2) cleanup() itself stops and removes a running container labelled for the attempt 3030ms
+ ✓ test/integration/audit.test.ts > SP5 guard (TestDb.drop runs db:audit after every file) > passes when declared violations exist 298ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> owner, fresh session 63ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> owner, stale session 13ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> admin, fresh session 26ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> admin, stale session 9ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> member, fresh session 12ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> member, stale session 9ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> viewer, fresh session 12ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes owner -> viewer, stale session 12ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> owner, fresh session 13ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> owner, stale session 9ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> admin, fresh session 12ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> admin, stale session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> member, fresh session 10ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> member, stale session 20ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> viewer, fresh session 43ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes admin -> viewer, stale session 24ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> owner, fresh session 14ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> owner, stale session 14ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> admin, fresh session 36ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> admin, stale session 22ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> member, fresh session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> member, stale session 11ms
+ ✓ test/integration/member-concurrency.test.ts > model self-check (the oracle is not the repository): a few serial cases by hand > leave of the last owner is refused; two owners may each leave once 3ms
+ ✓ test/integration/member-concurrency.test.ts > model self-check (the oracle is not the repository): a few serial cases by hand > a demoted owner can no longer demote the other 0ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> viewer, fresh session 24ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes member -> viewer, stale session 14ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> owner, fresh session 16ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> owner, stale session 11ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> admin, fresh session 16ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> admin, stale session 21ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> member, fresh session 17ms
+ ✓ test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order A, B 82ms
+ ✓ test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > commit order B, A 54ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> member, stale session 17ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> viewer, fresh session 9ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > owner changes viewer -> viewer, stale session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> owner, fresh session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> owner, stale session 10ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> admin, fresh session 10ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> admin, stale session 13ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> member, fresh session 12ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> member, stale session 18ms
+ ✓ test/integration/member-concurrency.test.ts > S1 leave x leave (2 owners): the loser keeps its authority and meets the recount (409) > the trace of the A, B schedule, written out by hand 50ms
+ ✓ test/integration/member-concurrency.test.ts > S2 cross-demote: each owner demotes the other; the loser has become an admin and is refused (403) > commit order A, B 52ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> viewer, fresh session 18ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes owner -> viewer, stale session 10ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> owner, fresh session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> owner, stale session 7ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> admin, fresh session 11ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> admin, stale session 15ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> member, fresh session 12ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> member, stale session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> viewer, fresh session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes admin -> viewer, stale session 10ms
+ ✓ test/integration/audit.test.ts > db:audit command > exits 0 and says so on a clean database 704ms
+ ✓ test/integration/member-concurrency.test.ts > S2 cross-demote: each owner demotes the other; the loser has become an admin and is refused (403) > commit order B, A 64ms
+ ✓ test/integration/member-concurrency.test.ts > S3 cross-remove: each owner removes the other; the loser is no longer a member (404) > commit order A, B 49ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> owner, fresh session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> owner, stale session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> admin, fresh session 13ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> admin, stale session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> member, fresh session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> member, stale session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> viewer, fresh session 26ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes member -> viewer, stale session 16ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> owner, fresh session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> owner, stale session 16ms
+ ✓ test/integration/member-concurrency.test.ts > S3 cross-remove: each owner removes the other; the loser is no longer a member (404) > commit order B, A 48ms
+ ✓ test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order A, B, C 83ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> admin, fresh session 19ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> admin, stale session 10ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> member, fresh session 13ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> member, stale session 13ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> viewer, fresh session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > admin changes viewer -> viewer, stale session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> owner, fresh session 13ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> owner, stale session 15ms
+ ✓ test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order A, C, B 100ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> admin, fresh session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> admin, stale session 7ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> member, fresh session 10ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> member, stale session 14ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> viewer, fresh session 12ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes owner -> viewer, stale session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> owner, fresh session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> owner, stale session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> admin, fresh session 7ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> admin, stale session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> member, fresh session 7ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> member, stale session 9ms
+ ✓ test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order B, A, C 75ms
+ ✓ test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order B, C, A 49ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> viewer, fresh session 9ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes admin -> viewer, stale session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> owner, fresh session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> owner, stale session 5ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> admin, fresh session 7ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> admin, stale session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> member, fresh session 11ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> member, stale session 13ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> viewer, fresh session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes member -> viewer, stale session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> owner, fresh session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> owner, stale session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> admin, fresh session 9ms
+ ✓ test/integration/audit.test.ts > db:audit command > exits 1 and lists rule, table and id (never row content) when violations exist 519ms
+ ✓ test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order C, A, B 55ms
+ ✓ test/integration/member-concurrency.test.ts > S4 three owners demote each other in a cycle (O1->O2, O2->O3, O3->O1): all 6 commit orders > commit order C, B, A 77ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> admin, stale session 10ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> member, fresh session 9ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> member, stale session 10ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> viewer, fresh session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > member changes viewer -> viewer, stale session 21ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> owner, fresh session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> owner, stale session 7ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> admin, fresh session 6ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> admin, stale session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> member, fresh session 13ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> member, stale session 11ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> viewer, fresh session 11ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes owner -> viewer, stale session 7ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> owner, fresh session 7ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> owner, stale session 9ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> admin, fresh session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> admin, stale session 9ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> member, fresh session 7ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> member, stale session 7ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> viewer, fresh session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes admin -> viewer, stale session 8ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> owner, fresh session 11ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> owner, stale session 7ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> admin, fresh session 12ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> admin, stale session 9ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> member, fresh session 9ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> member, stale session 12ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> viewer, fresh session 11ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes member -> viewer, stale session 7ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> owner, fresh session 10ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> owner, stale session 22ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> admin, fresh session 12ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> admin, stale session 9ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> member, fresh session 9ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> member, stale session 16ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> viewer, fresh session 90ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > viewer changes viewer -> viewer, stale session 13ms
+ ✓ test/integration/members-repo.test.ts > changeRole: every (actor, target, new role, session) row against the hand-written grid, with real rows > the grid is not vacuous: allowed, forbidden and reauth_required all occur; the table lists 20 allowed keys 0ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes owner, fresh session 22ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes owner, stale session 10ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes admin, fresh session 9ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes admin, stale session 8ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes member, fresh session 14ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes member, stale session 11ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes viewer, fresh session 13ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > owner removes viewer, stale session 15ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes owner, fresh session 20ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes owner, stale session 11ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes admin, fresh session 6ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes admin, stale session 8ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes member, fresh session 20ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes member, stale session 20ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes viewer, fresh session 18ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > admin removes viewer, stale session 20ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes owner, fresh session 9ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes owner, stale session 7ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes admin, fresh session 9ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes admin, stale session 16ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes member, fresh session 11ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes member, stale session 32ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes viewer, fresh session 20ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > member removes viewer, stale session 18ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes owner, fresh session 16ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes owner, stale session 9ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes admin, fresh session 8ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes admin, stale session 6ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes member, fresh session 8ms
+ ✓ test/integration/audit.test.ts > db:audit command > exits 2 without DATABASE_MIGRATE_URL, and 2 when the role cannot see all tenants 930ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes member, stale session 6ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes viewer, fresh session 7ms
+ ✓ test/integration/members-repo.test.ts > remove: every (actor, target, session) row against the hand-written grid, with real rows > viewer removes viewer, stale session 9ms
+ ✓ test/integration/members-repo.test.ts > R0: nobody targets themselves with changeRole or remove (use leave) > owner: changeRole on self (to every role) and remove on self are forbidden, nothing changes 42ms
+ ✓ test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 2 owners, 20 repetitions: exactly 1 leave, one gets 409, one owner remains 854ms
+ ✓ test/integration/members-repo.test.ts > R0: nobody targets themselves with changeRole or remove (use leave) > admin: changeRole on self (to every role) and remove on self are forbidden, nothing changes 39ms
+ ✓ test/integration/members-repo.test.ts > R0: nobody targets themselves with changeRole or remove (use leave) > member: changeRole on self (to every role) and remove on self are forbidden, nothing changes 33ms
+ ✓ test/integration/members-repo.test.ts > R0: nobody targets themselves with changeRole or remove (use leave) > viewer: changeRole on self (to every role) and remove on self are forbidden, nothing changes 38ms
+ ✓ test/integration/members-repo.test.ts > the target must be an active member of THIS org (the same NotFoundError for every other case) > unknown user, removed member, member of another org only, and a malformed id are all NotFound; nothing is written 46ms
+ ✓ test/integration/members-repo.test.ts > the target must be an active member of THIS org (the same NotFoundError for every other case) > a user removed and added again has a new row: the active row is the target, the old row is never touched 23ms
+ ✓ test/integration/members-repo.test.ts > changeRole to the current role is a no-op: 200 changed:false, no UPDATE, no audit event > writes nothing, also after the rules ran (a denied no-op stays denied) 10ms
+ ✓ test/integration/members-repo.test.ts > changeRole to the current role is a no-op: 200 changed:false, no UPDATE, no audit event > the no-op issues no UPDATE statement and no audit insert (statement recorder) 42ms
+ ✓ test/integration/members-repo.test.ts > leave: every role may leave (member:leave), only the last-owner rule applies > owner leaves: soft-removed, removed_by is the actor, one member.left event 20ms
+ ✓ test/integration/members-repo.test.ts > leave: every role may leave (member:leave), only the last-owner rule applies > admin leaves: soft-removed, removed_by is the actor, one member.left event 14ms
+ ✓ test/integration/members-repo.test.ts > leave: every role may leave (member:leave), only the last-owner rule applies > member leaves: soft-removed, removed_by is the actor, one member.left event 14ms
+ ✓ test/integration/members-repo.test.ts > leave: every role may leave (member:leave), only the last-owner rule applies > viewer leaves: soft-removed, removed_by is the actor, one member.left event 22ms
+ ✓ test/integration/members-repo.test.ts > leave: every role may leave (member:leave), only the last-owner rule applies > leaving a second time is NotFound (the membership is gone), and writes nothing 13ms
+ ✓ test/integration/members-repo.test.ts > N05: the last active owner can neither leave nor be removed, and a refusal writes nothing > a sole owner leaving is last_owner (409), although an admin exists; the whole transaction rolled back 21ms
+ ✓ test/integration/members-repo.test.ts > N05: the last active owner can neither leave nor be removed, and a refusal writes nothing > with a second owner: the first may leave, the second may not; a soft-removed owner does not count 14ms
+ ✓ test/integration/members-repo.test.ts > N05: the last active owner can neither leave nor be removed, and a refusal writes nothing > owner demotes the other owner (fresh): the demoted one is an admin and can no longer touch the owner; the owner is then the last 22ms
+ ✓ test/integration/connection-drop.test.ts > the drop proxy > (P) is deterministic: equal handshake boundaries, and a drop at T forwards exactly T bytes 59ms
+ ✓ test/integration/members-repo.test.ts > F2: the repository re-reads the actor and the target UNDER the lock (deterministic, no concurrency) > an actor demoted after the door verified them is refused by the method (the door said admin, the table says viewer) 19ms
+ ✓ test/integration/members-repo.test.ts > F2: the repository re-reads the actor and the target UNDER the lock (deterministic, no concurrency) > an actor removed after the door verified them is NotFound, the target is untouched 8ms
+ ✓ test/integration/members-repo.test.ts > F2: the repository re-reads the actor and the target UNDER the lock (deterministic, no concurrency) > a target promoted to admin after the caller looked is judged on the CURRENT role (R2), not a stale one 8ms
+ ✓ test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > changeRole: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 19ms
+ ✓ test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > remove: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 31ms
+ ✓ test/integration/connection-drop.test.ts > bootstrap() and runMigrations() on a dropped connection > (B) bootstrap: a drop right after the handshake rejects naming the step, with the cause kept 90ms
+ ✓ test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > leave: set lock_timeout, lock the org row, read the DB clock, re-read, write, recount, audit 38ms
+ ✓ test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > the update is a compare-and-set: it filters on the role that was read (a stale target matches 0 rows) 49ms
+ ✓ test/integration/members-repo.test.ts > statement order of a member mutation (the lock comes first, the re-reads follow it) > input validation and the permission re-check come before any lock is taken 66ms
+ ✓ test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as lo: the 4 active members, oldest first; email only for owner and admin 8ms
+ ✓ test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as la: the 4 active members, oldest first; email only for owner and admin 3ms
+ ✓ test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as lm: the 4 active members, oldest first; email only for owner and admin 4ms
+ ✓ test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > as lv: the 4 active members, oldest first; email only for owner and admin 2ms
+ ✓ test/integration/connection-drop.test.ts > bootstrap() and runMigrations() on a dropped connection > (M) runMigrations: a drop right after the handshake rejects naming "apply migrations" 238ms
+ ✓ test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > a member or viewer never selects the email column at all (statement recorder); owner and admin do 64ms
+ ✓ test/integration/members-repo.test.ts > members.list: who is listed, and who sees an email > listing writes nothing and removes nothing from view for others (owner snapshot unchanged) 17ms
+ ✓ test/integration/members-repo.test.ts > N24 part 2 for members: a fault after the audit insert rolls back BOTH the change and the event > member.role_changed: control, then an immediate fault, then a fault deferred to COMMIT 50ms
+ ✓ test/integration/members-repo.test.ts > N24 part 2 for members: a fault after the audit insert rolls back BOTH the change and the event > member.removed: control, then an immediate fault, then a fault deferred to COMMIT 49ms
+ ✓ test/integration/members-repo.test.ts > N24 part 2 for members: a fault after the audit insert rolls back BOTH the change and the event > member.left: control, then an immediate fault, then a fault deferred to COMMIT 41ms
+ ✓ test/integration/connection-drop.test.ts > bootstrap() and runMigrations() on a dropped connection > (M) runMigrations: a drop before drizzle BEGINs its transaction rejects naming "apply migrations" 160ms
+ ✓ test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 3 owners, 20 repetitions: exactly 2 leave, one gets 409, one owner remains 961ms
+ ✓ test/integration/members-repo.test.ts > the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind > a mutation that cannot get the lock within memberLockTimeoutMs (400) fails with OrgBusyError after about that long 440ms
+ ✓ test/integration/members-repo.test.ts > the lock timeout: OrgBusyError, not a raw 55P03, and nothing left behind > the lock_timeout does not leak to the pooled connection (after success, last_owner and org_busy the setting is back to 0) 435ms
+ ✓ test/integration/members-repo.test.ts > S20: freshness is judged at the moment the lock is held, not at the start of the transaction > control: a session 600 ms inside the window is fresh when the lock is free 16ms
+ ✓ test/integration/member-concurrency.test.ts > S5 N owners leave at once (released from one barrier; the order is decided by PostgreSQL) > 5 owners, 20 repetitions: exactly 4 leave, one gets 409, one owner remains 911ms
+ ✓ test/integration/member-concurrency.test.ts > S6 stale target (plan §10): the actor read "admin", the target became an owner, the last other owner left > the removal is refused (403) after waiting for the leaving owner; one owner remains and nothing from A was written 50ms
+ ↓ test/integration/member-concurrency.test.ts > S6 stale target (plan §10): the actor read "admin", the target became an owner, the last other owner left > S6m (mutant analysis, NOT for the real implementation): parked after the pre-lock target read
+ ✓ test/integration/member-concurrency.test.ts > S7 stale actor: O2 read "owner" and removes an admin; meanwhile O1 demoted O2 > the removal is refused (403): the actor is re-read under the lock, the admin is still a member 16ms
+ ✓ test/integration/member-concurrency.test.ts > S8 scope of the lock > another org is not blocked, project and audit inserts of the SAME org are not blocked, an org rename of the same org is 44ms
+ ✓ test/integration/member-concurrency.test.ts > SUPPLEMENTARY stress (uncontrolled; it can pass by luck and is NOT part of the proof) > 200 random member operations from 8 connections on a 3-owner org: at least one owner at the end, no unexpected error, every audit row valid 432ms
+ ✓ test/integration/pooled-connection-leak.test.ts > P1-P3: a released connection is clean > P1 commit: tenant context is gone after COMMIT (and which empty value Postgres returns is pinned) 32ms
+
+   ❯ test/integration/pooled-connection-leak.test.ts:106:11 notice
+     ↳ V8 observed: current_setting('app.org_id', true) after a transaction-local set = ""
+
+ ✓ test/integration/pooled-connection-leak.test.ts > P1-P3: a released connection is clean > P2 rollback on error: fn throws inside withTenant(A) 15ms
+ ✓ test/integration/pooled-connection-leak.test.ts > P1-P3: a released connection is clean > P3 aborted transaction: a failing statement (swallowed, then propagated) leaves a clean, usable connection 24ms
+ ✓ test/integration/members-repo.test.ts > S20: freshness is judged at the moment the lock is held, not at the start of the transaction > after waiting 1.2 s for the lock, the same session is stale: reauth_required (timing-based by construction) 1213ms
+ ✓ test/integration/members-repo.test.ts > a session dated in the FUTURE: tolerated up to 60 s of clock difference, stale beyond it (fails closed) > owner grants owner with a session created 30 s in the future: 30000 12ms
+ ✓ test/integration/members-repo.test.ts > a session dated in the FUTURE: tolerated up to 60 s of clock difference, stale beyond it (fails closed) > owner grants owner with a session created 120 s in the future: 120000 7ms
+ ✓ test/integration/members-repo.test.ts > a session dated in the FUTURE: tolerated up to 60 s of clock difference, stale beyond it (fails closed) > owner grants owner with a session created 1 hour in the future: 3600000 7ms
+ ✓ test/integration/members-repo.test.ts > the audit details carry ids and role names only > no name or email of anyone appears in the member events 18ms
+ ✓ test/integration/connection-drop.test.ts > global setup readiness > (G1) every connection dropped after the handshake: retried until the deadline, then rejected naming readiness 2359ms
+ ✓ test/integration/connection-drop.test.ts > global setup readiness > (G2) a connect-time FIN on the first attempt is retried once, visibly; the admin step is then never retried 40ms
+ ✓ test/integration/connection-drop.test.ts > global setup readiness > (G2) a connect-time RST on the first attempt is retried once, visibly; the admin step is then never retried 43ms
+ ✓ test/integration/connection-drop.test.ts > global setup readiness > (G2) a 57P03 (starting up) on the first attempt is retried once, visibly; the admin step is then never retried 40ms
+ ✓ test/integration/connection-drop.test.ts > global setup readiness > (G3) a non-transient connect error (53300) is not retried: one attempt, no retry line 2ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > DELETE FROM orgs fails with 42501 (privilege) 12ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > DELETE FROM projects fails with 42501 (privilege) 9ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > DELETE FROM datasets fails with 42501 (privilege) 11ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > DELETE FROM cases fails with 42501 (privilege) 2ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > DELETE FROM agents fails with 42501 (privilege) 4ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > DELETE FROM agent_versions fails with 42501 (privilege) 4ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > DELETE FROM runs fails with 42501 (privilege) 7ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > DELETE FROM run_attempts fails with 42501 (privilege) 5ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > DELETE FROM results fails with 42501 (privilege) 5ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > DELETE FROM memberships fails with 42501 (privilege) 3ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > DELETE FROM audit_events fails with 42501 (privilege) 2ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > TRUNCATE orgs fails with 42501 1ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > TRUNCATE projects fails with 42501 8ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > TRUNCATE datasets fails with 42501 7ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > TRUNCATE cases fails with 42501 7ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > TRUNCATE agents fails with 42501 8ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > TRUNCATE agent_versions fails with 42501 9ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > TRUNCATE runs fails with 42501 13ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > TRUNCATE run_attempts fails with 42501 15ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > TRUNCATE results fails with 42501 21ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > TRUNCATE memberships fails with 42501 10ms
+ ✓ test/integration/lifecycle.test.ts > as the app role, nothing can be deleted or truncated > TRUNCATE audit_events fails with 42501 13ms
+ ✓ test/integration/lifecycle.test.ts > as the owner, RESTRICT blocks deleting a parent that has children > DELETE FROM orgs is refused by the foreign key (23503) 28ms
+ ✓ test/integration/lifecycle.test.ts > as the owner, RESTRICT blocks deleting a parent that has children > DELETE FROM projects is refused by the foreign key (23503) 38ms
+ ✓ test/integration/pooled-connection-leak.test.ts > P4: interleaving under concurrency > a few hundred overlapping calls for orgs A and B only ever see their own tenant and rows 974ms
+ ✓ test/integration/pooled-connection-leak.test.ts > P5: cross-switch on one connection > withTenant(A) then withTenant(B) on the same connection sees only B 16ms
+ ✓ test/integration/lifecycle.test.ts > as the owner, RESTRICT blocks deleting a parent that has children > DELETE FROM datasets is refused by the foreign key (23503) 12ms
+ ✓ test/integration/lifecycle.test.ts > as the owner, RESTRICT blocks deleting a parent that has children > DELETE FROM cases is refused by the foreign key (23503) 16ms
+ ✓ test/integration/lifecycle.test.ts > as the owner, RESTRICT blocks deleting a parent that has children > DELETE FROM agents is refused by the foreign key (23503) 9ms
+ ✓ test/integration/lifecycle.test.ts > as the owner, RESTRICT blocks deleting a parent that has children > DELETE FROM agent_versions is refused by the foreign key (23503) 8ms
+ ✓ test/integration/lifecycle.test.ts > as the owner, RESTRICT blocks deleting a parent that has children > DELETE FROM runs is refused by the foreign key (23503) 15ms
+ ✓ test/integration/lifecycle.test.ts > as the owner, RESTRICT blocks deleting a parent that has children > DELETE FROM run_attempts is refused by the foreign key (23503) 9ms
+ ✓ test/integration/lifecycle.test.ts > as the owner, RESTRICT blocks deleting a parent that has children > every tenant foreign key is declared ON DELETE RESTRICT (Postgres reports RESTRICT as 23503, like NO ACTION, so the code alone cannot tell) 10ms
+ ✓ test/integration/lifecycle.test.ts > as the owner, RESTRICT blocks deleting a parent that has children > a childless row can be deleted by the owner (the refusals above are RESTRICT, not a missing privilege) 22ms
+ ✓ test/integration/pooled-connection-leak.test.ts > P7: app.user_id is cleared with the transaction (withTenantUser) > P7a commit: both settings are gone after COMMIT on the SAME connection, and the observed empty value is pinned 28ms
+
+   ❯ test/integration/pooled-connection-leak.test.ts:247:11 notice
+     ↳ observed: current_setting('app.user_id', true) after a transaction-local set = ""
+
+ ✓ test/integration/pooled-connection-leak.test.ts > P7: app.user_id is cleared with the transaction (withTenantUser) > P7b rollback on error, and P7c an aborted transaction, leave no user behind 27ms
+ ✓ test/integration/pooled-connection-leak.test.ts > P7: app.user_id is cleared with the transaction (withTenantUser) > P7d the next withTenant (no user) on the same connection sees app_current_user() = NULL 10ms
+ ✓ test/integration/untrusted-data.test.ts > hostile strings round-trip as data > value #0 "'; DROP TABLE cases; --" is stored and returned unchanged through every text and jsonb path 37ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > queued -> queued 28ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > queued -> running 18ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > queued -> completed 31ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > queued -> failed 17ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > queued -> canceled 16ms
+ ✓ test/integration/untrusted-data.test.ts > hostile strings round-trip as data > value #1 "\" OR \"1\"=\"1" is stored and returned unchanged through every text and jsonb path 16ms
+ ✓ test/integration/untrusted-data.test.ts > hostile strings round-trip as data > value #2 "Robert'); DELETE FROM ru" is stored and returned unchanged through every text and jsonb path 20ms
+ ✓ test/integration/untrusted-data.test.ts > hostile strings round-trip as data > value #3 "$1 $$ $tag$ $tag$" is stored and returned unchanged through every text and jsonb path 17ms
+ ✓ test/integration/untrusted-data.test.ts > hostile strings round-trip as data > value #4 "\\ \\\\ \\x00 \\u0000 %_ {{x}" is stored and returned unchanged through every text and jsonb path 15ms
+ ✓ test/integration/untrusted-data.test.ts > hostile strings round-trip as data > value #5 "line1\nline2\r\n\ttab" is stored and returned unchanged through every text and jsonb path 16ms
+ ✓ test/integration/untrusted-data.test.ts > hostile strings round-trip as data > value #6 "emoji 😀 and a combining" is stored and returned unchanged through every text and jsonb path 23ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > running -> queued 25ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > running -> running 27ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > running -> completed 31ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > running -> failed 33ms
+ ✓ test/integration/untrusted-data.test.ts > hostile strings round-trip as data > value #7 "xxxxxxxxxxxxxxxxxxxxxxxx" is stored and returned unchanged through every text and jsonb path 34ms
+ ✓ test/integration/untrusted-data.test.ts > hostile strings round-trip as data > value #8 "" is stored and returned unchanged through every text and jsonb path 24ms
+ ✓ test/integration/untrusted-data.test.ts > hostile strings round-trip as data > floats and edge numbers keep their content_hash through jsonb (the audit recomputes it) 8ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in JSON value: ValidationError, nothing written, value not echoed 31ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in JSON key: ValidationError, nothing written, value not echoed 8ms
+ ✓ test/integration/pooled-connection-leak.test.ts > P7: app.user_id is cleared with the transaction (withTenantUser) > P7e interleaving: overlapping calls for (A, userA) and (B, userB) only ever see their own pair 327ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > running -> canceled 36ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > completed -> queued 26ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > completed -> running 23ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > completed -> completed 28ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in JSON string at the root: ValidationError, nothing written, value not echoed 10ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in expected: ValidationError, nothing written, value not echoed 5ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in case key: ValidationError, nothing written, value not echoed 8ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in tag: ValidationError, nothing written, value not echoed 7ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in check name: ValidationError, nothing written, value not echoed 5ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in check param: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in dataset name: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in dataset description: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in agent name: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in agent prompt: ValidationError, nothing written, value not echoed 5ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in agent param: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in project name: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in idempotency key: ValidationError, nothing written, value not echoed 5ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in engine version: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in git ref: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in result check name: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in result details: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > NUL > in Q4 check name: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in JSON value: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in JSON key: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in JSON string at the root: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in expected: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > completed -> failed 40ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > completed -> canceled 24ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > failed -> queued 27ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in case key: ValidationError, nothing written, value not echoed 5ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in tag: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in check name: ValidationError, nothing written, value not echoed 17ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in check param: ValidationError, nothing written, value not echoed 6ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in dataset name: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in dataset description: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in agent name: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in agent prompt: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in agent param: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in project name: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in idempotency key: ValidationError, nothing written, value not echoed 5ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in engine version: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in git ref: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in result check name: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in result details: ValidationError, nothing written, value not echoed 5ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone high surrogate > in Q4 check name: ValidationError, nothing written, value not echoed 7ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in JSON value: ValidationError, nothing written, value not echoed 7ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in JSON key: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in JSON string at the root: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in expected: ValidationError, nothing written, value not echoed 2ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in case key: ValidationError, nothing written, value not echoed 2ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in tag: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in check name: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/pooled-connection-leak.test.ts > P6b: the failure the lint/source guard exists for > a deliberate session-level SET leaks the tenant to the next borrower (DO NOT do this in src/) 19ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > failed -> running 31ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > failed -> completed 43ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > failed -> failed 39ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in check param: ValidationError, nothing written, value not echoed 6ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in dataset name: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in dataset description: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in agent name: ValidationError, nothing written, value not echoed 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in agent prompt: ValidationError, nothing written, value not echoed 5ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in agent param: ValidationError, nothing written, value not echoed 11ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in project name: ValidationError, nothing written, value not echoed 5ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in idempotency key: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in engine version: ValidationError, nothing written, value not echoed 4ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in git ref: ValidationError, nothing written, value not echoed 8ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in result check name: ValidationError, nothing written, value not echoed 10ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in result details: ValidationError, nothing written, value not echoed 5ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a lone low surrogate > in Q4 check name: ValidationError, nothing written, value not echoed 8ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > a valid surrogate pair and U+FFFD itself are accepted and round-trip 3ms
+ ✓ test/integration/untrusted-data.test.ts > NUL characters and lone surrogates are rejected cleanly at the boundary > PROBE (documents the reason): raw Postgres rejects NUL and lone-surrogate jsonb, and silently rewrites a lone surrogate in text 16ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > failed -> canceled 24ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > canceled -> queued 18ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > canceled -> running 23ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > canceled -> completed 17ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > canceled -> failed 15ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > canceled -> canceled 16ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > same-state transitions are rejected, never treated as a no-op 13ms
+ ✓ test/integration/lifecycle.test.ts > the run state machine: every (from, to) pair > an unknown run is NotFoundError, distinct from the other two 2ms
+ ✓ test/integration/lifecycle.test.ts > timestamps, error text and validation > sets started_at on running and finished_at on a terminal state, with the database clock 19ms
+ ✓ test/integration/lifecycle.test.ts > timestamps, error text and validation > canceling a queued run sets finished_at but never started_at 15ms
+ ✓ test/integration/lifecycle.test.ts > timestamps, error text and validation > stores an error message on failed and canceled, and refuses one on other states 50ms
+ ✓ test/integration/lifecycle.test.ts > timestamps, error text and validation > rejects an invalid target status 15ms
+ ✓ test/integration/lifecycle.test.ts > completion invariant (spec §3.3.4) > completed is refused while any attempt is queued or running, and the run stays running 96ms
+ ✓ test/integration/untrusted-data.test.ts > size limit (1 MiB of canonical JSON, spec §2.6) > a JSON string of exactly MAX_JSON_BYTES is accepted and round-trips; one byte more is a ValidationError 57ms
+ ✓ test/integration/untrusted-data.test.ts > size limit (1 MiB of canonical JSON, spec §2.6) > counts bytes, not characters 2ms
+ ✓ test/integration/untrusted-data.test.ts > size limit (1 MiB of canonical JSON, spec §2.6) > 1 MiB of compact JSON at the limit round-trips > fixtures are exactly MAX_JSON_BYTES of compact JSON 7ms
+ ✓ test/integration/untrusted-data.test.ts > size limit (1 MiB of canonical JSON, spec §2.6) > 1 MiB of compact JSON at the limit round-trips > cases.input: an object 26ms
+ ✓ test/integration/lifecycle.test.ts > completion invariant (spec §3.3.4) > completed is allowed when every attempt is terminal: succeeded, errored and canceled may be mixed 27ms
+ ✓ test/integration/lifecycle.test.ts > completion invariant (spec §3.3.4) > failed and canceled are always allowed from a legal state, even with non-terminal attempts 31ms
+[seed] large org catalog (repositories): 0.1 s
+ ✓ test/integration/lifecycle.test.ts > compare-and-set under concurrency (deterministic overlap) > two simultaneous queued -> running: exactly one wins, the other is a concurrent IllegalTransitionError 70ms
+[seed] large org: 4 runs with attempts and results: 0.1 s
+[seed] tiny runs 20/20
+[seed] large org: 20 tiny runs (supplement): 0.0 s
+ ✓ test/integration/lifecycle.test.ts > compare-and-set under concurrency (deterministic overlap) > running vs canceled from the same read: exactly one wins, the loser is told, and the stored state is the winner 191ms
+ ✓ test/integration/lifecycle.test.ts > compare-and-set under concurrency (deterministic overlap) > without a lock the same two calls may or may not overlap: whatever happens, the stored state is a legal result 22ms
+[seed] 2 small orgs: 0.1 s
+ ✓ test/integration/lifecycle.test.ts > completed runs reject repository updates > every further transition is refused and the stored run is unchanged 28ms
+ ✓ test/integration/lifecycle.test.ts > completed runs reject repository updates > is a repository rule only: the app role still holds UPDATE (status) by privilege (D8, accepted residual) 20ms
+ ✓ test/integration/untrusted-data.test.ts > size limit (1 MiB of canonical JSON, spec §2.6) > 1 MiB of compact JSON at the limit round-trips > cases.input: an array of small numbers 783ms
+ ✓ test/integration/lifecycle.test.ts > manifest invariant when the manifest has been tampered with (owner role) > queued -> running is refused when count(run_attempts) differs from planned_attempts; canceled is still allowed 40ms
+ ✓ test/integration/lifecycle.test.ts > manifest invariant when the manifest has been tampered with (owner role) > queued -> running is refused when count(distinct case) x repeats differs from planned_attempts 18ms
+[seed] VACUUM (ANALYZE): 0.2 s
+ ✓ test/integration/untrusted-data.test.ts > size limit (1 MiB of canonical JSON, spec §2.6) > 1 MiB of compact JSON at the limit round-trips > results.details: an object at the limit 41ms
+ ✓ test/integration/untrusted-data.test.ts > size limit (1 MiB of canonical JSON, spec §2.6) > 1 MiB of compact JSON at the limit round-trips > run_attempts.output: an object at the limit (written the way the M3 runner will: raw UPDATE as the app role) 32ms
+ ✓ test/integration/untrusted-data.test.ts > size limit (1 MiB of canonical JSON, spec §2.6) > the jsonb text form is measured at the boundary too > refuses, as a ValidationError, small compact JSON whose database text form exceeds the backstop 16ms
+ ✓ test/integration/lifecycle.test.ts > manifest invariant when the manifest has been tampered with (owner role) > completed re-checks the manifest; failed is still allowed 50ms
+[seed] large org catalog (repositories): 0.1 s
+ ✓ test/integration/untrusted-data.test.ts > size limit (1 MiB of canonical JSON, spec §2.6) > the jsonb text form is measured at the boundary too > accepts the same shape one step under, and the database stores exactly the size the boundary computed 46ms
+ ✓ test/integration/untrusted-data.test.ts > size limit (1 MiB of canonical JSON, spec §2.6) > the database CHECK is a backstop for any writer, owner role included: writes over 1.5 MiB of jsonb text fail with 23514 69ms
+[seed] large org: 4 runs with attempts and results: 0.1 s
+[seed] tiny runs 20/20
+[seed] large org: 20 tiny runs (supplement): 0.0 s
+ ✓ test/integration/untrusted-data.test.ts > size limit (1 MiB of canonical JSON, spec §2.6) > the database CHECK is the backstop for any writer: raw app-role writes over 1.5 MiB fail with 23514 50ms
+ ✓ test/integration/untrusted-data.test.ts > deeply nested JSON > nesting at the limit (64) is accepted and round-trips 5ms
+ ✓ test/integration/untrusted-data.test.ts > deeply nested JSON > one level deeper is a ValidationError 2ms
+ ✓ test/integration/untrusted-data.test.ts > deeply nested JSON > a 100,000-deep array is rejected cleanly: no stack overflow, no database round trip 7ms
+ ✓ test/integration/untrusted-data.test.ts > deeply nested JSON > depth is also limited inside check params and agent config 23ms
+[seed] 2 small orgs: 0.2 s
+[seed] VACUUM (ANALYZE): 0.2 s
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > the fixture is what the test says: E is populated, F exists with no memberships 5ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT orgs with the id of an existing org: 23505 on the primary key 29ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT membership as owner in a LATER transaction (stranger, org E): policy violation 27ms
+[seed] large org catalog (repositories): 0.1 s
+ ✓ test/integration/bench-seeder.test.ts > bench seeder (tier XS) > writes exactly the row counts the tier formula gives 2ms
+ ✓ test/integration/bench-seeder.test.ts > bench seeder (tier XS) > is deterministic: the same seed gives the same fingerprint in a second database 1ms
+[seed] large org: 4 runs with attempts and results: 0.1 s
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > ... even for a user who is already a member, and for the existing owner themself (later transaction) 43ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT membership as admin in a later transaction: policy violation 19ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT membership as member in a later transaction: policy violation 16ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > INSERT membership as viewer in a later transaction: policy violation 15ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > the right user for an existing org with NO memberships: policy violation (created_at <> now()) 12ms
+[seed] tiny runs 20/20
+[seed] large org: 20 tiny runs (supplement): 0.0 s
+[seed] 2 small orgs: 0.1 s
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > app.user_id unset: policy violation (fail closed), also for org E 32ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > a row for a different user than app.user_id: policy violation 17ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: no membership can be added to an existing org > a membership row for ANOTHER org than app.org_id is rejected by tenant_isolation (42501), too 12ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > positive control: all four hold, so the first owner insert SUCCEEDS (and is not a 42P17 recursion error) 4ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > role <> owner alone is enough to reject (admin, member, viewer) 12ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > user_id <> app_current_user() alone is enough to reject 6ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > app.user_id unset alone is enough to reject 2ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > "org created in this transaction" alone is enough to reject (covered above for org F, with every other condition true) 2ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > "no other membership" alone is enough to reject: a second owner row for the SAME user is a policy violation (42501), not the unique index (23505) 3ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > a second owner row for ANOTHER user in the same transaction is rejected too 2ms
+ ✓ test/integration/first-owner-guard.test.ts > N09: the four conditions of the guard are each necessary (creating transaction) > a first owner for an org created in this transaction cannot be followed by a later-transaction insert 8ms
+[seed] VACUUM (ANALYZE): 0.1 s
+ ✓ test/integration/first-owner-guard.test.ts > U7: now() equals orgs.created_at in the creating transaction and in no later one > equal after later statements and a sleep; different in the next transaction 209ms
+ ✓ test/integration/bench-seeder.test.ts > bench seeder (tier XS) > a different seed name changes the generated values 609ms
+ ✓ test/integration/first-owner-guard.test.ts > T5 through the real function (layers 1 and 2) > a colliding org id (forced through the test seam) is 23505 on orgs_pkey: the whole transaction rolls back and org E gains nothing 15ms
+ ✓ test/integration/first-owner-guard.test.ts > T5 through the real function (layers 1 and 2) > a taken slug is a ConflictError and writes nothing (no org, membership or audit row) 23ms
+ ✓ test/integration/first-owner-guard.test.ts > T5 through the real function (layers 1 and 2) > the input schema is strict: an id, orgId or ownerId in the input is rejected before any SQL runs (layer 1) 15ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (i) two bootstraps of the SAME database: the second waits for the first and succeeds, in order 308ms
+ ✓ test/integration/first-owner-guard.test.ts > SABOTAGE CONTROL: without the restrictive policy, the hole is real and N09 would fail > drops first_owner_guard (owner role, throwaway database): the stranger-owner insert into E SUCCEEDS; after re-creating it, it fails again 212ms
+ ✓ test/integration/bench-seeder.test.ts > bench seeder (tier XS) > mints valid UUIDv7 ids (version 7, variant 10) for runs, attempts and results 26ms
+ ✓ test/integration/bench-seeder.test.ts > bench seeder (tier XS) > the runs-heavy supplement sits in the large org project and has one case, one repeat, one check 28ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (ii) characterisation: two RAW bootstraps of DIFFERENT databases still collide (the lock is per database) 291ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > the auth connection is the restricted identity role > is driftguard_auth: not superuser, not BYPASSRLS, no CREATEDB/CREATEROLE/REPLICATION 39ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > the auth connection is the restricted identity role > is a member of no role, and owns no relation, function, schema, type or database 6ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > the auth connection is the restricted identity role > has no CREATE on any schema or on the database 2ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > privileges equal the committed snapshot (derived from M2 spec §3.2) > the snapshot covers exactly the registered auth tables, and they exist 11ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > privileges equal the committed snapshot (derived from M2 spec §3.2) > auth_users, driftguard_app: exactly the snapshot (no table-level privilege; column SELECT only where the snapshot says so) 11ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > privileges equal the committed snapshot (derived from M2 spec §3.2) > auth_sessions, driftguard_app: exactly the snapshot (no table-level privilege; column SELECT only where the snapshot says so) 4ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > privileges equal the committed snapshot (derived from M2 spec §3.2) > auth_accounts, driftguard_app: exactly the snapshot (no table-level privilege; column SELECT only where the snapshot says so) 2ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > privileges equal the committed snapshot (derived from M2 spec §3.2) > auth_verifications, driftguard_app: exactly the snapshot (no table-level privilege; column SELECT only where the snapshot says so) 1ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > privileges equal the committed snapshot (derived from M2 spec §3.2) > auth_users, driftguard_auth: exactly the snapshot privileges (table level, plus column-level UPDATE from migration 0007) 3ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > privileges equal the committed snapshot (derived from M2 spec §3.2) > auth_sessions, driftguard_auth: exactly the snapshot privileges (table level, plus column-level UPDATE from migration 0007) 2ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > privileges equal the committed snapshot (derived from M2 spec §3.2) > auth_accounts, driftguard_auth: exactly the snapshot privileges (table level, plus column-level UPDATE from migration 0007) 2ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > privileges equal the committed snapshot (derived from M2 spec §3.2) > auth_verifications, driftguard_auth: exactly the snapshot privileges (table level, plus column-level UPDATE from migration 0007) 1ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > privileges equal the committed snapshot (derived from M2 spec §3.2) > driftguard_auth: no privilege of any kind on any tenant table, or on any table that is not an auth table 18ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_app: SELECT (all columns), INSERT, UPDATE and DELETE on auth_users fail with 42501 34ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_app: SELECT (all columns), INSERT, UPDATE and DELETE on auth_sessions fail with 42501 41ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_app: SELECT (all columns), INSERT, UPDATE and DELETE on auth_accounts fail with 42501 33ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_app: SELECT (all columns), INSERT, UPDATE and DELETE on auth_verifications fail with 42501 28ms
+ ✓ test/integration/bootstrap-concurrency.test.ts > bootstrap under concurrency > (iii) two bootstraps of DIFFERENT databases through the harness: serialised, both succeed, in order 470ms
+ ✓ test/integration/nesting-and-pairing.test.ts > hand-computed fixture: five cases x three repeats > Q4: one row per case with the mean and the number of repeats it averages; hard cases and errored repeats excluded 5ms
+ ✓ test/integration/nesting-and-pairing.test.ts > hand-computed fixture: five cases x three repeats > Q4 is per check 10ms
+ ✓ test/integration/nesting-and-pairing.test.ts > hand-computed fixture: five cases x three repeats > errored attempts are retained and counted: Q3 and Q7 see the 4 errors Q4 leaves out 10ms
+ ✓ test/integration/nesting-and-pairing.test.ts > hand-computed fixture: five cases x three repeats > Q5: pairs on case id; a case with no ok score on one side is one-sided (informative missingness) 5ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_app cannot read session tokens, password hashes or verification values, with or without a tenant set 133ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: SELECT, INSERT, DELETE and TRUNCATE on tenant table orgs fail with 42501 40ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: SELECT, INSERT, DELETE and TRUNCATE on tenant table projects fail with 42501 41ms
+ ✓ test/integration/nesting-and-pairing.test.ts > hand-computed fixture: five cases x three repeats > a changed case revision appears as unpaired: old id baseline-only, new id candidate-only 101ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: SELECT, INSERT, DELETE and TRUNCATE on tenant table datasets fail with 42501 36ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: SELECT, INSERT, DELETE and TRUNCATE on tenant table cases fail with 42501 28ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: SELECT, INSERT, DELETE and TRUNCATE on tenant table agents fail with 42501 24ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: SELECT, INSERT, DELETE and TRUNCATE on tenant table agent_versions fail with 42501 43ms
+ ✓ test/integration/nesting-and-pairing.test.ts > RP6: pairing on suite_hash > equal suite_hash gives no unpaired case; after one case is revised, exactly one on each side 161ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: SELECT, INSERT, DELETE and TRUNCATE on tenant table runs fail with 42501 66ms
+ ✓ test/integration/repositories.test.ts > orgs and projects > orgs.get returns the tenant org; creating it twice conflicts 16ms
+ ✓ test/integration/repositories.test.ts > orgs and projects > projects: create (default policy), get, getBySlug, list, update, archive 53ms
+ ✓ test/integration/repositories.test.ts > orgs and projects > rejects bad input at the boundary with ValidationError, and a duplicate slug with ConflictError 11ms
+ ✓ test/integration/repositories.test.ts > orgs and projects > get of an unknown id is null; update of an unknown id is NotFound 6ms
+ ✓ test/integration/nesting-and-pairing.test.ts > informative missingness: Q5 alone cannot see an increase in errors > equal means with fewer ok repeats look unchanged; Q3 shows the errors (Q5 must never be the sole verdict input) 113ms
+ ✓ test/integration/nesting-and-pairing.test.ts > the unit of analysis is the case > (run, case, repeat_index) is unique 39ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: SELECT, INSERT, DELETE and TRUNCATE on tenant table run_attempts fail with 42501 66ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: SELECT, INSERT, DELETE and TRUNCATE on tenant table results fail with 42501 45ms
+ ✓ test/integration/repositories.test.ts > datasets, agents, agent versions > datasets and agents: create, get, list, update; duplicate name conflicts; unknown project is NotFound 63ms
+ ✓ test/integration/repositories.test.ts > datasets, agents, agent versions > agentVersions.getOrCreate: same config returns the same version, a new config gets version + 1 43ms
+ ✓ test/integration/repositories.test.ts > cases > createRevision numbers revisions, reuses identical content, tags are a set; listLatest respects retire 29ms
+ ✓ test/integration/nesting-and-pairing.test.ts > the unit of analysis is the case > the stats-facing types expose no attempt-level data 95ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: SELECT, INSERT, DELETE and TRUNCATE on tenant table memberships fail with 42501 61ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: SELECT, INSERT, DELETE and TRUNCATE on tenant table audit_events fail with 42501 27ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: setting a tenant id (app.org_id) on its connection grants nothing 8ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: TRUNCATE auth_users fails with 42501 2ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: TRUNCATE auth_sessions fails with 42501 6ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: TRUNCATE auth_accounts fails with 42501 6ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: TRUNCATE auth_verifications fails with 42501 9ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: DELETE FROM auth_users fails with 42501 (only the owner role removes users) 6ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > N02 negatives: privileges are enforced, not just listed > driftguard_auth: DELETE FROM auth_accounts fails with 42501 (only the owner role removes users) 6ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > U8 (table level): what Better Auth needs works as driftguard_auth > inserts and reads back a user, an account, a session and a verification (uuid v7 ids) 17ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > U8 (table level): what Better Auth needs works as driftguard_auth > updates all four tables, through the columns the grants allow 3ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > U8 (table level): what Better Auth needs works as driftguard_auth > column-level UPDATE is enforced: users and sessions cannot be changed outside the granted columns (42501) 56ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > U8 (table level): what Better Auth needs works as driftguard_auth > SELECT ... FOR UPDATE still works on the narrowed tables (needs UPDATE on at least one column) 9ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > U8 (table level): what Better Auth needs works as driftguard_auth > rejects a second user with the same email (unique), and a session for a missing user (FK) 21ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > U8 (table level): what Better Auth needs works as driftguard_auth > stores timestamps with a time zone 17ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > U8 (table level): what Better Auth needs works as driftguard_auth > deletes sessions and verifications 4ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > U8 (table level): what Better Auth needs works as driftguard_auth > owner-role exception: deleting a user cascades to their sessions and accounts 17ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > RLS on auth_users (spec §3.1, §4.6): forced, one policy per role > is enabled and forced; auth_role_all is unchanged and the co-member policy is for driftguard_app only (migration 0013) 16ms
+ ✓ test/integration/auth-role-and-privileges.test.ts > RLS on auth_users (spec §3.1, §4.6): forced, one policy per role > fails closed for the app role: with the column grant but no tenant set, a user row exists and is invisible 12ms
+ ✓ test/integration/repositories.test.ts > cases > validates untrusted jsonb: depth, size and shape 19ms
+ ✓ test/integration/repositories.test.ts > cases > maps a real Postgres CHECK violation (23514) to ConstraintViolationError, naming the constraint 9ms
+ ✓ test/integration/repo-cross-tenant.test.ts > probe registry is complete (a new repository method must get a probe) > has exactly one-or-more probes for every method of every repository, and none for removed methods 4ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > orgs.create: never reaches B, returns plain data 40ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > orgs.get: never reaches B, returns plain data 31ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > projects.create: never reaches B, returns plain data 26ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > projects.get: never reaches B, returns plain data 25ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > projects.getBySlug: never reaches B, returns plain data 52ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > projects.list: never reaches B, returns plain data 36ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > projects.update: never reaches B, returns plain data 31ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > datasets.create: never reaches B, returns plain data 28ms
+ ✓ test/integration/with-member.test.ts > positive control: a legitimate member gets in > runs fn with repositories bound to the path org and the role read from the database 32ms
+ ✓ test/integration/repositories.test.ts > cases > a value the old 1 MiB text limit refused (1 MiB of compact JSON, worst structural case) is now stored and read back 813ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > datasets.get: never reaches B, returns plain data 30ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > datasets.list: never reaches B, returns plain data 23ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > datasets.update: never reaches B, returns plain data 25ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > cases.createRevision: never reaches B, returns plain data 25ms
+ ✓ test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a member of org A entering org B: NotFoundError, fn never runs, no repositories are even built 7ms
+ ✓ test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a non-member of an existing org and anyone in an unknown org get the same error (T10) 5ms
+ ✓ test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a malformed org id is NotFoundError, not a TypeError 1ms
+ ✓ test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > P-A1: a valid user id with no auth_users row is simply "no membership" 4ms
+ ✓ test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > a removed member (removed_at set) cannot enter 5ms
+ ✓ test/integration/with-member.test.ts > I3: the tenant is the one of a verified membership (T1) > repositories are bound to the verified org: the other org is not reachable from inside 4ms
+ ✓ test/integration/with-member.test.ts > P-A2: nothing but the membership row is read before the caller is verified > control: org B really holds tenant data (owner-role row counts), and the recorder sees reads when access is granted 14ms
+ ✓ test/integration/with-member.test.ts > P-A2: nothing but the membership row is read before the caller is verified > a member of A entering B (app.org_id = B): the membership read is the only statement on any table, and it ends in NotFoundError 10ms
+ ✓ test/integration/with-member.test.ts > P-A2: nothing but the membership row is read before the caller is verified > the membership read itself, under app.org_id = B as the app role, returns 0 rows although the owner role counts B rows 11ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > the table is not vacuous: every probed action allows some role, and every write action denies some role 0ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > org:read: denied roles get ForbiddenError, fn is not run, nothing is written 33ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:read: denied roles get ForbiddenError, fn is not run, nothing is written 22ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > cases.get: never reaches B, returns plain data 24ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > cases.listLatest: never reaches B, returns plain data 21ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > cases.retire: never reaches B, returns plain data 20ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > agents.create: never reaches B, returns plain data 17ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > org:update: denied roles get ForbiddenError, fn is not run, nothing is written 27ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:create: denied roles get ForbiddenError, fn is not run, nothing is written 22ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > project:update: denied roles get ForbiddenError, fn is not run, nothing is written 26ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > dataset:write: denied roles get ForbiddenError, fn is not run, nothing is written 28ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > agents.get: never reaches B, returns plain data 26ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > agents.list: never reaches B, returns plain data 30ms
+ ✓ test/integration/repositories.test.ts > runs.list (Q1 keyset) and results > pages newest first without gaps or duplicates 71ms
+ ✓ test/integration/repositories.test.ts > runs.list (Q1 keyset) and results > results.insert enforces the status/score coupling and one result per (attempt, check) 21ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > run:create: denied roles get ForbiddenError, fn is not run, nothing is written 92ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > agents.update: never reaches B, returns plain data 108ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > agentVersions.getOrCreate: never reaches B, returns plain data 32ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > agentVersions.get: never reaches B, returns plain data 27ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > agentVersions.list: never reaches B, returns plain data 28ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > token:create: denied roles get ForbiddenError, fn is not run, nothing is written 54ms
+ ✓ test/integration/with-member.test.ts > authorisation happens before fn (I2, T2 at the DB door) > member:remove: denied roles get ForbiddenError, fn is not run, nothing is written 34ms
+ ✓ test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > removal takes effect on the very next call 13ms
+ ✓ test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > demotion admin -> viewer: the next write is ForbiddenError, the next read still passes 8ms
+ ✓ test/integration/with-member.test.ts > I1 / N07 (DB level): authorisation is re-read on every call, never cached > promotion and re-adding are also seen at once (a removed user re-added as a NEW row gets back in) 12ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runs.createRun #1: never reaches B, returns plain data 19ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runs.createRun #2: never reaches B, returns plain data 33ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runs.get: never reaches B, returns plain data 19ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runs.list: never reaches B, returns plain data 25ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runs.findReusableBaseline: never reaches B, returns plain data 19ms
+ ✓ test/integration/with-member.test.ts > membership writes exist only on the withMember door, only as members.{list,changeRole,remove,leave} (M2c-2 pin; replaces the M2b "offers no membership write" pin) > types: the context is read-only facts; TenantRepos has no members; the members repository has exactly four methods 0ms
+ ✓ test/integration/with-member.test.ts > membership writes exist only on the withMember door, only as members.{list,changeRole,remove,leave} (M2c-2 pin; replaces the M2b "offers no membership write" pin) > runtime, withMember door: the context has three keys; `members` is the only key matching member|role|audit; it has exactly the four methods 2ms
+ ✓ test/integration/with-member.test.ts > membership writes exist only on the withMember door, only as members.{list,changeRole,remove,leave} (M2c-2 pin; replaces the M2b "offers no membership write" pin) > runtime, withTenant door (workers, fixtures): no repository key and no repository METHOD name matches member|role|audit 1ms
+ ✓ test/integration/with-member.test.ts > membership writes exist only on the withMember door, only as members.{list,changeRole,remove,leave} (M2c-2 pin; replaces the M2b "offers no membership write" pin) > behaviour, withTenant door: calling every repository method with an unknown id never sends a statement that mentions "memberships" 89ms
+ ✓ test/integration/with-member.test.ts > N25: withMember leaves no tenant or user behind on the pooled connection > after success, after fn throwing, after ForbiddenError, after NotFoundError: same connection, clean 32ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runs.listForPr #1: never reaches B, returns plain data 30ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runs.listForPr #2: never reaches B, returns plain data 25ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runs.checkCompatibility #1: never reaches B, returns plain data 37ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runs.checkCompatibility #2: never reaches B, returns plain data 32ms
+ ✓ test/integration/with-member.test.ts > N25: withMember leaves no tenant or user behind on the pooled connection > overlapping calls for (A, member of A) and (B, member of B) only ever see their own org 109ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runs.checkCompatibility #3: never reaches B, returns plain data 24ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runs.transition: never reaches B, returns plain data 19ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runAttempts.listByRun: never reaches B, returns plain data 17ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runAttempts.progress: never reaches B, returns plain data 17ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runAttempts.listErrored: never reaches B, returns plain data 17ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > runAttempts.historyForCase: never reaches B, returns plain data 19ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > scores.perCase #1: never reaches B, returns plain data 13ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > scores.perCase #2: never reaches B, returns plain data 31ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > scores.paired #1: never reaches B, returns plain data 29ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > scores.paired #2: never reaches B, returns plain data 20ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > scores.hardGateFindings: never reaches B, returns plain data 23ms
+ ✓ test/integration/org-creation-and-audit.test.ts > N08 (DB part): createOrgWithOwner writes one org, one owner membership, two audit rows > creates exactly that, with a server-generated UUIDv7 id 68ms
+ ✓ test/integration/org-creation-and-audit.test.ts > N08 (DB part): createOrgWithOwner writes one org, one owner membership, two audit rows > two creates get different ids; the same user may own several orgs 11ms
+ ✓ test/integration/org-creation-and-audit.test.ts > N08 (DB part): createOrgWithOwner writes one org, one owner membership, two audit rows > org creation produces exactly org.created and member.added (N24 for the whole registry: audit-actions-produced.test.ts) 1ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > results.insert: never reaches B, returns plain data 21ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > results.listByAttempt: never reaches B, returns plain data 26ms
+ ✓ test/integration/repo-cross-tenant.test.ts > org A using org B ids, slugs and idempotency key > with an unknown tenant, every read is empty (fail closed) 3ms
+ ✓ test/integration/org-creation-and-audit.test.ts > N24: a fault after the audit insert rolls back BOTH state and events > control: with no fault the same call succeeds (so the failures below are caused by the fault) 47ms
+ ✓ test/integration/org-creation-and-audit.test.ts > N24: a fault after the audit insert rolls back BOTH state and events > immediate fault: raised by the insert of the LAST audit row; org, membership, org.created and the failing row are all rolled back 19ms
+ ✓ test/integration/org-creation-and-audit.test.ts > N24: a fault after the audit insert rolls back BOTH state and events > deferred fault: raised at COMMIT, after every statement ran; still nothing persists 22ms
+ ✓ test/integration/org-creation-and-audit.test.ts > audit_events: INSERT and SELECT only for the app role; the CHECK knows the actions > the app role can INSERT and SELECT an event for its own org 11ms
+ ✓ test/integration/org-creation-and-audit.test.ts > audit_events: INSERT and SELECT only for the app role; the CHECK knows the actions > UPDATE, DELETE and TRUNCATE are refused with 42501 (privilege), with the tenant set 10ms
+ ✓ test/integration/org-creation-and-audit.test.ts > audit_events: INSERT and SELECT only for the app role; the CHECK knows the actions > an unknown action is rejected by the CHECK (23514, audit_events_action_check) 3ms
+ ✓ test/integration/org-creation-and-audit.test.ts > audit_events: INSERT and SELECT only for the app role; the CHECK knows the actions > an unknown role is rejected by memberships_role_check (owner role: the guard would reject it first for the app role) 2ms
+ ✓ test/integration/run-queries.test.ts > Q2: reusable baseline > returns the most recently FINISHED completed run that matches suite, agent version, mode and repeats 177ms
+ ✓ test/integration/run-queries.test.ts > Q2: reusable baseline > is scoped to the project and the org 39ms
+ ✓ test/integration/run-queries.test.ts > Q2: reusable baseline > validates its input 10ms
+ ✓ test/integration/run-queries.test.ts > Q3 progress and Q7 errored attempts > counts every status (zeros included), and lists errored attempts with their error kind, without output 59ms
+ ✓ test/integration/run-queries.test.ts > Q3 progress and Q7 errored attempts > an untouched run is all queued; an unknown run has all zeros and no errored attempts 43ms
+ ✓ test/integration/member-repos-audit.test.ts > org.updated > orgs.update renames the org and writes one org.updated row with field names only 47ms
+ ✓ test/integration/member-repos-audit.test.ts > org.updated > refuses a patch with any other key (the slug is immutable) and writes nothing 18ms
+ ✓ test/integration/member-repos-audit.test.ts > project.created and project.updated > projects.create writes the project and one project.created row (slug only) 9ms
+ ✓ test/integration/member-repos-audit.test.ts > project.created and project.updated > projects.update derives the field list from the patch, with the archive direction 15ms
+ ✓ test/integration/member-repos-audit.test.ts > project.created and project.updated > failed writes leave no audit row: duplicate slug, unknown project id, empty patch 8ms
+ ✓ test/integration/run-queries.test.ts > Q9: runs for a pull request > is newest first by (created_at, id) with the id breaking ties, and scoped to project and PR number 66ms
+ ✓ test/integration/run-queries.test.ts > Q9: runs for a pull request > validates PR number and limit 6ms
+ ✓ test/integration/run-queries.test.ts > Q13: history of one case across runs > lists that case only, newest first by (created_at, id), without output, honouring limit 55ms
+ ✓ test/integration/member-repos-audit.test.ts > door contrast: withTenant repositories write no audit row > projects.create/update through withTenant add no audit_events row 4ms
+ ✓ test/integration/member-repos-audit.test.ts > door contrast: withTenant repositories write no audit row > the withTenant org repository has no update method (it would be an unaudited rename) 1ms
+ ✓ test/integration/member-repos-audit.test.ts > N24 part 2: a fault after the audit insert rolls back BOTH the change and the event > org.updated: immediate fault, then fault deferred to COMMIT 28ms
+ ✓ test/integration/run-queries.test.ts > RP7: engine_version is stored and surfaced by the compatibility helper > reports engine, suite and dataset compatibility of two runs 53ms
+ ✓ test/integration/run-queries.test.ts > RP7: engine_version is stored and surfaced by the compatibility helper > throws NotFoundError when either run does not exist 9ms
+ ✓ test/integration/run-idempotency.test.ts > createRun idempotency, sequential > same key and same request returns the existing run (created: false) and writes nothing more 35ms
+ ✓ test/integration/run-idempotency.test.ts > createRun idempotency, sequential > same key with a different request is an IdempotencyConflictError and writes nothing 28ms
+ ✓ test/integration/run-idempotency.test.ts > createRun idempotency, sequential > case order in an explicit list does not make a replay a different request 11ms
+ ✓ test/integration/run-idempotency.test.ts > createRun idempotency, sequential > no key: every call creates a new run 17ms
+ ✓ test/integration/member-repos-audit.test.ts > N24 part 2: a fault after the audit insert rolls back BOTH the change and the event > project.created: immediate fault, then fault deferred to COMMIT 31ms
+ ✓ test/integration/member-repos-audit.test.ts > N24 part 2: a fault after the audit insert rolls back BOTH the change and the event > project.updated: immediate fault, then fault deferred to COMMIT 32ms
+ ✓ test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > classification is complete and has no stale entry 0ms
+ ✓ test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > every audited method maps to an action that exists, and the registry is not vacuous 0ms
+ ✓ test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > members.leave adds exactly one event, of its own action 24ms
+ ✓ test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > members.changeRole adds exactly one event, of its own action 21ms
+ ✓ test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > members.remove adds exactly one event, of its own action 18ms
+ ✓ test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > orgs.update adds exactly one event, of its own action 3ms
+ ✓ test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > projects.create adds exactly one event, of its own action 4ms
+ ✓ test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > projects.update adds exactly one event, of its own action 7ms
+ ✓ test/integration/member-repos-audit.test.ts > generated: every write method of the withMember door is audited or explicitly pending > the pending write methods add no audit row today (they are not audited, and this says so) 3ms
+ ✓ test/integration/run-idempotency.test.ts > createRun idempotency, concurrent (separate connections) > N parallel calls with the same key and request yield exactly one run, one manifest, one created:true 176ms
+ ✓ test/integration/run-idempotency.test.ts > createRun idempotency, concurrent (separate connections) > parallel calls with the same key but different requests: one wins, the others get IdempotencyConflictError 142ms
+ ✓ test/integration/run-pinning.test.ts > createRun pins the manifest > writes the run and cases x repeats attempts, planned_attempts, engine_version and a recomputable suite_hash 22ms
+ ✓ test/integration/run-pinning.test.ts > createRun pins the manifest > repeat_index 0 is accepted by createRun: repeats = 1 yields exactly one attempt per case, at index 0 24ms
+ ✓ test/integration/run-pinning.test.ts > createRun pins the manifest > suite_hash does not depend on the order of an explicit case list 24ms
+ ✓ test/integration/run-pinning.test.ts > createRun pins the manifest > default resolution = latest non-retired revision of every key (Q6); an explicit list may pin a retired one 68ms
+ ✓ test/integration/run-pinning.test.ts > createRun pins the manifest > rejects a dataset with no resolvable cases and writes nothing 16ms
+ ✓ test/integration/run-pinning.test.ts > RP2: suite_hash is bound to case content, not to repeats or retirement > is unchanged by repeats and by retiring a case after the run was created 52ms
+ ✓ test/integration/run-pinning.test.ts > RP2: suite_hash is bound to case content, not to repeats or retirement > changes when a case gets a new revision, flips gate_mode, or changes tags; identical content makes no new revision 61ms
+ ✓ test/integration/run-pinning.test.ts > RP3: immutability by privilege (app role) > UPDATE cases.input is denied 3ms
+ ✓ test/integration/run-pinning.test.ts > RP3: immutability by privilege (app role) > UPDATE cases.content_hash is denied 2ms
+ ✓ test/integration/run-pinning.test.ts > RP3: immutability by privilege (app role) > UPDATE agent_versions.config is denied 2ms
+ ✓ test/integration/run-pinning.test.ts > RP3: immutability by privilege (app role) > UPDATE run_attempts.case_id is denied 6ms
+ ✓ test/integration/run-pinning.test.ts > RP3: immutability by privilege (app role) > UPDATE run_attempts.run_id is denied 8ms
+ ✓ test/integration/run-pinning.test.ts > RP3: immutability by privilege (app role) > UPDATE runs.suite_hash is denied 3ms
+ ✓ test/integration/run-pinning.test.ts > RP3: immutability by privilege (app role) > UPDATE runs.planned_attempts is denied 2ms
+ ✓ test/integration/run-pinning.test.ts > RP3: immutability by privilege (app role) > UPDATE runs.engine_version is denied 1ms
+ ✓ test/integration/run-pinning.test.ts > RP3: immutability by privilege (app role) > UPDATE cases SET retired_at succeeds (the only updatable case column) 13ms
+ ✓ test/integration/versioning.test.ts > agent versions > the same config (by hash, whatever the key order) returns the existing version; a new config is the next version 32ms
+ ✓ test/integration/versioning.test.ts > agent versions > versions are per agent: the same config under another agent is version 1 of that agent 6ms
+ ✓ test/integration/versioning.test.ts > agent versions > concurrent callers with the same new config all get one version 32ms
+ ✓ test/integration/migrations.test.ts > migrations > the owner role is not a superuser 10ms
+ ✓ test/integration/migrations.test.ts > migrations > apply from empty: the nine tenant and four auth tables exist and every committed migration is recorded 8ms
+ ✓ test/integration/migrations.test.ts > migrations > migration 0003: the three jsonb size CHECKs are validated and use the 1.5 MiB text limit 3ms
+ ✓ test/integration/migrations.test.ts > migrations > re-applying is a no-op 23ms
+ ✓ test/integration/migrations.test.ts > migrations > db:bootstrap is idempotent: running it again changes no role attribute (app and auth role) 91ms
+ ✓ test/integration/versioning.test.ts > agent versions > the loser of a same-config race (the winner has not committed yet) gets the winner row and created: false 31ms
+ ✓ test/integration/versioning.test.ts > case revisions and Q6 > a new revision never alters the old row (every column, including retired_at) 18ms
+ ✓ test/integration/versioning.test.ts > case revisions and Q6 > Q6 returns the latest revision of each key, ordered by key 32ms
+ ✓ test/integration/run-pinning.test.ts > RP1: createRun is atomic > a fault after the run row and some attempts leaves no run and no attempts; without the fault it succeeds 44ms
+ ✓ test/integration/versioning.test.ts > case revisions and Q6 > Q6 respects retired_at: a retired latest revision removes the key; it does not fall back to an older revision 57ms
+ ✓ test/integration/versioning.test.ts > case revisions and Q6 > re-creating the content of a retired latest revision makes a NEW revision that re-activates the key 19ms
+ ✓ test/integration/versioning.test.ts > case revisions and Q6 > identical content creates no new revision 11ms
+ ✓ test/integration/migrations.test.ts > migrations > db:bootstrap refuses an empty password for either login role, before connecting 2ms
+ ✓ test/integration/gate-mode-vs-tags.test.ts > all four combinations of gate_mode and tags > every combination inserts, and the two fields are stored independently 4ms
+ ✓ test/integration/gate-mode-vs-tags.test.ts > all four combinations of gate_mode and tags > Q4 returns only statistical cases, whatever their tags 4ms
+ ✓ test/integration/gate-mode-vs-tags.test.ts > all four combinations of gate_mode and tags > Q4t returns only statistical cases that carry the tag 6ms
+ ✓ test/integration/gate-mode-vs-tags.test.ts > all four combinations of gate_mode and tags > Q5 honours the tag filter and the statistical-only rule too 3ms
+ ✓ test/integration/gate-mode-vs-tags.test.ts > all four combinations of gate_mode and tags > Q14 returns only hard cases, regardless of tag, and never a failing statistical case 3ms
+ ✓ test/integration/gate-mode-vs-tags.test.ts > all four combinations of gate_mode and tags > rejects a tag that is not clean text or too long 5ms
+ ✓ test/integration/gate-mode-vs-tags.test.ts > Q14 reasons > reports errored attempts, failed checks and errored checks of hard cases only, ordered by case then repeat 47ms
+ ✓ test/integration/gate-mode-vs-tags.test.ts > Q14 reasons > reports an errored attempt once, even when the attempt also carries error results (they are consequences) 21ms
+ ✓ test/integration/u7-org-lock-probe.test.ts > U7 lock probe (app role, PostgreSQL 17) > (1) the app role can take FOR NO KEY UPDATE on its own org row 4ms
+ ✓ test/integration/u7-org-lock-probe.test.ts > U7 lock probe (app role, PostgreSQL 17) > (2) the lock is inside RLS: with app.org_id = A, org B is not visible, so B cannot be locked (0 rows); control: the owner role sees B 9ms
+ ✓ test/integration/u7-org-lock-probe.test.ts > U7 lock probe (app role, PostgreSQL 17) > (3) the lock is real: a second request NOWAIT fails with 55P03 while the first holds it, and succeeds after it ends 14ms
+ ✓ test/integration/fk-index-policy.test.ts > FK-index policy (run_attempts, results) > every FK is covered by a valid, non-partial btree index led by the FK columns 14ms
+ ✓ test/integration/fk-index-policy.test.ts > FK-index policy (run_attempts, results) > the results(org_id, attempt_id) FK is covered by results_attempt_idx specifically 4ms
+ ✓ test/integration/gate-mode-vs-tags.test.ts > Q14 reasons > is empty for a run whose hard cases all passed, and for an unknown run 19ms
+ ✓ test/integration/gate-mode-vs-tags.test.ts > changing gate_mode or tags is a new revision with a new content_hash and suite_hash > flipping the mode, adding a tag, and changing both each create a revision; the tag set ignores order and duplicates 77ms
+ ✓ test/integration/u7-org-lock-probe.test.ts > U7 lock probe (app role, PostgreSQL 17) > (4) the second request BLOCKS: the owner role sees pg_blocking_pids(waiter) = [holder]; the waiter shows wait_event_type = Lock; it proceeds after COMMIT 186ms
+ ✓ test/integration/u7-org-lock-probe.test.ts > U7 lock probe (app role, PostgreSQL 17) > (5) no over-locking: while org A is locked, a project insert and an audit insert of A and the lock of org B complete; an org rename of A blocks 16ms
+ ✓ test/integration/jsonb-text-parity.test.ts > jsonbTextBytes matches PostgreSQL 17 jsonb::text > scalars and empty containers 18ms
+ ✓ test/integration/jsonb-text-parity.test.ts > jsonbTextBytes matches PostgreSQL 17 jsonb::text > numbers: edge cases (exponent forms, tiny, huge, negative zero) 4ms
+ ✓ test/integration/audit-a1-active-owner.test.ts > rule A1: orgs with memberships and no active owner > registry: A1 is a read-only SQL rule on the orgs table and says what it checks 1ms
+ ✓ test/integration/constraints.test.ts > CHECK constraints accept valid rows and reject invalid ones (23514) > cases: valid variants are accepted 9ms
+ ✓ test/integration/constraints.test.ts > CHECK constraints accept valid rows and reject invalid ones (23514) > cases: invalid variants are rejected with 23514 29ms
+ ✓ test/integration/constraints.test.ts > CHECK constraints accept valid rows and reject invalid ones (23514) > agent_versions: valid variants are accepted 3ms
+ ✓ test/integration/constraints.test.ts > CHECK constraints accept valid rows and reject invalid ones (23514) > agent_versions: invalid variants are rejected with 23514 2ms
+ ✓ test/integration/constraints.test.ts > CHECK constraints accept valid rows and reject invalid ones (23514) > runs: valid variants are accepted 11ms
+ ✓ test/integration/constraints.test.ts > CHECK constraints accept valid rows and reject invalid ones (23514) > runs: invalid variants are rejected with 23514 9ms
+ ✓ test/integration/constraints.test.ts > CHECK constraints accept valid rows and reject invalid ones (23514) > run_attempts: valid variants are accepted 8ms
+ ✓ test/integration/jsonb-text-parity.test.ts > jsonbTextBytes matches PostgreSQL 17 jsonb::text > numbers: 3,000 random doubles (random bit patterns, integers, short decimals, powers of ten) 30ms
+ ✓ test/integration/jsonb-text-parity.test.ts > jsonbTextBytes matches PostgreSQL 17 jsonb::text > strings: every ASCII character alone and in a key 7ms
+ ✓ test/integration/jsonb-text-parity.test.ts > jsonbTextBytes matches PostgreSQL 17 jsonb::text > strings: multi-byte characters, astral code points, DEL, and escapes together 2ms
+ ✓ test/integration/jsonb-text-parity.test.ts > jsonbTextBytes matches PostgreSQL 17 jsonb::text > structure: separators for arrays and objects at several sizes and depths 9ms
+ ✓ test/integration/jsonb-text-parity.test.ts > jsonbTextBytes matches PostgreSQL 17 jsonb::text > random documents: 3,000 mixed structures 74ms
+ ✓ test/integration/audit-a1-active-owner.test.ts > rule A1: orgs with memberships and no active owner > a clean database reports nothing: healthy org, org with no membership row, a removed owner next to an active one, a sole owner who is refused 90ms
+ ✓ test/integration/audit-a1-active-owner.test.ts > rule A1: orgs with memberships and no active owner > N22: tampering with the owner role (soft-remove the only owner; demote the only owner; remove the only member) is reported, exactly those orgs, ids and counts only 50ms
+ ✓ test/integration/constraints.test.ts > CHECK constraints accept valid rows and reject invalid ones (23514) > run_attempts: invalid variants are rejected with 23514 40ms
+ ✓ test/integration/constraints.test.ts > CHECK constraints accept valid rows and reject invalid ones (23514) > results: valid variants are accepted 15ms
+ ✓ test/integration/constraints.test.ts > CHECK constraints accept valid rows and reject invalid ones (23514) > results: invalid variants are rejected with 23514 32ms
+ ✓ test/integration/audit-a1-active-owner.test.ts > rule A1: orgs with memberships and no active owner > A1 is read only: the audit changed no row 69ms
+ ✓ test/integration/jsonb-text-parity.test.ts > jsonbTextBytes matches PostgreSQL 17 jsonb::text > large documents from the probes agree with what Postgres printed 88ms
+ ✓ test/integration/constraints.test.ts > CHECK constraints accept valid rows and reject invalid ones (23514) > the size limit is exactly 1.5 MiB of jsonb text: at the limit passes, one byte over fails 78ms
+ ✓ test/integration/constraints.test.ts > UNIQUE keys > projects: a duplicate natural key is rejected (23505) 2ms
+ ✓ test/integration/constraints.test.ts > UNIQUE keys > datasets: a duplicate natural key is rejected (23505) 5ms
+ ✓ test/integration/constraints.test.ts > UNIQUE keys > cases: a duplicate natural key is rejected (23505) 2ms
+ ✓ test/integration/constraints.test.ts > UNIQUE keys > agents: a duplicate natural key is rejected (23505) 2ms
+ ✓ test/integration/constraints.test.ts > UNIQUE keys > agent_versions: a duplicate natural key is rejected (23505) 2ms
+ ✓ test/integration/constraints.test.ts > UNIQUE keys > run_attempts: a duplicate natural key is rejected (23505) 2ms
+ ✓ test/integration/constraints.test.ts > UNIQUE keys > results: a duplicate natural key is rejected (23505) 2ms
+ ✓ test/integration/constraints.test.ts > UNIQUE keys > agent_versions: same config_hash with a new version, and a new config_hash with the same version, are both rejected 4ms
+ ✓ test/integration/constraints.test.ts > UNIQUE keys > runs: idempotency_key is unique per org when set; NULL keys never collide; other orgs may reuse a key 15ms
+ ✓ test/integration/constraints.test.ts > UNIQUE keys > the primary key is composite: the same id may exist in two orgs 2ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > public contains exactly the known tables (register a new table in harness/tables.ts) 17ms
+ ✓ test/integration/same-project-rules.test.ts > same-project rules (org-only tenancy, enforced by the repository) > control: a consistent request succeeds 10ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > TABLES and GLOBAL_TABLES are disjoint 0ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every GLOBAL_TABLES entry carries a justification 1ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > a table without org_id is the tenant root or registered in GLOBAL_TABLES, and no other 3ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every other table has org_id uuid NOT NULL and a primary key that starts with org_id 5ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > orgs has a uuid primary key id and no org_id column 2ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > the tenant-to-global foreign keys are exactly the registered exemptions (memberships.user_id, single column, RESTRICT) 4ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every tenant FK is ON DELETE RESTRICT; every one except to orgs is composite with org_id first on both sides 4ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every global table owns exactly the foreign keys it declares 3ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every tenant table has RLS enabled AND forced, and one tenant_isolation policy with USING and WITH CHECK 6ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > every global table has the RLS flags and policy names it declares 2ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > first_owner_guard is RESTRICTIVE, INSERT-only, for driftguard_app, and carries all four conditions 1ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > app_current_org() is a STABLE SQL function returning uuid 2ms
+ ✓ test/integration/tenant-meta.test.ts > tenant structure, from pg_catalog > app_current_user() is a STABLE SQL function returning uuid 1ms
+ ✓ test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > under org A: exactly the active members of A (owner, viewer, and the user who is in both orgs) 3ms
+ ✓ test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > under org B: exactly the active members of B 1ms
+ ✓ test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > a user who shares no org with the current one is invisible even when selected by id 4ms
+ ✓ test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > a soft-removed member is invisible, also when selected by id 2ms
+ ✓ test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > with no tenant set, or a tenant that does not exist, nothing is visible (fails closed) 3ms
+ ✓ test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > removal takes effect on the very next read (owner-role removal of ue from A) 8ms
+ ✓ test/integration/auth-users-co-member.test.ts > what the app role sees of auth_users > the member-list join (memberships to auth_users, active rows) returns the same people as the policy 6ms
+ ✓ test/integration/same-project-rules.test.ts > same-project rules (org-only tenancy, enforced by the repository) > SP1/R1: a dataset from another project (same org) is rejected and nothing is written 17ms
+ ✓ test/integration/same-project-rules.test.ts > same-project rules (org-only tenancy, enforced by the repository) > SP2/R2: an agent version from another project (same org) is rejected and nothing is written 12ms
+ ✓ test/integration/same-project-rules.test.ts > same-project rules (org-only tenancy, enforced by the repository) > SP3/R3: an explicit case list containing a case from another dataset in the same project is rejected and nothing is written 15ms
+ ✓ test/integration/same-project-rules.test.ts > same-project rules (org-only tenancy, enforced by the repository) > SP3/R3: an explicit case list containing a case from a dataset in another project is rejected and nothing is written 10ms
+ ✓ test/integration/same-project-rules.test.ts > same-project rules (org-only tenancy, enforced by the repository) > an unknown case id is NotFound, not a mismatch 8ms
+ ✓ test/integration/same-project-rules.test.ts > same-project rules (org-only tenancy, enforced by the repository) > SP7: other-org ids fail earlier, as NotFound (RLS/composite FK), never as a project mismatch 39ms
+ ✓ test/integration/tenant-meta.test.ts > canary: an unregistered table without org_id is caught > reports zz_canary as an unregistered table without org_id 242ms
+ ✓ test/integration/auth-users-co-member.test.ts > what the app role cannot read or write on auth_users > SELECT *, and every column other than id, name and email, is 42501 (also under a tenant) 129ms
+ ✓ test/integration/auth-users-co-member.test.ts > what the app role cannot read or write on auth_users > INSERT, UPDATE and DELETE are 42501, and no row changed 21ms
+ ✓ test/integration/auth-users-co-member.test.ts > what the app role cannot read or write on auth_users > the credentials and sessions tables stay unreachable (the policy did not widen anything else) 6ms
+ ✓ test/integration/auth-users-co-member.test.ts > Better Auth is unaffected by migration 0013 (gate (b) of the plan) > the auth role still sees every user, with no tenant set and with a tenant set 3ms
+ ✓ test/integration/auth-users-co-member.test.ts > Better Auth is unaffected by migration 0013 (gate (b) of the plan) > the auth role can still read every column and its UPDATE grants are unchanged 9ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > the test connection is the restricted app role > is driftguard_app: not superuser, not BYPASSRLS, no CREATEDB/CREATEROLE/REPLICATION 16ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > the test connection is the restricted app role > is a member of no role (no inherited pg_write_all_data and the like) 2ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > the test connection is the restricted app role > owns nothing: no relation, function, schema, type or database 3ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > the test connection is the restricted app role > has no CREATE on any schema or on the database 2ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > orgs: table-level and column-level privileges 4ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > projects: table-level and column-level privileges 2ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > datasets: table-level and column-level privileges 1ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > cases: table-level and column-level privileges 3ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > agents: table-level and column-level privileges 2ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > agent_versions: table-level and column-level privileges 2ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > runs: table-level and column-level privileges 2ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > run_attempts: table-level and column-level privileges 2ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > results: table-level and column-level privileges 2ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > memberships: table-level and column-level privileges 2ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > audit_events: table-level and column-level privileges 1ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > public holds exactly the tenant and registered global tables; this snapshot covers the tenant ones 1ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privilege matrix equals the committed snapshot (derived from spec §6) > audit_events is INSERT/SELECT only: no UPDATE at table or column level, no DELETE, TRUNCATE (N24, spec §3.2) 1ms
+ ✓ test/integration/force-rls-behavioural.test.ts > the harness owner really is the kind of owner FORCE applies to > is not superuser, does not bypass RLS, and owns every table 19ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > orgs: owner with no tenant sees 0 rows 2ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > projects: owner with no tenant sees 0 rows 1ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > datasets: owner with no tenant sees 0 rows 2ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > cases: owner with no tenant sees 0 rows 2ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > agents: owner with no tenant sees 0 rows 2ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > agent_versions: owner with no tenant sees 0 rows 2ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > runs: owner with no tenant sees 0 rows 2ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > run_attempts: owner with no tenant sees 0 rows 3ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > results: owner with no tenant sees 0 rows 2ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > memberships: owner with no tenant sees 0 rows 3ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > audit_events: owner with no tenant sees 0 rows 2ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > orgs: owner with tenant A sees only A rows 2ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > projects: owner with tenant A sees only A rows 3ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > datasets: owner with tenant A sees only A rows 2ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > cases: owner with tenant A sees only A rows 3ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > agents: owner with tenant A sees only A rows 3ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > agent_versions: owner with tenant A sees only A rows 4ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > runs: owner with tenant A sees only A rows 3ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > run_attempts: owner with tenant A sees only A rows 2ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > results: owner with tenant A sees only A rows 3ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed > orgs: DELETE and TRUNCATE fail with 42501 9ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed > projects: DELETE and TRUNCATE fail with 42501 6ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed > datasets: DELETE and TRUNCATE fail with 42501 3ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed > cases: DELETE and TRUNCATE fail with 42501 3ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed > agents: DELETE and TRUNCATE fail with 42501 4ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed > agent_versions: DELETE and TRUNCATE fail with 42501 3ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed > runs: DELETE and TRUNCATE fail with 42501 2ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed > run_attempts: DELETE and TRUNCATE fail with 42501 3ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed > results: DELETE and TRUNCATE fail with 42501 4ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed > memberships: DELETE and TRUNCATE fail with 42501 3ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed > audit_events: DELETE and TRUNCATE fail with 42501 2ms
+ ✓ test/integration/00-roles-and-privileges.test.ts > privileges are enforced, not just listed > RP3: content and manifest columns are not updatable; retired_at is 29ms
+ ✓ test/integration/update-ledger.test.ts > update ledger > starts empty: the setup itself (inserts) is not an update 10ms
+ ✓ test/integration/update-ledger.test.ts > update ledger > records one entry per updated row with the exact, sorted set of changed columns 23ms
+ ✓ test/integration/update-ledger.test.ts > update ledger > a no-op update is an entry with no changed column; a statement touching no row is none 18ms
+ ✓ test/integration/update-ledger.test.ts > update ledger > the per-row snapshot keys every row by id and changes only for the updated row 18ms
+ ✓ test/integration/update-ledger.test.ts > the ledger is out of the app role reach > read is refused with 42501 2ms
+ ✓ test/integration/update-ledger.test.ts > the ledger is out of the app role reach > insert (forge an entry) is refused with 42501 1ms
+ ✓ test/integration/update-ledger.test.ts > the ledger is out of the app role reach > delete (erase an entry) is refused with 42501 1ms
+ ✓ test/integration/update-ledger.test.ts > the ledger is out of the app role reach > call the recorder is refused with 42501 2ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > owner INSERT for another tenant is rejected by WITH CHECK (42501) 3ms
+ ✓ test/integration/force-rls-behavioural.test.ts > FORCE ROW LEVEL SECURITY binds the table owner > positive control: with NO FORCE the same owner bypasses RLS (so the assertions above can fail) 12ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > orgs: no tenant set returns 0 rows and no error 2ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > projects: no tenant set returns 0 rows and no error 1ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > datasets: no tenant set returns 0 rows and no error 0ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > cases: no tenant set returns 0 rows and no error 1ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > agents: no tenant set returns 0 rows and no error 1ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > agent_versions: no tenant set returns 0 rows and no error 1ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > runs: no tenant set returns 0 rows and no error 1ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > run_attempts: no tenant set returns 0 rows and no error 1ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > results: no tenant set returns 0 rows and no error 1ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > memberships: no tenant set returns 0 rows and no error 1ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > audit_events: no tenant set returns 0 rows and no error 1ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > tenant set to the empty string returns 0 rows (NULLIF path) 6ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > tenant set to a non-uuid string errors (22P02) instead of returning rows 2ms
+ ✓ test/integration/rls-behaviour.test.ts > fail closed > withTenant rejects a non-uuid orgId before touching the database 1ms
+ ✓ test/integration/rls-behaviour.test.ts > isolation > orgs: org A sees only A rows, org B only B rows 3ms
+ ✓ test/integration/rls-behaviour.test.ts > isolation > projects: org A sees only A rows, org B only B rows 4ms
+ ✓ test/integration/rls-behaviour.test.ts > isolation > datasets: org A sees only A rows, org B only B rows 3ms
+ ✓ test/integration/rls-behaviour.test.ts > isolation > cases: org A sees only A rows, org B only B rows 5ms
+ ✓ test/integration/rls-behaviour.test.ts > isolation > agents: org A sees only A rows, org B only B rows 3ms
+ ✓ test/integration/rls-behaviour.test.ts > isolation > agent_versions: org A sees only A rows, org B only B rows 5ms
+ ✓ test/integration/rls-behaviour.test.ts > isolation > runs: org A sees only A rows, org B only B rows 5ms
+ ✓ test/integration/rls-behaviour.test.ts > isolation > run_attempts: org A sees only A rows, org B only B rows 3ms
+ ✓ test/integration/rls-behaviour.test.ts > isolation > results: org A sees only A rows, org B only B rows 4ms
+ ✓ test/integration/rls-behaviour.test.ts > isolation > A cannot read B's row by primary key 2ms
+ ✓ test/integration/rls-behaviour.test.ts > isolation > A's UPDATE of B's row matches 0 rows and B's row is unchanged 3ms
+ ✓ test/integration/rls-behaviour.test.ts > WITH CHECK and column privileges > INSERT with another org's org_id is rejected by RLS WITH CHECK (42501) 2ms
+ ✓ test/integration/rls-behaviour.test.ts > WITH CHECK and column privileges > INSERT with no tenant set is rejected (default-deny) 1ms
+ ✓ test/integration/rls-behaviour.test.ts > WITH CHECK and column privileges > UPDATE that moves a row to another org is rejected (r4: by privilege, org_id is not updatable) 9ms
+ ✓ test/integration/rls-behaviour.test.ts > org bootstrap path (spec §6) > a brand-new org id can create its own orgs row 4ms
+ ✓ test/integration/rls-behaviour.test.ts > org bootstrap path (spec §6) > creating an orgs row whose id differs from the tenant fails (42501) 2ms
+ ✓ test/integration/rls-behaviour.test.ts > org bootstrap path (spec §6) > re-using an existing org id or slug is rejected by uniqueness (23505), without reading the other org 4ms
+ ✓ test/integration/cross-tenant-structural.test.ts > fixtures > seed one valid row in every table for each org (so every edge below is testable) 32ms
+ ✓ test/integration/cross-tenant-structural.test.ts > cross-tenant references are rejected by the composite foreign keys > the schema has exactly the ten expected non-org FK edges (spec §3.A) 8ms
+ ✓ test/integration/cross-tenant-structural.test.ts > cross-tenant references are rejected by the composite foreign keys > every edge: org B child -> org A parent fails with 23503 on that very constraint 46ms
+ ✓ test/integration/memberships-audit-tenant.test.ts > memberships: tenant isolation > no tenant set: 0 rows, no error 3ms
+ ✓ test/integration/memberships-audit-tenant.test.ts > memberships: tenant isolation > org A sees only org A rows, org B only org B rows 3ms
+ ✓ test/integration/memberships-audit-tenant.test.ts > audit_events: tenant isolation > no tenant set: 0 rows, no error 1ms
+ ✓ test/integration/memberships-audit-tenant.test.ts > audit_events: tenant isolation > org A sees only org A rows, org B only org B rows 2ms
+ ✓ test/integration/memberships-audit-tenant.test.ts > writes across tenants > under org A, inserting a membership with org B's org_id is rejected (42501) 2ms
+ ✓ test/integration/memberships-audit-tenant.test.ts > writes across tenants > under org A, inserting an audit event with org B's org_id is rejected (42501) 1ms
+ ✓ test/integration/memberships-audit-tenant.test.ts > writes across tenants > under org A, an UPDATE of org B's membership matches 0 rows and B is unchanged 25ms
+ ✓ test/integration/memberships-audit-tenant.test.ts > writes across tenants > within org A the app role may change role and removal columns (soft removal), nothing else 10ms
+ ✓ test/integration/memberships-audit-tenant.test.ts > writes across tenants > DELETE and TRUNCATE on memberships are refused (42501): removal is soft 3ms
+ ✓ test/integration/memberships-audit-tenant.test.ts > writes across tenants > a removed user can be re-added as a NEW row; two ACTIVE rows for one user in one org are refused (23505) 3ms
+ ✓ test/integration/memberships-audit-tenant.test.ts > writes across tenants > memberships.user_id must exist in auth_users (23503) and cannot be deleted from under a membership (RESTRICT) 19ms
+ ✓ test/integration/repo-tenant-filter-without-rls.test.ts > control: the owner transaction really sees both orgs (so the filter is the only separation) > an unfiltered select returns the projects of both orgs 12ms
+ ✓ test/integration/app-role-m2c1-writes.test.ts > the app role performs each write of the slice > UPDATE orgs SET name 12ms
+ ✓ test/integration/repo-tenant-filter-without-rls.test.ts > projectRepo of org A, no RLS, org B ids and slugs > get(B project id) is null, getBySlug(B slug) is null, list() holds only A 9ms
+ ✓ test/integration/repo-tenant-filter-without-rls.test.ts > projectRepo of org A, no RLS, org B ids and slugs > update(B project id) is NotFoundError and B is byte-identical afterwards 14ms
+ ✓ test/integration/repo-tenant-filter-without-rls.test.ts > projectRepo of org A, no RLS, org B ids and slugs > the audited update of org A on B project id is NotFoundError and writes no audit row 9ms
+ ✓ test/integration/app-role-m2c1-writes.test.ts > the app role performs each write of the slice > UPDATE projects SET name, gate_policy, archived_at 4ms
+ ✓ test/integration/app-role-m2c1-writes.test.ts > the app role performs each write of the slice > INSERT projects, and audit_events for each action the slice emits 10ms
+ ✓ test/integration/app-role-m2c1-writes.test.ts > and still cannot change what is immutable (42501) > orgs.slug 4ms
+ ✓ test/integration/app-role-m2c1-writes.test.ts > and still cannot change what is immutable (42501) > projects.slug 2ms
+ ✓ test/integration/app-role-m2c1-writes.test.ts > and still cannot change what is immutable (42501) > projects.org_id 2ms
+ ✓ test/integration/app-role-m2c1-writes.test.ts > and still cannot change what is immutable (42501) > projects.created_at 2ms
+ ✓ test/integration/audit-actions-produced.test.ts > N24: the registry and the emitters agree > driving every emitter once produces exactly the actions of AUDIT_ACTIONS 134ms
+ ✓ test/integration/repo-enum-checks.test.ts > enum CHECK constraints vs TS unions and Zod enums > every registered CHECK exists, on the expected column, with exactly the TS/Zod values 16ms
+ ✓ test/integration/repo-enum-checks.test.ts > enum CHECK constraints vs TS unions and Zod enums > every enum-style CHECK in the database is registered (a new enum CHECK needs a TS union and Zod enum) 1ms
+ ✓ test/integration/audit-coverage.test.ts > SP6: the audit registry covers every table that can mix projects > derives a sensible project-owned set (guards the derivation against going empty) 4ms
+ ✓ test/integration/audit-coverage.test.ts > SP6: the audit registry covers every table that can mix projects > tables with >= 2 FKs to distinct project-owned tables are exactly the tables that have a rule 1ms
+ ✓ test/integration/audit-coverage.test.ts > SP6: the audit registry covers every table that can mix projects > every listed rule exists in the registry and targets that table 0ms
+
+ Test Files  44 passed (44)
+      Tests  890 passed | 1 skipped (891)
+   Start at  20:58:18
+   Duration  28.11s (tests 89%, import 10%)
+

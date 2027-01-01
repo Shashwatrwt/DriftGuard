@@ -1,0 +1,220 @@
+$ vitest run --config vitest.integration.config.ts --reporter=verbose
+
+ RUN  v5.1.2 <repo>/apps/api
+
+[global-setup] postgres localhost:33072 start attempts=1 readiness retries=0; t+ms start=2047 ready=2061 roles=2098 bootstrap=2124 migrate=2267
+ ✓ test/integration/member-error-codes-http.test.ts > org_busy (503) while the org lock is held elsewhere > PATCH waits for the lock, answers 503 org_busy with the fixed envelope, changes nothing, and works after release 3350ms
+ ✓ test/integration/member-error-codes-http.test.ts > org_busy (503) while the org lock is held elsewhere > DELETE and POST /leave give the same 503 with the lock held 6381ms
+ ✓ test/integration/member-error-codes-http.test.ts > org_busy (503) while the org lock is held elsewhere > a GET (the list) is not blocked by the lock: it takes no org row lock 197ms
+ ✓ test/integration/member-error-codes-http.test.ts > DELETE carries a JSON body (the CSRF guard requires a JSON content type on every non-safe method) > no body 400 invalid_body; text/plain 403 (CSRF guard); array 400; {} 200 224ms
+ ✓ test/integration/n17-path-only-org.test.ts > N17 over HTTP: the org id is taken from the path only > vacuity: there are own-org cases and foreign-org cases to vary 1ms
+ ✓ test/integration/n17-path-only-org.test.ts > N17 over HTTP: the org id is taken from the path only > own org in the path, the OTHER org named in a header or query: the response is the one without it 1249ms
+ ✓ test/integration/n17-path-only-org.test.ts > N17 over HTTP: the org id is taken from the path only > a foreign org in the path, the user's OWN org named in a header or query: still 404 (a header cannot grant access) 1993ms
+ ✓ test/integration/n17-path-only-org.test.ts > N17 over HTTP: the org id is taken from the path only > no writes: the owner-role snapshot is unchanged 17ms
+ ✓ test/integration/n17-path-only-org.test.ts > N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says > vacuity: the real org write routes are all here, and one of them has a nested object in its body 0ms
+ ✓ test/integration/n17-path-only-org.test.ts > N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says > an org id in the body (four key names, top level and every nested object) is refused 400 invalid_body, and nothing is written 209ms
+ ✓ test/integration/n17-path-only-org.test.ts > N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says > a body that names the OTHER org is not 404 for a member of the path org (it is read as the path org, then refused as a body) 4ms
+ ✓ test/integration/n17-path-only-org.test.ts > N17 over HTTP, write routes: the org id is the path's, whatever the body, header or query says > a header or query naming the other org on a VALID write changes nothing: the row lands in the path org 1822ms
+ ✓ test/integration/n04-escalation.test.ts > N04 table self-check (runs without trusting the code under test) > has at least 24 rows with unique names 1ms
+ ✓ test/integration/n04-escalation.test.ts > N04 table self-check (runs without trusting the code under test) > every stale row has a fresh twin differing only in session age 0ms
+ ✓ test/integration/n04-escalation.test.ts > N04 table self-check (runs without trusting the code under test) > has a fresh/stale pair for grant-owner, demote-owner and remove-owner 0ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > owner grants owner (fresh) -> 200 - 68ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > owner grants owner (stale) -> 403 reauth_required 190ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin grants owner (fresh) -> 403 forbidden 39ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin grants owner (stale) -> 403 forbidden 201ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > owner demotes owner (fresh) -> 200 - 54ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > owner demotes owner (stale) -> 403 reauth_required 201ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > owner removes owner (fresh) -> 200 - 48ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > owner removes owner (stale) -> 403 reauth_required 199ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin demotes owner (fresh) -> 403 forbidden 40ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin demotes owner (stale) -> 403 forbidden 191ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin removes owner (fresh) -> 403 forbidden 48ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin removes owner (stale) -> 403 forbidden 179ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin promotes member to admin -> 403 forbidden 38ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin demotes admin to member -> 403 forbidden 51ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin removes admin -> 403 forbidden 44ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin demotes member to viewer -> 200 - 38ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin promotes viewer to member -> 200 - 43ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin removes viewer -> 200 - 45ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin removes member -> 200 - 39ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin promotes viewer to owner -> 403 forbidden 108ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > owner changes own role -> 403 forbidden 29ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > owner "changes" own role to owner (no-op) -> 403 forbidden 27ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin changes own role -> 403 forbidden 30ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin promotes self to owner -> 403 forbidden 27ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > member changes own role -> 403 forbidden 24ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > viewer promotes self -> 403 forbidden 23ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > owner removes self through DELETE -> 403 forbidden 26ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > admin removes self through DELETE -> 403 forbidden 26ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > member changes a viewer -> 403 forbidden 37ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > member removes a viewer -> 403 forbidden 50ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > viewer changes a viewer -> 403 forbidden 49ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > viewer removes a member -> 403 forbidden 46ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > owner promotes viewer to member (stale) -> 200 - 217ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > owner promotes viewer to member (fresh) -> 200 - 43ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > owner removes viewer (stale) -> 200 - 171ms
+ ✓ test/integration/n04-escalation.test.ts > N04: the table > owner removes viewer (fresh) -> 200 - 44ms
+ ✓ test/integration/n04-escalation.test.ts > N04: no-op, unknown targets, window edge > owner sets a viewer to viewer: 200 changed:false, no audit row, row untouched 51ms
+ ✓ test/integration/n04-escalation.test.ts > N04: no-op, unknown targets, window edge > unknown id, non-UUID and another org user all answer the same 404 not_found 30ms
+ ✓ test/integration/n04-escalation.test.ts > N04: no-op, unknown targets, window edge > window edge pair: a 14 minute session may grant owner, a 16 minute one may not 333ms
+ ✓ test/integration/n04-escalation.test.ts > N04: same-request control (one user, two sessions: stale refused, fresh allowed) > grant owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200 394ms
+ ✓ test/integration/n04-escalation.test.ts > N04: same-request control (one user, two sessions: stale refused, fresh allowed) > demote owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200 401ms
+ ✓ test/integration/n04-escalation.test.ts > N04: same-request control (one user, two sessions: stale refused, fresh allowed) > remove owner: the stale cookie gets reauth_required and changes nothing; the fresh cookie of the same user gets 200 380ms
+ ✓ test/integration/n16-limiter.test.ts > N16: sign-in limiter > the 4th sign-in within the window from one address is 429 with X-Retry-After 215ms
+ ✓ test/integration/n16-limiter.test.ts > U5: custom rules override the built-in ones > /sign-up/email: 5 per 600 s, not the built-in 3 per 10 s 314ms
+ ✓ test/integration/n16-limiter.test.ts > U5: custom rules override the built-in ones > /send-verification-email: 5 per 600 s, not the built-in 3 per 60 s 2528ms
+ ✓ test/integration/n16-limiter.test.ts > U5: custom rules override the built-in ones > the limiter counts per path: sign-in on the same address is unaffected by sign-up exhaustion 354ms
+ ✓ test/integration/n06-last-owner-race.test.ts > N06 (supplementary; the proof is member-concurrency.test.ts) > cross-demote (each demotes the other to admin): 20 rounds, exactly one 200, the loser as the serial model says, an owner remains 1018ms
+ ✓ test/integration/n06-last-owner-race.test.ts > N06 (supplementary; the proof is member-concurrency.test.ts) > cross-remove (each removes the other): 20 rounds, exactly one 200, the loser as the serial model says, an owner remains 859ms
+ ✓ test/integration/n06-last-owner-race.test.ts > N06 (supplementary; the proof is member-concurrency.test.ts) > leave x leave: 20 rounds, exactly one 200, the loser as the serial model says, an owner remains 799ms
+ ✓ test/integration/n03-matrix-http.test.ts > N03 over HTTP: totality and vacuity > every route has cases for every role in both orgs, and every action has an oracle row 2ms
+ ✓ test/integration/n03-matrix-http.test.ts > N03 over HTTP: totality and vacuity > both branches exist: at least one denied and one allowed case, and a denied case on a write verb 0ms
+ ✓ test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > oracle-denied: exactly 403, with an invalid body and with a valid one 166ms
+ ✓ test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > oracle-allowed: never 401, 403 or 404 (invalid body on a write: 400; a valid body reaches the handler: 200) 508ms
+ ✓ test/integration/n03-matrix-http.test.ts > N03 over HTTP: oracle against the live API > exactly the declared writes: undeclared tables are byte-identical, declared ones grow by exactly the declared number 34ms
+ ✓ test/integration/n15-enumeration.test.ts > N15 / U2: sign-in > unknown email, wrong password (verified) and wrong password (unverified) look identical 178ms
+ ✓ test/integration/n15-enumeration.test.ts > N15 / U2: sign-in > the verification check comes AFTER the password check: only the correct password reveals "unverified" 112ms
+ ✓ test/integration/n15-enumeration.test.ts > N15 / U2: sign-up > an existing and a new address get the same status and body shape, and no session cookie 143ms
+ ✓ test/integration/n15-enumeration.test.ts > N15 / U2: sign-up > creating the existing address again does not create a second row 87ms
+ ✓ test/integration/n15-enumeration.test.ts > N15 / U2: send-verification-email > unknown, unverified and verified addresses get the same status and body 1511ms
+ ✓ test/integration/n01-cross-tenant.test.ts > N01: the generator is not vacuous > produces cases of every kind for every org route, in both directions 2ms
+ ✓ test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > control: a member reads their OWN org and own child (so the 404s below are about the foreign ids) 204ms
+ ✓ test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > no session: 401 on every org route 24ms
+ ✓ test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > foreign-org: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 491ms
+ ✓ test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > malformed-org: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 338ms
+ ✓ test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > mixed-id: 404, byte-identical to the 404 for an id that exists nowhere (apart from the request id) 215ms
+ ✓ test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > the real project routes are covered: a mixed-id case exists on GET and PATCH of /projects/:projectId, in both directions 0ms
+ ✓ test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > M2c-3: the member routes are covered: a mixed-id case on PATCH and DELETE of /members/:userId (a member id of the OTHER org), in both directions, and a foreign-org case for every member route 0ms
+ ✓ test/integration/n01-cross-tenant.test.ts > N01: org A and org B cannot see each other > no writes: the owner-role snapshot is unchanged after every case above 19ms
+ ✓ test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > vacuity: there are cases of each kind to vary, and self routes too 1ms
+ ✓ test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > trailing slash > no session: 401 on every route, org and self 32ms
+ ✓ test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > trailing slash > foreign org: the same 404 as an org that exists nowhere 428ms
+ ✓ test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > trailing slash > own org: served (200), and the org route still names the path org 150ms
+ ✓ test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > trailing slash > an owner reaches each org WRITE route through the variant (an invalid body: only the route's own strict parse answers 400 invalid_body, nothing is written) 19ms
+ ✓ test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > trailing slash > a signed-in user reaches the self route through the variant (a write is sent an invalid body: only the route itself answers 400 invalid_body) 4ms
+ ✓ test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > upper-case path > no session: 401 on every route, org and self 16ms
+ ✓ test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > upper-case path > foreign org: the same 404 as an org that exists nowhere 375ms
+ ✓ test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > upper-case path > own org: served (200), and the org route still names the path org 125ms
+ ✓ test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > upper-case path > an owner reaches each org WRITE route through the variant (an invalid body: only the route's own strict parse answers 400 invalid_body, nothing is written) 32ms
+ ✓ test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > upper-case path > a signed-in user reaches the self route through the variant (a write is sent an invalid body: only the route itself answers 400 invalid_body) 4ms
+ ✓ test/integration/path-variants.test.ts > path variants: the same guarantees as the canonical path > no writes: the owner-role snapshot is unchanged 17ms
+ ✓ test/integration/n07-stale-authz.test.ts > N07: removed member > the same cookie: org read 404, write 404 (as an unknown org), /api/me still 200, a fresh sign-in still no org 484ms
+ ✓ test/integration/n07-stale-authz.test.ts > N07: removed member > retried DELETE and POST /leave after the removal answer 404 (no silent success: A35) 302ms
+ ✓ test/integration/n07-stale-authz.test.ts > N07: demoted member > admin demoted to viewer: the next write is 403, the next read is 200 (role read per request) 476ms
+ ✓ test/integration/n07-stale-authz.test.ts > N07: demoted member > a demoted owner (now admin) can no longer act on the other owner, with the same cookie 348ms
+ ✓ test/integration/session-aging.test.ts > session aging harness > a new disposable actor has exactly one session row (provisioning, not the helper, guarantees it) 150ms
+ ✓ test/integration/session-aging.test.ts > session aging harness > ageing moves created_at by the requested amount and moves nothing else of the session 182ms
+ ✓ test/integration/session-aging.test.ts > session aging harness > control: the age assertion can fail (a fresh session is not "stale") 146ms
+ ✓ test/integration/session-aging.test.ts > session aging harness > an aged session is still a valid session: GET /api/me answers 200 (a later refusal is not a dead cookie) 149ms
+ ✓ test/integration/session-aging.test.ts > session aging harness > a second sign-in after ageing gives [stale, fresh]; the first cookie keeps its age 230ms
+ ✓ test/integration/session-aging.test.ts > session aging harness > the helper refuses a user with two sessions and changes nothing (it never guesses which row to age) 207ms
+ ✓ test/integration/session-aging.test.ts > session aging harness > the helper refuses a user with no session 130ms
+ ✓ test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > is not vacuous: the targets include POST /api/orgs and the four auth POSTs, and every row is sent 185ms
+ ✓ test/integration/csrf-generated.test.ts > every cross-site request is refused and writes nothing > 403 with the exact fixed envelope on every row, and the owner-role snapshot of every table is byte-identical afterwards 160ms
+ ✓ test/integration/csrf-generated.test.ts > 403 comes BEFORE authentication > a cross-site POST /api/orgs with no session is 403; the same request from the trusted origin is 401 1ms
+ ✓ test/integration/csrf-generated.test.ts > 403 comes BEFORE authentication > observation, not asserted (spec silent): a trusted Origin with Sec-Fetch-Site cross-site is not refused by the guard 1ms
+ ✓ test/integration/csrf-generated.test.ts > a cross-site request is never charged by the limiter > eight cross-site POST /api/orgs with a valid session and body (more than the limit of five), then the user still gets 5 creations 184ms
+ ✓ test/integration/csrf-generated.test.ts > a same-origin request passes the guard > Sec-Fetch-Site same-origin without an Origin reaches authentication (401 with no session) 1ms
+ ✓ test/integration/csrf-generated.test.ts > a same-origin request passes the guard > every exposed auth POST from the trusted origin is not refused by the guard (and does its job) 636ms
+ ✓ test/integration/n08-org-create.test.ts > N08: the body cannot name an org, an id or an owner > id, orgId and ownerId (alone and together) are 400 invalid_body; an EXISTING org gains no member and nothing is written 395ms
+ ✓ test/integration/n08-org-create.test.ts > N08: the body cannot name an org, an id or an owner > the value rules (slug, name) are 400 invalid_body over HTTP too, and echo nothing 200ms
+ ✓ test/integration/n08-org-create.test.ts > N08: a success writes exactly one org, one owner membership and two audit events > 201 with the new org and role owner; the id is server-generated; the rows are exactly those of the spec 183ms
+ ✓ test/integration/n08-org-create.test.ts > N08: a success writes exactly one org, one owner membership and two audit events > the creator can read the new org and is its owner (GET /api/orgs/:id) 129ms
+ ✓ test/integration/n08-org-create.test.ts > N08: a slug conflict reveals only slug_taken (T10 accepted oracle) > 409 with the byte-exact body; nothing about the other org, its owner or the slug; owner and stranger get the same answer 291ms
+ ✓ test/integration/n08-org-create.test.ts > N08: an unverified account cannot create an org > 403 email_unverified (byte-exact), nothing written, identity still works; verified again: 201 187ms
+ ✓ test/integration/n26-client-ip.test.ts > N26: no trusted proxy > a caller who rotates spoofed client-IP and X-Forwarded-For values is still limited by their real address 204ms
+ ✓ test/integration/n26-client-ip.test.ts > N26: no trusted proxy > a second real address is unaffected, even when it sends the first one's address as its header 278ms
+ ✓ test/integration/n26-client-ip.test.ts > N26: no trusted proxy > a caller cannot exhaust a victim's bucket by spoofing the victim's address 345ms
+ ✓ test/integration/n26-client-ip.test.ts > N26: one trusted proxy hop (TRUST_PROXY_HOPS = 1) > the bucket is the address the proxy appended; entries the client put before it change nothing 170ms
+ ✓ test/integration/n26-client-ip.test.ts > N26: one trusted proxy hop (TRUST_PROXY_HOPS = 1) > a different address appended by the proxy is a different caller, through the same proxy connection address 221ms
+ ✓ test/integration/p-b3-session-sliding.test.ts > P-B3: session sliding from our GET routes > fresh session: our GET routes leave the auth_sessions row untouched 58ms
+ ✓ test/integration/p-b3-session-sliding.test.ts > P-B3: session sliding from our GET routes > control: Better Auth's own get-session DOES slide an aged session (so the aging helper works) 24ms
+ ✓ test/integration/p-b3-session-sliding.test.ts > P-B3: session sliding from our GET routes > aged session (expiry 5 d ahead, past updateAge): GET /api/me leaves the row untouched and still authenticates 36ms
+ ✓ test/integration/p-b3-session-sliding.test.ts > P-B3: session sliding from our GET routes > aged session (expiry 5 d ahead, past updateAge): GET /api/orgs/:orgId leaves the row untouched and still authenticates 59ms
+ ✓ test/integration/p-b3-session-sliding.test.ts > P-B3: an EXPIRED session cookie (Better Auth deletes the dead row: documented exception, pinned) > GET /api/me: 401 identical to no cookie, only the presented row is deleted 304ms
+ ✓ test/integration/p-b3-session-sliding.test.ts > P-B3: an EXPIRED session cookie (Better Auth deletes the dead row: documented exception, pinned) > GET /api/orgs/:orgId: 401 identical to no cookie, only the presented row is deleted 347ms
+ ✓ test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > 5 x 201, then 429 with Retry-After inside the window, the byte-exact rate_limited body, and nothing written by the 429 258ms
+ ✓ test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > the key is the USER: another address and another session do not help, another user is unaffected 343ms
+ ✓ test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > failed attempts count: five 409s, then a valid unique slug is 429 (the slug oracle is limited) 291ms
+ ✓ test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > failed attempts count: five 400s, then a valid request is 429 128ms
+ ✓ test/integration/n16-org-limiter.test.ts > N16: POST /api/orgs is limited to 5 per user per hour > check and charge are one synchronous step: a burst of 8 concurrent requests gives exactly 5 x 201 and 3 x 429 208ms
+ ✓ test/integration/n05-sole-owner.test.ts > N05: the sole owner > leave -> 409 last_owner, nothing written, the cookie still works, the org still has one owner 279ms
+ ✓ test/integration/n05-sole-owner.test.ts > N05: the sole owner > self demote and self remove -> 403 forbidden (R0 comes before the last-owner rule), nothing written 166ms
+ ✓ test/integration/n05-sole-owner.test.ts > N05: the sole owner > an admin acting on the sole owner -> 403 forbidden for demote and remove, nothing written 306ms
+ ✓ test/integration/n05-sole-owner.test.ts > N05: the sole owner > with a second owner the first may leave (200); the remaining one may not (409) 311ms
+ ✓ test/integration/n05-sole-owner.test.ts > N05: the sole owner > a soft-removed owner does not count: after the other owner is removed, the last one cannot leave 187ms
+ ✓ test/integration/n15-org-probing.test.ts > N15 / P-B5: unknown org versus non-member org > for every org A role: org B, a fresh unknown id, a malformed id and an unknown sub-path answer identically 44ms
+ ✓ test/integration/n15-org-probing.test.ts > N15 / P-B5: unknown org versus non-member org > the same holds for every generated org route, child routes included (org B ids versus ids that exist nowhere) 455ms
+ ✓ test/integration/n15-org-probing.test.ts > N15 / P-B5: unknown org versus non-member org > control: a member of org A reads org A (so the 404s are not a broken setup) 22ms
+ ✓ test/integration/n15-org-probing.test.ts > N15 / P-B5: unknown org versus non-member org > control: the comparison can fail (a 404 and a 200 differ) and only the request id is masked 14ms
+ ✓ test/integration/shared-actor-integrity.test.ts > assertSharedActorsIntact > passes on untouched actors (so the failures below are not a broken check) 68ms
+ ✓ test/integration/shared-actor-integrity.test.ts > assertSharedActorsIntact > scope control: a shared actor creating a NEW org (a legitimate generated write) adds a membership elsewhere and is not a consumption 68ms
+ ✓ test/integration/shared-actor-integrity.test.ts > assertSharedActorsIntact > negative control 1:a shared member whose role was changed behind the API is reported 69ms
+ ✓ test/integration/shared-actor-integrity.test.ts > assertSharedActorsIntact > negative control 2: a soft-removed shared member is reported 73ms
+ ✓ test/integration/shared-actor-integrity.test.ts > end to end: perform() refuses to let the fixture viewer be consumed > the owner PATCHing the shared fixture member succeeds at the API, and perform() throws at the call site 13ms
+ ✓ test/integration/shared-actor-integrity.test.ts > end to end: perform() refuses to let the fixture viewer be consumed > the same request with the other org owner (a non-member there) is a 404 and does not throw 6ms
+ ✓ test/integration/members-list-http.test.ts > M1: exact key set, and who sees an email > owner: 200, five keys per member, emails visible 13ms
+ ✓ test/integration/members-list-http.test.ts > M1: exact key set, and who sees an email > admin: 200, five keys per member, emails visible 4ms
+ ✓ test/integration/members-list-http.test.ts > M1: exact key set, and who sees an email > member: 200, five keys per member, emails null 4ms
+ ✓ test/integration/members-list-http.test.ts > M1: exact key set, and who sees an email > viewer: 200, five keys per member, emails null 4ms
+ ✓ test/integration/members-list-http.test.ts > M1: exact key set, and who sees an email > control: the "@" check can fail (the same list as an owner does contain one) 4ms
+ ✓ test/integration/members-list-http.test.ts > M2: only this org, and exactly the active memberships > the list equals an owner-role read (same users, roles, order), and no org B identity appears 14ms
+ ✓ test/integration/members-list-http.test.ts > M3: a removed member leaves the list on the next request > owner removes a disposable target; the next list no longer has them; the target row is soft-removed 40ms
+ ✓ test/integration/members-list-http.test.ts > M4: joinedAt is the membership created_at, and nothing internal is listed > ISO instants equal the owner-role created_at; no membership id, creator or removal key 12ms
+ ✓ test/integration/members-list-http.test.ts > M5-M7: access > M5: no session -> 401 3ms
+ ✓ test/integration/members-list-http.test.ts > M5-M7: access > M6: a non-member gets the answer of an unknown org (404, same body shape) 7ms
+ ✓ test/integration/members-list-http.test.ts > M5-M7: access > M7: member and viewer can read the list (the action is held by every role) 8ms
+ ✓ test/integration/members-list-http.test.ts > M8: no address in any log line (by marker and by key, with a positive control) > after owner, admin, member and viewer each listed: no "email" key and no [email] marker in the capture 16ms
+ ✓ test/integration/members-list-http.test.ts > M8: no address in any log line (by marker and by key, with a positive control) > positive control: a route that logs an address DOES leave the [email] marker in the same capture 1ms
+ ✓ test/integration/n23-cookies.test.ts > N23: cookie attributes > development configuration: HttpOnly, SameSite=Lax, Path=/, host-only, no Secure, no __Secure- prefix 245ms
+ ✓ test/integration/n23-cookies.test.ts > N23: cookie attributes > production configuration: Secure, __Secure- prefix, HttpOnly, SameSite=Lax, Path=/, host-only 170ms
+ ✓ test/integration/n23-cookies.test.ts > N23: cookie attributes > production configuration with NODE_ENV=production in the process: the same attributes (Better Auth also reads NODE_ENV) 170ms
+ ✓ test/integration/n19-org-create-logs.test.ts > N19 create-org: the canary is in no log line > each case produced the outcome it is named for (so the canary really travelled that path) 1ms
+ ✓ test/integration/n19-org-create-logs.test.ts > N19 create-org: the canary is in no log line > the capture is not empty: one request line per attempt, with every one of the four statuses 0ms
+ ✓ test/integration/n19-org-create-logs.test.ts > N19 create-org: the canary is in no log line > no canary (each label, the common prefix, the random part) appears anywhere in the lines captured so far 1ms
+ ✓ test/integration/n19-org-create-logs.test.ts > N19 create-org: positive control (the capture can show a body when a route logs one) > the control route answered, and the canary appears in the same capture 0ms
+ ✓ test/integration/n19-org-create-logs.test.ts > N19 create-org: positive control (the capture can show a body when a route logs one) > the canary is not one the scrubber or the redaction would hide (so absence elsewhere is the logger discipline) 1ms
+ ✓ test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > cross-origin Origin: 403 from our guard, and the session survives 26ms
+ ✓ test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > no Origin, Sec-Fetch-Site cross-site: 403 from our guard, and the session survives 17ms
+ ✓ test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > text/plain: 403 from our guard, and the session survives 19ms
+ ✓ test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > urlencoded form: 403 from our guard, and the session survives 17ms
+ ✓ test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > a preflight receives no Access-Control-Allow-* (404, nothing granted) 2ms
+ ✓ test/integration/n13-csrf.test.ts > N13: CSRF matrix on a cookie session (a write: sign-out deletes the session) > control: the same request, same-origin JSON, is accepted and DOES write (so the 403s above prove something) 20ms
+ ✓ test/integration/n13-csrf.test.ts > N13: login CSRF (cookie-less cross-site POST), the §5.2 amendment > cross-site sign-in with no Cookie header is refused 403 by our guard; no session is created 13ms
+ ✓ test/integration/n13-csrf.test.ts > N13: login CSRF (cookie-less cross-site POST), the §5.2 amendment > no Origin, Sec-Fetch-Site cross-site: refused, no session 14ms
+ ✓ test/integration/n13-csrf.test.ts > N13: login CSRF (cookie-less cross-site POST), the §5.2 amendment > no Origin, no Fetch Metadata (header-less client): refused, no session 12ms
+ ✓ test/integration/n13-csrf.test.ts > N13: login CSRF (cookie-less cross-site POST), the §5.2 amendment > control: the same credentials from the trusted origin sign in and create exactly one session 84ms
+ ✓ test/integration/n13-csrf.test.ts > N13: login CSRF (cookie-less cross-site POST), the §5.2 amendment > cross-site sign-up with no cookie is refused and creates no user 13ms
+ ✓ test/integration/n13-csrf.test.ts > N13: login CSRF (cookie-less cross-site POST), the §5.2 amendment > cross-site cookie-less send-verification-email and sign-out are refused too (Better Auth alone does not check them: Step 0) 1ms
+ ✓ test/integration/e1-happy-path.test.ts > E1: sign up -> verify -> create org -> create project -> change both > every step answers what the contract says, and the trail holds exactly the events this journey caused 344ms
+ ✓ test/integration/n14-fixation.test.ts > N14: session fixation > a forged session cookie sent with sign-in is replaced, and the forged value is not accepted as a session 86ms
+ ✓ test/integration/n14-fixation.test.ts > N14: session fixation > every sign-in returns a different token 116ms
+ ✓ test/integration/n14-fixation.test.ts > N14: session fixation > there is no client-chosen token field: a token in the sign-in body is not used 57ms
+ ✓ test/integration/n19-logs.test.ts > N19: nothing secret in any log line > the capture is not vacuous: request lines, auth events and Better Auth lines are all there 1ms
+ ✓ test/integration/n19-logs.test.ts > N19: nothing secret in any log line > the password, the wrong password and the dgt_ token appear nowhere 0ms
+ ✓ test/integration/n19-logs.test.ts > N19: nothing secret in any log line > the e-mail address (full and local part) appears nowhere 0ms
+ ✓ test/integration/n19-logs.test.ts > N19: nothing secret in any log line > the session cookie (value, decoded value, token part) appears nowhere 1ms
+ ✓ test/integration/n19-logs.test.ts > N19: nothing secret in any log line > the verification token (a signed JWT) appears nowhere 0ms
+ ✓ test/integration/n19-logs.test.ts > N19: nothing secret in any log line > no error-level line comes from a normal auth flow (also shows the narrowed grants of migration 0007 suffice) 0ms
+ ✓ test/integration/n19-logs.test.ts > N19: nothing secret in any log line > control: redaction really works. A secret logged on purpose through the app logger comes out censored 0ms
+ ✓ test/integration/p-b4-malformed-body.test.ts > P-B4: the probe ran every row for both callers > is not vacuous: 16 rows, each with a response for the anonymous and the signed-in caller 2ms
+ ✓ test/integration/p-b4-malformed-body.test.ts > P-B4: every answer is the fixed envelope and echoes nothing > anon caller: body equals the envelope byte for byte, code from the fixed set, no input byte 1ms
+ ✓ test/integration/p-b4-malformed-body.test.ts > P-B4: every answer is the fixed envelope and echoes nothing > authed caller: body equals the envelope byte for byte, code from the fixed set, no input byte 1ms
+ ✓ test/integration/p-b4-malformed-body.test.ts > P-B4: every answer is the fixed envelope and echoes nothing > the logs hold no input byte either 0ms
+ ✓ test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > anon caller gets the status and code the pipeline order gives, where the order does not matter 1ms
+ ✓ test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > authed caller gets the status and code the pipeline order gives, where the order does not matter 0ms
+ ✓ test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > a refusal before the pipeline is the same for both callers (same status, body shape and headers apart from the request id) 1ms
+ ✓ test/integration/p-b4-malformed-body.test.ts > P-B4: statuses > control: a row that reaches the pipeline differs by caller (401 anonymous, 400 invalid_body signed in) 0ms
+ ✓ test/integration/p-b4-malformed-body.test.ts > P-B4: __proto__ and constructor keys > are refused 400 invalid_body for a signed-in caller and do not touch Object.prototype (the server runs in this process) 0ms
+ ✓ test/integration/p-b4-malformed-body.test.ts > P-B4: the limiter charge > only the rows that reach the pipeline were charged to the signed-in caller: 3 of 5, so exactly 2 creations are left 22ms
+ ✓ test/integration/n11-unauthenticated.test.ts > N11: every enumerated route requires authentication > vacuity: the enumerator finds exactly the registry routes, and at least one 2ms
+ ✓ test/integration/n11-unauthenticated.test.ts > N11: every enumerated route requires authentication > declared public routes are exactly the empty list (M2 has none) 0ms
+ ✓ test/integration/n11-unauthenticated.test.ts > N11: every enumerated route requires authentication > no cookie: 401 unauthenticated, with a fixed body 27ms
+ ✓ test/integration/n11-unauthenticated.test.ts > N11: every enumerated route requires authentication > a forged session cookie: 401 20ms
+ ✓ test/integration/n11-unauthenticated.test.ts > N11: every enumerated route requires authentication > control: a real signed-in user gets 200 from GET /api/me (so the 401s above are about the missing session) 149ms
+
+ Test Files  28 passed (28)
+      Tests  209 passed (209)
+   Start at  20:56:46
+   Duration  70.06s (tests 86%, import 14%)
+

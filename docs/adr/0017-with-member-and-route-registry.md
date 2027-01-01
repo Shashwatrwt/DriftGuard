@@ -1,8 +1,9 @@
 # ADR 0017: one door to tenant data (`withMember`), a total permission matrix, a route registry
 
-Status: **proposed** (M2b-2a delivered the matrix and `withMember`; M2b-2b is delivered in four parts: 2b-1 registry and identity, 2b-2 org read and
-the generated tenant suites, 2b-3a org creation with its per-user limiter, 2b-3b the generated CSRF suite, the body-logging control and the
-malformed-JSON probe; 2c finishes and accepts it). Spec: `docs/M2_SPEC.md` §2 T1, T2, T4, T12, T13, T16, §4.1-4.5, §5.3, I1-I5, D-M2-9,
+Status: **accepted** (owner decision, 2026-12-29, after the M2 exit-criteria reconciliation in `docs/results/m2-spec-pass2-exit-criteria.md`, section 7,
+which grades every criterion that depends on this ADR as met). M2b-2a delivered the matrix and `withMember`; M2b-2b was delivered in four parts: 2b-1
+registry and identity, 2b-2 org read and the generated tenant suites, 2b-3a org creation with its per-user limiter, 2b-3b the generated CSRF suite, the
+body-logging control and the malformed-JSON probe; 2c (M2c-1, M2c-2, M2c-3) finished it. Spec: `docs/M2_SPEC.md` §2 T1, T2, T4, T12, T13, T16, §4.1-4.5, §5.3, I1-I5, D-M2-9,
 N01, N03, N07, N08, N10-N12, N15, N16, N17. Evidence: `docs/results/m2b2-a-*`, `docs/results/m2b2-b-1-*`, `docs/results/m2b2-b-2-*`,
 `docs/results/m2b2-b-3a-*`, `docs/results/m2b2-b-3b-*`.
 
@@ -370,9 +371,11 @@ liveEvictions }`. A live eviction is a **fail-open for that one user** (their co
 
 ### Planned for 2c (written here so the ADR carries the whole slice; amended when built)
 
-12. **Owner decisions for this slice.** Audit actions `org.updated`, `project.created`, `project.updated` plus a forward-only migration (2c, with the
+_Status of items 12-13 (owner decision, 2026-12-29): both were delivered in M2c-1 (items 33-37 below); the text is kept as written when planned._
+
+12. **Owner decisions for this slice (delivered in M2c-1: items 33-34).** Audit actions `org.updated`, `project.created`, `project.updated` plus a forward-only migration (2c, with the
     code that emits them). Idempotency keys for `POST /api/orgs` and `POST /api/orgs/:orgId/projects` are **deferred to M3** (see "Deviations").
-13. **Owner amendments of 2026-12-22 (to implement in 2b-2, 2b-3 and 2c):**
+13. **Owner amendments of 2026-12-22 (to implement in 2b-2, 2b-3 and 2c; all delivered, the 2c parts in M2c-1, items 33-37):**
     - **N01 mixed-id IDOR case**, generated from the `ROUTES` fixtures: a member of org A requesting, under `/api/orgs/A/...`, a child id that
       belongs to org B must get a 404 **identical** to a nonexistent child id (status, body shape, headers apart from the request id). Delivered in
       2b-2 against the test-only probe routes (item 15); **2c must run it against the real project routes** (a route with a child fixture and a
