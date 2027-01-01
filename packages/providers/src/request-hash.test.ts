@@ -108,6 +108,10 @@ describe('H4 property: any meaningful change alters the hash', () => {
   ];
   const ALLOWED_EXCLUDED = ['messages.*.content.*.type', 'messages.*.role', 'responseFormat.type'];
 
+  // Explicit per-test timeout. This test is CPU-bound: about 9,000 mutations, each schema-parsed and hashed twice.
+  // Measured locally at 2718 ms (4 cores, 12 Vitest workers at once, docs/results/m3b1-ci-fix-baseline.txt), already
+  // over half of Vitest's 5000 ms default, and a CI runner that started all workers at once timed out. 30 s is 11x
+  // the local time. The workload (200 requests, every leaf) and the 5% skipped-no-op bound below are unchanged.
   it('200 requests x every leaf and structural change: a different request gives a different hash', () => {
     let attempted = 0;
     let skippedNoop = 0;
@@ -160,7 +164,7 @@ describe('H4 property: any meaningful change alters the hash', () => {
     expect((skippedNoop + skippedInvalid) / attempted).toBeLessThanOrEqual(0.05);
     for (const required of REQUIRED_SHAPES) expect([...covered], required).toContain(required);
     for (const shape of excluded) expect(ALLOWED_EXCLUDED, shape).toContain(shape);
-  });
+  }, 30_000);
 
   it('a request hashes equal to an independent deep copy of itself', () => {
     for (let i = 0; i < 50; i++) {
