@@ -1,0 +1,16 @@
+$ eslint . --max-warnings 0
+
+<repo>/packages/providers/src/request-hash.test.ts
+  38:23  error  Use a ! assertion to more succinctly remove null and undefined from the type  @typescript-eslint/non-nullable-type-assertion-style
+
+<repo>/packages/providers/test-support/generate.ts
+  43:23  error  The type arguments for this generic call may be inferred from the assertion. Specify them explicitly instead  @typescript-eslint/no-unnecessary-type-assertion
+
+✖ 2 problems (2 errors, 0 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+
