@@ -1,0 +1,64 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/modes.test.ts (39 tests | 2 failed) 281ms
+   ❯ modes (39)
+     × M3: recording the same key again returns the recorded bytes without calling the inner 21ms
+     × M17: record mode with a corrupt entry at the key fails loudly and does not call the inner 2ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modes.test.ts > modes > M3: recording the same key again returns the recorded bytes without calling the inner
+AssertionError: expected [ { callNumber: 1, …(3) }, …(1) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/modes.test.ts:164:24
+    162|     const first = await provider.complete(minimalRequest(), CTX);
+    163|     const second = await provider.complete(minimalRequest(), CTX);
+    164|     expect(fake.calls).toHaveLength(1);
+       |                        ^
+    165|     expect(bytes(second)).toBe(bytes(first));
+    166|     expect(second.meta.origin).toBe('recorded');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/modes.test.ts > modes > M17: record mode with a corrupt entry at the key fails loudly and does not call the inner
+AssertionError: expected [ { callNumber: 1, …(3) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/modes.test.ts:612:24
+    610|       RecordingIntegrityError,
+    611|     );
+    612|     expect(fake.calls).toHaveLength(0);
+       |                        ^
+    613|   });
+    614| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  2 failed | 332 passed (334)
+   Start at  18:20:17
+   Duration  3.16s (tests 64%, import 29%, transform 4%, worker 2%)
+
+    Isolate  12 workers spawned · ~210ms startup each (spawn + environment, per file)
+             at least ~630ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

@@ -1,0 +1,37 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/modes.test.ts (39 tests | 1 failed) 325ms
+   ❯ modes (39)
+     × M7b: a replay config that smuggles in an inner provider is refused at construction, inner untouched 8ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modes.test.ts > modes > M7b: a replay config that smuggles in an inner provider is refused at construction, inner untouched
+AssertionError: expected function to throw an error, but it didn't
+ ❯ src/modes.test.ts:301:52
+    299|       recordingId: RECORDING,
+    300|     };
+    301|     expect(() => createProvider(hostile as never)).toThrow(TypeError);
+       |                                                    ^
+    302|     expect(fake.calls).toHaveLength(0);
+    303|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  1 failed | 333 passed (334)
+   Start at  18:16:35
+   Duration  2.89s (tests 66%, import 28%, transform 4%, worker 2%)
+
+    Isolate  12 workers spawned · ~174ms startup each (spawn + environment, per file)
+             at least ~522ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

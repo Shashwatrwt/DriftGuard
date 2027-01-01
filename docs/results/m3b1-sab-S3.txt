@@ -1,0 +1,245 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/store/file.test.ts (60 tests | 1 failed) 261ms
+   ❯ recording store contract: file (45)
+     × SC7: an extra key inside the response is rejected at put with no value in the error 14ms
+ ❯ src/modes.test.ts (39 tests | 1 failed) 306ms
+   ❯ modes (39)
+     ❯ M5: an inner failure propagates and records nothing (9)
+       × an inner response that fails the response schema becomes ProviderError(unknown) 17ms
+ ❯ src/secrets.test.ts (10 tests | 5 failed) 130ms
+   ❯ secrets (X1) (2)
+     × X1a: with the canary as key and header values, nothing anywhere in the memory store or in a thrown error holds it 39ms
+     × X1a: the same for every byte and every file name under a file-store root 37ms
+   ❯ secrets through pino (X1b) (3)
+     × X1b: pino's err serializer output for every thrown error has no canary, no cause and only known keys 3ms
+     × X1b: a real pino logger writing to an in-memory stream never sees the canary 15ms
+   ❯ leaky adapters (X2) (3)
+     × X2a: a response with a headers key is refused as ProviderError(unknown) and nothing is stored 4ms
+ ❯ src/testing/fake-provider.test.ts (25 tests | 1 failed) 81ms
+   ❯ P3 scripted responses (5)
+     × a queued response that is not a valid ProviderResponse is refused at once, without echoing values 10ms
+ ❯ src/store/memory.test.ts (45 tests | 1 failed) 120ms
+   ❯ recording store contract: memory (45)
+     × SC7: an extra key inside the response is rejected at put with no value in the error 10ms
+ ❯ src/response-bytes.test.ts (14 tests | 4 failed) 131ms
+   ❯ B2 what is excluded from the compared bytes (5)
+     × a response carrying latencyMs is refused, so timing data cannot ride inside the compared bytes 7ms
+     × a response carrying recordedAt is refused, so timing data cannot ride inside the compared bytes 1ms
+     × a response carrying origin is refused, so timing data cannot ride inside the compared bytes 1ms
+   ❯ B3 invalid input and hygiene (6)
+     × the error does not echo a planted value 4ms
+ ❯ src/response.test.ts (21 tests | 3 failed) 43ms
+   ❯ B3 response schema (21)
+     × rejects: headers smuggled in, and the issues carry no value 12ms
+     × rejects: request smuggled in, and the issues carry no value 2ms
+     × rejects: raw body smuggled in, and the issues carry no value 1ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > an inner response that fails the response schema becomes ProviderError(unknown)
+AssertionError: expected { response: { …(6) }, meta: { …(3) } } to be an instance of ProviderError
+ ❯ src/modes.test.ts:247:21
+    245|       });
+    246|       const error = await provider.complete(minimalRequest(), CTX).cat…
+    247|       expect(error).toBeInstanceOf(ProviderError);
+       |                     ^
+    248|       expect((error as ProviderError).kind).toBe('unknown');
+    249|       expect(store.count()).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  src/response-bytes.test.ts > B2 what is excluded from the compared bytes > a response carrying latencyMs is refused, so timing data cannot ride inside the compared bytes
+ FAIL  src/response-bytes.test.ts > B2 what is excluded from the compared bytes > a response carrying recordedAt is refused, so timing data cannot ride inside the compared bytes
+ FAIL  src/response-bytes.test.ts > B2 what is excluded from the compared bytes > a response carrying origin is refused, so timing data cannot ride inside the compared bytes
+AssertionError: expected function to throw an error, but it didn't
+ ❯ src/response-bytes.test.ts:153:76
+    151|     'a response carrying %s is refused, so timing data cannot ride ins…
+    152|     (field) => {
+    153|       expect(() => canonicalResponseBytes({ ...response1(), [field]: 5…
+       |                                                                            ^
+    154|     },
+    155|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  src/response-bytes.test.ts > B3 invalid input and hygiene > the error does not echo a planted value
+AssertionError: expected AssertionError: expected "should have thr… { …(3) } to be an instance of TypeError
+ ❯ src/response-bytes.test.ts:169:21
+    167|       expect.unreachable('should have thrown');
+    168|     } catch (error) {
+    169|       expect(error).toBeInstanceOf(TypeError);
+       |                     ^
+    170|       expect((error as Error).message).not.toContain(CANARY);
+    171|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  src/response.test.ts > B3 response schema > rejects: headers smuggled in, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: request smuggled in, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: raw body smuggled in, and the issues carry no value
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/response.test.ts:82:23
+     80|   it.each(bad)('rejects: %s, and the issues carry no value', (_name, i…
+     81|     const result = parseProviderResponse(input);
+     82|     expect(result.ok).toBe(false);
+       |                       ^
+     83|     if (result.ok) return;
+     84|     expect(result.error.length).toBeGreaterThan(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  src/secrets.test.ts > secrets (X1) > X1a: with the canary as key and header values, nothing anywhere in the memory store or in a thrown error holds it
+AssertionError: expected [ …(10) ] to have a length of 11 but got 10
+
+- Expected
++ Received
+
+- 11
++ 10
+
+ ❯ src/secrets.test.ts:119:20
+    117|     const store = createInspectableMemoryRecordingStore();
+    118|     const { errors, fake } = await exercise(store.forOrg(ORG_A));
+    119|     expect(errors).toHaveLength(11);
+       |                    ^
+    120|     expect(store.count()).toBe(1);
+    121|     expect(containsCanary(store.dump().join('\n'))).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  src/secrets.test.ts > secrets (X1) > X1a: the same for every byte and every file name under a file-store root
+AssertionError: expected [ …(10) ] to have a length of 11 but got 10
+
+- Expected
++ Received
+
+- 11
++ 10
+
+ ❯ src/secrets.test.ts:131:20
+    129|     const root = await freshRoot();
+    130|     const { errors } = await exercise(createFileRecordingStore({ root …
+    131|     expect(errors).toHaveLength(11);
+       |                    ^
+    132|     expect(await filesContaining(root, 'driftguard.recording')).toHave…
+    133|     expect(await filesContaining(root)).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  src/secrets.test.ts > secrets through pino (X1b) > X1b: pino's err serializer output for every thrown error has no canary, no cause and only known keys
+AssertionError: expected [ …(10) ] to have a length of 11 but got 10
+
+- Expected
++ Received
+
+- 11
++ 10
+
+ ❯ src/secrets.test.ts:154:20
+    152|   it("X1b: pino's err serializer output for every thrown error has no …
+    153|     const { errors } = await exercise(createInspectableMemoryRecording…
+    154|     expect(errors).toHaveLength(11);
+       |                    ^
+    155|     for (const error of errors) {
+    156|       const serialized = pino.stdSerializers.err(error);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  src/secrets.test.ts > secrets through pino (X1b) > X1b: a real pino logger writing to an in-memory stream never sees the canary
+AssertionError: expected [ …(10) ] to have a length of 11 but got 10
+
+- Expected
++ Received
+
+- 11
++ 10
+
+ ❯ src/secrets.test.ts:173:19
+    171|     const logger = pino({ level: 'info' }, { write: (line: string) => …
+    172|     for (const err of errors) logger.error({ err }, 'provider call fai…
+    173|     expect(lines).toHaveLength(11);
+       |                   ^
+    174|     expect(lines.every((line) => line.includes('"type":"ProviderError"…
+    175|     expect(containsCanary(lines.join('\n'))).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  src/secrets.test.ts > leaky adapters (X2) > X2a: a response with a headers key is refused as ProviderError(unknown) and nothing is stored
+AssertionError: expected { response: { …(6) }, meta: { …(3) } } to be an instance of ProviderError
+ ❯ src/secrets.test.ts:324:19
+    322|       .complete(minimalRequest(), { sampleIndex: 0 })
+    323|       .catch((e: unknown) => e);
+    324|     expect(error).toBeInstanceOf(ProviderError);
+       |                   ^
+    325|     expect((error as ProviderError).kind).toBe('unknown');
+    326|     expect(store.count()).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC7: an extra key inside the response is rejected at put with no value in the error
+Error: expected a rejection, but the call resolved
+ ❯ rejection test-support/store-contract.ts:85:9
+     83|     return error;
+     84|   }
+     85|   throw new Error('expected a rejection, but the call resolved');
+       |         ^
+     86| }
+     87|
+ ❯ test-support/store-contract.ts:300:25
+ ❯ withHarness test-support/store-contract.ts:199:9
+ ❯ test-support/store-contract.ts:298:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  src/store/memory.test.ts > recording store contract: memory > SC7: an extra key inside the response is rejected at put with no value in the error
+Error: expected a rejection, but the call resolved
+ ❯ rejection test-support/store-contract.ts:85:9
+     83|     return error;
+     84|   }
+     85|   throw new Error('expected a rejection, but the call resolved');
+       |         ^
+     86| }
+     87|
+ ❯ test-support/store-contract.ts:300:25
+ ❯ withHarness test-support/store-contract.ts:199:9
+ ❯ test-support/store-contract.ts:298:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P3 scripted responses > a queued response that is not a valid ProviderResponse is refused at once, without echoing values
+AssertionError: expected AssertionError: expected "should have thr… { …(3) } to be an instance of TypeError
+ ❯ src/testing/fake-provider.test.ts:158:21
+    156|       expect.unreachable('should have thrown');
+    157|     } catch (error) {
+    158|       expect(error).toBeInstanceOf(TypeError);
+       |                     ^
+    159|       expect((error as Error).message).not.toContain(CANARY);
+    160|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  7 failed | 5 passed (12)
+      Tests  16 failed | 318 passed (334)
+   Start at  18:16:45
+   Duration  3.15s (tests 65%, import 28%, transform 5%, worker 2%)
+
+    Isolate  12 workers spawned · ~194ms startup each (spawn + environment, per file)
+             at least ~583ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

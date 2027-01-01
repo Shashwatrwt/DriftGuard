@@ -1,0 +1,36 @@
+M3b-1 golden request hashes: independent oracle
+
+The four canonical strings were written BY HAND (keys sorted by UTF-16 code unit, no whitespace, array order kept) as
+files in packages/providers/test-support/golden/request-<n>.canonical.txt, BEFORE any hashing code existed. Their SHA-256
+digests come from GNU coreutils `sha256sum`, a different implementation from the node:crypto call that the code under
+test uses. The test asserts (1) the code's canonical document equals the file byte for byte and (2) the code's key equals
+"v1-" + the digest below.
+
+Limit: the canonical strings are my own hand-written reading of the rule (docs/adr/0020), so this proves the hashing
+implementation matches that reading and that SHA-256 is computed over exactly those bytes. It does not prove the rule is
+the right one.
+
+Command (repo root), output verbatim:
+
+  sha256sum packages/providers/test-support/golden/request-1.canonical.txt packages/providers/test-support/golden/request-2.canonical.txt packages/providers/test-support/golden/request-3.canonical.txt packages/providers/test-support/golden/request-4.canonical.txt
+
+  81f82078854e7d457557086de478314816d3ddafec835a62d4dbde3b49da9ccf  packages/providers/test-support/golden/request-1.canonical.txt
+  3486bd32ae5e18cb56a81c0bd25d9a88e008f92610d35da29cf7962220f88afd  packages/providers/test-support/golden/request-2.canonical.txt
+  1673bd9976fa74157d6b9bf2bed5d91872cbb872861b80902cb84e559b4ad99b  packages/providers/test-support/golden/request-3.canonical.txt
+  63dd887ee35eed9cbe257626cf44ca8bff1218a5d5f01f45b21f25080b15b408  packages/providers/test-support/golden/request-4.canonical.txt
+
+Sizes (wc -c): 168, 300, 529, 892 bytes. No trailing newline (so the file bytes ARE the hashed bytes).
+
+Response goldens (commit 5), same method: hand-written canonical JSON of a ProviderResponse, digest by sha256sum.
+
+  sha256sum packages/providers/test-support/golden/response-1.canonical.txt packages/providers/test-support/golden/response-2.canonical.txt
+
+  921eb4da3324c312aded7e361bd643d5c827479bbbcfc6799381899e2f5191a9  packages/providers/test-support/golden/response-1.canonical.txt
+  1c6440693445f53e8def6d6115cdd472b4248a0bedb48d6c5197cb458e0fb44c  packages/providers/test-support/golden/response-2.canonical.txt
+
+  Sizes (wc -c): 220 and 132 bytes, no trailing newline. response-1: a tool call, usage counts, resolvedModel.
+  response-2: non-ASCII text with an emoji and a newline, empty toolCalls, null usage and null resolvedModel.
+  The test compares the code's bytes with the file bytes and SHA-256 of the code's bytes with the digest above.
+
+Fixtures: 1 minimal; 2 system + every param + a non-ASCII string and an escaped quote and newlines; 3 tools + toolChoice +
+responseFormat; 4 the third turn of a tool loop (5 messages, tool_call and tool_result).

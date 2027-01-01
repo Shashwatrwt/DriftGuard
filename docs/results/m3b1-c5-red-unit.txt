@@ -1,0 +1,202 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/response-bytes.test.ts (14 tests | 14 failed) 16ms
+   ❯ B1 golden bytes (3)
+     × response 1: bytes equal the hand-written file and hash to the sha256sum digest 5ms
+     × response 2: bytes equal the hand-written file and hash to the sha256sum digest 0ms
+     × every field of the response is in the bytes, including tool-call ids (a replayed tool loop needs them) 0ms
+   ❯ B2 what is excluded from the compared bytes (5)
+     × latency, origin, request hash and recorded latency do not change the bytes of a call 0ms
+     × key order is irrelevant: 200 random responses with every object reshuffled give equal bytes 1ms
+     × a response carrying latencyMs is refused, so timing data cannot ride inside the compared bytes 3ms
+     × a response carrying recordedAt is refused, so timing data cannot ride inside the compared bytes 0ms
+     × a response carrying origin is refused, so timing data cannot ride inside the compared bytes 0ms
+   ❯ B3 invalid input and hygiene (6)
+     × throws TypeError for null 1ms
+     × throws TypeError for "text" 0ms
+     × throws TypeError for 42 0ms
+     × throws TypeError for {} 0ms
+     × the error does not echo a planted value 2ms
+     × hashes a deep-frozen response and returns a fresh array each time 0ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/response-bytes.test.ts > B1 golden bytes > response 1: bytes equal the hand-written file and hash to the sha256sum digest
+ FAIL  src/response-bytes.test.ts > B1 golden bytes > response 2: bytes equal the hand-written file and hash to the sha256sum digest
+Error: not implemented (object)
+ ❯ canonicalResponseBytes src/response-bytes.ts:11:9
+      9| /** UTF-8 bytes of `canonicalResponseString`: what "byte-identical rep…
+     10| export function canonicalResponseBytes(input: unknown): Uint8Array {
+     11|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     12| }
+     13|
+ ❯ src/response-bytes.test.ts:64:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  src/response-bytes.test.ts > B1 golden bytes > every field of the response is in the bytes, including tool-call ids (a replayed tool loop needs them)
+Error: not implemented (object)
+ ❯ canonicalResponseBytes src/response-bytes.ts:11:9
+      9| /** UTF-8 bytes of `canonicalResponseString`: what "byte-identical rep…
+     10| export function canonicalResponseBytes(input: unknown): Uint8Array {
+     11|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     12| }
+     13|
+ ❯ src/response-bytes.test.ts:73:34
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  src/response-bytes.test.ts > B2 what is excluded from the compared bytes > latency, origin, request hash and recorded latency do not change the bytes of a call
+Error: not implemented (object)
+ ❯ canonicalCallBytes src/response-bytes.ts:16:9
+     14| /** The compared bytes of a call: its response only. Meta (latency, or…
+     15| export function canonicalCallBytes(call: ProviderCall): Uint8Array {
+     16|   throw new Error(`not implemented (${typeof call})`);
+       |         ^
+     17| }
+     18|
+ ❯ src/response-bytes.test.ts:106:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  src/response-bytes.test.ts > B2 what is excluded from the compared bytes > key order is irrelevant: 200 random responses with every object reshuffled give equal bytes
+Error: not implemented (object)
+ ❯ canonicalResponseBytes src/response-bytes.ts:11:9
+      9| /** UTF-8 bytes of `canonicalResponseString`: what "byte-identical rep…
+     10| export function canonicalResponseBytes(input: unknown): Uint8Array {
+     11|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     12| }
+     13|
+ ❯ src/response-bytes.test.ts:142:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  src/response-bytes.test.ts > B2 what is excluded from the compared bytes > a response carrying latencyMs is refused, so timing data cannot ride inside the compared bytes
+ FAIL  src/response-bytes.test.ts > B2 what is excluded from the compared bytes > a response carrying recordedAt is refused, so timing data cannot ride inside the compared bytes
+ FAIL  src/response-bytes.test.ts > B2 what is excluded from the compared bytes > a response carrying origin is refused, so timing data cannot ride inside the compared bytes
+AssertionError: expected error to be instance of TypeError
+
+- Expected:
+[Function TypeError]
+
++ Received:
+Error {
+  "message": "not implemented (object)",
+}
+
+ ❯ src/response-bytes.test.ts:153:76
+    151|     'a response carrying %s is refused, so timing data cannot ride ins…
+    152|     (field) => {
+    153|       expect(() => canonicalResponseBytes({ ...response1(), [field]: 5…
+       |                                                                            ^
+    154|     },
+    155|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  src/response-bytes.test.ts > B3 invalid input and hygiene > throws TypeError for null
+ FAIL  src/response-bytes.test.ts > B3 invalid input and hygiene > throws TypeError for {}
+AssertionError: expected error to be instance of TypeError
+
+- Expected:
+[Function TypeError]
+
++ Received:
+Error {
+  "message": "not implemented (object)",
+}
+
+ ❯ src/response-bytes.test.ts:160:49
+    158| describe('B3 invalid input and hygiene', () => {
+    159|   it.each([null, 'text', 42, {}])('throws TypeError for %j', (input) =…
+    160|     expect(() => canonicalResponseBytes(input)).toThrow(TypeError);
+       |                                                 ^
+    161|     expect(() => canonicalResponseString(input)).toThrow(TypeError);
+    162|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  src/response-bytes.test.ts > B3 invalid input and hygiene > throws TypeError for "text"
+AssertionError: expected error to be instance of TypeError
+
+- Expected:
+[Function TypeError]
+
++ Received:
+Error {
+  "message": "not implemented (string)",
+}
+
+ ❯ src/response-bytes.test.ts:160:49
+    158| describe('B3 invalid input and hygiene', () => {
+    159|   it.each([null, 'text', 42, {}])('throws TypeError for %j', (input) =…
+    160|     expect(() => canonicalResponseBytes(input)).toThrow(TypeError);
+       |                                                 ^
+    161|     expect(() => canonicalResponseString(input)).toThrow(TypeError);
+    162|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  src/response-bytes.test.ts > B3 invalid input and hygiene > throws TypeError for 42
+AssertionError: expected error to be instance of TypeError
+
+- Expected:
+[Function TypeError]
+
++ Received:
+Error {
+  "message": "not implemented (number)",
+}
+
+ ❯ src/response-bytes.test.ts:160:49
+    158| describe('B3 invalid input and hygiene', () => {
+    159|   it.each([null, 'text', 42, {}])('throws TypeError for %j', (input) =…
+    160|     expect(() => canonicalResponseBytes(input)).toThrow(TypeError);
+       |                                                 ^
+    161|     expect(() => canonicalResponseString(input)).toThrow(TypeError);
+    162|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  src/response-bytes.test.ts > B3 invalid input and hygiene > the error does not echo a planted value
+AssertionError: expected Error: not implemented (object) to be an instance of TypeError
+ ❯ src/response-bytes.test.ts:169:21
+    167|       expect.unreachable('should have thrown');
+    168|     } catch (error) {
+    169|       expect(error).toBeInstanceOf(TypeError);
+       |                     ^
+    170|       expect((error as Error).message).not.toContain(CANARY);
+    171|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  src/response-bytes.test.ts > B3 invalid input and hygiene > hashes a deep-frozen response and returns a fresh array each time
+Error: not implemented (object)
+ ❯ canonicalResponseBytes src/response-bytes.ts:11:9
+      9| /** UTF-8 bytes of `canonicalResponseString`: what "byte-identical rep…
+     10| export function canonicalResponseBytes(input: unknown): Uint8Array {
+     11|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     12| }
+     13|
+ ❯ src/response-bytes.test.ts:182:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  14 failed | 134 passed (148)
+   Start at  17:26:28
+   Duration  979ms (tests 69%, import 19%, transform 10%, worker 2%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

@@ -1,0 +1,1 @@
+{"request":{"messages":[{"content":[{"text":"Zürich: \"quoted\"","type":"text"}],"role":"user"}],"model":"fake-model-1","params":{"maxOutputTokens":256,"seed":42,"stop":["END","\n\n"],"temperature":0.2,"topP":0.9},"provider":"fake","system":"Be brief."},"scheme":"driftguard.provider-request","v":1}

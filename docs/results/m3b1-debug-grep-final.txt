@@ -1,0 +1,9 @@
+M3b-1 debug-code grep, FINAL (taken at the end of the slice, after commit 11 content, on branch feat/m3b1-provider-record-replay)
+
+Command (run from the repo root), identical to the baseline:
+  grep -rnE "console\.log|debugger|\.only\b" packages apps --include=*.ts --include=*.tsx --include=*.mjs --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=coverage --exclude-dir=.next --exclude-dir=.turbo
+
+Output: (empty), no hit. (The exit status was not captured by the tool.)
+
+Reading: equal to the baseline (m3b1-debug-grep-baseline.txt, 0 hits), so this slice added no hit from this pattern, and packages/providers has none.
+Limit: the pattern does not cover other debug forms (console.debug, console.error used as tracing, fit/fdescribe, .skip). It is the grep the owner asked for, not a complete scan.

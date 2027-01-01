@@ -1,0 +1,14 @@
+$ eslint . --max-warnings 0
+
+<repo>/packages/providers/src/public-api.test.ts
+  100:11  error  Unsafe assignment of an error typed value                                 @typescript-eslint/no-unsafe-assignment
+  100:19  error  Unsafe call of a type that could not be resolved                          @typescript-eslint/no-unsafe-call
+  101:24  error  Unsafe argument of type error typed assigned to a parameter of type `{}`  @typescript-eslint/no-unsafe-argument
+
+✖ 3 problems (3 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

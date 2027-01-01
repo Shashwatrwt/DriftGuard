@@ -1,0 +1,7 @@
+$ tsc --noEmit --concurrency=1
+error TS5023: Unknown compiler option '--concurrency=1'.
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

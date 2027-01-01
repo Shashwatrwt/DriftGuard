@@ -1,0 +1,46 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/errors.test.ts (27 tests | 1 failed) 29ms
+   ❯ E3 no raw cause, fixed message, validated fields (12)
+     × ignores smuggled cause, message and headers at runtime 10ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/errors.test.ts > E3 no raw cause, fixed message, validated fields > ignores smuggled cause, message and headers at runtime
+AssertionError: expected Error: sk-canary-7f3a9c2e41b8 to be undefined
+
+- Expected:
+undefined
+
++ Received:
+Error {
+  "message": "sk-canary-7f3a9c2e41b8",
+}
+
+ ❯ src/errors.test.ts:78:25
+     76|     } as unknown as ProviderErrorInit;
+     77|     const error = new ProviderError(hostile);
+     78|     expect(error.cause).toBeUndefined();
+       |                         ^
+     79|     expect(Object.hasOwn(error, 'cause')).toBe(false);
+     80|     expect(error.message).toBe(MESSAGE.rate_limit);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  1 failed | 333 passed (334)
+   Start at  18:18:42
+   Duration  2.84s (tests 65%, import 29%, transform 4%, worker 1%)
+
+    Isolate  12 workers spawned · ~166ms startup each (spawn + environment, per file)
+             at least ~498ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

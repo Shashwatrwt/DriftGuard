@@ -1,0 +1,110 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/store/file.test.ts (60 tests | 5 failed) 263ms
+   ❯ recording store contract: file (45)
+     × SC4: org B cannot read what org A stored, and each org keeps its own value 48ms
+   ❯ file store specifics (15)
+     × F2: every file lives under v1/orgs/<its own org>/recordings/ 5ms
+     × F5: no temporary file is left behind, after a win, after a loss and after a rejected entry 9ms
+     ❯ F7: entryPath is a second layer that holds even if the validators are loosened (7)
+       × returns a path under <root>/v1/orgs/<orgId>/recordings/ for valid components 3ms
+       × throws for orgId .., with a message that names no component 2ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/store/file.test.ts > recording store contract: file > SC4: org B cannot read what org A stored, and each org keeps its own value
+RecordingIntegrityError: recording failed its integrity check: org_mismatch
+ ❯ verifyEntry src/store/entry.ts:84:45
+     82|   expected: RecordingKey & { orgId: string },
+     83| ): void {
+     84|   if (entry.orgId !== expected.orgId) throw new RecordingIntegrityErro…
+       |                                             ^
+     85|   if (entry.recordingId !== expected.recordingId) {
+     86|     throw new RecordingIntegrityError('recording_mismatch');
+ ❯ Object.get src/store/file.ts:111:9
+ ❯ test-support/store-contract.ts:246:16
+ ❯ withHarness test-support/store-contract.ts:199:9
+ ❯ test-support/store-contract.ts:243:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F2: every file lives under v1/orgs/<its own org>/recordings/
+RecordingIntegrityError: recording failed its integrity check: org_mismatch
+ ❯ verifyEntry src/store/entry.ts:84:45
+     82|   expected: RecordingKey & { orgId: string },
+     83| ): void {
+     84|   if (entry.orgId !== expected.orgId) throw new RecordingIntegrityErro…
+       |                                             ^
+     85|   if (entry.recordingId !== expected.recordingId) {
+     86|     throw new RecordingIntegrityError('recording_mismatch');
+ ❯ Object.putIfAbsent src/store/file.ts:124:9
+ ❯ src/store/file.test.ts:123:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F5: no temporary file is left behind, after a win, after a loss and after a rejected entry
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+-   "v1/orgs/0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b/recordings/rec-1/v1-81f82078854e7d457557086de478314816d3ddafec835a62d4dbde3b49da9ccf/0.json",
++   "v1/orgs/recordings/rec-1/v1-81f82078854e7d457557086de478314816d3ddafec835a62d4dbde3b49da9ccf/0.json",
+  ]
+
+ ❯ src/store/file.test.ts:169:29
+    167|     const rejected = { ...newRecording({ sampleIndex: 1 }), extra: tru…
+    168|     await errorOf(org.putIfAbsent(rejected));
+    169|     expect(await h.files()).toEqual([
+       |                             ^
+    170|       `v1/orgs/${ORG_A}/recordings/rec-1/${KEY.requestHash}/0.json`,
+    171|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > returns a path under <root>/v1/orgs/<orgId>/recordings/ for valid components
+AssertionError: expected '/tmp/dg-f7-root/v1/orgs/recordings/re…' to be '/tmp/dg-f7-root/v1/orgs/0191a2b3-c4d5…' // Object.is equality
+
+Expected: "/tmp/dg-f7-root/v1/orgs/0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b/recordings/rec-1/v1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/0.json"
+Received: "/tmp/dg-f7-root/v1/orgs/recordings/rec-1/v1-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/0.json"
+
+ ❯ src/store/file.test.ts:200:45
+    198|
+    199|     it('returns a path under <root>/v1/orgs/<orgId>/recordings/ for va…
+    200|       expect(entryPath(ROOT, ORG_A, valid)).toBe(
+       |                                             ^
+    201|         join(ROOT, 'v1', 'orgs', ORG_A, 'recordings', 'rec-1', valid.r…
+    202|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/store/file.test.ts > file store specifics > F7: entryPath is a second layer that holds even if the validators are loosened > throws for orgId .., with a message that names no component
+AssertionError: expected '/tmp/dg-f7-root/v1/orgs/recordings/re…' to be an instance of RangeError
+ ❯ src/store/file.test.ts:220:22
+    218|         }
+    219|       })();
+    220|       expect(thrown).toBeInstanceOf(RangeError);
+       |                      ^
+    221|       expect((thrown as RangeError).message).toBe('recording path esca…
+    222|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  5 failed | 329 passed (334)
+   Start at  18:17:19
+   Duration  3.12s (tests 66%, import 27%, transform 5%, worker 2%)
+
+    Isolate  12 workers spawned · ~182ms startup each (spawn + environment, per file)
+             at least ~547ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

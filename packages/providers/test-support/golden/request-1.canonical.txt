@@ -1,0 +1,1 @@
+{"request":{"messages":[{"content":[{"text":"hi","type":"text"}],"role":"user"}],"model":"fake-model-1","provider":"fake"},"scheme":"driftguard.provider-request","v":1}

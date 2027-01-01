@@ -1,0 +1,307 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/testing/fake-provider.test.ts (25 tests | 25 failed) 36ms
+   ❯ P1 deterministic default responses (2)
+     × two fresh instances answer identically, with the documented literal text, usage and model 14ms
+     × a different request gives a different text 0ms
+   ❯ P2 samples are distinct (so replay degeneracy is visible, M1 spec section 11) (1)
+     × five sample indexes give five different texts; the same index twice gives the same text 0ms
+   ❯ P3 scripted responses (5)
+     × a queue is consumed in order, then the default applies 0ms
+     × a rule answers what matches, and a queued response wins over a rule 0ms
+     × a responder function sees the request and the sample index (a tool loop: call a tool, then answer) 0ms
+     × returned objects are copies: mutating one changes neither the script nor a later answer 0ms
+     × a queued response that is not a valid ProviderResponse is refused at once, without echoing values 0ms
+   ❯ P4 failure injection: every error class (8)
+     × timeout is thrown as a ProviderError with the oracle retryable value 0ms
+     × rate_limit is thrown as a ProviderError with the oracle retryable value 12ms
+     × unavailable is thrown as a ProviderError with the oracle retryable value 0ms
+     × auth is thrown as a ProviderError with the oracle retryable value 1ms
+     × invalid_request is thrown as a ProviderError with the oracle retryable value 0ms
+     × content_filter is thrown as a ProviderError with the oracle retryable value 0ms
+     × unknown is thrown as a ProviderError with the oracle retryable value 0ms
+     × uses the adapter id it was given as the error provider 0ms
+   ❯ P5 times and ordering of injected failures (4)
+     × times: 2 fails the next two calls and then succeeds 0ms
+     × failures queue in order: one rate_limit, then one timeout, then success 0ms
+     × times: Infinity keeps failing until reset 0ms
+     × refuses bad arguments when they are registered 0ms
+   ❯ P6 call log, credentials and request validation (5)
+     × logs number, key, sample index and outcome for ok and failed calls, in order 0ms
+     × a canary api key and header never appear in the log, the object, a response or an error 0ms
+     × an empty api key makes every call fail with a non-retryable auth error, and logs it 0ms
+     × an invalid request fails with invalid_request, is not logged and does not echo a planted value 0ms
+     × reset clears the log, the queue, the rules and the failures but keeps the credentials 3ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 25 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P1 deterministic default responses > two fresh instances answer identically, with the documented literal text, usage and model
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:52:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P1 deterministic default responses > a different request gives a different text
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:65:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P2 samples are distinct (so replay degeneracy is visible, M1 spec section 11) > five sample indexes give five different texts; the same index twice gives the same text
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:75:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P3 scripted responses > a queue is consumed in order, then the default applies
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:86:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P3 scripted responses > a rule answers what matches, and a queued response wins over a rule
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:93:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P3 scripted responses > a responder function sees the request and the sample index (a tool loop: call a tool, then answer)
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:113:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P3 scripted responses > returned objects are copies: mutating one changes neither the script nor a later answer
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:140:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P3 scripted responses > a queued response that is not a valid ProviderResponse is refused at once, without echoing values
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:149:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P4 failure injection: every error class > timeout is thrown as a ProviderError with the oracle retryable value
+ FAIL  src/testing/fake-provider.test.ts > P4 failure injection: every error class > rate_limit is thrown as a ProviderError with the oracle retryable value
+ FAIL  src/testing/fake-provider.test.ts > P4 failure injection: every error class > unavailable is thrown as a ProviderError with the oracle retryable value
+ FAIL  src/testing/fake-provider.test.ts > P4 failure injection: every error class > auth is thrown as a ProviderError with the oracle retryable value
+ FAIL  src/testing/fake-provider.test.ts > P4 failure injection: every error class > invalid_request is thrown as a ProviderError with the oracle retryable value
+ FAIL  src/testing/fake-provider.test.ts > P4 failure injection: every error class > content_filter is thrown as a ProviderError with the oracle retryable value
+ FAIL  src/testing/fake-provider.test.ts > P4 failure injection: every error class > unknown is thrown as a ProviderError with the oracle retryable value
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:168:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P4 failure injection: every error class > uses the adapter id it was given as the error provider
+Error: not implemented (object)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:179:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P5 times and ordering of injected failures > times: 2 fails the next two calls and then succeeds
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:186:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P5 times and ordering of injected failures > failures queue in order: one rate_limit, then one timeout, then success
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:193:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P5 times and ordering of injected failures > times: Infinity keeps failing until reset
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:200:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P5 times and ordering of injected failures > refuses bad arguments when they are registered
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:207:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P6 call log, credentials and request validation > logs number, key, sample index and outcome for ok and failed calls, in order
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:219:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P6 call log, credentials and request validation > a canary api key and header never appear in the log, the object, a response or an error
+Error: not implemented (object)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:232:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P6 call log, credentials and request validation > an empty api key makes every call fail with a non-retryable auth error, and logs it
+Error: not implemented (object)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:253:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P6 call log, credentials and request validation > an invalid request fails with invalid_request, is not logged and does not echo a planted value
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:263:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P6 call log, credentials and request validation > reset clears the log, the queue, the rules and the failures but keeps the credentials
+Error: not implemented (undefined)
+ ❯ createFakeProvider src/testing/fake-provider.ts:51:9
+     49|
+     50| export function createFakeProvider(options?: FakeProviderOptions): Fak…
+     51|   throw new Error(`not implemented (${typeof options})`);
+       |         ^
+     52| }
+     53|
+ ❯ src/testing/fake-provider.test.ts:273:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  25 failed | 148 passed (173)
+   Start at  17:28:29
+   Duration  3.39s (tests 73%, import 19%, transform 7%, worker 1%)
+
+    Isolate  7 workers spawned · ~209ms startup each (spawn + environment, per file)
+             at least ~279ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

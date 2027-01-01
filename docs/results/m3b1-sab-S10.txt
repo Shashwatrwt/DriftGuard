@@ -1,0 +1,125 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/modes.test.ts (39 tests | 1 failed) 282ms
+   ❯ modes (39)
+     ❯ M5: an inner failure propagates and records nothing (9)
+       × a raw error from the inner becomes ProviderError(unknown) and its message is dropped 16ms
+ ❯ src/secrets.test.ts (10 tests | 4 failed) 184ms
+   ❯ secrets (X1) (2)
+     × X1a: with the canary as key and header values, nothing anywhere in the memory store or in a thrown error holds it 69ms
+     × X1a: the same for every byte and every file name under a file-store root 47ms
+   ❯ secrets through pino (X1b) (3)
+     × X1b: pino's err serializer output for every thrown error has no canary, no cause and only known keys 19ms
+     × X1b: a real pino logger writing to an in-memory stream never sees the canary 19ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > a raw error from the inner becomes ProviderError(unknown) and its message is dropped
+AssertionError: expected 'upstream said sk-canary-7f3a9c2e41b8' not to contain 'sk-canary-7f3a9c2e41b8'
+
+Expected: "sk-canary-7f3a9c2e41b8"
+Received: "upstream said sk-canary-7f3a9c2e41b8"
+
+ ❯ src/modes.test.ts:230:52
+    228|       expect((error as ProviderError).kind).toBe('unknown');
+    229|       expect((error as ProviderError).provider).toBe('raw');
+    230|       expect((error as ProviderError).message).not.toContain(CANARY);
+       |                                                    ^
+    231|       expect(store.count()).toBe(0);
+    232|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/secrets.test.ts > secrets (X1) > X1a: with the canary as key and header values, nothing anywhere in the memory store or in a thrown error holds it
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/secrets.test.ts:124:71
+    122|     expect(containsCanary(JSON.stringify(fake.calls))).toBe(false);
+    123|     for (const error of errors) {
+    124|       for (const text of textsOf(error)) expect(containsCanary(text)).…
+       |                                                                       ^
+    125|     }
+    126|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/secrets.test.ts > secrets (X1) > X1a: the same for every byte and every file name under a file-store root
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/secrets.test.ts:135:71
+    133|     expect(await filesContaining(root)).toEqual([]);
+    134|     for (const error of errors) {
+    135|       for (const text of textsOf(error)) expect(containsCanary(text)).…
+       |                                                                       ^
+    136|     }
+    137|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/secrets.test.ts > secrets through pino (X1b) > X1b: pino's err serializer output for every thrown error has no canary, no cause and only known keys
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/secrets.test.ts:157:58
+    155|     for (const error of errors) {
+    156|       const serialized = pino.stdSerializers.err(error);
+    157|       expect(containsCanary(JSON.stringify(serialized))).toBe(false);
+       |                                                          ^
+    158|       const keys = Object.keys(serialized);
+    159|       expect(keys).not.toContain('cause');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/secrets.test.ts > secrets through pino (X1b) > X1b: a real pino logger writing to an in-memory stream never sees the canary
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/secrets.test.ts:175:46
+    173|     expect(lines).toHaveLength(11);
+    174|     expect(lines.every((line) => line.includes('"type":"ProviderError"…
+    175|     expect(containsCanary(lines.join('\n'))).toBe(false);
+       |                                              ^
+    176|   });
+    177|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed | 10 passed (12)
+      Tests  5 failed | 329 passed (334)
+   Start at  18:18:28
+   Duration  2.92s (tests 65%, import 29%, transform 5%, worker 2%)
+
+    Isolate  12 workers spawned · ~187ms startup each (spawn + environment, per file)
+             at least ~560ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

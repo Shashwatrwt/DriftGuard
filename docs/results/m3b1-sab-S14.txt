@@ -1,0 +1,48 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/store/memory.test.ts (45 tests | 5 failed) 121ms
+   ❯ recording store contract: memory (45)
+     × SC5: forOrg rejects an orgId that is path traversal, before any I/O 10ms
+     × SC5: forOrg rejects an orgId that is uppercase uuid, before any I/O 1ms
+     × SC5: forOrg rejects an orgId that is empty, before any I/O 1ms
+     × SC5: forOrg rejects an orgId that is not a uuid, before any I/O 1ms
+     × SC5: forOrg rejects an orgId that is not a string, before any I/O 1ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/store/memory.test.ts > recording store contract: memory > SC5: forOrg rejects an orgId that is path traversal, before any I/O
+ FAIL  src/store/memory.test.ts > recording store contract: memory > SC5: forOrg rejects an orgId that is uppercase uuid, before any I/O
+ FAIL  src/store/memory.test.ts > recording store contract: memory > SC5: forOrg rejects an orgId that is empty, before any I/O
+ FAIL  src/store/memory.test.ts > recording store contract: memory > SC5: forOrg rejects an orgId that is not a uuid, before any I/O
+ FAIL  src/store/memory.test.ts > recording store contract: memory > SC5: forOrg rejects an orgId that is not a string, before any I/O
+Error: expected a throw, but the call returned
+ ❯ thrownBy test-support/store-contract.ts:94:9
+     92|     return error;
+     93|   }
+     94|   throw new Error('expected a throw, but the call returned');
+       |         ^
+     95| }
+     96|
+ ❯ test-support/store-contract.ts:261:13
+ ❯ withHarness test-support/store-contract.ts:199:15
+ ❯ test-support/store-contract.ts:259:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  5 failed | 329 passed (334)
+   Start at  18:19:22
+   Duration  3.01s (tests 63%, import 31%, transform 4%, worker 2%)
+
+    Isolate  12 workers spawned · ~179ms startup each (spawn + environment, per file)
+             at least ~536ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

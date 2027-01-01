@@ -1,0 +1,11 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+ Test Files  8 passed (8)
+      Tests  218 passed (218)
+   Start at  17:45:31
+   Duration  1.14s (tests 65%, import 27%, transform 6%, worker 1%)
+

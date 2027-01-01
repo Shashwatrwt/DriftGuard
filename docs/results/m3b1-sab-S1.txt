@@ -1,0 +1,109 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/request-hash.test.ts (40 tests | 5 failed) 609ms
+   ❯ H1 golden hashes (5)
+     × fixture 1: the document equals the hand-written file and the key equals the sha256sum digest 16ms
+     × fixture 2: the document equals the hand-written file and the key equals the sha256sum digest 7ms
+     × fixture 3: the document equals the hand-written file and the key equals the sha256sum digest 6ms
+   ❯ H4 property: any meaningful change alters the hash (2)
+     × 200 requests x every leaf and structural change: a different request gives a different hash 86ms
+   ❯ H7 absent, undefined and defaults (4)
+     × an absent optional is NOT the same as an explicit default (we do not know the provider default) 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/request-hash.test.ts > H1 golden hashes > fixture 1: the document equals the hand-written file and the key equals the sha256sum digest
+AssertionError: expected '{"request":{"messages":[{"content":[{…' to be '{"request":{"messages":[{"content":[{…' // Object.is equality
+
+Expected: "{"request":{"messages":[{"content":[{"text":"Zürich: \"quoted\"","type":"text"}],"role":"user"}],"model":"fake-model-1","params":{"maxOutputTokens":256,"seed":42,"stop":["END","\n\n"],"temperature":0.2,"topP":0.9},"provider":"fake","system":"Be brief."},"scheme":"driftguard.provider-request","v":1}"
+Received: "{"request":{"messages":[{"content":[{"text":"Zürich: \"quoted\"","type":"text"}],"role":"user"}],"model":"fake-model-1","params":{"maxOutputTokens":256,"stop":["END","\n\n"],"temperature":0.2,"topP":0.9},"provider":"fake","system":"Be brief."},"scheme":"driftguard.provider-request","v":1}"
+
+ ❯ src/request-hash.test.ts:39:49
+     37|     'fixture %i: the document equals the hand-written file and the key…
+     38|     (index, request) => {
+     39|       expect(canonicalRequestDocument(request)).toBe(golden(index + 1)…
+       |                                                 ^
+     40|       expect(requestHash(request)).toBe(`v1-${GOLDEN_DIGESTS[index] ??…
+     41|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/request-hash.test.ts > H1 golden hashes > fixture 2: the document equals the hand-written file and the key equals the sha256sum digest
+AssertionError: expected '{"request":{"messages":[{"content":[{…' to be '{"request":{"messages":[{"content":[{…' // Object.is equality
+
+Expected: "{"request":{"messages":[{"content":[{"text":"What is the weather in Oslo?","type":"text"}],"role":"user"}],"model":"fake-model-1","params":{"maxOutputTokens":256,"seed":42,"stop":["END"],"temperature":0.2,"topP":0.9},"provider":"fake","responseFormat":{"type":"text"},"system":"You are terse.","toolChoice":"auto","tools":[{"description":"Current weather for a city.","inputSchema":{"properties":{"city":{"type":"string"}},"required":["city"],"type":"object"},"name":"get_weather"}]},"scheme":"driftguard.provider-request","v":1}"
+Received: "{"request":{"messages":[{"content":[{"text":"What is the weather in Oslo?","type":"text"}],"role":"user"}],"model":"fake-model-1","params":{"maxOutputTokens":256,"stop":["END"],"temperature":0.2,"topP":0.9},"provider":"fake","responseFormat":{"type":"text"},"system":"You are terse.","toolChoice":"auto","tools":[{"description":"Current weather for a city.","inputSchema":{"properties":{"city":{"type":"string"}},"required":["city"],"type":"object"},"name":"get_weather"}]},"scheme":"driftguard.provider-request","v":1}"
+
+ ❯ src/request-hash.test.ts:39:49
+     37|     'fixture %i: the document equals the hand-written file and the key…
+     38|     (index, request) => {
+     39|       expect(canonicalRequestDocument(request)).toBe(golden(index + 1)…
+       |                                                 ^
+     40|       expect(requestHash(request)).toBe(`v1-${GOLDEN_DIGESTS[index] ??…
+     41|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/request-hash.test.ts > H1 golden hashes > fixture 3: the document equals the hand-written file and the key equals the sha256sum digest
+AssertionError: expected '{"request":{"messages":[{"content":[{…' to be '{"request":{"messages":[{"content":[{…' // Object.is equality
+
+Expected: "{"request":{"messages":[{"content":[{"text":"What is the weather in Oslo?","type":"text"}],"role":"user"},{"content":[{"arguments":{"city":"Oslo"},"id":"call_1","name":"get_weather","type":"tool_call"}],"role":"assistant"},{"content":[{"content":{"tempC":4},"toolCallId":"call_1","type":"tool_result"}],"role":"tool"},{"content":[{"text":"It is 4 degrees in Oslo.","type":"text"}],"role":"assistant"},{"content":[{"text":"And in Bergen?","type":"text"}],"role":"user"}],"model":"fake-model-1","params":{"maxOutputTokens":256,"seed":42,"stop":["END"],"temperature":0.2,"topP":0.9},"provider":"fake","responseFormat":{"type":"text"},"system":"You are terse.","toolChoice":"auto","tools":[{"description":"Current weather for a city.","inputSchema":{"properties":{"city":{"type":"string"}},"required":["city"],"type":"object"},"name":"get_weather"}]},"scheme":"driftguard.provider-request","v":1}"
+Received: "{"request":{"messages":[{"content":[{"text":"What is the weather in Oslo?","type":"text"}],"role":"user"},{"content":[{"arguments":{"city":"Oslo"},"id":"call_1","name":"get_weather","type":"tool_call"}],"role":"assistant"},{"content":[{"content":{"tempC":4},"toolCallId":"call_1","type":"tool_result"}],"role":"tool"},{"content":[{"text":"It is 4 degrees in Oslo.","type":"text"}],"role":"assistant"},{"content":[{"text":"And in Bergen?","type":"text"}],"role":"user"}],"model":"fake-model-1","params":{"maxOutputTokens":256,"stop":["END"],"temperature":0.2,"topP":0.9},"provider":"fake","responseFormat":{"type":"text"},"system":"You are terse.","toolChoice":"auto","tools":[{"description":"Current weather for a city.","inputSchema":{"properties":{"city":{"type":"string"}},"required":["city"],"type":"object"},"name":"get_weather"}]},"scheme":"driftguard.provider-request","v":1}"
+
+ ❯ src/request-hash.test.ts:39:49
+     37|     'fixture %i: the document equals the hand-written file and the key…
+     38|     (index, request) => {
+     39|       expect(canonicalRequestDocument(request)).toBe(golden(index + 1)…
+       |                                                 ^
+     40|       expect(requestHash(request)).toBe(`v1-${GOLDEN_DIGESTS[index] ??…
+     41|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/request-hash.test.ts > H4 property: any meaningful change alters the hash > 200 requests x every leaf and structural change: a different request gives a different hash
+AssertionError: seed 9002 leaf:params.seed: expected 'v1-d8dafa8f7fb38a0f17f86ac55c8a47d8e5…' not to be 'v1-d8dafa8f7fb38a0f17f86ac55c8a47d8e5…' // Object.is equality
+ ❯ src/request-hash.test.ts:144:84
+    142|         asserted++;
+    143|         covered.add(mutation.shape);
+    144|         expect(requestHash(mutated), `seed ${String(seed)} ${mutation.…
+       |                                                                                    ^
+    145|           originalHash,
+    146|         );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/request-hash.test.ts > H7 absent, undefined and defaults > an absent optional is NOT the same as an explicit default (we do not know the provider default)
+AssertionError: expected 7 to be 8 // Object.is equality
+
+- Expected
++ Received
+
+- 8
++ 7
+
+ ❯ src/request-hash.test.ts:277:25
+    275|       ...variants.map((v) => requestHash({ ...base, ...v })),
+    276|     ]);
+    277|     expect(hashes.size).toBe(variants.length + 1);
+       |                         ^
+    278|   });
+    279|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  5 failed | 329 passed (334)
+   Start at  18:16:20
+   Duration  2.24s (tests 51%, import 41%, transform 6%, worker 2%)
+
+    Isolate  12 workers spawned · ~189ms startup each (spawn + environment, per file)
+             at least ~568ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

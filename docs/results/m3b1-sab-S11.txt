@@ -1,0 +1,83 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/modes.test.ts (39 tests | 1 failed) 335ms
+   ❯ modes (39)
+     × M15: a three-turn tool loop is recorded and then replayed, every turn a hit, identical bytes 56ms
+ ❯ src/response-bytes.test.ts (14 tests | 2 failed) 85ms
+   ❯ B1 golden bytes (3)
+     × response 1: bytes equal the hand-written file and hash to the sha256sum digest 17ms
+     × every field of the response is in the bytes, including tool-call ids (a replayed tool loop needs them) 3ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modes.test.ts > modes > M15: a three-turn tool loop is recorded and then replayed, every turn a hit, identical bytes
+AssertionError: expected '{"finishReason":"tool_calls","resolve…' to contain '"id":"call_1"'
+
+Expected: ""id":"call_1""
+Received: "{"finishReason":"tool_calls","resolvedModel":"fake-model-1","text":"","toolCalls":[{"arguments":{"city":"Oslo"},"name":"get_weather"}],"usage":{"inputTokens":10,"outputTokens":4}}"
+
+ ❯ src/modes.test.ts:543:25
+    541|       replayed.push(bytes(await replay.complete(turn, CTX)));
+    542|     expect(replayed).toEqual(recorded);
+    543|     expect(recorded[0]).toContain('"id":"call_1"');
+       |                         ^
+    544|     expect(fake.calls).toHaveLength(3);
+    545|     expect(store.count()).toBe(3);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/response-bytes.test.ts > B1 golden bytes > response 1: bytes equal the hand-written file and hash to the sha256sum digest
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ src/response-bytes.test.ts:66:65
+     64|       const bytes = canonicalResponseBytes(response);
+     65|       expect(bytes).toBeInstanceOf(Uint8Array);
+     66|       expect(Buffer.compare(Buffer.from(bytes), goldenFile(n))).toBe(0…
+       |                                                                 ^
+     67|       expect(canonicalResponseString(response)).toBe(goldenFile(n).toS…
+     68|       expect(createHash('sha256').update(bytes).digest('hex')).toBe(GO…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/response-bytes.test.ts > B1 golden bytes > every field of the response is in the bytes, including tool-call ids (a replayed tool loop needs them)
+AssertionError: toolCalls[0].id: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/response-bytes.test.ts:99:84
+     97|     ];
+     98|     for (const [field, changed] of changes) {
+     99|       expect(Buffer.from(canonicalResponseBytes(changed)).equals(origi…
+       |                                                                                    ^
+    100|     }
+    101|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 10 passed (12)
+      Tests  3 failed | 331 passed (334)
+   Start at  18:18:52
+   Duration  2.84s (tests 65%, import 30%, transform 4%, worker 2%)
+
+    Isolate  12 workers spawned · ~167ms startup each (spawn + environment, per file)
+             at least ~500ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

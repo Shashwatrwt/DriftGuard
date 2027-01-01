@@ -1,0 +1,1 @@
+{"finishReason":"tool_calls","resolvedModel":"fake-model-1-2027-01-01","text":"It is 4 degrees.","toolCalls":[{"arguments":{"city":"Oslo"},"id":"call_1","name":"get_weather"}],"usage":{"inputTokens":12,"outputTokens":7}}

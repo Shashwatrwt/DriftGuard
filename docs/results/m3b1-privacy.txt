@@ -1,0 +1,16 @@
+M3b-1 privacy check (end of slice)
+
+Step 1, sanitise. Command (the standard sed recorded in m2c3-privacy.txt), run over docs/results/m3b1-*.txt and docs/results/m3b1-*.md:
+  sed -i -E -e 's#<home>/ ]+/DriftGuard#<repo>#g' -e 's#<home> ]+#<home>#g' docs/results/m3b1-*.txt docs/results/m3b1-*.md
+Effect: the repository path in raw tool output became <repo>; any other home path became <home>.
+
+Step 2, grep. Command:
+  grep -rnE "<home>//" docs/results/m3b1-*.txt docs/results/m3b1-*.md docs/adr/0020-provider-abstraction-record-replay.md packages/providers --include=*.txt --include=*.md --include=*.ts --include=*.mjs --include=*.json --exclude-dir=node_modules --exclude-dir=dist
+
+Output: 1 hit.
+  packages/providers/src/secrets.test.ts:399:    type Secretish = 'apiKey' | 'headers' | 'authorization' | 'baseUrl' | 'token' | 'password';
+Inspected: the word "password" is one of the secret-shaped KEY NAMES that the X3 type test proves are absent from the request, entry and call-context types. It is not a credential and not a personal detail. Kept.
+
+No hit for <home> shashwat, @example, @geu or postgres:// in the m3b1 evidence, the ADR or the providers package. The fixtures use one fake secret, sk-canary-7f3a9c2e41b8, which is not a real key.
+
+Limit: the grep covers the files named above. The source files outside packages/providers that this slice touched (none) and earlier milestones' files are not re-scanned here.

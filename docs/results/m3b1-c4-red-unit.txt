@@ -1,0 +1,375 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/request-hash.test.ts (40 tests | 38 failed) 29ms
+   ❯ H1 golden hashes (5)
+     × fixture 0: the document equals the hand-written file and the key equals the sha256sum digest 6ms
+     × fixture 1: the document equals the hand-written file and the key equals the sha256sum digest 0ms
+     × fixture 2: the document equals the hand-written file and the key equals the sha256sum digest 0ms
+     × fixture 3: the document equals the hand-written file and the key equals the sha256sum digest 0ms
+   ❯ H2 key format and arity (2)
+     × is v1- plus 64 lowercase hex characters 0ms
+   ❯ H3 property: object key order is irrelevant (1)
+     × 500 seeded requests, every object reshuffled, hash unchanged 1ms
+   ❯ H4 property: any meaningful change alters the hash (2)
+     × 200 requests x every leaf and structural change: a different request gives a different hash 1ms
+     × a request hashes equal to an independent deep copy of itself 1ms
+   ❯ H5 array order is significant (5)
+     × swapping two messages changes the hash 0ms
+     × swapping two parts of one message changes the hash 0ms
+     × swapping two tools changes the hash 0ms
+     × swapping two stop sequences changes the hash 1ms
+     × moving a boundary between two strings changes the hash (["ab","c"] vs ["a","bc"]) 0ms
+   ❯ H6 operational and identity fields cannot enter the key (13)
+     × a request carrying sampleIndex is refused, not hashed 2ms
+     × a request carrying timeoutMs is refused, not hashed 4ms
+     × a request carrying traceId is refused, not hashed 0ms
+     × a request carrying signal is refused, not hashed 0ms
+     × a request carrying orgId is refused, not hashed 1ms
+     × a request carrying recordingId is refused, not hashed 0ms
+     × a request carrying idempotencyKey is refused, not hashed 0ms
+     × a request carrying runId is refused, not hashed 0ms
+     × a request carrying attemptId is refused, not hashed 0ms
+     × a request carrying caseId is refused, not hashed 0ms
+     × a request carrying apiKey is refused, not hashed 0ms
+     × a request carrying headers is refused, not hashed 0ms
+     × a request carrying baseUrl is refused, not hashed 0ms
+   ❯ H7 absent, undefined and defaults (4)
+     × an explicit undefined optional is the same request as an absent one 0ms
+     × an absent optional is NOT the same as an explicit default (we do not know the provider default) 0ms
+     × text is hashed as sent: NFC and NFD forms of the same letter differ 0ms
+     × a key named __proto__ inside free JSON is hashed, not dropped 0ms
+   ❯ H8 no input mutation (1)
+     × hashes a deep-frozen request and leaves it unchanged 0ms
+   ❯ H10 invalid input is refused, never hashed (7)
+     × throws RequestValidationError for null 0ms
+     × throws RequestValidationError for "text" 0ms
+     × throws RequestValidationError for 42 0ms
+     × throws RequestValidationError for undefined 0ms
+     × throws RequestValidationError for {} 0ms
+     × throws RequestValidationError for {"provider":"fake","model":"","messages":[{"role":"user","content":[{"type":"text","text":"hi"}]}]} 0ms
+     × the error does not echo a planted value 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 38 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/request-hash.test.ts > H1 golden hashes > fixture 0: the document equals the hand-written file and the key equals the sha256sum digest
+ FAIL  src/request-hash.test.ts > H1 golden hashes > fixture 1: the document equals the hand-written file and the key equals the sha256sum digest
+ FAIL  src/request-hash.test.ts > H1 golden hashes > fixture 2: the document equals the hand-written file and the key equals the sha256sum digest
+ FAIL  src/request-hash.test.ts > H1 golden hashes > fixture 3: the document equals the hand-written file and the key equals the sha256sum digest
+Error: not implemented (object)
+ ❯ canonicalRequestDocument src/request-hash.ts:7:9
+      5| /** The exact document that is hashed: canonical JSON of `{ request, s…
+      6| export function canonicalRequestDocument(input: unknown): string {
+      7|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+      8| }
+      9|
+ ❯ src/request-hash.test.ts:39:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/20]⎯
+
+ FAIL  src/request-hash.test.ts > H2 key format and arity > is v1- plus 64 lowercase hex characters
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:51:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/20]⎯
+
+ FAIL  src/request-hash.test.ts > H3 property: object key order is irrelevant > 500 seeded requests, every object reshuffled, hash unchanged
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:68:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/20]⎯
+
+ FAIL  src/request-hash.test.ts > H4 property: any meaningful change alters the hash > 200 requests x every leaf and structural change: a different request gives a different hash
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:122:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/20]⎯
+
+ FAIL  src/request-hash.test.ts > H4 property: any meaningful change alters the hash > a request hashes equal to an independent deep copy of itself
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:168:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/20]⎯
+
+ FAIL  src/request-hash.test.ts > H5 array order is significant > swapping two messages changes the hash
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:192:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/20]⎯
+
+ FAIL  src/request-hash.test.ts > H5 array order is significant > swapping two parts of one message changes the hash
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:198:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/20]⎯
+
+ FAIL  src/request-hash.test.ts > H5 array order is significant > swapping two tools changes the hash
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:204:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/20]⎯
+
+ FAIL  src/request-hash.test.ts > H5 array order is significant > swapping two stop sequences changes the hash
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:210:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/20]⎯
+
+ FAIL  src/request-hash.test.ts > H5 array order is significant > moving a boundary between two strings changes the hash (["ab","c"] vs ["a","bc"])
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:216:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/20]⎯
+
+ FAIL  src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying sampleIndex is refused, not hashed
+ FAIL  src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying timeoutMs is refused, not hashed
+ FAIL  src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying traceId is refused, not hashed
+ FAIL  src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying signal is refused, not hashed
+ FAIL  src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying orgId is refused, not hashed
+ FAIL  src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying recordingId is refused, not hashed
+ FAIL  src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying idempotencyKey is refused, not hashed
+ FAIL  src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying runId is refused, not hashed
+ FAIL  src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying attemptId is refused, not hashed
+ FAIL  src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying caseId is refused, not hashed
+ FAIL  src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying apiKey is refused, not hashed
+ FAIL  src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying headers is refused, not hashed
+ FAIL  src/request-hash.test.ts > H6 operational and identity fields cannot enter the key > a request carrying baseUrl is refused, not hashed
+AssertionError: expected error to be instance of RequestValidationError
+
+- Expected:
+[Function RequestValidationError]
+
++ Received:
+Error {
+  "message": "not implemented (object)",
+}
+
+ ❯ src/request-hash.test.ts:241:73
+    239|     'baseUrl',
+    240|   ])('a request carrying %s is refused, not hashed', (field) => {
+    241|     expect(() => requestHash({ ...minimalRequest(), [field]: CANARY })…
+       |                                                                         ^
+    242|       RequestValidationError,
+    243|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/20]⎯
+
+ FAIL  src/request-hash.test.ts > H7 absent, undefined and defaults > an explicit undefined optional is the same request as an absent one
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:250:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/20]⎯
+
+ FAIL  src/request-hash.test.ts > H7 absent, undefined and defaults > an absent optional is NOT the same as an explicit default (we do not know the provider default)
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:274:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/20]⎯
+
+ FAIL  src/request-hash.test.ts > H7 absent, undefined and defaults > text is hashed as sent: NFC and NFD forms of the same letter differ
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:283:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/20]⎯
+
+ FAIL  src/request-hash.test.ts > H7 absent, undefined and defaults > a key named __proto__ inside free JSON is hashed, not dropped
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:290:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/20]⎯
+
+ FAIL  src/request-hash.test.ts > H8 no input mutation > hashes a deep-frozen request and leaves it unchanged
+Error: not implemented (object)
+ ❯ requestHash src/request-hash.ts:12:9
+     10| /** `v1-<64 hex>`: the versioned cache key of a request. One argument:…
+     11| export function requestHash(input: unknown): string {
+     12|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     13| }
+     14|
+ ❯ src/request-hash.test.ts:306:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/20]⎯
+
+ FAIL  src/request-hash.test.ts > H10 invalid input is refused, never hashed > throws RequestValidationError for null
+ FAIL  src/request-hash.test.ts > H10 invalid input is refused, never hashed > throws RequestValidationError for undefined
+ FAIL  src/request-hash.test.ts > H10 invalid input is refused, never hashed > throws RequestValidationError for {}
+ FAIL  src/request-hash.test.ts > H10 invalid input is refused, never hashed > throws RequestValidationError for {"provider":"fake","model":"","messages":[{"role":"user","content":[{"type":"text","text":"hi"}]}]}
+AssertionError: expected error to be instance of RequestValidationError
+
+- Expected:
+[Function RequestValidationError]
+
++ Received:
+Error {
+  "message": "not implemented (object)",
+}
+
+ ❯ src/request-hash.test.ts:316:40
+    314|     'throws RequestValidationError for %j',
+    315|     (input) => {
+    316|       expect(() => requestHash(input)).toThrow(RequestValidationError);
+       |                                        ^
+    317|       expect(() => canonicalRequestDocument(input)).toThrow(RequestVal…
+    318|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/20]⎯
+
+ FAIL  src/request-hash.test.ts > H10 invalid input is refused, never hashed > throws RequestValidationError for "text"
+AssertionError: expected error to be instance of RequestValidationError
+
+- Expected:
+[Function RequestValidationError]
+
++ Received:
+Error {
+  "message": "not implemented (string)",
+}
+
+ ❯ src/request-hash.test.ts:316:40
+    314|     'throws RequestValidationError for %j',
+    315|     (input) => {
+    316|       expect(() => requestHash(input)).toThrow(RequestValidationError);
+       |                                        ^
+    317|       expect(() => canonicalRequestDocument(input)).toThrow(RequestVal…
+    318|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/20]⎯
+
+ FAIL  src/request-hash.test.ts > H10 invalid input is refused, never hashed > throws RequestValidationError for 42
+AssertionError: expected error to be instance of RequestValidationError
+
+- Expected:
+[Function RequestValidationError]
+
++ Received:
+Error {
+  "message": "not implemented (number)",
+}
+
+ ❯ src/request-hash.test.ts:316:40
+    314|     'throws RequestValidationError for %j',
+    315|     (input) => {
+    316|       expect(() => requestHash(input)).toThrow(RequestValidationError);
+       |                                        ^
+    317|       expect(() => canonicalRequestDocument(input)).toThrow(RequestVal…
+    318|     },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/20]⎯
+
+ FAIL  src/request-hash.test.ts > H10 invalid input is refused, never hashed > the error does not echo a planted value
+AssertionError: expected Error: not implemented (object) to be an instance of RequestValidationError
+ ❯ src/request-hash.test.ts:326:21
+    324|       expect.unreachable('should have thrown');
+    325|     } catch (error) {
+    326|       expect(error).toBeInstanceOf(RequestValidationError);
+       |                     ^
+    327|       expect(JSON.stringify((error as RequestValidationError).issues))…
+    328|       expect((error as Error).message).not.toContain(CANARY);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/20]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  38 failed | 96 passed (134)
+   Start at  17:24:43
+   Duration  364ms (import 46%, transform 31%, tests 20%, worker 3%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

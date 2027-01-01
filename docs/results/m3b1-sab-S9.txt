@@ -1,0 +1,68 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/store/memory.test.ts (45 tests | 1 failed) 112ms
+   ❯ recording store contract: memory (45)
+     × SC3: the first write wins; a second put returns the first value 15ms
+ ❯ src/modes.test.ts (39 tests | 1 failed) 307ms
+   ❯ modes (39)
+     × M4: ten concurrent recorders with different answers all return the one stored value (memory) 33ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/modes.test.ts > modes > M4: ten concurrent recorders with different answers all return the one stored value (memory)
+AssertionError: expected 10 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 10
+
+ ❯ src/modes.test.ts:191:69
+    189|       });
+    190|       expect(stored).not.toBeNull();
+    191|       expect(new Set(calls.map((call) => call.response.text)).size).to…
+       |                                                                     ^
+    192|       for (const call of calls) expect(call.response).toEqual(stored?.…
+    193|       expect(calls.filter((call) => call.meta.origin === 'live')).toHa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/store/memory.test.ts > recording store contract: memory > SC3: the first write wins; a second put returns the first value
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test-support/store-contract.ts:235:30
+    233|         expect((await org.putIfAbsent(first)).stored).toBe(true);
+    234|         const again = await org.putIfAbsent(second);
+    235|         expect(again.stored).toBe(false);
+       |                              ^
+    236|         expect(again.entry.response.text).toBe('first');
+    237|         expect((await org.get(keyOf(first)))?.response.text).toBe('fir…
+ ❯ withHarness test-support/store-contract.ts:199:9
+ ❯ test-support/store-contract.ts:229:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 10 passed (12)
+      Tests  2 failed | 332 passed (334)
+   Start at  18:18:08
+   Duration  2.79s (tests 65%, import 29%, transform 4%, worker 2%)
+
+    Isolate  12 workers spawned · ~169ms startup each (spawn + environment, per file)
+             at least ~507ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

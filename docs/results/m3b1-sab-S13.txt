@@ -1,0 +1,89 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/modes.test.ts (39 tests | 1 failed) 263ms
+   ❯ modes (39)
+     ❯ M5: an inner failure propagates and records nothing (9)
+       × unknown is rethrown unchanged and the store stays empty 16ms
+ ❯ src/testing/fake-provider.test.ts (25 tests | 1 failed) 89ms
+   ❯ P4 failure injection: every error class (8)
+     × unknown is thrown as a ProviderError with the oracle retryable value 17ms
+ ❯ src/errors.test.ts (27 tests | 1 failed) 35ms
+   ❯ E1 retryable oracle (M3d retries on this) (9)
+     × unknown: retryable is undefined per the oracle 10ms
+H4 mutations: attempted=9191 asserted=9170 skipped_noop=21 skipped_invalid=0 skipped_fraction=0.0023 excluded_shapes=messages.*.content.*.type,messages.*.role,responseFormat.type
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/errors.test.ts > E1 retryable oracle (M3d retries on this) > unknown: retryable is undefined per the oracle
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/errors.test.ts:46:29
+     44|     const error = new ProviderError({ kind, provider: 'fake' });
+     45|     expect(error.kind).toBe(kind);
+     46|     expect(error.retryable).toBe(RETRYABLE[kind]);
+       |                             ^
+     47|   });
+     48|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/modes.test.ts > modes > M5: an inner failure propagates and records nothing > unknown is rethrown unchanged and the store stays empty
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/modes.test.ts:212:52
+    210|         expect(error).toBeInstanceOf(ProviderError);
+    211|         expect((error as ProviderError).kind).toBe(kind);
+    212|         expect((error as ProviderError).retryable).toBe(RETRYABLE[kind…
+       |                                                    ^
+    213|         expect((error as ProviderError).httpStatus).toBe(503);
+    214|         expect(store.count()).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/testing/fake-provider.test.ts > P4 failure injection: every error class > unknown is thrown as a ProviderError with the oracle retryable value
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/testing/fake-provider.test.ts:171:31
+    169|       const error = await failureOf(fake.complete(minimalRequest(), ct…
+    170|       expect(error.kind).toBe(kind);
+    171|       expect(error.retryable).toBe(RETRYABLE[kind]);
+       |                               ^
+    172|       expect(error.provider).toBe('fake');
+    173|       expect(error.httpStatus).toBe(503);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 9 passed (12)
+      Tests  3 failed | 331 passed (334)
+   Start at  18:19:12
+   Duration  3.03s (tests 67%, import 28%, transform 4%, worker 1%)
+
+    Isolate  12 workers spawned · ~189ms startup each (spawn + environment, per file)
+             at least ~566ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

@@ -1,0 +1,560 @@
+$ vitest run
+
+ RUN  v5.1.2 <repo>/packages/providers
+
+ ❯ src/errors.test.ts (27 tests | 25 failed) 18ms
+   ❯ E1 retryable oracle (M3d retries on this) (9)
+     × timeout: retryable is undefined per the oracle 3ms
+     × rate_limit: retryable is undefined per the oracle 0ms
+     × unavailable: retryable is undefined per the oracle 0ms
+     × auth: retryable is undefined per the oracle 0ms
+     × invalid_request: retryable is undefined per the oracle 0ms
+     × content_filter: retryable is undefined per the oracle 0ms
+     × unknown: retryable is undefined per the oracle 0ms
+     × is an Error named ProviderError 0ms
+   ❯ E3 no raw cause, fixed message, validated fields (12)
+     × ignores smuggled cause, message and headers at runtime 0ms
+     × timeout: the message is exactly the fixed template 0ms
+     × rate_limit: the message is exactly the fixed template 0ms
+     × unavailable: the message is exactly the fixed template 0ms
+     × auth: the message is exactly the fixed template 0ms
+     × invalid_request: the message is exactly the fixed template 0ms
+     × content_filter: the message is exactly the fixed template 0ms
+     × unknown: the message is exactly the fixed template 0ms
+     × serialises exactly kind, retryable, provider, message and the two optional numbers 0ms
+     × accepts httpStatus 100 and 599, rejects 99, 600 and 429.5 0ms
+     × rejects a negative or fractional retryAfterMs, a bad provider id and an unknown kind 2ms
+     × the validation error never echoes the offending value 1ms
+   ❯ E4 CacheMissError is loud, typed and not a ProviderError (2)
+     × is not a ProviderError, so generic retry handling cannot swallow it 0ms
+     × carries the key and nothing else, in a fixed message 0ms
+   ❯ E5 the other typed errors carry no values (3)
+     × InvalidRecordingKeyError names the field only 0ms
+     × RecordingIntegrityError names the reason only 0ms
+     × RequestValidationError carries path and code, and a fixed message 2ms
+ ❯ src/response.test.ts (21 tests | 20 failed) 13ms
+   ❯ B3 response schema (21)
+     × accepts a valid response and returns an equal value 4ms
+     × accepts null usage counts, null resolvedModel, empty text and no tool calls 0ms
+     × accepts every finish reason including content_filter (an output-side filter) 0ms
+     × rejects: headers smuggled in, and the issues carry no value 1ms
+     × rejects: request smuggled in, and the issues carry no value 0ms
+     × rejects: raw body smuggled in, and the issues carry no value 1ms
+     × rejects: unknown key in usage, and the issues carry no value 0ms
+     × rejects: unknown key in a tool call, and the issues carry no value 0ms
+     × rejects: NUL in text, and the issues carry no value 1ms
+     × rejects: lone surrogate in text, and the issues carry no value 1ms
+     × rejects: negative token count, and the issues carry no value 0ms
+     × rejects: fractional token count, and the issues carry no value 0ms
+     × rejects: unknown finish reason, and the issues carry no value 0ms
+     × rejects: missing usage, and the issues carry no value 0ms
+     × rejects: missing text, and the issues carry no value 0ms
+     × rejects: tool call without arguments, and the issues carry no value 0ms
+     × rejects: empty resolvedModel, and the issues carry no value 0ms
+     × rejects: text is not a string, and the issues carry no value 0ms
+     × rejects: null, and the issues carry no value 0ms
+     × rejects: a string, and the issues carry no value 0ms
+ ❯ src/request.test.ts (42 tests | 41 failed) 25ms
+   ❯ Q1 accepts well-formed requests (5)
+     × accepts the minimal request and returns an equal value 3ms
+     × accepts a request with system, tools, toolChoice, params and responseFormat 1ms
+     × accepts all three turns of a tool loop 1ms
+     × accepts an explicit undefined optional 3ms
+     × accepts the boundary values of the numeric parameters 1ms
+   ❯ Q1 rejects everything else, and the error carries no value (36)
+     × unknown top-level key 1ms
+     × headers 1ms
+     × apiKey 1ms
+     × baseUrl 1ms
+     × NaN temperature 0ms
+     × temperature above 2 0ms
+     × negative temperature 0ms
+     × Infinity topP 0ms
+     × non-integer seed 0ms
+     × unsafe seed 0ms
+     × zero maxOutputTokens 0ms
+     × unknown params key 0ms
+     × 17 stop sequences 0ms
+     × string content shorthand 1ms
+     × system role inside messages 0ms
+     × tool_call part in a user message 0ms
+     × text part in a tool message 1ms
+     × empty content 0ms
+     × no messages 0ms
+     × unknown key in a message 1ms
+     × unknown key in a part 0ms
+     × tool_call without arguments 0ms
+     × NUL in text 0ms
+     × lone surrogate in text 0ms
+     × uppercase provider id 0ms
+     × provider id with a slash 0ms
+     × empty model 0ms
+     × model over 200 characters 1ms
+     × unknown toolChoice 0ms
+     × unknown key in a tool 0ms
+     × unknown responseFormat type 0ms
+     × not an object 0ms
+     × null 0ms
+     × an array 0ms
+     × throws the typed error, not a raw Zod error 0ms
+     × does not mutate its input 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 86 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/errors.test.ts > E1 retryable oracle (M3d retries on this) > timeout: retryable is undefined per the oracle
+ FAIL  src/errors.test.ts > E1 retryable oracle (M3d retries on this) > rate_limit: retryable is undefined per the oracle
+ FAIL  src/errors.test.ts > E1 retryable oracle (M3d retries on this) > unavailable: retryable is undefined per the oracle
+ FAIL  src/errors.test.ts > E1 retryable oracle (M3d retries on this) > auth: retryable is undefined per the oracle
+ FAIL  src/errors.test.ts > E1 retryable oracle (M3d retries on this) > invalid_request: retryable is undefined per the oracle
+ FAIL  src/errors.test.ts > E1 retryable oracle (M3d retries on this) > content_filter: retryable is undefined per the oracle
+ FAIL  src/errors.test.ts > E1 retryable oracle (M3d retries on this) > unknown: retryable is undefined per the oracle
+Error: not implemented (object)
+ ❯ notImplemented src/errors.ts:15:9
+     13|
+     14| function notImplemented(what: unknown): never {
+     15|   throw new Error(`not implemented (${typeof what})`);
+       |         ^
+     16| }
+     17|
+ ❯ new ProviderError src/errors.ts:33:11
+ ❯ src/errors.test.ts:44:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/27]⎯
+
+ FAIL  src/errors.test.ts > E1 retryable oracle (M3d retries on this) > is an Error named ProviderError
+Error: not implemented (object)
+ ❯ notImplemented src/errors.ts:15:9
+     13|
+     14| function notImplemented(what: unknown): never {
+     15|   throw new Error(`not implemented (${typeof what})`);
+       |         ^
+     16| }
+     17|
+ ❯ new ProviderError src/errors.ts:33:11
+ ❯ src/errors.test.ts:50:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/27]⎯
+
+ FAIL  src/errors.test.ts > E3 no raw cause, fixed message, validated fields > ignores smuggled cause, message and headers at runtime
+Error: not implemented (object)
+ ❯ notImplemented src/errors.ts:15:9
+     13|
+     14| function notImplemented(what: unknown): never {
+     15|   throw new Error(`not implemented (${typeof what})`);
+       |         ^
+     16| }
+     17|
+ ❯ new ProviderError src/errors.ts:33:11
+ ❯ src/errors.test.ts:77:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/27]⎯
+
+ FAIL  src/errors.test.ts > E3 no raw cause, fixed message, validated fields > timeout: the message is exactly the fixed template
+ FAIL  src/errors.test.ts > E3 no raw cause, fixed message, validated fields > rate_limit: the message is exactly the fixed template
+ FAIL  src/errors.test.ts > E3 no raw cause, fixed message, validated fields > unavailable: the message is exactly the fixed template
+ FAIL  src/errors.test.ts > E3 no raw cause, fixed message, validated fields > auth: the message is exactly the fixed template
+ FAIL  src/errors.test.ts > E3 no raw cause, fixed message, validated fields > invalid_request: the message is exactly the fixed template
+ FAIL  src/errors.test.ts > E3 no raw cause, fixed message, validated fields > content_filter: the message is exactly the fixed template
+ FAIL  src/errors.test.ts > E3 no raw cause, fixed message, validated fields > unknown: the message is exactly the fixed template
+Error: not implemented (object)
+ ❯ notImplemented src/errors.ts:15:9
+     13|
+     14| function notImplemented(what: unknown): never {
+     15|   throw new Error(`not implemented (${typeof what})`);
+       |         ^
+     16| }
+     17|
+ ❯ new ProviderError src/errors.ts:33:11
+ ❯ src/errors.test.ts:88:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/27]⎯
+
+ FAIL  src/errors.test.ts > E3 no raw cause, fixed message, validated fields > serialises exactly kind, retryable, provider, message and the two optional numbers
+Error: not implemented (object)
+ ❯ notImplemented src/errors.ts:15:9
+     13|
+     14| function notImplemented(what: unknown): never {
+     15|   throw new Error(`not implemented (${typeof what})`);
+       |         ^
+     16| }
+     17|
+ ❯ new ProviderError src/errors.ts:33:11
+ ❯ src/errors.test.ts:92:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/27]⎯
+
+ FAIL  src/errors.test.ts > E3 no raw cause, fixed message, validated fields > accepts httpStatus 100 and 599, rejects 99, 600 and 429.5
+Error: not implemented (object)
+ ❯ notImplemented src/errors.ts:15:9
+     13|
+     14| function notImplemented(what: unknown): never {
+     15|   throw new Error(`not implemented (${typeof what})`);
+       |         ^
+     16| }
+     17|
+ ❯ new ProviderError src/errors.ts:33:11
+ ❯ src/errors.test.ts:112:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/27]⎯
+
+ FAIL  src/errors.test.ts > E3 no raw cause, fixed message, validated fields > rejects a negative or fractional retryAfterMs, a bad provider id and an unknown kind
+AssertionError: expected error to be instance of RangeError
+
+- Expected:
+[Function RangeError]
+
++ Received:
+Error {
+  "message": "not implemented (object)",
+}
+
+ ❯ src/errors.test.ts:128:9
+    126|       expect(
+    127|         () => new ProviderError({ kind: 'rate_limit', provider: 'fake'…
+    128|       ).toThrow(RangeError);
+       |         ^
+    129|     }
+    130|     expect(() => new ProviderError({ kind: 'unknown', provider: 'Bad P…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/27]⎯
+
+ FAIL  src/errors.test.ts > E3 no raw cause, fixed message, validated fields > the validation error never echoes the offending value
+AssertionError: expected Error: not implemented (object) to be an instance of RangeError
+ ❯ src/errors.test.ts:143:21
+    141|       expect.unreachable('should have thrown');
+    142|     } catch (error) {
+    143|       expect(error).toBeInstanceOf(RangeError);
+       |                     ^
+    144|       expect((error as Error).message).not.toContain(CANARY);
+    145|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/27]⎯
+
+ FAIL  src/errors.test.ts > E4 CacheMissError is loud, typed and not a ProviderError > is not a ProviderError, so generic retry handling cannot swallow it
+Error: not implemented (object)
+ ❯ notImplemented src/errors.ts:15:9
+     13|
+     14| function notImplemented(what: unknown): never {
+     15|   throw new Error(`not implemented (${typeof what})`);
+       |         ^
+     16| }
+     17|
+ ❯ new CacheMissError src/errors.ts:59:11
+ ❯ src/errors.test.ts:160:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/27]⎯
+
+ FAIL  src/errors.test.ts > E4 CacheMissError is loud, typed and not a ProviderError > carries the key and nothing else, in a fixed message
+Error: not implemented (object)
+ ❯ notImplemented src/errors.ts:15:9
+     13|
+     14| function notImplemented(what: unknown): never {
+     15|   throw new Error(`not implemented (${typeof what})`);
+       |         ^
+     16| }
+     17|
+ ❯ new CacheMissError src/errors.ts:59:11
+ ❯ src/errors.test.ts:167:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/27]⎯
+
+ FAIL  src/errors.test.ts > E5 the other typed errors carry no values > InvalidRecordingKeyError names the field only
+Error: not implemented (string)
+ ❯ notImplemented src/errors.ts:15:9
+     13|
+     14| function notImplemented(what: unknown): never {
+     15|   throw new Error(`not implemented (${typeof what})`);
+       |         ^
+     16| }
+     17|
+ ❯ new InvalidRecordingKeyError src/errors.ts:85:11
+ ❯ src/errors.test.ts:185:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/27]⎯
+
+ FAIL  src/errors.test.ts > E5 the other typed errors carry no values > RecordingIntegrityError names the reason only
+Error: not implemented (string)
+ ❯ notImplemented src/errors.ts:15:9
+     13|
+     14| function notImplemented(what: unknown): never {
+     15|   throw new Error(`not implemented (${typeof what})`);
+       |         ^
+     16| }
+     17|
+ ❯ new RecordingIntegrityError src/errors.ts:75:11
+ ❯ src/errors.test.ts:192:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/27]⎯
+
+ FAIL  src/errors.test.ts > E5 the other typed errors carry no values > RequestValidationError carries path and code, and a fixed message
+Error: not implemented (object)
+ ❯ notImplemented src/errors.ts:15:9
+     13|
+     14| function notImplemented(what: unknown): never {
+     15|   throw new Error(`not implemented (${typeof what})`);
+       |         ^
+     16| }
+     17|
+ ❯ new RequestValidationError src/errors.ts:98:11
+ ❯ src/errors.test.ts:203:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/27]⎯
+
+ FAIL  src/request.test.ts > Q1 accepts well-formed requests > accepts the minimal request and returns an equal value
+Error: not implemented (object)
+ ❯ parseProviderRequest src/request.ts:94:9
+     92| /** Validates untrusted input. Throws `RequestValidationError` carryin…
+     93| export function parseProviderRequest(input: unknown): ProviderRequest {
+     94|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     95| }
+     96|
+ ❯ src/request.test.ts:20:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/27]⎯
+
+ FAIL  src/request.test.ts > Q1 accepts well-formed requests > accepts a request with system, tools, toolChoice, params and responseFormat
+Error: not implemented (object)
+ ❯ parseProviderRequest src/request.ts:94:9
+     92| /** Validates untrusted input. Throws `RequestValidationError` carryin…
+     93| export function parseProviderRequest(input: unknown): ProviderRequest {
+     94|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     95| }
+     96|
+ ❯ src/request.test.ts:24:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/27]⎯
+
+ FAIL  src/request.test.ts > Q1 accepts well-formed requests > accepts all three turns of a tool loop
+Error: not implemented (object)
+ ❯ parseProviderRequest src/request.ts:94:9
+     92| /** Validates untrusted input. Throws `RequestValidationError` carryin…
+     93| export function parseProviderRequest(input: unknown): ProviderRequest {
+     94|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     95| }
+     96|
+ ❯ src/request.test.ts:28:51
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/27]⎯
+
+ FAIL  src/request.test.ts > Q1 accepts well-formed requests > accepts an explicit undefined optional
+AssertionError: expected [Function] to not throw an error but 'Error: not implemented (object)' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"Error: not implemented (object)"
+
+ ❯ src/request.test.ts:33:51
+     31|   it('accepts an explicit undefined optional', () => {
+     32|     const input = { ...minimalRequest(), params: { temperature: undefi…
+     33|     expect(() => parseProviderRequest(input)).not.toThrow();
+       |                                                   ^
+     34|   });
+     35|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/27]⎯
+
+ FAIL  src/request.test.ts > Q1 accepts well-formed requests > accepts the boundary values of the numeric parameters
+AssertionError: expected [Function] to not throw an error but 'Error: not implemented (object)' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"Error: not implemented (object)"
+
+ ❯ src/request.test.ts:47:79
+     45|       { seed: Number.MAX_SAFE_INTEGER },
+     46|     ]) {
+     47|       expect(() => parseProviderRequest({ ...minimalRequest(), params …
+       |                                                                               ^
+     48|     }
+     49|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/27]⎯
+
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown top-level key
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > headers
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > apiKey
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > baseUrl
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > NaN temperature
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > temperature above 2
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > negative temperature
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > Infinity topP
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > non-integer seed
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > unsafe seed
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > zero maxOutputTokens
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown params key
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > 17 stop sequences
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > string content shorthand
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > system role inside messages
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > tool_call part in a user message
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > text part in a tool message
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > empty content
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > no messages
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown key in a message
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown key in a part
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > tool_call without arguments
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > NUL in text
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > lone surrogate in text
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > uppercase provider id
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > provider id with a slash
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > empty model
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > model over 200 characters
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown toolChoice
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown key in a tool
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > unknown responseFormat type
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > null
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > an array
+AssertionError: expected Error: not implemented (object) to be an instance of RequestValidationError
+ ❯ rejection src/request.test.ts:12:19
+     10|     parseProviderRequest(input);
+     11|   } catch (error) {
+     12|     expect(error).toBeInstanceOf(RequestValidationError);
+       |                   ^
+     13|     return error as RequestValidationError;
+     14|   }
+ ❯ src/request.test.ts:133:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/27]⎯
+
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > not an object
+AssertionError: expected Error: not implemented (string) to be an instance of RequestValidationError
+ ❯ rejection src/request.test.ts:12:19
+     10|     parseProviderRequest(input);
+     11|   } catch (error) {
+     12|     expect(error).toBeInstanceOf(RequestValidationError);
+       |                   ^
+     13|     return error as RequestValidationError;
+     14|   }
+ ❯ src/request.test.ts:133:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/27]⎯
+
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > throws the typed error, not a raw Zod error
+AssertionError: expected Error: not implemented (object) to be an instance of RequestValidationError
+ ❯ rejection src/request.test.ts:12:19
+     10|     parseProviderRequest(input);
+     11|   } catch (error) {
+     12|     expect(error).toBeInstanceOf(RequestValidationError);
+       |                   ^
+     13|     return error as RequestValidationError;
+     14|   }
+ ❯ src/request.test.ts:143:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/27]⎯
+
+ FAIL  src/request.test.ts > Q1 rejects everything else, and the error carries no value > does not mutate its input
+AssertionError: expected [Function] to not throw an error but 'Error: not implemented (object)' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"Error: not implemented (object)"
+
+ ❯ src/request.test.ts:148:51
+    146|   it('does not mutate its input', () => {
+    147|     const input = Object.freeze(fullRequest());
+    148|     expect(() => parseProviderRequest(input)).not.toThrow();
+       |                                                   ^
+    149|   });
+    150| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/27]⎯
+
+ FAIL  src/response.test.ts > B3 response schema > accepts a valid response and returns an equal value
+Error: not implemented (object)
+ ❯ parseProviderResponse src/response.ts:30:9
+     28| /** Validates an untrusted response (from an inner provider or a store…
+     29| export function parseProviderResponse(input: unknown): Result<Provider…
+     30|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     31| }
+     32|
+ ❯ src/response.test.ts:19:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/27]⎯
+
+ FAIL  src/response.test.ts > B3 response schema > accepts null usage counts, null resolvedModel, empty text and no tool calls
+Error: not implemented (object)
+ ❯ parseProviderResponse src/response.ts:30:9
+     28| /** Validates an untrusted response (from an inner provider or a store…
+     29| export function parseProviderResponse(input: unknown): Result<Provider…
+     30|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     31| }
+     32|
+ ❯ src/response.test.ts:31:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/27]⎯
+
+ FAIL  src/response.test.ts > B3 response schema > accepts every finish reason including content_filter (an output-side filter)
+Error: not implemented (object)
+ ❯ parseProviderResponse src/response.ts:30:9
+     28| /** Validates an untrusted response (from an inner provider or a store…
+     29| export function parseProviderResponse(input: unknown): Result<Provider…
+     30|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     31| }
+     32|
+ ❯ src/response.test.ts:42:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/27]⎯
+
+ FAIL  src/response.test.ts > B3 response schema > rejects: headers smuggled in, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: request smuggled in, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: raw body smuggled in, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: unknown key in usage, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: unknown key in a tool call, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: NUL in text, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: lone surrogate in text, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: negative token count, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: fractional token count, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: unknown finish reason, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: missing usage, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: missing text, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: tool call without arguments, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: empty resolvedModel, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: text is not a string, and the issues carry no value
+ FAIL  src/response.test.ts > B3 response schema > rejects: null, and the issues carry no value
+Error: not implemented (object)
+ ❯ parseProviderResponse src/response.ts:30:9
+     28| /** Validates an untrusted response (from an inner provider or a store…
+     29| export function parseProviderResponse(input: unknown): Result<Provider…
+     30|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     31| }
+     32|
+ ❯ src/response.test.ts:81:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/27]⎯
+
+ FAIL  src/response.test.ts > B3 response schema > rejects: a string, and the issues carry no value
+Error: not implemented (string)
+ ❯ parseProviderResponse src/response.ts:30:9
+     28| /** Validates an untrusted response (from an inner provider or a store…
+     29| export function parseProviderResponse(input: unknown): Result<Provider…
+     30|   throw new Error(`not implemented (${typeof input})`);
+       |         ^
+     31| }
+     32|
+ ❯ src/response.test.ts:81:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/27]⎯
+
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  86 failed | 8 passed (94)
+   Start at  17:18:39
+   Duration  281ms (transform 47%, import 36%, tests 14%, worker 3%)
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+

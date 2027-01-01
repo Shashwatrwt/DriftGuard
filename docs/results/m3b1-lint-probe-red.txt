@@ -1,0 +1,21 @@
+$ eslint . --max-warnings 0
+
+<repo>/packages/providers/src/_probe.ts
+   1:1   error  'node:https' import is restricted from being used. The provider layer has no network of its own (docs/adr/0020): a live adapter is a separate slice, and this package must never be able to reach a live LLM from a test. No fetch, sockets, HTTP clients or child processes  no-restricted-imports
+   3:1   error  '@driftguard/db' import is restricted from being used. Dependency direction is providers -> core only (docs/adr/0020). No database, ORM, auth, stats or Better Auth                                                                                                           no-restricted-imports
+   6:14  error  Unsafe assignment of an error typed value                                                                                                                                                                                                                                     @typescript-eslint/no-unsafe-assignment
+   7:18  error  'Math.random' is restricted from being used. Clocks and randomness are injected (docs/adr/0020): use the Clock passed in, or src/clock.ts. Replay must be byte-identical, so shipped source never reads the time or a random source directly                                  no-restricted-properties
+   8:18  error  Unexpected use of 'fetch'. The provider layer has no network of its own (docs/adr/0020): a live adapter is a separate slice, and this package must never be able to reach a live LLM from a test. No fetch, sockets, HTTP clients or child processes                          no-restricted-globals
+  11:3   error  Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator                                                                                                            @typescript-eslint/no-floating-promises
+
+<repo>/packages/providers/src/package-shape.test.ts
+  26:37  error  ["pino"] is better written in dot notation  @typescript-eslint/dot-notation
+
+✖ 7 problems (7 errors, 0 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+
+[ELIFECYCLE] Command failed with exit code 1.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in <repo>/packages/providers
+
